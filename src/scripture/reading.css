@@ -6,3 +6,16 @@
 .scripture-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 /* On dark backgrounds the verse number remains quieter but readable. */
 @media (prefers-color-scheme: dark) { .scripture-verse-number { color: var(--scripture-verse-number-color, #b8b8b8); } }
+
+/* Publisher line and paragraph markers; do not manufacture line breaks between verse numbers. */
+.scripture-q1, .scripture-q2, .scripture-qr { margin: 0; padding-inline-start: 1em; text-indent: -.5em; }
+.scripture-q2 { padding-inline-start: 2em; }
+.scripture-qr { text-align: end; }
+.scripture-li1 { padding-inline-start: 1em; }
+.scripture-li2 { padding-inline-start: 2em; }
+.scripture-pc { text-align: center; }
+.scripture-d { font-style: italic; }
+.scripture-lf { text-align: start; }
+.scripture-stanza { margin-block-start: .85em; }
+.scripture-add { font-style: italic; }
+/* Jesus' speech marker retained; no color-only distinction required. */
