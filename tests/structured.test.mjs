@@ -76,3 +76,15 @@ test('active source fails closed rather than silently falling back',async()=>{
  await assert.rejects(()=>loadCanonicalBsbLibrary(path=>path==='active.json'?'{"format":"tsv"}':read(path)));
  await assert.rejects(()=>loadCanonicalBsbLibrary(path=>path.endsWith('/GEN.json')?'[]':read(path)));
 });
+
+test('repeated word offsets select exact occurrence and clip structured runs',()=>{
+ const text=index.getVerse('GEN',1,1).text;
+ const start=text.lastIndexOf('the'),end=text.indexOf('earth.');
+ const excerpt={from:'the',through:'earth.',fromOffset:start,throughOffset:end};
+ const block=buildReading(index,[{...s('GEN',1,1),excerpt}])[0];
+ assert.equal(block.text,'the earth.');
+ assert.equal(block.segments.flatMap(s=>s.runs).map(r=>r.text).join(''),block.text);
+ assert.ok(!JSON.stringify(dom([block])).includes('heavens'));
+ assert.throws(()=>buildReading(index,[{...s('GEN',1,1),excerpt:{...excerpt,fromOffset:start+1}}]));
+ assert.throws(()=>buildReading(index,[{...s('GEN',1,1),excerpt:{from:'the',through:'earth.',fromOffset:start}}]));
+});

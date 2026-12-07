@@ -31,12 +31,21 @@ export function parseBsbText(raw, manifest) {
 }
 
 /** Anchor strings are exact, unique, inclusive, and in order; never guess a half-verse. */
-export function selectExcerpt(text,excerpt) {
+// Optional explicit offsets disambiguate repeated words. Older unique anchors
+// remain valid. Offsets are UTF-16 indices into the exact pinned verse text.
+export function excerptBounds(text,excerpt) {
  if(!excerpt||typeof excerpt.from!=="string"||typeof excerpt.through!=="string"||!excerpt.from.trim()||!excerpt.through.trim()) throw Error("Invalid BSB excerpt anchors");
- const locate=(anchor)=>{const i=text.indexOf(anchor);if(i<0||text.indexOf(anchor,i+1)>=0)throw Error("Missing or ambiguous BSB excerpt anchor: "+anchor);return i;};
- const a=locate(excerpt.from),b=locate(excerpt.through),end=b+excerpt.through.length;
+ const explicit=Object.hasOwn(excerpt,"fromOffset")||Object.hasOwn(excerpt,"throughOffset");
+ const locate=(anchor,offset)=>{
+   if(explicit){if(!Number.isSafeInteger(offset)||offset<0||!text.startsWith(anchor,offset))throw Error("Invalid BSB excerpt occurrence");return offset;}
+   const i=text.indexOf(anchor);if(i<0||text.indexOf(anchor,i+1)>=0)throw Error("Missing or ambiguous BSB excerpt anchor: "+anchor);return i;
+ };
+ const a=locate(excerpt.from,excerpt.fromOffset),b=locate(excerpt.through,excerpt.throughOffset),end=b+excerpt.through.length;
  if(b<a||end<a+excerpt.from.length) throw Error("Reversed BSB excerpt anchors");
- return text.slice(a,end);
+ return {start:a,end};
+}
+export function selectExcerpt(text,excerpt) {
+ const {start,end}=excerptBounds(text,excerpt);return text.slice(start,end);
 }
 
 /** Clip formatting runs to the same exact flattened substring as the excerpt.
@@ -44,7 +53,7 @@ export function selectExcerpt(text,excerpt) {
  * that cannot be represented exactly, fall back to the exact excerpt text.
  */
 function clipSegments(segments,text,selected,excerpt) {
- const start=text.indexOf(excerpt.from),end=start+selected.length;
+ const {start,end}=excerptBounds(text,excerpt);
  let offset=0;const result=[];
  for(const s of segments){
    const runs=[];

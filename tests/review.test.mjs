@@ -92,7 +92,7 @@ test('real loopback server serves only Studio assets and validates through canon
  assert.equal(clipped.status,200);assert.equal((await clipped.json()).blocks[0].text,part);
 });
 
-import {changeField,sectionPaths,getAt} from '../src/review/editor.mjs';
+import {changeField,sectionPaths,getAt,answerSlots,verseWords,makeExcerpt,excerptSpan} from '../src/review/editor.mjs';
 import {renderNotes} from '../src/review/markdown.mjs';
 test('editor sections cover all six days, finale, lesson details and treasure',()=>{
  for(let n=1;n<=6;n++)assert.deepEqual(sectionPaths('day'+n),[['days',n-1]]);
@@ -135,4 +135,30 @@ test('notes render markup and external link/image strings as inert text, never a
  const nodes=walk(root);
  for(const tag of ['script','img','a','iframe'])assert.ok(!nodes.some(n=>n.tag===tag));
  assert.ok(nodes.some(n=>n.textContent.includes('<script>')));
+});
+
+test('correct answer is displayed first without changing stored order or IDs',()=>{
+ const q={choices:[{id:'a',text:'Decoy 1'},{id:'b',text:'Right'},{id:'c',text:'Decoy 2'},{id:'d',text:'Decoy 3'}],correctChoiceId:'b'};
+ assert.deepEqual(answerSlots(q),[1,0,2,3]);assert.equal(q.choices[0].id,'a');
+ assert.deepEqual(answerSlots({...q,correctChoiceId:'missing'}),[]);
+});
+test('word selector preserves exact whitespace and repeated word occurrence',()=>{
+ const text='The word,  the word, again.';
+ assert.deepEqual(verseWords(text).map(w=>w.text),['The','word,','the','word,','again.']);
+ assert.deepEqual(makeExcerpt(text,3,3),{from:'word,',through:'word,',fromOffset:15,throughOffset:15});
+ assert.equal(makeExcerpt(text,0,4),undefined);
+ assert.throws(()=>makeExcerpt(text,3,2));
+});
+test('partial verse splits a selected span without adding or removing neighboring verses',()=>{
+ const spans=[{book:'1SA',chapter:17,startVerse:1,endVerse:11},{book:'1SA',chapter:17,startVerse:16,endVerse:16}];
+ const e={from:'word',through:'word',fromOffset:0,throughOffset:0};
+ const next=excerptSpan(spans,0,4,e);
+ assert.deepEqual(next.map(s=>[s.startVerse,s.endVerse]),[[1,3],[4,4],[5,11],[16,16]]);
+ assert.deepEqual(next[1].excerpt,e);assert.equal(spans[0].endVerse,11);
+});
+test('editing the correct word-hunt answer updates the hidden duplicate only',()=>{
+ const l=structuredClone(source),p=['days',0,'challenge','questions',0],q=getAt(l,p);
+ q.presentations=['word-hunt'];q.wordHunt={word:'Goliath'};q.choices[0].text='Goliath';
+ const next=changeField(l,[...p,'choices',0,'text'],'David');
+ assert.equal(getAt(next,p).wordHunt.word,'David');assert.equal(q.wordHunt.word,'Goliath');
 });

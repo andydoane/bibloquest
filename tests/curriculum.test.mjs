@@ -84,3 +84,26 @@ test('exact partial evidence inside assigned excerpt passes',()=>{
 mutate('full verse evidence not allowed when reading only excerpt',d=>{d.days[0].reading.spans=[span(1,3),{...span(4),excerpt:{from:'He was',through:'in height,'}},span(5,11),span(16)];},'evidence.outside');
 mutate('reject missing excerpt anchor',d=>{d.days[0].reading.spans=[{...span(4),excerpt:{from:'not a real anchor',through:'in height,'}}];},'scripture.unresolved');
 test('unknown sidecar context warns without declaring approval',()=>{const result=check(real,{fileName:'ot55.json'});assert.ok(result.valid);assert.ok(result.issues.some(i=>i.code==='review.unchecked'));});
+
+test('custom feedback and hints are optional, including recaps and finale',()=>{
+ const d=structuredClone(real);
+ for(const day of d.days){delete day.intro.feedback;for(const q of day.challenge.questions??[]){delete q.feedback;delete q.hint}}
+ for(const q of d.quiz.questions){delete q.feedback;delete q.hint}
+ assert.deepEqual(check(d),{valid:true,issues:[]});
+});
+mutate('reject final quiz item with only three answers',d=>d.quiz.questions[0].choices.pop(),'schema.minItems');
+mutate('reject final quiz item with five answers',d=>d.quiz.questions[0].choices.push({id:'extra',text:'Extra decoy'}),'schema.maxItems');
+
+test('evidence containment distinguishes repeated anchor occurrences',()=>{
+ const d=structuredClone(real);
+ const text=bsb.getVerse('1SA',17,4).text;
+ const occurrences=Array.from(text.matchAll(/\bfrom\b/g),m=>m.index);
+ assert.ok(occurrences.length>=2);
+ const e=i=>({...span(4),excerpt:{from:'from',through:'from',fromOffset:i,throughOffset:i}});
+ d.days[0].reading.spans=[span(1,3),e(occurrences[1]),span(5,11),span(16)];
+ q(d).evidence[0].spans=[e(occurrences[1])];
+ d.quiz.questions[0].evidence[0].spans=[e(occurrences[1])];
+ assert.equal(check(d).valid,true,JSON.stringify(check(d).issues));
+ q(d).evidence[0].spans=[e(occurrences[0])];
+ assert.ok(check(d).issues.some(i=>i.code==='evidence.outside'));
+});

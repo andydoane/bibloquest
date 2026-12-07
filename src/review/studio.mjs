@@ -65,27 +65,30 @@ function drawEditor(){
  for(const [id,title] of sections){
    const btn=el('button',title,id===selected?'':'secondary');btn.type='button';btn.setAttribute('aria-pressed',String(id===selected));btn.addEventListener('click',()=>selectSection(id));nav.append(btn);
  }
- renderEditor($('editor-fields'),session.working,selected,{onChange:edit,onPreview:preview});
+ renderEditor($('editor-fields'),session.working,selected,{onChange:edit,onPreview:preview,loadReading});
 }
 function edit(path,value,redraw=false){
  try{
    const next={...session,working:changeField(session.working,path,value)};
    serializeSession(next);session=next;revision++;persist();render();clearValidation();
-   for(const p of $('editor-fields').querySelectorAll('.scripture-preview'))p.replaceChildren();
    if(redraw)drawEditor();
    return true;
  }catch(e){status('Edit not saved: '+e.message);return false}
 }
+async function loadReading(spans){
+ const response=await fetch('/api/reading',{method:'POST',headers:{'Content-Type':'application/json','X-Bibloquest-Review':'1'},body:JSON.stringify({spans})});
+ if(!response.ok)throw Error('The selected verses could not be resolved. Check the reading selection.');
+ return (await response.json()).blocks;
+}
+const previewRequests=new WeakMap();
 async function preview(path,target,button){
- const token=revision,spans=getAt(session?.working,path);
+ const spans=getAt(session?.working,path),snapshot=JSON.stringify(spans),token={};
+ previewRequests.set(target,token);
+ const current=()=>target.isConnected&&previewRequests.get(target)===token&&JSON.stringify(getAt(session?.working,path))===snapshot;
  target.textContent='Loading selected BSB verses…';button.disabled=true;
- try{
-   const response=await fetch('/api/reading',{method:'POST',headers:{'Content-Type':'application/json','X-Bibloquest-Review':'1'},body:JSON.stringify({spans})});
-   if(!response.ok)throw Error('The selected verses could not be resolved. Check the spans.');
-   const data=await response.json();
-   if(token===revision&&target.isConnected)renderReading(target,data.blocks);
- }catch(e){if(token===revision&&target.isConnected)target.textContent=e.message}
- finally{button.disabled=false}
+ try{const blocks=await loadReading(spans);if(current())renderReading(target,blocks)}
+ catch(e){if(current())target.textContent=e.message}
+ finally{if(previewRequests.get(target)===token)button.disabled=false}
 }
 function persist(){
   try{
@@ -145,7 +148,13 @@ $('validate').addEventListener('click',async()=>{
     $('validation-status').textContent=(result.valid?'Preflight passed':'Preflight found problems')+' · '+errors+' errors · '+warnings+' warnings. Not editorial approval.';
     for(const issue of result.issues){
       const li=el('li',undefined,'issue '+(issue.severity==='error'?'error':'warning'));
-      li.append(el('strong',issue.severity.toUpperCase()+' · '+issue.code),el('code',issue.path||'/'),el('span',issue.message));$('issues').append(li);
+      const parts=issue.path.split('/').filter(Boolean),day=parts[0]==='days'?Number(parts[1])+1:null;
+      let section=day?'Day '+day:parts[0]==='quiz'?'Final quiz':parts[0]==='memoryVerse'?'Memory verse':'Lesson details';
+      if(day&&parts.includes('questions'))section+=' · Question '+(Number(parts[parts.indexOf('questions')+1])+1);
+      if(parts[0]==='quiz'&&parts.includes('questions'))section+=' · Question '+(Number(parts[parts.indexOf('questions')+1])+1);
+      const message=issue.code==='evidence.outside'?'Saved answer evidence is outside the selected Bible reading. Check the question and reading, then review the evidence in Technical details.':issue.message;
+      li.append(el('strong',section+' · '+issue.severity),el('span',message));
+      const details=el('details');details.append(el('summary','Technical details'),el('code',issue.code+' '+(issue.path||'/')));li.append(details);$('issues').append(li);
     }
   }catch{if(token===revision)$('validation-status').textContent='Validation unavailable. Check that the local Studio server is still running, then retry. No approval inferred.'}
   finally{if(token===revision)$('validate').disabled=!session}
