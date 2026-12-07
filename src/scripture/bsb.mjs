@@ -39,6 +39,26 @@ export function selectExcerpt(text,excerpt) {
  return text.slice(a,end);
 }
 
+/** Clip formatting runs to the same exact flattened substring as the excerpt.
+ * No unselected run text survives; if a boundary includes a layout separator
+ * that cannot be represented exactly, fall back to the exact excerpt text.
+ */
+function clipSegments(segments,text,selected,excerpt) {
+ const start=text.indexOf(excerpt.from),end=start+selected.length;
+ let offset=0;const result=[];
+ for(const s of segments){
+   const runs=[];
+   for(const r of s.runs){
+     const a=Math.max(start,offset),b=Math.min(end,offset+r.text.length);
+     if(a<b)runs.push(Object.freeze({style:r.style,text:r.text.slice(a-offset,b-offset)}));
+     offset+=r.text.length;
+   }
+   if(runs.length)result.push(Object.freeze({paragraph:s.paragraph,marker:s.marker,blankBefore:s.blankBefore,runs:Object.freeze(runs)}));
+   offset++; // flattened separator between segments
+ }
+ return result.map(s=>s.runs.map(r=>r.text).join('')).join(' ')===selected?Object.freeze(result):undefined;
+}
+
 /** Resolve ordered spans exactly as supplied; no sorting, expanding gaps, or silent fallback. */
 export function resolveSpans(index,spans) {
  if(!Array.isArray(spans)||!spans.length) throw Error("At least one BSB span required");
@@ -51,7 +71,9 @@ export function resolveSpans(index,spans) {
      const record=index.getVerse(book,chapter,verse);
      if(!record) throw Error("BSB verse not found: "+key(book,chapter,verse));
      if(excerpt!==undefined&&record.omitted) throw Error("Cannot select excerpt from omitted BSB verse");
-     records.push(Object.freeze({...record,text:excerpt===undefined?record.text:selectExcerpt(record.text,excerpt),isExcerpt:excerpt!==undefined}));
+     const text=excerpt===undefined?record.text:selectExcerpt(record.text,excerpt);
+     const segments=record.segments&&(excerpt===undefined?record.segments:clipSegments(record.segments,record.text,text,excerpt));
+     records.push(Object.freeze({book:record.book,chapter:record.chapter,verse:record.verse,text,omitted:record.omitted,isExcerpt:excerpt!==undefined,...(segments?{segments}:{})}));
    }
    const reference=byId.get(book)+" "+chapter+":"+startVerse+(endVerse===startVerse?"":"–"+endVerse);
    return Object.freeze({reference,records:Object.freeze(records)});
