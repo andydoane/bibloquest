@@ -4,6 +4,7 @@ import {pathToFileURL} from 'node:url';
 import {loadCanonicalBsbLibrary} from '../src/scripture/structured.mjs';
 import {createLessonValidator} from '../src/curriculum/validate.mjs';
 import {buildReading} from '../src/scripture/reading.mjs';
+import {resolveSpans} from '../src/scripture/bsb.mjs';
 import {MAX_SESSION_BYTES} from '../src/review/session.mjs';
 
 const root=new URL('../',import.meta.url);
@@ -12,6 +13,7 @@ const assets=new Map([
   ['/src/review/studio.mjs',['src/review/studio.mjs','text/javascript; charset=utf-8']],
   ['/src/review/session.mjs',['src/review/session.mjs','text/javascript; charset=utf-8']],
   ['/src/review/studio.css',['src/review/studio.css','text/css; charset=utf-8']],
+  ['/src/curriculum/explanation.mjs',['src/curriculum/explanation.mjs','text/javascript; charset=utf-8']],
   ['/src/review/editor.mjs',['src/review/editor.mjs','text/javascript; charset=utf-8']],
   ['/src/review/markdown.mjs',['src/review/markdown.mjs','text/javascript; charset=utf-8']],
   ['/src/scripture/reading.mjs',['src/scripture/reading.mjs','text/javascript; charset=utf-8']],
@@ -33,10 +35,11 @@ export async function loadReviewValidator(){return (await loadReviewServices()).
 export function previewReading(bsb,spans){
   if(!Array.isArray(spans)||!spans.length||spans.length>100)throw Error('Select one or more verse spans');
   let total=0;
-  for(const s of spans){
-    if(!s||typeof s!=='object'||!['chapter','startVerse','endVerse'].every(k=>Number.isSafeInteger(s[k])&&s[k]>0)||s.endVerse<s.startVerse||s.endVerse-s.startVerse>=200)throw Error('Invalid verse span');
+  for(const [i,s] of spans.entries()){
+    if(!s||typeof s!=='object'||!['chapter','startVerse','endVerse'].every(k=>Number.isSafeInteger(s[k])&&s[k]>0)||s.endVerse<s.startVerse||s.endVerse-s.startVerse>=200)throw Error('Reading span '+(i+1)+': enter a valid chapter and verse range (start must not exceed end).');
     total+=s.endVerse-s.startVerse+1;
     if(total>2000)throw Error('Reading is too large');
+    try{resolveSpans(bsb,[s])}catch{throw Error('Reading span '+(i+1)+': verse or partial-verse selection could not be found. Check its book, chapter, range and selected words.');}
   }
   return buildReading(bsb,spans);
 }
@@ -75,7 +78,7 @@ export function createReviewServer(validate,preview){
       try{data=JSON.parse(Buffer.concat(parts).toString('utf8'))}catch{reply(res,400,{error:'Invalid JSON'});return}
       if(path==='/api/reading'){
         if(!preview||!data||typeof data!=='object'||Array.isArray(data)||Object.keys(data).length!==1||!Object.hasOwn(data,'spans')){reply(res,400,{error:'Invalid reading request'});return}
-        try{reply(res,200,{blocks:preview(data.spans)})}catch{reply(res,422,{error:'Selected reading could not be resolved in canonical BSB'})}
+        try{reply(res,200,{blocks:preview(data.spans)})}catch(e){const msg=typeof e?.message==='string'&&/^(Reading span \d+:|Select one or more verse spans$|Reading is too large$)/.test(e.message)?e.message:'Selected reading could not be resolved in canonical BSB';reply(res,422,{error:msg})}
         return;
       }
       if(!data||typeof data!=='object'||Array.isArray(data)||!Object.hasOwn(data,'lesson')||typeof data.fileName!=='string'||(data.reviewExists!==undefined&&data.reviewExists!==true)||Object.keys(data).some(k=>!['lesson','fileName','reviewExists'].includes(k))){

@@ -65,7 +65,7 @@ test('real loopback server serves only Studio assets and validates through canon
  const page=await fetch(origin+'/review.html');assert.equal(page.status,200);assert.match(await page.text(),/Review Studio/);
  assert.match(page.headers.get('content-security-policy'),/frame-ancestors 'none'/);
  assert.equal(page.headers.get('cache-control'),'no-store');
- for(const path of ['/src/review/studio.mjs','/src/review/session.mjs','/src/review/studio.css','/src/review/editor.mjs','/src/review/markdown.mjs','/src/scripture/reading.mjs','/src/scripture/bsb.mjs','/src/scripture/reading.css'])assert.equal((await fetch(origin+path)).status,200);
+ for(const path of ['/src/review/studio.mjs','/src/review/session.mjs','/src/review/studio.css','/src/review/editor.mjs','/src/curriculum/explanation.mjs','/src/review/markdown.mjs','/src/scripture/reading.mjs','/src/scripture/bsb.mjs','/src/scripture/reading.css'])assert.equal((await fetch(origin+path)).status,200);
  for(const path of ['/content/lessons/ot55.json','/content/reviews/ot55.md','/schemas/lesson-v1.schema.json','/package.json','/node_modules/ajv/package.json','/content/scripture/active.json'])assert.equal((await fetch(origin+path)).status,404);
  const s=make();let res=await post(validationRequest(s));assert.equal(res.status,200);let result=await res.json();
  assert.equal(result.valid,true);assert.ok(result.issues.some(i=>i.code==='review.unchecked'));
@@ -76,6 +76,11 @@ test('real loopback server serves only Studio assets and validates through canon
  assert.equal((await post('{')).status,400);
  assert.equal((await post({...validationRequest(s),allowFixture:true})).status,400);
  const read=(spans,extra={})=>fetch(origin+'/api/reading',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json','X-Bibloquest-Review':'1',...extra},body:JSON.stringify({spans})});
+ const day1=await read(source.days[0].reading.spans);assert.equal(day1.status,200);
+ const day1Blocks=(await day1.json()).blocks;
+ assert.deepEqual(day1Blocks.map(b=>b.kind==='verse'?b.verse:b.kind),[1,2,3,4,5,6,7,8,9,10,11,'gap',16]);
+ const broken=await read([source.days[0].reading.spans[0],{...source.days[0].reading.spans[1],endVerse:999,startVerse:999}]);
+ assert.equal(broken.status,422);assert.match((await broken.json()).error,/Reading span 2/);
  const reading=await read(source.days[5].reading.spans);assert.equal(reading.status,200);
  const {blocks}=await reading.json();
  assert.deepEqual(blocks.filter(b=>b.kind==='verse').map(b=>b.verse),[48,49,50,52,53]);
@@ -92,7 +97,7 @@ test('real loopback server serves only Studio assets and validates through canon
  assert.equal(clipped.status,200);assert.equal((await clipped.json()).blocks[0].text,part);
 });
 
-import {changeField,sectionPaths,getAt,answerSlots,verseWords,makeExcerpt,excerptSpan} from '../src/review/editor.mjs';
+import {changeField,sectionPaths,getAt,answerSlots,verseWords,makeExcerpt,excerptSpan,readingReference} from '../src/review/editor.mjs';
 import {renderNotes} from '../src/review/markdown.mjs';
 test('editor sections cover all six days, finale, lesson details and treasure',()=>{
  for(let n=1;n<=6;n++)assert.deepEqual(sectionPaths('day'+n),[['days',n-1]]);
@@ -161,4 +166,57 @@ test('editing the correct word-hunt answer updates the hidden duplicate only',()
  q.presentations=['word-hunt'];q.wordHunt={word:'Goliath'};q.choices[0].text='Goliath';
  const next=changeField(l,[...p,'choices',0,'text'],'David');
  assert.equal(getAt(next,p).wordHunt.word,'David');assert.equal(q.wordHunt.word,'Goliath');
+});
+
+import {validItalics,inlineParts,renderExplanation,readExplanation} from '../src/curriculum/explanation.mjs';
+test('generated references use exact ordered spans',()=>{
+ assert.equal(readingReference(source.days[0].reading.spans),'1 Samuel 17:1–11, 16');
+ assert.equal(readingReference(source.days[5].reading.spans),'1 Samuel 17:48–50, 52–53');
+ assert.equal(readingReference([{book:'GEN',chapter:1,startVerse:1,endVerse:1,excerpt:{from:'God',through:'God'}},{book:'GEN',chapter:2,startVerse:3,endVerse:4},{book:'JHN',chapter:1,startVerse:1,endVerse:1}]),'Genesis 1:1 (partial); 2:3–4; John 1:1');
+ assert.equal(readingReference([{book:'GEN',chapter:1,startVerse:4,endVerse:2}]),'Check reading selection');
+});
+test('restore only imported reading and keep other edits',()=>{
+ const s=make();let working=changeField(s.working,['days',0,'reading','spans'],source.days[0].reading.spans.slice(0,1));
+ working=changeField(working,['days',0,'lookFor','prompt'],'New prompt');
+ working=changeField(working,['days',0,'reading'],s.original.days[0].reading);
+ assert.deepEqual(working.days[0].reading,source.days[0].reading);
+ assert.equal(working.days[0].lookFor.prompt,'New prompt');assert.deepEqual(s.original,source);
+});
+test('Important Idea edit records new provenance; treasure rename keeps ID',()=>{
+ const l=changeField(source,['importantIdea','text'],'Revised idea');
+ assert.equal(l.importantIdea.origin,'new');assert.match(l.importantIdea.locator,/Owner edit/);assert.equal(source.importantIdea.origin,'classroom');
+ const next=changeField(l,['treasure','name'],'New treasure');assert.equal(next.treasure.id,source.treasure.id);assert.equal(next.treasure.name,'New treasure');
+});
+test('italic ranges reconstruct exact text without HTML',()=>{
+ const b={kind:'paragraph',text:'Keep <this> emphasis.',italics:[{start:5,end:11}]};
+ assert.deepEqual(inlineParts(b),[{text:'Keep ',italic:false},{text:'<this>',italic:true},{text:' emphasis.',italic:false}]);
+ assert.equal(validItalics({...b,italics:[{start:5,end:50}]}),false);
+ assert.equal(validItalics({text:'A😀B',italics:[{start:2,end:3}]}),false);
+});
+function explanationDom(){
+ class N{
+  constructor(tag,value){this.nodeType=tag==='#text'?3:tag==='#fragment'?11:1;this.tagName=tag.toUpperCase();this.nodeValue=value??null;this.childNodes=[];this.dataset={};this.style={};this.ownerDocument=doc}
+  append(...nodes){for(const n of nodes){if(n.nodeType===11)this.childNodes.push(...n.childNodes);else this.childNodes.push(n)}}
+  replaceChildren(...nodes){this.childNodes=[];this.append(...nodes)}
+  set textContent(s){this.childNodes=[];this.append(new N('#text',s))}
+  get textContent(){return this.nodeType===3?this.nodeValue:this.childNodes.map(n=>n.textContent).join('')}
+ }
+ const doc={createElement:t=>new N(t),createTextNode:s=>new N('#text',s),createDocumentFragment:()=>new N('#fragment')};
+ return {root:new N('div'),doc};
+}
+test('single explanation box round-trips seven paragraphs and italics',()=>{
+ const {root}=explanationDom(),blocks=structuredClone(source.days[5].explanation);
+ blocks[3].italics=[{start:0,end:5}];renderExplanation(root,blocks,{editable:true});
+ assert.equal(root.childNodes.length,7);assert.deepEqual(readExplanation(root),blocks);
+ const session=make(),working=changeField(session.working,['days',5,'explanation'],readExplanation(root));
+ assert.deepEqual(parseSession(serializeSession({...session,working})).working.days[5].explanation,blocks);
+ assert.deepEqual(session.original,source);
+});
+test('explanation preserves block kinds and edited emphasis; ignores active markup',()=>{
+ const {root,doc}=explanationDom();
+ const blocks=[{kind:'heading',text:'Heading'},{kind:'poetry',text:'First line\nSecond line',italics:[{start:0,end:5}]}];
+ renderExplanation(root,blocks,{editable:true});assert.deepEqual(readExplanation(root),blocks);
+ const p=doc.createElement('div'),em=doc.createElement('i');em.textContent='New emphasis';p.append(em);
+ const script=doc.createElement('script');script.textContent='alert(1)';p.append(script);root.append(p);
+ assert.deepEqual(readExplanation(root).at(-1),{kind:'paragraph',text:'New emphasis',italics:[{start:0,end:12}]});
 });

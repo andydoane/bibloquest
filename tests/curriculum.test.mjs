@@ -107,3 +107,10 @@ test('evidence containment distinguishes repeated anchor occurrences',()=>{
  q(d).evidence[0].spans=[e(occurrences[0])];
  assert.ok(check(d).issues.some(i=>i.code==='evidence.outside'));
 });
+
+test('valid italic offsets are backward-compatible optional explanation metadata',()=>{
+ const d=structuredClone(real);d.days[0].explanation[0].italics=[{start:0,end:5}];
+ assert.deepEqual(check(d),{valid:true,issues:[]});
+});
+mutate('reject italic ranges outside paragraph text',d=>d.days[0].explanation[0].italics=[{start:0,end:100000}],'explanation.italics');
+mutate('reject overlapping italic ranges',d=>d.days[0].explanation[0].italics=[{start:0,end:10},{start:5,end:9}],'explanation.italics');

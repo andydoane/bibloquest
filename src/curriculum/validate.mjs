@@ -1,4 +1,5 @@
 import Ajv2020 from 'ajv/dist/2020.js';
+import {validItalics} from './explanation.mjs';
 import {resolveSpans,excerptBounds} from '../scripture/bsb.mjs';
 
 const norm = text => text.normalize('NFC').trim().replace(/\s+/gu, ' ').toLowerCase();
@@ -116,6 +117,7 @@ export function createLessonValidator(schema, scripture) {
     };
     lesson.days.forEach((d,i)=>{
       const path='/days/'+i;
+      d.explanation.forEach((block,j)=>{if(!validItalics(block))add('explanation.italics',path+'/explanation/'+j+'/italics','Italic selections must be ordered, nonoverlapping and within the explanation text');});
       if(d.intro.kind==='recap'){checkChoices(d.intro,path+'/intro');blank(d.intro.prompt,path+'/intro/prompt');}
       const questions=d.challenge.kind==='microgames'?d.challenge.questions:lesson.quiz.questions;
       if(d.challenge.kind==='microgames')questions.forEach((q,k)=>checkQuestion(q,path+'/challenge/questions/'+k,d.day));
