@@ -1,0 +1,78 @@
+# BibloQuest lesson data contract — v1 candidate
+
+F1b defines the machine-readable authoring contract in [schemas/lesson-v1.schema.json](../schemas/lesson-v1.schema.json) (JSON Schema draft 2020-12). The contract is proposed for owner review; F1c will exercise it on a real lesson, and F1d will implement a maintained validator. The [complete synthetic example](../examples/ot55-fixture.json) is not imported curriculum or an approved devotional.
+
+## File boundaries
+
+- One UTF-8 JSON file per lesson at `content/lessons/ot55.json` (example path). Source ID is stable: ot01–ot79 or nt01–nt44. File name matches ID. Preserve curriculum order; catalog/index and availability are separate, not invented by authoring chats.
+- Each lesson contains six days, all lesson-specific educational text and game question data, a finale quiz, treasure metadata and trail theme. Use plain text, not HTML or executable code. Common UI, opening prayer pool, six-petition prompt library, scoring, calendar, trail interactions, profile data and asset loaders live outside lesson files.
+- Scripture resides in a separate shared official BSB dataset and manifest (edition, source URL, checksum and attribution to be pinned before real content verification). Lesson JSON contains exact reading references and ordered verse spans, not copied Bible text. No live network required at runtime. Do not generate Scripture from memory, change its wording or insert omitted verses.
+- Proposed review sidecar: `content/reviews/ot55.md`, linked by editorial.reviewFile. Keep original source locations and reviewed changes here, not duplicated legacy Scripture in the distributable lesson. Private original manuscripts/source snapshots remain outside the runtime bundle. No personal prayer entries in content.
+- Fixture is in examples, never in the lesson catalog or build. A source.kind of fixture must always be rejected for runtime inclusion. Draft content is not publishable.
+
+## Top-level fields
+
+| Field | Meaning |
+|---|---|
+| schemaVersion | Integer 1; incompatible contract changes need explicit migration/version decision. |
+| id, title | Stable original ID; actual source title, not a newly invented title. |
+| source | kind webpage/manuscript (fixture only in examples), locator (URL or owner-supplied file), revision (date/hash/version or clearly documented source snapshot identifier). |
+| translation | BSB only. Actual edition is resolved through the shared manifest. |
+| days | Exactly six ordered day records, numbered 1–6. |
+| quiz | Cumulative multiple-choice bank with source provenance, stable IDs and evidence. |
+| treasure | ID, name, description, Bible reference, art brief; optional assetId until artwork is prepared. |
+| trail | Reusable theme key and environment brief; stable map seed derived by app from lesson identity. |
+| memoryVerse | Optional original weekly verse reference, resolved to BSB; no separate required exercise. |
+| editorial | draft/approved, reviewFile and outstanding blockers. Only owner can approve. |
+
+## Daily fields
+
+| Field | Instruction |
+|---|---|
+| day, sourceLocator | Day number and exact source section locator. |
+| intro | Day 1: short intro. Days 2–6: recap with exactly one blank, three distinct choices, correctChoiceId and gentle feedback. Answer based on preceding day, not future content. |
+| reading | sourceReference is the source's original reference label; spans is the ordered list used to render BSB. |
+| lookFor | Brief purpose for reading and questionId of the corresponding daily question (Day 6: finale question). |
+| explanation | Ordered text blocks, preserving author wording, order, paragraph/poetry/list structure; substantive or translation-linked changes must be recorded for owner review. |
+| challenge | Days 1–5: microgames with question objects; Day 6: finale marker, no extra daily game. |
+| nugget | One concise truth and optional reflection/application question. |
+| prayer | Reading-related prompt and one of six shared petition keys; proposed standard sequence praise, kingdom, obedience, needs, forgiveness, protection. |
+
+Opening prayer, trail advancement and completion home are app-level steps, not repeated strings in every file. Lesson does not contain dates, scores, game code, timers, private prayer records or actual unlock state.
+
+### Verse spans
+
+Use USFM 66-book identifiers (e.g. 1SA, JHN, PSA), integer chapter, startVerse and endVerse (inclusive; within a single chapter). Expand cross-chapter references into separate spans. Preserve order, gaps and repeated readings as assigned. Example: 1 Samuel 17:1–11, 16 becomes two spans with 1–11 and 16–16. Do not sort or merge spans if that changes what the child reads.
+
+For a partial verse, optional excerpt contains exact inclusive BSB substrings from and through, both unambiguously resolved against the same verse. Do not use this until the official dataset is available and the owner confirms any translation-dependent boundary. Missing/ambiguous anchors are blockers, not permission to render extra verses or guess. No partial selector across multiple verses. Cross-verse partial endpoints are represented by separate single-verse spans. Retain paragraph/poetry formatting from the official dataset where available. Original references must be cross-checked with resolved spans and manuscript.
+
+### Question contract
+
+All challenge/quiz questions have id, kind, prompt, feedback (explanatory correction), hint (direct the child back to relevant reading), origin (adapted-devotional, adapted-quiz or new with precise locator), and evidence (day and reading spans, or day and explanation locator). Do not fabricate source locators. A reading evidence span must be inside that day's assigned reading; explanation evidence must identify an actual explanation block/section. Review theological correctness manually.
+
+| kind | Answer structure | compatible presentation keys |
+|---|---|---|
+| multipleChoice | choices with stable id/text; correctChoiceId | pack-it, pop-it, choose-path, excavate, fishing, unlock-door, word-hunt |
+| trueFalse | boolean correct; prompt is statement | sort-scrolls, stamp-it, light-torches |
+| matching | pairs, each id/left/right | connect-dots, match-pairs |
+| sequence | items in correct order, each id/text | build-bridge, story-scramble |
+| fillBlank | one blank, choices and correctChoiceId | repair-scroll |
+
+Presentation IDs are a proposed contract, not implemented games. Author specifies compatible choices, app chooses appropriate supported renderer and accessible fallback. Never hide required reading comprehension behind dexterity or a timer. For word-hunt, first answer the multiple-choice question, then find the correct single alphabetic answer word (wordHunt.word); only use when correct answer is that word (case-insensitive). Do not include wordHunt unless word-hunt is among presentations; no word grid in content.
+
+Use 2–3 daily microgames as preferred target; schema permits one or more to allow source exceptions, which must be explained in review. For matching, each side is distinct and unambiguous; for sequence, canonical order is correct and unique. Fill-blank uses exactly one ___ marker. Choices must be distinct, nonempty, and correctChoiceId must match exactly one. Shuffle at runtime by ID, never by guessing original answer index.
+
+Stable IDs: daily question `ot55-d04-q01`, finale `ot55-fq01`, treasure `ot55-treasure`. Choice/pair/item IDs unique within question (e.g. a, b, c). Do not renumber published IDs when reordering or editing. Quiz question IDs must differ from daily IDs. Source quiz correctIndex is zero-based and must be present and valid; convert to correctChoiceId, never default to first answer.
+
+### Finale
+
+Day 6 refers to the top-level quiz. Preserve existing valid quiz items as much as possible; adapt BSB wording, add evidence/feedback and ensure all six days represented, including a question directly linked from Day 6 Look For. Suggested ten questions (existing banks commonly use ten), minimum six in v1 to support day coverage. Explain exceptions or replacements in review; no arbitrary deletion. No presentation/scoring/timing in quiz data. Replay uses same bank; app controls score, timer and reward policy. Day 6 replacement and exact scoring remain proposed design decisions.
+
+## Validation layers (F1d implementation pending)
+
+1. Structural: strict JSON, schema version, allowed fields/types, six ordered days, intro/recap and challenge/finale constraints, supported kinds/presentations, BSB only. Use a standards-compliant draft 2020-12 validator.
+2. Semantic: file/lesson ID match, unique IDs, correct choice references, distinct choices/pairs/items, one blank, word-hunt compatibility, verse start/end validity, BSB dataset existence and exact excerpt resolution, evidence containment, each Look For linked within correct challenge and grounded in that day's assigned passage, finale coverage all six days, source provenance, review sidecar exists. No unverified fallback or auto-correction.
+3. Editorial: source text preserved, BSB adaptations tracked, correct answers and theological implications verified, language age-appropriate, all content coherent with passage; owner approval required. Automated checks cannot guarantee this.
+4. Runtime/release: approved non-fixture only, no unresolved blockers, verified rights and actual asset IDs, pinned dataset with all reading references resolved, no private source snapshots or review notes in runtime bundle. Release approval separate from content approval.
+
+The schema alone does not enforce cross-record semantics, exact textual fidelity, verse existence or rights. F1b uses a synthetic fixture and limited independent checks, not a full validator or a runtime implementation.
