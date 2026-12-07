@@ -1,0 +1,34 @@
+# Curriculum and content authoring guide
+
+## Source materials
+- Author's original Bite by Bite devotionals: https://www.eatyourbible.com/devotionals
+- Prayer guide: https://andydoane.github.io/eatyourbible/pwa/prayer/ (source repository andydoane/eatyourbible, pwa/prayer/index.html).
+- Quiz: https://andydoane.github.io/eatyourbible/pwa/quiz/ (pwa/quiz/index.html).
+Inventory the actual manuscripts, readings, questions and existing quizzes before claiming completeness. 123 six-day studies / 738 days are planning assumptions, not a completed audit. Preserve original explanations and source reference; do not silently rewrite. Translation text must be verified and licensed for intended distribution; do not assume website or book rights transfer to a bundled app. See Biblica and Crossway permissions; record rights and attribution by translation/asset.
+
+## Quest record (conceptual, not finalized JSON schema)
+Stable quest ID, sequence/order, title, source citation/version, passage range, six day records, quiz bank, treasure (ID/name/art/reference/theological takeaway), trail environment/seed, licensing and editorial status.
+
+## Day record
+- Day number and original reading/reference, translation/attribution, original explanation.
+- Day 1 one-sentence story intro; Days 2–6 one-sentence recap of prior reading with blank, 3 choices, correct answer and feedback.
+- Look For prompt and stable target question ID. Answer must be found in the actual passage, not only explanation.
+- Question items: prompt, answer choices/pairs/order/word, correct answer(s), evidence/reference, explanation, compatible microgame presentations. Day 6 target is in finale quiz. For word search require substantive question first.
+- Today's Nugget: concise truth grounded in passage, optional meditation/application question.
+- Reading-related prayer prompt; reusable Lord's Prayer petition/prompt IDs. Opening prayer pool independent of story.
+- Asset IDs and optional narration reference.
+- Editorial approval status; provenance for original vs newly adapted content.
+
+## Editorial standards
+Owner has final theological authority. Avoid moralizing every story; consider context, God's character, gospel, faith, worship, repentance and obedience as appropriate. Avoid unsupported typology or invented historical details. Use age-appropriate language, one clear correct answer, plausible but fair distractors (humorous easy recap choices are fine), supportive feedback. Keep prayer private and optional. No automated generation is approved until reviewed.
+
+## Workflow
+1. Inventory and import from authoritative original, preserve provenance and exact text.
+2. Draft recap/Look For/game items/nugget/prayer/quiz/treasure mapping.
+3. Validate structure, references, IDs, answers, Look For linkage and asset existence.
+4. Human theological and editorial review; record revisions and approval.
+5. Preview all six days, including finale and replay, with isolated test profile.
+6. Approve rights and artwork before inclusion in distribution build.
+
+## Prototype
+David and Goliath is suggested, not yet chosen by owner. Do not create bulk content until one quest has passed schema and experience review. Establish content authoring tools only when needed.
