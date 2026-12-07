@@ -82,7 +82,7 @@ export function resolveSpans(index,spans) {
      if(excerpt!==undefined&&record.omitted) throw Error("Cannot select excerpt from omitted BSB verse");
      const text=excerpt===undefined?record.text:selectExcerpt(record.text,excerpt);
      const segments=record.segments&&(excerpt===undefined?record.segments:clipSegments(record.segments,record.text,text,excerpt));
-     records.push(Object.freeze({book:record.book,chapter:record.chapter,verse:record.verse,text,omitted:record.omitted,isExcerpt:excerpt!==undefined,...(segments?{segments}:{})}));
+     records.push(Object.freeze({book:record.book,chapter:record.chapter,verse:record.verse,text,omitted:record.omitted,isExcerpt:excerpt!==undefined,...(excerpt!==undefined?{sourceStart:excerptBounds(record.text,excerpt).start}:{}),...(segments?{segments}:{})}));
    }
    const reference=byId.get(book)+" "+chapter+":"+startVerse+(endVerse===startVerse?"":"–"+endVerse);
    return Object.freeze({reference,records:Object.freeze(records)});

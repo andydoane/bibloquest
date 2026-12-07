@@ -193,11 +193,6 @@
           "minLength": 1,
           "pattern": "\\S"
         },
-        "artBrief": {
-          "type": "string",
-          "minLength": 1,
-          "pattern": "\\S"
-        },
         "assetId": {
           "type": "string",
           "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
@@ -207,8 +202,7 @@
         "id",
         "name",
         "description",
-        "reference",
-        "artBrief"
+        "reference"
       ],
       "additionalProperties": false
     },
@@ -216,18 +210,13 @@
       "type": "object",
       "properties": {
         "theme": {
-          "type": "string",
-          "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
-        },
-        "brief": {
-          "type": "string",
-          "minLength": 1,
-          "pattern": "\\S"
+          "enum": [
+            "unassigned"
+          ]
         }
       },
       "required": [
-        "theme",
-        "brief"
+        "theme"
       ],
       "additionalProperties": false
     },
@@ -262,11 +251,6 @@
             "approved"
           ]
         },
-        "reviewFile": {
-          "type": "string",
-          "minLength": 1,
-          "pattern": "\\S"
-        },
         "blockers": {
           "type": "array",
           "items": {
@@ -274,12 +258,69 @@
             "minLength": 1,
             "pattern": "\\S"
           }
+        },
+        "notes": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+              },
+              "section": {
+                "enum": [
+                  "overview",
+                  "day1",
+                  "day2",
+                  "day3",
+                  "day4",
+                  "day5",
+                  "day6",
+                  "quiz",
+                  "treasure"
+                ]
+              },
+              "location": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "before": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "after": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "acknowledged": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "section",
+              "location",
+              "message",
+              "acknowledged"
+            ],
+            "additionalProperties": false
+          }
         }
       },
       "required": [
         "status",
-        "reviewFile",
-        "blockers"
+        "blockers",
+        "notes"
       ],
       "additionalProperties": false
     },
@@ -1234,6 +1275,122 @@
                 "$ref": "#/$defs/verseSpan"
               },
               "minItems": 1
+            },
+            "wordHelps": {
+              "type": "array",
+              "maxItems": 100,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "book": {
+                    "enum": [
+                      "GEN",
+                      "EXO",
+                      "LEV",
+                      "NUM",
+                      "DEU",
+                      "JOS",
+                      "JDG",
+                      "RUT",
+                      "1SA",
+                      "2SA",
+                      "1KI",
+                      "2KI",
+                      "1CH",
+                      "2CH",
+                      "EZR",
+                      "NEH",
+                      "EST",
+                      "JOB",
+                      "PSA",
+                      "PRO",
+                      "ECC",
+                      "SNG",
+                      "ISA",
+                      "JER",
+                      "LAM",
+                      "EZK",
+                      "DAN",
+                      "HOS",
+                      "JOL",
+                      "AMO",
+                      "OBA",
+                      "JON",
+                      "MIC",
+                      "NAM",
+                      "HAB",
+                      "ZEP",
+                      "HAG",
+                      "ZEC",
+                      "MAL",
+                      "MAT",
+                      "MRK",
+                      "LUK",
+                      "JHN",
+                      "ACT",
+                      "ROM",
+                      "1CO",
+                      "2CO",
+                      "GAL",
+                      "EPH",
+                      "PHP",
+                      "COL",
+                      "1TH",
+                      "2TH",
+                      "1TI",
+                      "2TI",
+                      "TIT",
+                      "PHM",
+                      "HEB",
+                      "JAS",
+                      "1PE",
+                      "2PE",
+                      "1JN",
+                      "2JN",
+                      "3JN",
+                      "JUD",
+                      "REV"
+                    ]
+                  },
+                  "chapter": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "verse": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "start": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "end": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  },
+                  "explanation": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "maxLength": 600
+                  }
+                },
+                "required": [
+                  "book",
+                  "chapter",
+                  "verse",
+                  "start",
+                  "end",
+                  "text",
+                  "explanation"
+                ],
+                "additionalProperties": false
+              }
             }
           },
           "required": [

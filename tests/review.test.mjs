@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {once} from 'node:events';
-import {createSession,parseSession,serializeSession,attachNotes,restoreOriginal,saveSession,readSession,validationRequest,STORAGE_KEY,MAX_LESSON_BYTES} from '../src/review/session.mjs';
+import {createSession,parseSession,serializeSession,attachNotes,restoreOriginal,saveSession,readSession,validationRequest,mergeEditorialNotes,STORAGE_KEY,MAX_LESSON_BYTES} from '../src/review/session.mjs';
 import {createReviewServer,loadReviewServices} from '../scripts/review-server.mjs';
 
 const text=await readFile(new URL('../content/lessons/ot55.json',import.meta.url),'utf8');
@@ -50,11 +50,9 @@ test('failed storage write does not mutate working session',()=>{
  const s=make();const before=structuredClone(s);
  assert.throws(()=>saveSession({setItem(){throw Error('quota')}},s));assert.deepEqual(s,before);
 });
-test('sidecar context is only supplied for matching attached file; notes never sent',()=>{
- const s=make();assert.equal(validationRequest(s).reviewExists,undefined);
- assert.equal(validationRequest(attachNotes(s,'secret','wrong.md')).reviewExists,undefined);
- const request=validationRequest(attachNotes(s,'secret','ot55.md'));
- assert.equal(request.reviewExists,true);assert.equal(Object.hasOwn(request,'notes'),false);assert.equal(Object.hasOwn(request,'original'),false);
+test('optional legacy Markdown is not sent or required by preflight',()=>{
+ const s=attachNotes(make(),'secret','ot55.md');const request=validationRequest(s);
+ assert.deepEqual(Object.keys(request).sort(),['fileName','lesson']);assert.equal(Object.hasOwn(request,'notes'),false);assert.equal(Object.hasOwn(request,'original'),false);
 });
 test('real loopback server serves only Studio assets and validates through canonical BSB',async t=>{
  const {validate,preview}=await loadReviewServices();
@@ -65,10 +63,10 @@ test('real loopback server serves only Studio assets and validates through canon
  const page=await fetch(origin+'/review.html');assert.equal(page.status,200);assert.match(await page.text(),/Review Studio/);
  assert.match(page.headers.get('content-security-policy'),/frame-ancestors 'none'/);
  assert.equal(page.headers.get('cache-control'),'no-store');
- for(const path of ['/src/review/studio.mjs','/src/review/session.mjs','/src/review/studio.css','/src/review/editor.mjs','/src/curriculum/explanation.mjs','/src/review/markdown.mjs','/src/scripture/reading.mjs','/src/scripture/bsb.mjs','/src/scripture/reading.css'])assert.equal((await fetch(origin+path)).status,200);
+ for(const path of ['/src/review/studio.mjs','/src/review/session.mjs','/src/review/studio.css','/src/review/editor.mjs','/src/curriculum/explanation.mjs','/src/curriculum/editorial.mjs','/src/curriculum/trails.mjs','/src/scripture/word-helps.mjs','/src/review/markdown.mjs','/src/scripture/reading.mjs','/src/scripture/bsb.mjs','/src/scripture/reading.css'])assert.equal((await fetch(origin+path)).status,200);
  for(const path of ['/content/lessons/ot55.json','/content/reviews/ot55.md','/schemas/lesson-v1.schema.json','/package.json','/node_modules/ajv/package.json','/content/scripture/active.json'])assert.equal((await fetch(origin+path)).status,404);
  const s=make();let res=await post(validationRequest(s));assert.equal(res.status,200);let result=await res.json();
- assert.equal(result.valid,true);assert.ok(result.issues.some(i=>i.code==='review.unchecked'));
+ assert.deepEqual(result,{valid:true,issues:[]});
  res=await post(validationRequest(attachNotes(s,'review','ot55.md')));assert.deepEqual(await res.json(),{valid:true,issues:[]});
  s.working.quiz.questions.pop();res=await post(validationRequest(s));result=await res.json();assert.equal(result.valid,false);assert.ok(result.issues.some(i=>i.code==='schema.minItems'));
  assert.equal((await post(validationRequest(s),{Origin:'https://example.com'})).status,403);
@@ -219,4 +217,48 @@ test('explanation preserves block kinds and edited emphasis; ignores active mark
  const p=doc.createElement('div'),em=doc.createElement('i');em.textContent='New emphasis';p.append(em);
  const script=doc.createElement('script');script.textContent='alert(1)';p.append(script);root.append(p);
  assert.deepEqual(readExplanation(root).at(-1),{kind:'paragraph',text:'New emphasis',italics:[{start:0,end:12}]});
+});
+
+import {acknowledgeNote} from '../src/curriculum/editorial.mjs';
+import {makeWordHelp,wordHelpsForBlock,splitHelpText} from '../src/scripture/word-helps.mjs';
+test('legacy session migration preserves original and edits while retiring obsolete fields',()=>{
+ const old=make();delete old.original.editorial.notes;delete old.working.editorial.notes;
+ old.original.editorial.reviewFile='content/reviews/ot55.md';old.working.editorial.reviewFile=old.original.editorial.reviewFile;
+ old.original.treasure.artBrief='original brief';old.working.treasure.artBrief='changed brief';
+ old.original.trail={theme:'hillside',brief:'original trail'};old.working.trail={theme:'desert',brief:'changed trail'};
+ old.working.days[0].lookFor.prompt='Keep my edit';old.working.days[5].explanation[0].italics=[{start:0,end:7}];
+ old.notes={fileName:'ot55.md',text:'private notes'};
+ const next=parseSession(JSON.stringify(old));
+ assert.deepEqual(next.original,old.original);assert.equal(next.working.days[0].lookFor.prompt,'Keep my edit');
+ assert.deepEqual(next.working.days[5].explanation[0].italics,[{start:0,end:7}]);
+ assert.equal(next.legacy.artBrief,'changed brief');assert.equal(next.legacy.trailTheme,'desert');assert.equal(next.legacy.trailBrief,'changed trail');
+ assert.equal(Object.hasOwn(next.working.treasure,'artBrief'),false);assert.deepEqual(next.working.trail,{theme:'unassigned'});
+ assert.deepEqual(next.notes,old.notes);assert.deepEqual(next.working.editorial.notes,[]);
+ const merged=mergeEditorialNotes(next,text);
+ assert.deepEqual(merged.working.editorial.notes,source.editorial.notes);assert.equal(merged.working.days[0].lookFor.prompt,'Keep my edit');
+ assert.deepEqual(parseSession(serializeSession(merged)),merged);
+ const restored=restoreOriginal(merged);assert.equal(restored.legacy.artBrief,'changed brief');assert.deepEqual(restored.working.editorial.notes,source.editorial.notes);
+});
+test('note import only accepts same source and does not overwrite acknowledgments',()=>{
+ const s=make(),id=source.editorial.notes[0].id;s.working=acknowledgeNote(s.working,id,true);
+ const merged=mergeEditorialNotes(s,text);assert.equal(merged.working.editorial.notes[0].acknowledged,true);
+ const wrong=structuredClone(source);wrong.source.revision='wrong';assert.throws(()=>mergeEditorialNotes(s,JSON.stringify(wrong)));
+});
+test('acknowledgments survive session restore and invalidate on related edits',()=>{
+ const s=make(),day1=s.working.editorial.notes.find(n=>n.section==='day1'),day2=s.working.editorial.notes.find(n=>n.section==='day2');
+ s.working=acknowledgeNote(acknowledgeNote(s.working,day1.id,true),day2.id,true);
+ const edited=changeField(s.working,['days',0,'lookFor','prompt'],'New wording');
+ assert.equal(edited.editorial.notes.find(n=>n.id===day1.id).acknowledged,false);
+ assert.equal(edited.editorial.notes.find(n=>n.id===day2.id).acknowledged,true);
+ assert.equal(s.working.editorial.notes.find(n=>n.id===day1.id).acknowledged,true);
+ assert.deepEqual(parseSession(serializeSession({...s,working:edited})).working,edited);
+});
+test('Word Help selects exact repeated occurrence in a clipped block',()=>{
+ const block={kind:'verse',book:'1SA',chapter:17,verse:4,text:'word, word, again.',sourceStart:12};
+ const h=makeWordHelp(block,1,1,'Meaning');
+ assert.deepEqual(h,{book:'1SA',chapter:17,verse:4,start:18,end:23,text:'word,',explanation:'Meaning'});
+ const pieces=splitHelpText(block.text,0,wordHelpsForBlock(block,[h]));
+ assert.equal(pieces.map(x=>x.text).join(''),block.text);assert.equal(pieces.find(x=>x.help).text,'word,');
+ assert.deepEqual(wordHelpsForBlock({...block,text:'word,',sourceStart:12},[h]),[]);
+ assert.throws(()=>makeWordHelp(block,2,1,'Meaning'));
 });

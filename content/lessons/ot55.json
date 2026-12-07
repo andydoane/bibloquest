@@ -1266,21 +1266,119 @@
     "id": "ot55-treasure",
     "name": "David's Sling",
     "description": "A reminder that the living God saved Israel through David and that Jesus, the Good Shepherd, gave his life to save his people from sin.",
-    "reference": "1 Samuel 17:49–50",
-    "artBrief": "A simple illustrated ancient shepherd's sling and smooth stone, displayed as a collectible object; no modern Y-shaped slingshot, violence, or construction instructions."
+    "reference": "1 Samuel 17:49–50"
   },
   "trail": {
-    "theme": "hillside",
-    "brief": "A winding six-segment trail across the hills and valley of Elah toward a treasure chest; no combat simulation."
+    "theme": "unassigned"
   },
   "editorial": {
     "status": "draft",
-    "reviewFile": "content/reviews/ot55.md",
     "blockers": [
       "Owner editorial/theological review of original explanations, proposed wording adaptations, questions and the ten-question finale.",
       "Owner age-suitability review of explicit language in assigned 1 Samuel 17:44, 46 and 52 and original explanation; do not silently change the assigned spans.",
       "Review Studio signoff and editorial approval pending; no runtime approval.",
       "Confirm legacy quotation/other asset rights and treasure uniqueness before distribution; artwork not created."
+    ],
+    "notes": [
+      {
+        "id": "day1-measurements",
+        "section": "day1",
+        "location": "Explorer Challenge",
+        "message": "The height question uses BSB's ancient measurements instead of converting them to modern units. Check the intended answer.",
+        "acknowledged": false
+      },
+      {
+        "id": "day2-supplies",
+        "section": "day2",
+        "location": "Explorer Challenge",
+        "message": "The supplies question distinguishes the food sent to David's brothers from the cheese sent to their commander.",
+        "acknowledged": false
+      },
+      {
+        "id": "day4-pronoun",
+        "section": "day4",
+        "location": "Explanation",
+        "message": "Inserted a missing pronoun.",
+        "before": "God had helped defeat",
+        "after": "God had helped him defeat",
+        "acknowledged": false
+      },
+      {
+        "id": "day5-dialogue",
+        "section": "day5",
+        "location": "Explanation",
+        "message": "Added “in other words,” to identify the playful dialogue as a paraphrase, not a direct BSB quotation.",
+        "acknowledged": false
+      },
+      {
+        "id": "day5-language",
+        "section": "day5",
+        "location": "Bible reading / explanation",
+        "message": "Review the age suitability of 1 Samuel 17:44 and 46 and the author's “two gods” wording; no assigned verse was removed.",
+        "acknowledged": false
+      },
+      {
+        "id": "day6-food",
+        "section": "day6",
+        "location": "Explanation, paragraph 2",
+        "message": "The passage distinguishes recipients and does not specify sandwiches.",
+        "before": "deliver cheese and sandwiches for his big brothers",
+        "after": "deliver food and check on his big brothers",
+        "acknowledged": false
+      },
+      {
+        "id": "day6-sling",
+        "section": "day6",
+        "location": "Explanation, paragraphs 2–3",
+        "message": "Changed slingshot to ancient sling and clarified that the projectile was a stone.",
+        "before": "slingshot; a well-aimed slingshot",
+        "after": "sling; a well-aimed stone from a sling",
+        "acknowledged": false
+      },
+      {
+        "id": "day6-shepherd",
+        "section": "day6",
+        "location": "Explanation, paragraph 6",
+        "message": "Replaced the legacy combined quotation with exact BSB John 10:11; the later quoted phrase became an indirect paraphrase.",
+        "acknowledged": false
+      },
+      {
+        "id": "day6-language",
+        "section": "day6",
+        "location": "Bible reading / explanation",
+        "message": "Review age suitability of verse 52 and the original author's death descriptions, shield wording, gun comparison and shepherd ancestry shorthand. Verse 51 remains intentionally unassigned.",
+        "acknowledged": false
+      },
+      {
+        "id": "day6-questions",
+        "section": "day6",
+        "location": "Final quiz / teaching",
+        "message": "The two printed Day 6 questions about God's help and Jesus remain in the teaching, nugget and prayer; no extra finale items were added.",
+        "acknowledged": false
+      },
+      {
+        "id": "quiz-curse",
+        "section": "quiz",
+        "location": "Question 7",
+        "message": "Corrected whom Goliath cursed, in accordance with 1 Samuel 17:43.",
+        "before": "He made fun of him and cursed God",
+        "after": "He made fun of David and cursed him by his gods",
+        "acknowledged": false
+      },
+      {
+        "id": "overview-additions",
+        "section": "overview",
+        "location": "New devotional material",
+        "message": "Review the drafted introductions/recaps, Look For prompts, nuggets and prayer prompts for age, wording and theological fit. The classroom Important Idea is verbatim.",
+        "acknowledged": false
+      },
+      {
+        "id": "treasure-uniqueness",
+        "section": "treasure",
+        "location": "Treasure",
+        "message": "David's Sling is a proposed collectible; confirm uniqueness when the treasure catalog exists. Artwork and environment assignment are separate from curriculum approval.",
+        "acknowledged": false
+      }
     ]
   }
 }

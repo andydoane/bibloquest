@@ -14,7 +14,7 @@ export function createLessonValidator(schema, scripture) {
   if (typeof scripture?.getVerse !== 'function' || scripture.translation !== 'BSB') throw new Error('Canonical BSB index required');
   const structural = new Ajv2020({allErrors:true, strict:true, strictTypes:false, strictTuples:false}).compile(schema);
 
-  return function validateLesson(lesson, {fileName, reviewExists, allowFixture=false} = {}) {
+  return function validateLesson(lesson, {fileName, allowFixture=false} = {}) {
     const issues = [];
     const add = (code, path, message, severity='error') => issues.push({code,path,message,severity});
     const result = () => ({valid:!issues.some(issue=>issue.severity==='error'),issues});
@@ -30,10 +30,6 @@ export function createLessonValidator(schema, scripture) {
     if (lesson.classroomSource?.kind === 'fixture' && !fixture) add('fixture.notAllowed','/classroomSource/kind','Fixture classroom source not allowed in real curriculum');
     if (fixture && lesson.editorial.status !== 'draft') add('fixture.approved','/editorial/status','Fixture cannot be approved');
     if (fileName !== undefined && fileName !== (fixture && allowFixture ? lesson.id+'-fixture.json' : lesson.id+'.json')) add('lesson.filename','/id','Lesson ID must match filename');
-    const expectedReview = fixture && allowFixture ? 'examples/'+lesson.id+'-fixture-review.md' : 'content/reviews/'+lesson.id+'.md';
-    if (lesson.editorial.reviewFile !== expectedReview) add('review.path','/editorial/reviewFile','Expected '+expectedReview);
-    else if (reviewExists === false) add('review.missing','/editorial/reviewFile','Review sidecar missing');
-    else if (reviewExists === undefined) add('review.unchecked','/editorial/reviewFile','Review sidecar existence not supplied','warning');
     if (lesson.editorial.status === 'approved' && lesson.editorial.blockers.length) add('editorial.blockers','/editorial/blockers','Approved lesson cannot have unresolved blockers');
     if (lesson.importantIdea.origin === 'classroom' && !lesson.classroomSource) add('origin.classroom','/importantIdea/origin','Classroom provenance required');
     if (lesson.treasure.id !== lesson.id+'-treasure') add('id.treasure','/treasure/id','Treasure ID must belong to lesson');
@@ -45,6 +41,8 @@ export function createLessonValidator(schema, scripture) {
         seen.add(key);
       });
     };
+    unique(lesson.editorial.notes.map(n=>n.id),'/editorial/notes');
+    if(lesson.editorial.status==='approved'&&lesson.editorial.notes.some(n=>!n.acknowledged))add('editorial.notes','/editorial/notes','Approved lesson cannot have unacknowledged editorial notes');
     const checkChoices = (q,path) => {
       unique(q.choices.map(c=>c.id),path+'/choices');
       unique(q.choices.map(c=>c.text),path+'/choices',norm);
@@ -85,6 +83,18 @@ export function createLessonValidator(schema, scripture) {
       return false;
     };
     const assigned = lesson.days.map((d,i)=>resolve(d.reading.spans,'/days/'+i+'/reading/spans'));
+    lesson.days.forEach((d,i)=>{
+      const seen=new Map();
+      for(const [j,h] of (d.reading.wordHelps??[]).entries()){
+        const path='/days/'+i+'/reading/wordHelps/'+j,record=scripture.getVerse(h.book,h.chapter,h.verse),key=verseKey(h);
+        const split=n=>n>0&&n<(record?.text?.length??0)&&/[\uD800-\uDBFF]/.test(record.text[n-1])&&/[\uDC00-\uDFFF]/.test(record.text[n]);
+        if(!record||record.omitted||!Number.isSafeInteger(h.start)||!Number.isSafeInteger(h.end)||h.start<0||h.end<=h.start||h.end>record.text.length||split(h.start)||split(h.end)||record.text.slice(h.start,h.end)!==h.text){add('wordHelp.anchor',path,'Word Help must match the exact canonical BSB text');continue}
+        if(!assigned[i].get(key)?.some(([a,b])=>a<=h.start&&b>=h.end))add('wordHelp.outside',path,'Word Help must be inside this day’s selected reading');
+        const prior=seen.get(key)??[];
+        if(prior.some(([a,b])=>h.start<b&&h.end>a))add('wordHelp.overlap',path,'Word Helps in the same verse must not overlap');
+        prior.push([h.start,h.end]);seen.set(key,prior);
+      }
+    });
     if(lesson.memoryVerse)resolve(lesson.memoryVerse.spans,'/memoryVerse/spans');
     const seenIds=new Set();
     const checkQuestion=(q,path,day=null)=>{

@@ -55,3 +55,20 @@ test('renderer uses superscript and separate accessible gap, no skipped text',()
  assert.equal(last.childNodes[0].textContent,'3');
  assert.ok(!JSON.stringify(target).includes('Fixture GEN 1:2'));
 });
+
+test('Word Help renderer uses accessible buttons and preserves exact selected text',()=>{
+ class Node{
+  constructor(tag,text=''){this.tag=tag;this.textContent=text;this.childNodes=[];this.attrs={};}
+  append(...nodes){this.childNodes.push(...nodes)} prepend(...nodes){this.childNodes.unshift(...nodes)}
+  setAttribute(k,v){this.attrs[k]=v} addEventListener(){} replaceChildren(...nodes){this.childNodes=nodes}
+ }
+ const doc={createElement:t=>new Node(t),createTextNode:t=>new Node('#text',t),createDocumentFragment:()=>new Node('#fragment')};
+ const target=new Node('div');target.ownerDocument=doc;
+ const blocks=buildReading(index,[s('GEN',1,1),s('GEN',1,3)]);
+ const text=blocks[0].text,start=text.indexOf('GEN'),h={book:'GEN',chapter:1,verse:1,start,end:start+3,text:'GEN',explanation:'A help'};
+ renderReading(target,blocks,{wordHelps:[h,{...h,verse:2}]});
+ const walk=n=>[n,...n.childNodes.flatMap(walk)],nodes=walk(target),buttons=nodes.filter(n=>n.tag==='button');
+ assert.equal(buttons.length,1);assert.equal(buttons[0].attrs['aria-haspopup'],'dialog');assert.equal(buttons[0].childNodes[0].textContent,'GEN');
+ assert.ok(!JSON.stringify(target).includes('Fixture GEN 1:2'));
+ assert.equal(target.childNodes[0].childNodes[0].childNodes.slice(2).map(n=>n.tag==='button'?n.childNodes[0].textContent:n.textContent).join(''),text);
+});

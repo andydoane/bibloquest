@@ -1,3 +1,5 @@
+import {TRAIL_THEMES} from '../curriculum/trails.mjs';
+import {validNote} from '../curriculum/editorial.mjs';
 // Local editorial session format, not the lesson or approval/export schema.
 export const STORAGE_KEY='bibloquest.review.session.v1';
 export const MAX_SESSION_BYTES=4*1024*1024;
@@ -18,6 +20,36 @@ function lessonObject(data){
   bounded(JSON.stringify(data),MAX_LESSON_BYTES,'Lesson');
   if(data.editorial?.status==='approved')throw Error('Approved lessons cannot be imported into this draft-only Studio');
 }
+// Migrate only the working draft. Preserve exact original and retired values
+// (including prior working edits) in the private session backup, not the lesson.
+export function migrateSession(session){
+ const next=clone(session),d=next.working;
+ const legacy={...(next.legacy??{})};
+ if(record(d.treasure)&&Object.hasOwn(d.treasure,'artBrief')){if(!Object.hasOwn(legacy,'artBrief'))legacy.artBrief=d.treasure.artBrief;delete d.treasure.artBrief}
+ if(record(d.trail)){
+  if(Object.hasOwn(d.trail,'brief')){if(!Object.hasOwn(legacy,'trailBrief'))legacy.trailBrief=d.trail.brief;delete d.trail.brief}
+  if(typeof d.trail.theme==='string'&&!TRAIL_THEMES.some(t=>t.id===d.trail.theme)){if(!Object.hasOwn(legacy,'trailTheme'))legacy.trailTheme=d.trail.theme;d.trail.theme='unassigned'}
+ }
+ if(record(d.editorial)){
+  if(Object.hasOwn(d.editorial,'reviewFile')){if(!Object.hasOwn(legacy,'reviewFile'))legacy.reviewFile=d.editorial.reviewFile;delete d.editorial.reviewFile}
+  if(!Object.hasOwn(d.editorial,'notes'))d.editorial.notes=[];
+ }
+ if(Object.keys(legacy).length)next.legacy=legacy;
+ return next;
+}
+export function mergeEditorialNotes(session,text){
+ const incoming=parseLesson(text),d=session.working;
+ if(!d.id||!d.source?.revision||!d.source?.locator||incoming.id!==d.id||incoming.source?.revision!==d.source.revision||incoming.source?.locator!==d.source.locator)throw Error('Notes must come from the same lesson and source revision');
+ if(!Array.isArray(incoming.editorial?.notes))throw Error('This lesson has no embedded editorial notes');
+ const next=clone(session),existing=next.working.editorial.notes??[];
+ const byId=new Map(existing.map(n=>[n.id,n]));
+ for(const note of incoming.editorial.notes){
+  if(!validNote(note))throw Error('Invalid embedded editorial note');
+  // Existing notes/acknowledgments are never overwritten by an import.
+  if(!byId.has(note.id))byId.set(note.id,{...note,acknowledged:false});
+ }
+ if(byId.size>200)throw Error('Too many editorial notes');next.working.editorial.notes=[...byId.values()];serializeSession(next);return next;
+}
 function notesObject(notes){
   if(notes===null)return;
   if(!keys(notes,['fileName','text']))throw Error('Invalid notes');
@@ -31,24 +63,26 @@ export function parseLesson(text){
 export function createSession(text,name){
   fileName(name);
   const lesson=parseLesson(text);
-  return {format:'bibloquest-review-session',version:1,fileName:name,original:clone(lesson),working:clone(lesson),notes:null};
+  return migrateSession({format:'bibloquest-review-session',version:1,fileName:name,original:clone(lesson),working:clone(lesson),notes:null});
 }
 export function serializeSession(session){
-  if(!keys(session,['format','version','fileName','original','working','notes'])||session.format!=='bibloquest-review-session'||session.version!==1)throw Error('Unsupported review session format');
+  if(!keys(session,Object.hasOwn(session??{},'legacy')?['format','version','fileName','original','working','notes','legacy']:['format','version','fileName','original','working','notes'])||session.format!=='bibloquest-review-session'||session.version!==1)throw Error('Unsupported review session format');
   fileName(session.fileName);lessonObject(session.original);lessonObject(session.working);notesObject(session.notes);
+  if(session.legacy!==undefined&&(!record(session.legacy)||Object.keys(session.legacy).some(k=>!['artBrief','trailBrief','trailTheme','reviewFile'].includes(k))))throw Error('Invalid legacy session data');
   const text=JSON.stringify(session);bounded(text,MAX_SESSION_BYTES,'Session');return text;
 }
 export function parseSession(text){
   bounded(text,MAX_SESSION_BYTES,'Session');
   let data;try{data=JSON.parse(text)}catch{throw Error('Invalid session JSON')}
-  serializeSession(data);return data;
+  serializeSession(data);const next=migrateSession(data);serializeSession(next);return next;
 }
 export function attachNotes(session,text,name){
   const next={...session,notes:{fileName:name,text}};
   serializeSession(next);return next;
 }
 export function restoreOriginal(session){
-  const next={...session,working:clone(session.original)};
+  const next=migrateSession({...session,working:clone(session.original)});
+  if(record(next.working.editorial)&&Array.isArray(session.working.editorial?.notes))next.working.editorial.notes=session.working.editorial.notes.map(n=>({...n,acknowledged:false}));
   serializeSession(next);return next;
 }
 export function saveSession(storage,session){
@@ -61,9 +95,5 @@ export function readSession(storage){
   try{return {session:parseSession(raw),unreadable:null}}catch{return {session:null,unreadable:raw}}
 }
 export function validationRequest(session){
-  // A matching attached sidecar supplies context, not proof of provenance.
-  // Missing/mismatched attachment is unknown rather than a false repository check.
-  const expected=session.working.editorial?.reviewFile;
-  const expectedName=typeof expected==='string'?expected.split('/').at(-1):null;
-  return {lesson:session.working,fileName:session.fileName,...(session.notes&&session.notes.fileName===expectedName?{reviewExists:true}:{})};
+ return {lesson:session.working,fileName:session.fileName};
 }

@@ -1,4 +1,5 @@
-import {STORAGE_KEY,MAX_LESSON_BYTES,MAX_NOTES_BYTES,MAX_SESSION_BYTES,createSession,parseSession,serializeSession,attachNotes,restoreOriginal,validationRequest} from './session.mjs';
+import {acknowledgeNote} from '../curriculum/editorial.mjs';
+import {STORAGE_KEY,MAX_LESSON_BYTES,MAX_NOTES_BYTES,MAX_SESSION_BYTES,createSession,parseSession,serializeSession,attachNotes,restoreOriginal,validationRequest,mergeEditorialNotes} from './session.mjs';
 
 import {sections,renderEditor,changeField,getAt,readingReference} from './editor.mjs';
 import {renderNotes} from './markdown.mjs';
@@ -22,7 +23,7 @@ function clearValidation(){
 }
 function render(){
   const active=Boolean(session);
-  for(const id of ['notes-file','export-session','export-original','reset-working','validate'])$(id).disabled=!active;
+  for(const id of ['notes-file','embedded-notes-file','export-session','export-original','reset-working','validate'])$(id).disabled=!active;
   $('recover').hidden=unreadable===null;
   $('draft-tag').textContent=active?'Working draft':'No lesson';
   const top=$('top-edit');top.hidden=!active;
@@ -40,6 +41,7 @@ function render(){
     const tile=el('div',undefined,'stat');tile.append(el('span',String(value),'stat-value'),el('span',label,'small'));stats.append(tile);
   }
   overview.append(stats);
+  const notes=d.editorial?.notes??[];if(Array.isArray(notes)&&notes.length)overview.append(el('p',notes.filter(n=>!n.acknowledged).length+' editorial notes still to review. Open a lesson section to see its notes.','small'));
   if(Array.isArray(d.editorial?.blockers)&&d.editorial.blockers.length){
     overview.append(el('h4','Open editorial blockers'));
     const list=el('ul');for(const b of d.editorial.blockers)list.append(el('li',str(b,'Invalid blocker entry')));overview.append(list);
@@ -50,7 +52,7 @@ function render(){
     });
   }
   if(!days.childElementCount)days.append(el('p','No day records available.'));
-  $('notes-label').textContent=session.notes?'Attached: '+session.notes.fileName:'No notes attached. Validation will flag unverified sidecar context.';
+  $('notes-label').textContent=session.notes?'Attached: '+session.notes.fileName:'No legacy Markdown attachment. Not required.';
   $('notes').hidden=!session.notes;$('toggle-notes').hidden=!session.notes;displayNotes();
 }
 function displayNotes(){
@@ -60,21 +62,38 @@ function displayNotes(){
 }
 $('toggle-notes').addEventListener('click',()=>{rawNotes=!rawNotes;displayNotes()});
 function selectSection(section){if($('editor-fields').querySelector('[data-unapplied="true"]')&&!window.confirm('Discard unapplied Advanced JSON text? Saved field edits are kept.'))return;selected=section;drawEditor()}
+function renderEditorialNotes(){
+ const box=$('section-notes');box.replaceChildren();
+ const notes=session?.working?.editorial?.notes;
+ const matching=Array.isArray(notes)?notes.filter(n=>n.section===selected):[];
+ box.hidden=!matching.length;
+ if(!matching.length)return;
+ box.append(el('h3','Editorial notes for this section'));
+ for(const n of matching){
+  const card=el('article',undefined,'editorial-note');card.append(el('strong',n.location),el('p',n.message));
+  if(n.before!==undefined)card.append(el('p','Original: '+n.before,'note-before'));
+  if(n.after!==undefined)card.append(el('p','Proposed: '+n.after,'note-after'));
+  const label=el('label',undefined,'note-check');const input=el('input');input.type='checkbox';input.checked=n.acknowledged===true;
+  input.addEventListener('change',()=>{try{const next={...session,working:acknowledgeNote(session.working,n.id,input.checked)};serializeSession(next);session=next;revision++;persist();render();clearValidation();renderEditorialNotes()}catch(e){status(e.message);input.checked=!input.checked}});
+  label.append(input,document.createTextNode(' I have reviewed this note'));card.append(label);box.append(card);
+ }
+}
 function drawEditor(){
  $('editor-panel').hidden=!session;
  const nav=$('editor-nav');nav.replaceChildren();
- if(!session){$('editor-fields').replaceChildren();return}
+ if(!session){$('editor-fields').replaceChildren();renderEditorialNotes();return}
  for(const [id,title] of sections){
    const btn=el('button',title,id===selected?'':'secondary');btn.type='button';btn.setAttribute('aria-pressed',String(id===selected));btn.addEventListener('click',()=>selectSection(id));nav.append(btn);
  }
+ renderEditorialNotes();
  renderEditor($('editor-fields'),session.working,selected,{onChange:edit,onPreview:preview,loadReading,onRestoreReading:restoreReading});
 }
-function restoreReading(path){if($('editor-fields').querySelector('[data-unapplied="true"]')&&!window.confirm('Discard unapplied Technical details?'))return;const original=getAt(session?.original,path);if(!original||!Array.isArray(original.spans)){status('Imported reading is unavailable.');return;}edit(path,original,true)}
+function restoreReading(path){if($('editor-fields').querySelector('[data-unapplied="true"]')&&!window.confirm('Discard unapplied Technical details?'))return;const original=getAt(session?.original,path);if(!original||!Array.isArray(original.spans)){status('Imported reading is unavailable.');return;}const reading=structuredClone(original);const existing=getAt(session.working,[...path,'wordHelps']);if(Array.isArray(existing))reading.wordHelps=existing;edit(path,reading,true)}
 function edit(path,value,redraw=false){
  try{
    const next={...session,working:changeField(session.working,path,value)};
    serializeSession(next);session=next;revision++;persist();render();clearValidation();
-   if(redraw)drawEditor();
+   if(redraw)drawEditor();else renderEditorialNotes();
    return true;
  }catch(e){status('Edit not saved: '+e.message);return false}
 }
@@ -85,11 +104,11 @@ async function loadReading(spans){
 }
 const previewRequests=new WeakMap();
 async function preview(path,target,button){
- const spans=getAt(session?.working,path),snapshot=JSON.stringify(spans),token={};
+ const spans=getAt(session?.working,path),helps=getAt(session?.working,[...path.slice(0,-1),'wordHelps'])??[],snapshot=JSON.stringify([spans,helps]),token={};
  previewRequests.set(target,token);
- const current=()=>target.isConnected&&previewRequests.get(target)===token&&JSON.stringify(getAt(session?.working,path))===snapshot;
+ const current=()=>target.isConnected&&previewRequests.get(target)===token&&JSON.stringify([getAt(session?.working,path),getAt(session?.working,[...path.slice(0,-1),'wordHelps'])??[]])===snapshot;
  target.textContent='Loading selected BSB verses…';button.disabled=true;
- try{const blocks=await loadReading(spans);if(current())renderReading(target,blocks)}
+ try{const blocks=await loadReading(spans);if(current())renderReading(target,blocks,{wordHelps:helps})}
  catch(e){if(current())target.textContent=e.message}
  finally{if(previewRequests.get(target)===token)button.disabled=false}
 }
@@ -132,6 +151,10 @@ for(const [id,path] of [['top-idea',['importantIdea','text']],['top-treasure',['
 }
 $('lesson-file').addEventListener('change',e=>importFile(e.target,MAX_LESSON_BYTES,createSession,true));
 $('session-file').addEventListener('change',e=>importFile(e.target,MAX_SESSION_BYTES,parseSession,true));
+$('embedded-notes-file').addEventListener('change',e=>importFile(e.target,MAX_LESSON_BYTES,(text)=>{
+ if(!session)throw Error('Import a lesson first.');
+ return mergeEditorialNotes(session,text);
+}));
 $('notes-file').addEventListener('change',e=>importFile(e.target,MAX_NOTES_BYTES,(text,name)=>{
   if(!session)throw Error('Import a lesson first.');
   if(session.notes&&!window.confirm('Replace attached notes? Download a working session first to keep the previous notes.'))throw Error('Notes replacement cancelled.');

@@ -1209,20 +1209,18 @@
     "id": "ot55-treasure",
     "name": "David's Sling",
     "description": "A reminder of God's power in David's victory.",
-    "reference": "1 Samuel 17",
-    "artBrief": "Illustrated ancient shepherd's sling with a stone; no modern slingshot."
+    "reference": "1 Samuel 17"
   },
   "trail": {
-    "theme": "hillside",
-    "brief": "A winding valley and hillside trail."
+    "theme": "unassigned"
   },
   "editorial": {
     "status": "draft",
-    "reviewFile": "examples/ot55-fixture-review.md",
     "blockers": [
       "Synthetic example only; never include in production catalog.",
       "Original manuscript, BSB edition, existing quiz and artwork not reviewed."
-    ]
+    ],
+    "notes": []
   },
   "importantIdea": {
     "text": "God is powerful and saves his people.",
