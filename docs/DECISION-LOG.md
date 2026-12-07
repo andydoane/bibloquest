@@ -15,6 +15,7 @@ Record enduring decisions with date, status, rationale, and supersession links. 
 | D009 | Proposed | Final quiz replaces day 6 microgames; treasure awarded for completion rather than score; accessible untimed mode. |
 | D010 | Proposed | Local midnight, no missed-day backlog or penalties, independent profile completion, no time server. |
 | D011 | Proposed | First vertical slice David and Goliath; TypeScript/Vite minimal dependencies, early Capacitor integration. |
-| D012 | Open | Actual curriculum inventory, Scripture permissions, launch quantity, art direction, audience, quiz scoring, privacy/backups, minimum OS, Kids category and name clearance. |
+| D012 | Open | Full manuscript/quiz-bank audit, non-BSB quotation and asset rights, launch quantity, art direction, audience, quiz scoring, privacy/backups, minimum OS, Kids category and name clearance. Catalog-level inventory completed in F1a. |
+| D013 | Confirmed | 2026-12-06: owner selects BSB for BibloQuest Scripture. Official public-domain terms verified; preserve verbatim official text, original reading references and review translation-dependent commentary/questions. Supersedes translation-selection uncertainty in D012; not clearance of other assets or legacy quotations. |
 
 Initial entries dated 2026-12-06, derived from project planning conversation. Proposals require owner review; do not represent them as independently approved.
