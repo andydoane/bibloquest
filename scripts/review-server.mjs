@@ -3,6 +3,7 @@ import {readFile} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
 import {loadCanonicalBsbLibrary} from '../src/scripture/structured.mjs';
 import {createLessonValidator} from '../src/curriculum/validate.mjs';
+import {buildReading} from '../src/scripture/reading.mjs';
 import {MAX_SESSION_BYTES} from '../src/review/session.mjs';
 
 const root=new URL('../',import.meta.url);
@@ -10,20 +11,36 @@ const assets=new Map([
   ['/review.html',['review.html','text/html; charset=utf-8']],
   ['/src/review/studio.mjs',['src/review/studio.mjs','text/javascript; charset=utf-8']],
   ['/src/review/session.mjs',['src/review/session.mjs','text/javascript; charset=utf-8']],
-  ['/src/review/studio.css',['src/review/studio.css','text/css; charset=utf-8']]
+  ['/src/review/studio.css',['src/review/studio.css','text/css; charset=utf-8']],
+  ['/src/review/editor.mjs',['src/review/editor.mjs','text/javascript; charset=utf-8']],
+  ['/src/review/markdown.mjs',['src/review/markdown.mjs','text/javascript; charset=utf-8']],
+  ['/src/scripture/reading.mjs',['src/scripture/reading.mjs','text/javascript; charset=utf-8']],
+  ['/src/scripture/bsb.mjs',['src/scripture/bsb.mjs','text/javascript; charset=utf-8']],
+  ['/src/scripture/reading.css',['src/scripture/reading.css','text/css; charset=utf-8']]
 ]);
 const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"};
 function reply(res,status,data,type='application/json; charset=utf-8'){
   res.writeHead(status,{...headers,'Content-Type':type});
   res.end(type.startsWith('application/json')?JSON.stringify(data):data);
 }
-export async function loadReviewValidator(){
+export async function loadReviewServices(){
   const read=path=>readFile(new URL(path,root),'utf8');
   const schema=JSON.parse(await read('schemas/lesson-v1.schema.json'));
   const bsb=await loadCanonicalBsbLibrary(path=>read('content/scripture/'+path));
-  return createLessonValidator(schema,bsb);
+  return {validate:createLessonValidator(schema,bsb),preview:spans=>previewReading(bsb,spans)};
 }
-export function createReviewServer(validate){
+export async function loadReviewValidator(){return (await loadReviewServices()).validate}
+export function previewReading(bsb,spans){
+  if(!Array.isArray(spans)||!spans.length||spans.length>100)throw Error('Select one or more verse spans');
+  let total=0;
+  for(const s of spans){
+    if(!s||typeof s!=='object'||!['chapter','startVerse','endVerse'].every(k=>Number.isSafeInteger(s[k])&&s[k]>0)||s.endVerse<s.startVerse||s.endVerse-s.startVerse>=200)throw Error('Invalid verse span');
+    total+=s.endVerse-s.startVerse+1;
+    if(total>2000)throw Error('Reading is too large');
+  }
+  return buildReading(bsb,spans);
+}
+export function createReviewServer(validate,preview){
   return http.createServer(async(req,res)=>{
     // Loopback-only listener plus exact Host/Origin checks mitigate cross-site
     // requests and DNS rebinding. No general file server, no CORS or logging.
@@ -41,7 +58,7 @@ export function createReviewServer(validate){
       try{reply(res,200,await readFile(new URL(file,root)),type)}catch{reply(res,500,{error:'Studio asset unavailable'})}
       return;
     }
-    if(req.method!=='POST'||path!=='/api/validate'){reply(res,404,{error:'Not found'});return}
+    if(req.method!=='POST'||!['/api/validate','/api/reading'].includes(path)){reply(res,404,{error:'Not found'});return}
     if(req.headers.origin!=='http://'+host||req.headers['content-type']!=='application/json'||req.headers['x-bibloquest-review']!=='1'){
       reply(res,403,{error:'Local Studio request required'});return;
     }
@@ -56,6 +73,11 @@ export function createReviewServer(validate){
       if(tooLarge){reply(res,413,{error:'Request too large'});return}
       let data;
       try{data=JSON.parse(Buffer.concat(parts).toString('utf8'))}catch{reply(res,400,{error:'Invalid JSON'});return}
+      if(path==='/api/reading'){
+        if(!preview||!data||typeof data!=='object'||Array.isArray(data)||Object.keys(data).length!==1||!Object.hasOwn(data,'spans')){reply(res,400,{error:'Invalid reading request'});return}
+        try{reply(res,200,{blocks:preview(data.spans)})}catch{reply(res,422,{error:'Selected reading could not be resolved in canonical BSB'})}
+        return;
+      }
       if(!data||typeof data!=='object'||Array.isArray(data)||!Object.hasOwn(data,'lesson')||typeof data.fileName!=='string'||(data.reviewExists!==undefined&&data.reviewExists!==true)||Object.keys(data).some(k=>!['lesson','fileName','reviewExists'].includes(k))){
         reply(res,400,{error:'Invalid validation request'});return;
       }
@@ -67,8 +89,8 @@ export function createReviewServer(validate){
 }
 async function main(){
   console.log('Loading canonical BSB and curriculum validator...');
-  const validate=await loadReviewValidator();
-  const server=createReviewServer(validate);
+  const {validate,preview}=await loadReviewServices();
+  const server=createReviewServer(validate,preview);
   server.on('error',e=>{console.error(e.code==='EADDRINUSE'?'Port 4173 is busy. Close the other local Studio or application and retry.':'Studio could not start.');process.exitCode=1});
   server.listen(4173,'127.0.0.1',()=>console.log('Review Studio: http://127.0.0.1:4173/review.html (Ctrl+C to stop)'));
 }

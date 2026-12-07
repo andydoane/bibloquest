@@ -6,12 +6,13 @@
   <meta name="robots" content="noindex,nofollow">
   <title>Curriculum Review Studio · BibloQuest</title>
   <link rel="stylesheet" href="/src/review/studio.css">
+  <link rel="stylesheet" href="/src/scripture/reading.css">
   <script type="module" src="/src/review/studio.mjs"></script>
 </head>
 <body>
   <header class="top"><div><span class="brand">BIBLOQUEST / CURRICULUM</span><h1>Review Studio</h1></div><span class="local">Local workspace · Draft only</span></header>
   <main>
-    <div class="notice"><strong>Foundation preview</strong> — Import, inspect, validate and save a working session. Editing and editorial approval arrive in later stages. Nothing is published or written to your repository.</div>
+    <div class="notice"><strong>Draft editor</strong> — Edit the working copy, preview assigned BSB readings, validate and save a session. Formal editorial approval arrives in a later stage. Nothing is published or written to your repository.</div>
     <div class="layout">
       <aside class="panel" aria-labelledby="workspace-title">
         <h2 id="workspace-title">Workspace</h2>
@@ -31,12 +32,13 @@
           <div id="overview"><p>Choose a lesson JSON file to begin. For the first quest, select <code>content/lessons/ot55.json</code> in your local repository.</p></div>
         </section>
         <section class="panel" aria-labelledby="days-title"><h2 id="days-title">Six-day journey</h2><div id="days" class="days"><p>No days loaded.</p></div></section>
+        <section class="panel" id="editor-panel" aria-labelledby="editor-title" hidden><h2 id="editor-title">Edit working lesson</h2><p class="small">Changes to text fields save as you type; number fields save when you leave them. Use Advanced JSON for structural changes. Your imported original stays intact.</p><nav id="editor-nav" aria-label="Lesson sections"></nav><div id="editor-fields"></div></section>
         <section class="panel" aria-labelledby="validation-title">
           <div class="section-head"><h2 id="validation-title">Preflight</h2><button id="validate" disabled>Run validation</button></div>
           <p id="validation-status" role="status" aria-live="polite">Import a lesson to check it against the shared schema and canonical BSB.</p>
           <ul id="issues"></ul><p class="small">Passing preflight is not theological, editorial, or release approval. Notes attachment is not verification of source rights or provenance.</p>
         </section>
-        <section class="panel" aria-labelledby="notes-title"><h2 id="notes-title">Editorial notes</h2><p id="notes-label">No notes attached.</p><pre id="notes" hidden></pre></section>
+        <section class="panel" aria-labelledby="notes-title"><h2 id="notes-title">Editorial notes</h2><p id="notes-label">No notes attached.</p><button id="toggle-notes" class="secondary" hidden>Show raw Markdown</button><div id="notes" class="formatted-notes" hidden></div></section>
       </div>
     </div>
   </main>
