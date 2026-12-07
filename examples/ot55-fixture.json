@@ -95,7 +95,7 @@
             "kind": "trueFalse",
             "prompt": "The giant challenged Israel to send someone to fight him.",
             "correct": true,
-            "feedback": "Israel heard the challenge and was afraid.",
+            "feedback": "Goliath challenged Israel to send a man to fight him.",
             "hint": "Check today's reading.",
             "origin": {
               "kind": "new",
@@ -223,11 +223,26 @@
           },
           {
             "id": "ot55-d02-q02",
-            "kind": "trueFalse",
-            "prompt": "David left the sheep without arranging for anyone to care for them.",
-            "correct": false,
-            "feedback": "David's father sent him with supplies for his brothers.",
-            "hint": "Check today's reading.",
+            "kind": "matching",
+            "prompt": "Match each person or group with what David was to bring.",
+            "pairs": [
+              {
+                "id": "a",
+                "left": "David's brothers",
+                "right": "Bread and roasted grain"
+              },
+              {
+                "id": "b",
+                "left": "Their commander",
+                "right": "Cheese"
+              }
+            ],
+            "presentations": [
+              "connect-dots",
+              "match-pairs"
+            ],
+            "feedback": "Jesse gave David food for his brothers and cheese for their commander.",
+            "hint": "Read verses 17–18 again.",
             "origin": {
               "kind": "new",
               "locator": "Illustrative fixture; not copied from the original devotional or quiz."
@@ -240,15 +255,11 @@
                   {
                     "book": "1SA",
                     "chapter": 17,
-                    "startVerse": 20,
-                    "endVerse": 20
+                    "startVerse": 17,
+                    "endVerse": 18
                   }
                 ]
               }
-            ],
-            "presentations": [
-              "sort-scrolls",
-              "stamp-it"
             ]
           }
         ]
@@ -349,16 +360,37 @@
             ],
             "presentations": [
               "pack-it",
-              "choose-path"
-            ]
+              "choose-path",
+              "word-hunt"
+            ],
+            "wordHunt": {
+              "word": "Eliab"
+            }
           },
           {
             "id": "ot55-d03-q02",
-            "kind": "trueFalse",
-            "prompt": "David heard the Philistine's challenge.",
-            "correct": true,
-            "feedback": "David heard Goliath's challenge and his brother spoke angrily to him.",
-            "hint": "Check today's reading.",
+            "kind": "sequence",
+            "prompt": "Put these events in order.",
+            "items": [
+              {
+                "id": "a",
+                "text": "David leaves the supplies with the keeper."
+              },
+              {
+                "id": "b",
+                "text": "David greets his brothers."
+              },
+              {
+                "id": "c",
+                "text": "David hears Goliath's challenge."
+              }
+            ],
+            "presentations": [
+              "build-bridge",
+              "story-scramble"
+            ],
+            "feedback": "David left the supplies, greeted his brothers, then heard Goliath.",
+            "hint": "Follow verses 22–23.",
             "origin": {
               "kind": "new",
               "locator": "Illustrative fixture; not copied from the original devotional or quiz."
@@ -371,15 +403,11 @@
                   {
                     "book": "1SA",
                     "chapter": 17,
-                    "startVerse": 23,
+                    "startVerse": 22,
                     "endVerse": 23
                   }
                 ]
               }
-            ],
-            "presentations": [
-              "sort-scrolls",
-              "stamp-it"
             ]
           }
         ]
@@ -488,7 +516,7 @@
             "kind": "trueFalse",
             "prompt": "David kept wearing Saul's armor into the fight.",
             "correct": false,
-            "feedback": "David remembered how the Lord had rescued him before.",
+            "feedback": "David took off Saul's armor because he was not used to it.",
             "hint": "Check today's reading.",
             "origin": {
               "kind": "new",
@@ -616,11 +644,28 @@
           },
           {
             "id": "ot55-d05-q02",
-            "kind": "trueFalse",
-            "prompt": "David's confidence rested on a sword and spear.",
-            "correct": false,
-            "feedback": "David told Goliath that the victory belonged to the Lord.",
-            "hint": "Check today's reading.",
+            "kind": "fillBlank",
+            "prompt": "David said he came in the name of the ___.",
+            "choices": [
+              {
+                "id": "a",
+                "text": "Lord"
+              },
+              {
+                "id": "b",
+                "text": "King"
+              },
+              {
+                "id": "c",
+                "text": "Army"
+              }
+            ],
+            "correctChoiceId": "a",
+            "presentations": [
+              "repair-scroll"
+            ],
+            "feedback": "David trusted the Lord rather than his own weapons.",
+            "hint": "Look at verse 45.",
             "origin": {
               "kind": "new",
               "locator": "Illustrative fixture; not copied from the original devotional or quiz."
@@ -634,14 +679,10 @@
                     "book": "1SA",
                     "chapter": 17,
                     "startVerse": 45,
-                    "endVerse": 47
+                    "endVerse": 45
                   }
                 ]
               }
-            ],
-            "presentations": [
-              "sort-scrolls",
-              "stamp-it"
             ]
           }
         ]
