@@ -2,23 +2,22 @@
 
 > Read this first after AGENTS.md. This is the current snapshot, not an append-only journal. Update it in every PR; historical changes live in PRs and Git history.
 
-## CURRENT — Project foundation (2026-12-06)
-- Owner created and cloned private repository andydoane/bibloquest. Repository metadata and initial README verified; default branch main.
-- This documentation-only foundation is proposed on docs/project-foundations. Owner review and merge remain required. No application code, dependencies, Capacitor configuration, tests, art or imported curriculum exist in this foundation.
-- Product: sequential children's daily devotional adventure, one new day per local calendar day, six days per quest, daily microgames, interactive trail, final story quiz and unique collectible treasure. Completed stories accessible through Treasure Vault. Web + Capacitor, iOS first with future cross-platform distribution.
-- Reference: [design bible](DESIGN-BIBLE.md), [roadmap](ROADMAP.md), [architecture](ARCHITECTURE.md), [content guide](CONTENT-GUIDE.md), [decision log](DECISION-LOG.md), [testing](TESTING.md).
-- Validation: initial repository and BibloZoo ios-prep handoff inspected. Documentation only; no runtime tests, CI, native builds, content audit or device tests performed. Do not imply these have passed.
-- Release status: NOT STARTED. No distribution or public deployment authorized.
+## CURRENT — F1a source audit (2026-12-06 US Eastern)
+- Foundation [PR #1](https://github.com/andydoane/bibloquest/pull/1) verified merged (merge commit 2d926495e1a5ef69494ddfadce3d2977a42e035e). No open PRs at inspection before F1a. Private repo, stable main.
+- This documentation-only candidate on docs/f1a-source-audit records [source audit](SOURCE-AUDIT.md), updates canonical content/design references and decision log, and defines F1 packet sequence. Owner review/merge required.
+- Owner selected BSB; official terms verified public-domain dedication April 30, 2023. Exact official dataset edition/hash and migration/QA not yet performed. Non-BSB quotations and other third-party assets not cleared by this decision.
+- Verified catalog 79 OT + 44 NT = 123 listed studies; 738 days projected, four representative pages reviewed. OT 20/21 apparent shared link needs verification. Quiz registry parsed: 119 unique IDs; nt29–31 present but unlisted; ot34 expected file 404. Six banks/60 questions passed limited answer-index check; 116 listed banks unverified individually. Prayer source: 36 petition prompts plus instruction. BibloZoo README/package reviewed for reuse candidates only.
+- No runtime code, dependencies, actual dataset import, CI, native/device tests or complete editorial review. No changes to source repositories or distribution authorization.
+- Product decisions and proposed architecture remain in [design bible](DESIGN-BIBLE.md), [roadmap](ROADMAP.md), [architecture](ARCHITECTURE.md), [content guide](CONTENT-GUIDE.md), [decision log](DECISION-LOG.md), [testing](TESTING.md).
 
 ## Next authorized step
-Owner reviews this foundation PR, merges if accepted, then fetches/pulls main in GitHub Desktop. After that, confirm the first prototype scope and review reusable BibloZoo modules before initializing the web/Capacitor project. Start with one six-day quest; David and Goliath is a proposed prototype, not yet owner-confirmed.
+Owner reviews F1a and merges if accepted; then fetch/pull main in GitHub Desktop. Next proposed packet F1b: versioned quest schema and validation contract, using source exceptions documented in audit. Confirm authoritative manuscript availability and prototype selection (David and Goliath recommended, not confirmed) before F1c. No bulk import or application initialization yet.
 
 ## Open decisions / blockers
-- Scripture translation permissions and attribution for offline/mobile redistribution; verify before including full Bible text in distributed builds.
-- Audit actual Bite by Bite study count, daily format, source manuscripts and quiz inventory. Earlier planning assumes 123 quests; not a verified inventory.
-- Finalize audience age range, visual style, initial launch content quantity, quiz length/timing/scoring, privacy/backups for prayer data, minimum OS and stack details.
-- Confirm name availability, licensing, Kids category and distribution strategy before release; private development remains default.
-- No code audit of reusable BibloZoo modules completed.
+- Obtain/pin official BSB dataset; confirm verse-reference mapping and review all embedded legacy translation quotations and wording. Other asset rights remain open.
+- Verify full study/day and bank inventory, resolve OT 21 link anomaly and OT 34 quiz source or replacement; verify owner manuscripts vs website. Decide content launch quantity.
+- Confirm audience, art style, quiz timing/points, prayer privacy/backups, stack/minimum OS, Kids category, name clearance and distribution strategy.
+- Full reusable BibloZoo module audit remains pending. Release NOT STARTED.
 
 ## Session restart
-In a fresh chat: provide repository URL and ask the agent to read AGENTS.md and this file on the latest main, inspect open PRs, then resume the next authorized task. Do not rely on earlier chat history.
+In a fresh chat: provide repository URL and ask agent to read AGENTS.md and this file on latest main, inspect open PRs, then resume the next authorized task.
