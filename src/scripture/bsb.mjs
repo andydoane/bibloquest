@@ -31,7 +31,7 @@ export function parseBsbText(raw, manifest) {
 }
 
 /** Anchor strings are exact, unique, inclusive, and in order; never guess a half-verse. */
-export // Optional explicit offsets disambiguate repeated words. Older unique anchors
+// Optional explicit offsets disambiguate repeated words. Older unique anchors
 // remain valid. Offsets are UTF-16 indices into the exact pinned verse text.
 export function excerptBounds(text,excerpt) {
  if(!excerpt||typeof excerpt.from!=="string"||typeof excerpt.through!=="string"||!excerpt.from.trim()||!excerpt.through.trim()) throw Error("Invalid BSB excerpt anchors");
@@ -44,7 +44,7 @@ export function excerptBounds(text,excerpt) {
  if(b<a||end<a+excerpt.from.length) throw Error("Reversed BSB excerpt anchors");
  return {start:a,end};
 }
-function selectExcerpt(text,excerpt) {
+export function selectExcerpt(text,excerpt) {
  const {start,end}=excerptBounds(text,excerpt);return text.slice(start,end);
 }
 
