@@ -9,17 +9,20 @@
 ## Scripture translation (confirmed)
 Use the Berean Standard Bible (BSB), selected by owner on 2026-12-06. The [official terms](https://berean.bible/terms.htm) dedicate the text to the public domain as of April 30, 2023; attribution is appreciated but not required. Import verbatim text from a pinned [official edition](https://berean.bible/downloads.htm), record URL, edition and checksum, and credit BSB. Generate ordered verse spans from original references (including gaps, repeats, cross-book and partial references). Do not import NIrV/ESV Scripture text as BSB. Compare all wording-dependent explanations, embedded quotations, questions, prayers and memory verses to BSB; flag adaptations for owner review. Separate asset rights still require verification. See [source audit](SOURCE-AUDIT.md).
 
-## Quest record (conceptual, not finalized JSON schema)
-Stable quest ID, sequence/order, title, source citation/version, passage range, six day records, quiz bank, treasure (ID/name/art/reference/theological takeaway), trail environment/seed, licensing and editorial status.
+## Lesson contract (v1 candidate)
+The machine-readable [schema](../schemas/lesson-v1.schema.json), [field/validation guide](LESSON-SCHEMA.md), [conversion chat instructions](LESSON-CONVERSION.md) and [synthetic example](../examples/ot55-fixture.json) are the authoritative F1b candidate. The following is a high-level summary; follow the exact schema when authoring. One JSON per lesson plus separate editorial review; BSB passages resolved from shared official dataset. Real prototype and maintained validator still pending.
+
+## Quest record (overview)
+Stable quest ID, sequence/order, title, source citation/version, passage range, six day records, quiz bank, treasure (ID/name/art brief/reference/theological takeaway), trail theme (app derives seed), and editorial status with separate review/rights provenance.
 
 ## Day record
-- Day number and original reading reference (ordered verse spans), BSB edition/attribution, original explanation and reviewed adaptation/provenance if needed.
+- Day number and original reading reference (ordered verse spans), original explanation and reviewed adaptation/provenance if needed; BSB edition/attribution are shared dataset metadata.
 - Day 1 one-sentence story intro; Days 2–6 one-sentence recap of prior reading with blank, 3 choices, correct answer and feedback.
 - Look For prompt and stable target question ID. Answer must be found in the actual passage, not only explanation.
 - Question items: prompt, answer choices/pairs/order/word, correct answer(s), evidence/reference, explanation, compatible microgame presentations. Day 6 target is in finale quiz. For word search require substantive question first.
 - Today's Nugget: concise truth grounded in passage, optional meditation/application question.
-- Reading-related prayer prompt; reusable Lord's Prayer petition/prompt IDs. Opening prayer pool independent of story.
-- Asset IDs and optional narration reference.
+- Reading-related prayer prompt and shared Lord's Prayer petition key. Opening prayer pool independent of story.
+- Treasure art brief and optional asset ID at quest level. Narration and other asset mappings are future contract decisions.
 - Editorial approval status; provenance for original vs newly adapted content.
 
 ## Editorial standards
