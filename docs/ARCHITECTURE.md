@@ -19,6 +19,8 @@ TypeScript, HTML/CSS, Vite, minimal dependencies; CSS/SVG/Canvas for gestures an
 ## Scripture and review tooling
 The [Scripture library](SCRIPTURE-LIBRARY.md) uses the pinned Worksheet Studio publisher BSB snapshot, exact bytes stored as ordered parts, with USFM span lookup and explicit omitted records. Both child reader and [Review Studio](REVIEW-STUDIO.md) use the same corpus and shared validator once implemented. Proposed separate local review.html entry point; exclude editor, private source/review sessions and drafts from child bundle. Review Studio import/export, owner signoff and publication are separate actions. No publisher fetch at runtime; future packaging must verify corpus before bundling.
 
+Both interfaces use the same [reading presentation contract](READING-PRESENTATION.md) and selected-span projection; no hidden full-chapter content. Superscript verse numbers, visible gap markers, separate omitted-number records. USJ migration is authorized in principle, but blocked pending actual archive and full comparison. Keep verified TSV active until migration approved.
+
 ## BibloZoo reuse audit
 Reference https://github.com/andydoane/biblozoo/tree/ios-prep (owner project). Inspect module boundaries, tests, licenses and dependencies before reuse. Candidate areas: build, Capacitor configuration, audio/silent mode/interruptions, safe areas, profiles, backup, privacy and PWA cache. Adapt narrowly; do not import memorization game state or platform assumptions. No audit yet beyond README and handoff.
 
