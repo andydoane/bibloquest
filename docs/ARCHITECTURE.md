@@ -1,13 +1,13 @@
 # Technical architecture
 
 ## Confirmed direction
-Shared web implementation + Capacitor; iOS first, Android and web later. Stable main with focused feature branches. Native testing early, not a late migration. Keep curriculum separate from runtime. No dependency installed or implementation selected yet.
+Shared web implementation + Capacitor; iOS first, Android and web later. Stable main with focused feature branches. Native testing early, not a late migration. Keep curriculum separate from runtime. No app framework or dependencies installed yet. F1c introduces dependency-free shared JavaScript Scripture lookup and Node verification/tests.
 
 ## Proposed stack (review before initialization)
 TypeScript, HTML/CSS, Vite, minimal dependencies; CSS/SVG/Canvas for gestures and art; Vitest for logic, Playwright for browser flows, GitHub Actions for checks; Capacitor native wrappers. Consider IndexedDB behind persistence interface and native-backed persistence based on actual platform tests. Do not assume WebView storage is immune to eviction. Decide minimum OS and package versions with current requirements. Do not copy entire BibloZoo app.
 
 ## Boundaries
-- Content catalog/schema and validator: immutable stable IDs, versioned content; source attribution and asset manifest. F1b candidate: [lesson contract](LESSON-SCHEMA.md), one JSON per lesson, private editorial review sidecar, shared official BSB dataset and pinned manifest, no Bible text duplicated in lesson JSON. Common prayer pools, scoring, game renderers and calendar remain application/shared data responsibilities.
+- Content catalog/schema and validator: immutable stable IDs, versioned content; source attribution and asset manifest. F1b merged contract: [lesson contract](LESSON-SCHEMA.md), one JSON per lesson, private editorial review sidecar, shared official BSB dataset and pinned manifest, no Bible text duplicated in lesson JSON. Common prayer pools, scoring, game renderers and calendar remain application/shared data responsibilities.
 - Quest flow: finite state machine (start/resume, eight steps, complete, next-day availability); day 6 substitutes cumulative quiz. Completion is transactional/idempotent, independent of animation.
 - Calendar service: injectable clock, local date semantics, tested midnight/timezone changes. Persist daily completion and in-progress state per profile. No missed-day backlog; no server just to prevent clock manipulation. Resolve travel/clock edge policy before production.
 - Microgame engine: separate educational question data and interaction renderer, compatible types, common accessible fallback, untimed daily flow. Corrective feedback; no scoring based on prayer or motor dexterity.
@@ -15,6 +15,9 @@ TypeScript, HTML/CSS, Vite, minimal dependencies; CSS/SVG/Canvas for gestures an
 - Quiz and treasure service: cumulative quiz, exactly-once reward, replay unlocked completed stories only, accuracy and points separately; no data loss on app termination during reward reveal.
 - Profiles/persistence: versioned data, isolation, migration, recovery, export/import with explicit consent. Sensitive prayer data isolated; determine encryption, backup inclusion and parent access before implementation. No sensitive fixture/log data.
 - Platform adapter: web/native lifecycle, safe areas, audio, notifications, storage, accessibility; local bundled content with optional future updates. Offline start/resume. Service worker only where appropriate; avoid stale native bundles.
+
+## Scripture and review tooling
+The [Scripture library](SCRIPTURE-LIBRARY.md) uses the pinned Worksheet Studio publisher BSB snapshot, exact bytes stored as ordered parts, with USFM span lookup and explicit omitted records. Both child reader and [Review Studio](REVIEW-STUDIO.md) use the same corpus and shared validator once implemented. Proposed separate local review.html entry point; exclude editor, private source/review sessions and drafts from child bundle. Review Studio import/export, owner signoff and publication are separate actions. No publisher fetch at runtime; future packaging must verify corpus before bundling.
 
 ## BibloZoo reuse audit
 Reference https://github.com/andydoane/biblozoo/tree/ios-prep (owner project). Inspect module boundaries, tests, licenses and dependencies before reuse. Candidate areas: build, Capacitor configuration, audio/silent mode/interruptions, safe areas, profiles, backup, privacy and PWA cache. Adapt narrowly; do not import memorization game state or platform assumptions. No audit yet beyond README and handoff.

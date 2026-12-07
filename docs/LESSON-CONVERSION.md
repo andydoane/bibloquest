@@ -1,6 +1,6 @@
 # Dedicated curriculum chat — one lesson at a time
 
-This is the repeatable workflow for a fresh chat converting an existing Bite by Bite lesson into BibloQuest data. Use it after the owner accepts the schema and prototype. During F1c the first real lesson is a test of the contract; no bulk conversion until approved.
+This is the repeatable workflow for a fresh chat converting an existing Bite by Bite lesson into BibloQuest data. Use it after the owner accepts the schema and prototype. During F1d the first real lesson is a test of the contract; no bulk conversion until approved.
 
 ## Start a fresh chat
 
@@ -20,7 +20,7 @@ The owner may provide manuscript text directly. If it conflicts with the website
 - Record normalized ID, exact source title, six-day order, source URL/file and revision/snapshot identifier.
 - Read all six days, not only excerpts. Capture original reference labels, selected verse spans including gaps, commentary blocks, original questions/activities, memory verse and any cross references.
 - Fetch matching source quiz at https://github.com/andydoane/eatyourbible/blob/main/pwa/quiz/quiz_data/ID.json (replace ID with lowercase lesson ID). Verify lessonId and subject, count, source revision/blob when available and valid original correctIndex. Missing bank: report, draft proposed replacement only if owner authorizes. Do not assume menu omission means missing file.
-- Obtain the official pinned BSB dataset if available; otherwise preserve structured references and mark unresolved BSB checks. Never invent verse text or call another translation BSB.
+- Use the repository's [pinned BSB corpus and lookup](SCRIPTURE-LIBRARY.md); if inaccessible, preserve structured references and mark unresolved BSB checks. Record actual snapshot hash and checks, not presumed verification. Never invent verse text or call another translation BSB.
 
 ### 2. Preserve and adapt
 - Preserve each original reading reference and exact assigned verse selection. Translate labels to USFM spans; separate across chapters; retain partial-verse issues for review.
@@ -41,6 +41,9 @@ The owner may provide manuscript text directly. If it conflicts with the website
 - `content/reviews/ID.md`: concise private editorial review, with source inventory and version, per-day source reference/BSB mapping, original question-to-game mapping, adaptation log, quiz source/count/changes and day coverage, Look For target IDs/evidence, treasure rationale/duplicate risk, unresolved questions, rights/asset status, structural/semantic validation results, and owner approval pending. Record exact checks performed and NOT RUN; don't claim validation merely because JSON parses.
 
 If asked to commit, use a single focused branch/PR, preserve existing reviewed lessons and stable IDs, update living handoff as required by AGENTS.md. Do not merge or publish. Otherwise return both files for owner review. Never put copyrighted legacy Bible passages, personal data or credentials in public output.
+
+## Future Review Studio
+The [planned local editor](REVIEW-STUDIO.md) will import draft JSON and optional review notes, edit day-by-day with the pinned BSB, run shared preflight, and export an approved file after explicit owner signoff. Until F1h updates the contract, continue delivering the current JSON and private review sidecar. Do not invent approval fields.
 
 ## Owner acceptance checklist
 - Six days match original sequence; no missing or added verses, paragraphs or activities without documented approval.

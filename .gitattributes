@@ -1,0 +1,2 @@
+# Keep publisher source bytes, including CRLF and BOM, unchanged.
+content/scripture/bsb/part-*.txt -text

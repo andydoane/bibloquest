@@ -19,6 +19,9 @@ Record enduring decisions with date, status, rationale, and supersession links. 
 | D013 | Confirmed | 2026-12-06: owner selects BSB for BibloQuest Scripture. Official public-domain terms verified; preserve verbatim official text, original reading references and review translation-dependent commentary/questions. Supersedes translation-selection uncertainty in D012; not clearance of other assets or legacy quotations. |
 
 | D014 | Confirmed | 2026-12-07: owner wants one standardized lesson data file and reusable instructions for a dedicated curriculum-conversion chat. |
-| D015 | Proposed | F1b v1 schema: one JSON per lesson plus review sidecar, BSB references resolved from shared pinned dataset, stable question IDs, separate presentation keys, Day 6 finale marker and cumulative quiz. Synthetic example only; refine after real prototype; no bulk conversion yet. |
+| D015 | Confirmed | F1b v1 schema: one JSON per lesson plus review sidecar, BSB references resolved from shared pinned dataset, stable question IDs, separate presentation keys, Day 6 finale marker and cumulative quiz. Synthetic example only; refine after real prototype; no bulk conversion yet. |
+
+| D016 | Confirmed | Owner approved local BSB Scripture library and Review Studio direction; shared corpus/lookup/validation, local-only initial editorial tool, excluded from child bundle. F1c uses verified exact existing Worksheet Studio snapshot, not fresh publisher download; richer formatting deferred. |
+| D017 | Proposed | One-file approved export with explicit owner and Scripture evidence; preserve working sessions and private notes separately. Schema change in F1h; no direct publishing or unapproved content. |
 
 Initial entries dated 2026-12-06, derived from project planning conversation. Proposals require owner review; do not represent them as independently approved.
