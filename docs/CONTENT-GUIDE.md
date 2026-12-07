@@ -6,6 +6,9 @@
 - Quiz: https://andydoane.github.io/eatyourbible/pwa/quiz/ (pwa/quiz/index.html).
 [F1a source audit](SOURCE-AUDIT.md) verifies 123 listed studies (79 OT, 44 NT), with 738 days projected pending full manuscript checks. Quiz registry has 119 IDs, three additional unlisted banks verified, one expected file missing; prayer guide has 36 petition prompts. Preserve original explanations and source reference; do not silently rewrite.
 
+## Source hierarchy (confirmed)
+Use the owner-provided printed devotional as authority for six-day readings, explanation, original comprehension questions, and memory verse reference. If a classroom lesson is also provided, use it as supplementary authority for teaching voice, Story Notes, Important Idea, question ideas and gospel emphasis; never use classroom-only details to expand daily readings. Existing online quiz supplies finale candidates, checked against assigned readings/explanations and BSB. Resolve conflicts with owner, not by silently combining sources. For OT55, the devotional has Day 6 1 Samuel 17:48–50, 52–53; the classroom text includes verse 51, which must not be inserted. Preserve the classroom Important Idea when available, with precise source location. Author a draft from devotional when classroom source is absent; label provenance. No original ODTs committed in this PR.
+
 ## Scripture translation (confirmed)
 Use the Berean Standard Bible (BSB), selected by owner on 2026-12-06. The [official terms](https://berean.bible/terms.htm) dedicate the text to the public domain as of April 30, 2023; attribution is appreciated but not required. Use the [pinned shared BSB snapshot](SCRIPTURE-LIBRARY.md), with source URL, exact checksum and attribution; its precise printing/date is not independently established. Generate ordered verse spans from original references (including gaps, repeats, cross-book and partial references). Do not import NIrV/ESV Scripture text as BSB. Compare all wording-dependent explanations, embedded quotations, questions, prayers and memory verses to BSB; flag adaptations for owner review. Separate asset rights still require verification. See [source audit](SOURCE-AUDIT.md).
 
@@ -13,7 +16,7 @@ Use the Berean Standard Bible (BSB), selected by owner on 2026-12-06. The [offic
 The machine-readable [schema](../schemas/lesson-v1.schema.json), [field/validation guide](LESSON-SCHEMA.md), [conversion chat instructions](LESSON-CONVERSION.md) and [synthetic example](../examples/ot55-fixture.json) are the authoritative merged F1b contract. The following is a high-level summary; follow the exact schema when authoring. One JSON per lesson plus separate editorial review; BSB passages resolved from shared official dataset. Real prototype and maintained validator still pending. Review Studio is planned; see [editorial workflow](REVIEW-STUDIO.md).
 
 ## Quest record (overview)
-Stable quest ID, sequence/order, title, source citation/version, passage range, six day records, quiz bank, treasure (ID/name/art brief/reference/theological takeaway), trail theme (app derives seed), and editorial status with separate review/rights provenance.
+Stable quest ID, sequence/order, title, required Important Idea with provenance, primary source citation/version, optional classroom source, passage range, six day records, quiz bank, treasure (ID/name/art brief/reference/theological takeaway), trail theme (app derives seed), and editorial status with separate review/rights provenance.
 
 ## Day record
 - Day number and original reading reference (ordered verse spans), original explanation and reviewed adaptation/provenance if needed; BSB edition/attribution are shared dataset metadata.
@@ -37,4 +40,4 @@ Owner has final theological authority. Avoid moralizing every story; consider co
 6. Approve rights and artwork before inclusion in distribution build.
 
 ## Prototype
-David and Goliath is suggested, not yet chosen by owner. Do not create bulk content until one quest has passed schema and experience review. Establish content authoring tools only when needed.
+David and Goliath (OT55) is the first prototype, with both ODTs supplied by the owner in chat. Do not create bulk content until one quest has passed schema and experience review. Establish content authoring tools only when needed.
