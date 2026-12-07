@@ -1,0 +1,57 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {buildReading,renderReading} from '../src/scripture/reading.mjs';
+const entries=new Map();
+for(const [book,chapter,last] of [['GEN',1,31],['GEN',2,25],['GEN',19,38],['MAT',17,27],['JHN',1,51]]){
+ for(let verse=1;verse<=last;verse++){
+  const omitted=book==='MAT'&&verse===21;
+  entries.set([book,chapter,verse].join(':'),{book,chapter,verse,text:omitted?'':'Fixture '+book+' '+chapter+':'+verse,omitted});
+ }
+}
+const index={getVerse:(b,c,v)=>entries.get([b,c,v].join(':'))};
+const s=(book,chapter,startVerse,endVerse=startVerse)=>({book,chapter,startVerse,endVerse});
+test('intentional discontinuity produces only selected verses plus gap',()=>{
+ const blocks=buildReading(index,[s('GEN',1,1,5),s('GEN',1,7,10)]);
+ assert.deepEqual(blocks.map(b=>b.kind==='verse'?b.verse:b.kind),[1,2,3,4,5,'gap',7,8,9,10]);
+ assert.ok(!JSON.stringify(blocks).includes('Fixture GEN 1:6'));
+});
+test('curated Sodom passage excludes skipped text from reading model',()=>{
+ const blocks=buildReading(index,[s('GEN',19,1,3),s('GEN',19,12,13)]);
+ assert.deepEqual(blocks.map(b=>b.kind==='verse'?b.verse:b.kind),[1,2,3,'gap',12,13]);
+ assert.ok(!JSON.stringify(blocks).includes('Fixture GEN 19:5'));
+});
+test('contiguous ranges do not insert gap; chapter and book transitions separate',()=>{
+ assert.deepEqual(buildReading(index,[s('GEN',1,1,2),s('GEN',1,3)]).map(b=>b.kind),['verse','verse','verse']);
+ assert.deepEqual(buildReading(index,[s('GEN',1,31),s('GEN',2,1),s('JHN',1,1)]).map(b=>b.kind),['verse','section','verse','section','verse']);
+ assert.deepEqual(buildReading(index,[s('GEN',1,30),s('GEN',2,1)]).map(b=>b.kind),['verse','gap','verse']);
+});
+test('omitted numbered row is not an intentional gap; repeats preserved',()=>{
+ const blocks=buildReading(index,[s('MAT',17,20,22),s('MAT',17,20)]);
+ assert.deepEqual(blocks.map(b=>b.kind),['verse','omitted','verse','section','verse']);
+ assert.equal(blocks[1].verse,21);
+});
+test('excerpt remains exact and invalid spans fail closed',()=>{
+ const blocks=buildReading(index,[{...s('GEN',1,1),excerpt:{from:'GEN',through:'1:1'}}]);
+ assert.equal(blocks[0].text,'GEN 1:1');assert.equal(blocks[0].isExcerpt,true);
+ assert.throws(()=>buildReading(index,[s('GEN',1,99)]));
+});
+test('renderer uses superscript and separate accessible gap, no skipped text',()=>{
+ // Minimal DOM double verifies tree construction, not real browser appearance.
+ class Node {
+  constructor(tag,text=''){this.tag=tag;this.textContent=text;this.childNodes=[];this.attrs={};}
+  append(...nodes){this.childNodes.push(...nodes);}
+  prepend(...nodes){this.childNodes.unshift(...nodes);}
+  setAttribute(k,v){this.attrs[k]=v;}
+  replaceChildren(...nodes){this.childNodes=nodes;}
+ }
+ const doc={createElement:t=>new Node(t),createTextNode:t=>new Node('#text',t),createDocumentFragment:()=>new Node('#fragment')};
+ const target=new Node('div');target.ownerDocument=doc;
+ renderReading(target,buildReading(index,[s('GEN',1,1),s('GEN',1,3)]));
+ const [first,gap,last]=target.childNodes[0].childNodes;
+ assert.equal(first.childNodes[0].tag,'sup');assert.equal(first.childNodes[0].textContent,'1');
+ assert.equal(gap.tag,'p');assert.equal(gap.className,'scripture-gap');assert.equal(gap.childNodes[0].textContent,'. . . .');
+ assert.equal(gap.childNodes[0].attrs['aria-hidden'],'true');
+ assert.equal(gap.childNodes[1].textContent,'Verses skipped in this reading');
+ assert.equal(last.childNodes[0].textContent,'3');
+ assert.ok(!JSON.stringify(target).includes('Fixture GEN 1:2'));
+});
