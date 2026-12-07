@@ -1,6 +1,6 @@
 import {STORAGE_KEY,MAX_LESSON_BYTES,MAX_NOTES_BYTES,MAX_SESSION_BYTES,createSession,parseSession,serializeSession,attachNotes,restoreOriginal,validationRequest} from './session.mjs';
 
-import {sections,renderEditor,changeField,getAt} from './editor.mjs';
+import {sections,renderEditor,changeField,getAt,readingReference} from './editor.mjs';
 import {renderNotes} from './markdown.mjs';
 import {renderReading} from '../scripture/reading.mjs';
 
@@ -25,6 +25,8 @@ function render(){
   for(const id of ['notes-file','export-session','export-original','reset-working','validate'])$(id).disabled=!active;
   $('recover').hidden=unreadable===null;
   $('draft-tag').textContent=active?'Working draft':'No lesson';
+  const top=$('top-edit');top.hidden=!active;
+  for(const [id,value] of [['top-idea',session?.working?.importantIdea?.text],['top-treasure',session?.working?.treasure?.name]]){const input=$(id);input.disabled=typeof value!=='string';if(document.activeElement!==input)input.value=value??'';}
   const overview=$('overview'),days=$('days');overview.replaceChildren();days.replaceChildren();
   if(!active){
     overview.append(el('p','Choose a lesson JSON file to begin. For the first quest, select content/lessons/ot55.json in your local repository.'));
@@ -37,14 +39,14 @@ function render(){
   for(const [label,value] of [['Devotional days',count(d.days)],['Finale questions',count(d.quiz?.questions)],['Editorial blockers',count(d.editorial?.blockers)]]){
     const tile=el('div',undefined,'stat');tile.append(el('span',String(value),'stat-value'),el('span',label,'small'));stats.append(tile);
   }
-  overview.append(stats,el('h4','Important Idea'),el('p',str(d.importantIdea?.text)),el('h4','Treasure'),el('p',str(d.treasure?.name)));
+  overview.append(stats);
   if(Array.isArray(d.editorial?.blockers)&&d.editorial.blockers.length){
     overview.append(el('h4','Open editorial blockers'));
     const list=el('ul');for(const b of d.editorial.blockers)list.append(el('li',str(b,'Invalid blocker entry')));overview.append(list);
   }
   if(Array.isArray(d.days)){
     d.days.forEach((day,i)=>{
-      const card=el('article',undefined,'day');card.append(el('span','DAY '+(typeof day?.day==='number'?day.day:i+1),'day-number'),el('h3',str(day?.reading?.sourceReference,'Reading missing')),el('p',str(day?.lookFor?.prompt,'Look For missing')),el('p',day?.challenge?.kind==='finale'?'Finale · '+count(d.quiz?.questions)+' questions':count(day?.challenge?.questions)+' daily questions','small'));const button=el('button','Edit day '+(i+1),'secondary');button.type='button';button.addEventListener('click',()=>{selectSection('day'+(i+1));$('editor-panel').scrollIntoView({block:'start'})});if(i<6)card.append(button);days.append(card);
+      const card=el('article',undefined,'day');card.append(el('span','DAY '+(typeof day?.day==='number'?day.day:i+1),'day-number'),el('h3',readingReference(day?.reading?.spans)),el('p',str(day?.lookFor?.prompt,'Look For missing')),el('p',day?.challenge?.kind==='finale'?'Finale · '+count(d.quiz?.questions)+' questions':count(day?.challenge?.questions)+' daily questions','small'));const button=el('button','Edit day '+(i+1),'secondary');button.type='button';button.addEventListener('click',()=>{selectSection('day'+(i+1));$('editor-panel').scrollIntoView({block:'start'})});if(i<6)card.append(button);days.append(card);
     });
   }
   if(!days.childElementCount)days.append(el('p','No day records available.'));
@@ -65,8 +67,9 @@ function drawEditor(){
  for(const [id,title] of sections){
    const btn=el('button',title,id===selected?'':'secondary');btn.type='button';btn.setAttribute('aria-pressed',String(id===selected));btn.addEventListener('click',()=>selectSection(id));nav.append(btn);
  }
- renderEditor($('editor-fields'),session.working,selected,{onChange:edit,onPreview:preview,loadReading});
+ renderEditor($('editor-fields'),session.working,selected,{onChange:edit,onPreview:preview,loadReading,onRestoreReading:restoreReading});
 }
+function restoreReading(path){if($('editor-fields').querySelector('[data-unapplied="true"]')&&!window.confirm('Discard unapplied Technical details?'))return;const original=getAt(session?.original,path);if(!original||!Array.isArray(original.spans)){status('Imported reading is unavailable.');return;}edit(path,original,true)}
 function edit(path,value,redraw=false){
  try{
    const next={...session,working:changeField(session.working,path,value)};
@@ -77,7 +80,7 @@ function edit(path,value,redraw=false){
 }
 async function loadReading(spans){
  const response=await fetch('/api/reading',{method:'POST',headers:{'Content-Type':'application/json','X-Bibloquest-Review':'1'},body:JSON.stringify({spans})});
- if(!response.ok)throw Error('The selected verses could not be resolved. Check the reading selection.');
+ if(!response.ok){let message='Reading preview unavailable. Check that the local Studio server is running.';if(response.status===422){try{const data=await response.json();message=typeof data.error==='string'?data.error:'Check reading selection.'}catch{message='Check reading selection.'}}throw Error(message);}
  return (await response.json()).blocks;
 }
 const previewRequests=new WeakMap();
@@ -120,6 +123,12 @@ async function importFile(input,limit,prepare,replace=false){
     if(replace&&!mayReplace())return;
     commit(next);
   }catch(e){status(e.message+' Existing workspace was not changed.')}
+}
+for(const [id,path] of [['top-idea',['importantIdea','text']],['top-treasure',['treasure','name']]]){
+ $(id).addEventListener('change',()=>{if(!session)return;
+  if($('editor-fields').querySelector('[data-unapplied="true"]')){status('Apply or discard pending Technical details before changing the overview.');$(id).value=getAt(session.working,path)??'';return;}
+  if(!edit(path,$(id).value,true))$(id).value=getAt(session.working,path)??'';
+ });
 }
 $('lesson-file').addEventListener('change',e=>importFile(e.target,MAX_LESSON_BYTES,createSession,true));
 $('session-file').addEventListener('change',e=>importFile(e.target,MAX_SESSION_BYTES,parseSession,true));

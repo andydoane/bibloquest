@@ -25,7 +25,8 @@ Use scoped, owner-reviewed PRs and evidence-based phase gates; no date promises.
 - F1e: executable shared structural/semantic validator and CI checks; exactly ten source quiz items per owner decision (PR #9 merged).
 - F1f: local Review Studio shell, import and working-session export; local preflight and overview. PR #10 merged; owner smoke test passed.
 - F1g: day-by-day, BSB reference, question and finale editing tools; formatted private notes and shared selected-span preview (PR #11 merged; owner reports editor works).
-- F1g.2: compact editorial-first controls, optional feedback/hints, exact four-choice finale, visual word selection, hidden technical metadata (PR #12 candidate).
+- F1g.2: compact editorial-first controls, optional feedback/hints, exact four-choice finale, visual word selection, hidden technical metadata (PR #12 merged; owner reports improved usability).
+- F1g.3: explanation single-box editing and italic fidelity, generated reading references, preview diagnostics and top-level editing (PR #13 candidate).
 - F1h: shared preflight, review tracking, explicit signoff and approved one-file export; revise schema deliberately.
 - F1i: owner approves first lesson using Review Studio, before F2 and bulk conversion.
 

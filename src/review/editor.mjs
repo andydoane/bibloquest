@@ -1,3 +1,6 @@
+import {BOOKS} from '../scripture/bsb.mjs';
+import {renderExplanation,readExplanation} from '../curriculum/explanation.mjs';
+
 // Form controls edit only the working copy. Approval and source files are not editable here.
 export const sections=[['overview','Lesson details'],...Array.from({length:6},(_,i)=>['day'+(i+1),'Day '+(i+1)]),['quiz','Final quiz'],['treasure','Treasure & trail']];
 const roots={overview:['title','importantIdea','memoryVerse'],quiz:['quiz'],treasure:['treasure','trail']};
@@ -18,6 +21,7 @@ export function changeField(lesson,path,value){
  const key=path.at(-1);
  if(Array.isArray(obj)&&(!Number.isInteger(key)||key<0||key>=obj.length))throw Error('Invalid array index');
  obj[key]=structuredClone(value);
+ if(path.length===2&&path[0]==='importantIdea'&&key==='text'&&value!==lesson.importantIdea?.text){next.importantIdea.origin='new';next.importantIdea.locator='Owner edit in Review Studio; original provenance retained in imported session.';}
  // Keep word-hunt's technical duplicate synchronized with its visible answer.
  if(path.at(-1)==='text'&&path.at(-3)==='choices'){
    const q=getAt(next,path.slice(0,-3));
@@ -52,12 +56,24 @@ export function excerptSpan(spans,index,verse,excerpt){
  return [...spans.slice(0,index),...replacement,...spans.slice(index+1)];
 }
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
-const books='GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV'.split(' ');
-// EZK and DAN follow LAM in the canonical order.
-books.splice(books.indexOf('HOS'),0,'EZK','DAN');
+const books=BOOKS.map(b=>b.id);
+const bookNames=new Map(BOOKS.map(b=>[b.id,b.name]));
+export function readingReference(spans){
+ if(!Array.isArray(spans)||!spans.length)return 'No verses selected';
+ let previous=null;const parts=[];
+ for(const span of spans){
+  if(!span||!bookNames.has(span.book)||![span.chapter,span.startVerse,span.endVerse].every(n=>Number.isSafeInteger(n)&&n>0)||span.endVerse<span.startVerse)return 'Check reading selection';
+  const range=span.startVerse+(span.endVerse===span.startVerse?'':'–'+span.endVerse)+(span.excerpt?' (partial)':'');
+  if(previous&&previous.book===span.book&&previous.chapter===span.chapter)parts.push(', '+range);
+  else if(previous&&previous.book===span.book)parts.push('; '+span.chapter+':'+range);
+  else parts.push((previous?'; ':'')+bookNames.get(span.book)+' '+span.chapter+':'+range);
+  previous=span;
+ }
+ return parts.join('');
+}
 const kinds={multipleChoice:'Multiple choice',trueFalse:'True / false',matching:'Matching',sequence:'Sequence',fillBlank:'Fill in the blank'};
 const newId=items=>{let n=1;while(items.some(x=>x.id==='entry-'+n))n++;return 'entry-'+n};
-export function renderEditor(container,lesson,section,{onChange,onPreview,loadReading}){
+export function renderEditor(container,lesson,section,{onChange,onPreview,loadReading,onRestoreReading}){
  container.replaceChildren();if(!lesson)return;
  let current=lesson;const repairs=[],previews=[],questionLinks=[];
  const v=path=>getAt(current,path);
@@ -135,15 +151,17 @@ export function renderEditor(container,lesson,section,{onChange,onPreview,loadRe
  }
  function reading(parent,path,title='Bible Reading'){
   const group=block(parent,title);
-  field(group,[...path,'sourceReference'],'Reading reference');
   const spansPath=[...path,'spans'],spans=v(spansPath);
+  const reference=el('p',readingReference(spans),'reading-reference');group.append(reference);
+  const manuscript=el('details',undefined,'source-reference');manuscript.append(el('summary','Original manuscript reference'),el('p',v([...path,'sourceReference'])??'Not supplied'));group.append(manuscript);
   if(!Array.isArray(spans)){group.append(el('p','Missing verse spans; repair in Technical details.'));return}
   const target=el('div',undefined,'scripture-preview');target.setAttribute('aria-live','polite');group.append(target);
   const refreshButton=button(group,'Refresh reading preview',()=>refresh());
-  function refresh(){onPreview(spansPath,target,refreshButton)}previews.push(refresh);
+  function refresh(){reference.textContent=readingReference(v(spansPath));onPreview(spansPath,target,refreshButton)}previews.push(refresh);
   // Initial preview happens after the enclosing editor has been attached.
   queueMicrotask(()=>{if(target.isConnected)refresh()});
   const details=el('details',undefined,'span-controls');details.append(el('summary','Edit reading selection'));group.append(details);
+  if(onRestoreReading)button(details,'Restore imported reading only',()=>{if(window.confirm('Restore the imported reading selection? Your other edits will be kept.'))onRestoreReading(path)});
   spans.forEach((s,i)=>{
    if(!s||typeof s!=='object')return;
    const p=[...spansPath,i],row=el('div',undefined,'span-grid');details.append(row);
@@ -180,6 +198,43 @@ export function renderEditor(container,lesson,section,{onChange,onPreview,loadRe
   });
   button(details,'Add verse span',()=>{const a=v(spansPath),last=a.at(-1);update(spansPath,[...a,{book:last?.book??'GEN',chapter:last?.chapter??1,startVerse:(last?.endVerse??0)+1,endVerse:(last?.endVerse??0)+1}],true)});
  }
+ function explanation(parent,path){
+  const group=block(parent,'Explanation');
+  const toolbar=el('div',undefined,'explanation-toolbar');toolbar.setAttribute('role','group');toolbar.setAttribute('aria-label','Explanation formatting');group.append(toolbar);
+  const box=el('div',undefined,'explanation-editor');box.contentEditable='true';box.setAttribute('role','textbox');box.setAttribute('aria-label','Explanation');box.setAttribute('aria-multiline','true');box.spellcheck=true;
+  const msg=el('p','Select text and click Italic, or use Ctrl+I. Paragraph breaks are preserved.','small');msg.setAttribute('role','status');
+  let savedRange=null;
+  const remember=()=>{const sel=window.getSelection();if(sel?.rangeCount&&box.contains(sel.anchorNode)&&box.contains(sel.focusNode))savedRange=sel.getRangeAt(0).cloneRange()};
+  function save(){
+   const blocks=readExplanation(box);
+   if(JSON.stringify(blocks)===JSON.stringify(v(path)))return;
+   const countChanged=blocks.length!==v(path).length;
+   if(!update(path,blocks)){msg.textContent='Edit not saved. Download a backup before leaving.';return;}
+   msg.textContent=countChanged?'Saved. If paragraph numbering changed, review any explanation-based answer evidence.':'Saved in working session.';
+  }
+  function command(cmd){
+   box.focus();
+   if(savedRange&&box.contains(savedRange.commonAncestorContainer)){const sel=window.getSelection();sel.removeAllRanges();sel.addRange(savedRange)}
+   try{
+    if(cmd==='italic')document.execCommand('styleWithCSS',false,false);
+    document.execCommand(cmd,false,null);remember();save();
+   }catch{msg.textContent='This browser could not apply formatting. Try selecting text again.'}
+  }
+  for(const [label,cmd] of [['Italic','italic'],['Undo','undo'],['Redo','redo']]){
+   const b=button(toolbar,label,()=>command(cmd));b.addEventListener('mousedown',ev=>ev.preventDefault());
+   if(cmd==='italic')b.setAttribute('aria-label','Italic (Ctrl+I)');
+  }
+  box.addEventListener('input',()=>{remember();save()});
+  box.addEventListener('keyup',remember);box.addEventListener('mouseup',remember);box.addEventListener('blur',remember);
+  box.addEventListener('keydown',event=>{
+   if((event.ctrlKey||event.metaKey)&&!event.altKey&&event.key.toLowerCase()==='i'){event.preventDefault();remember();command('italic')}
+  });
+  // Never insert arbitrary HTML from the clipboard or drag-and-drop.
+  box.addEventListener('paste',event=>{event.preventDefault();const text=event.clipboardData?.getData('text/plain');if(text){document.execCommand('insertText',false,text);remember();save()}});
+  box.addEventListener('drop',event=>event.preventDefault());
+  box.addEventListener('beforeinput',event=>{if(event.inputType?.startsWith('format')&&event.inputType!=='formatItalic')event.preventDefault()});
+  try{renderExplanation(box,v(path),{editable:true});group.append(box,msg)}catch{group.append(el('p','Explanation formatting is invalid. Repair it in Technical details.','small'))}
+ }
  function linkQuestion(parent,path,dayPath){
   const wrap=el('label',undefined,'editor-field');wrap.append(el('span','Linked question'));
   const select=el('select');wrap.append(select);parent.append(wrap);
@@ -198,7 +253,7 @@ export function renderEditor(container,lesson,section,{onChange,onPreview,loadRe
   else if(d.intro?.kind==='recap'){const g=block(container,'Last Time');field(g,[...p,'intro','prompt'],'Recap sentence',{rows:2});choices(g,[...p,'intro'],{fixed:true})}
   if(d.reading)reading(container,[...p,'reading']);
   if(d.lookFor){const g=block(container,'Look For');field(g,[...p,'lookFor','prompt'],'Observation prompt',{rows:2});linkQuestion(g,[...p,'lookFor','questionId'],p)}
-  if(Array.isArray(d.explanation)){const g=block(container,'Explanation');d.explanation.forEach((x,i)=>field(g,[...p,'explanation',i,'text'],'Paragraph '+(i+1),{rows:Math.min(12,Math.max(3,Math.ceil((x?.text?.length??0)/90)))}))}
+  if(Array.isArray(d.explanation))explanation(container,[...p,'explanation']);
   const g=block(container,d.challenge?.kind==='finale'?'Final quiz':'Explorer Challenge');
   if(d.challenge?.kind==='finale')g.append(el('p','Review the ten questions on the Final quiz tab.','small'));
   else if(Array.isArray(d.challenge?.questions))d.challenge.questions.forEach((_,i)=>question(g,[...p,'challenge','questions',i],i));
@@ -209,11 +264,11 @@ export function renderEditor(container,lesson,section,{onChange,onPreview,loadRe
   if(Array.isArray(current.quiz?.questions))current.quiz.questions.forEach((_,i)=>question(container,['quiz','questions',i],i,true));
   technical(container,['quiz'],'Final quiz');
  }else if(section==='overview'){
-  field(container,['title'],'Lesson title');if(current.importantIdea)field(container,['importantIdea','text'],'Important Idea',{rows:2});
+  field(container,['title'],'Lesson title');
   if(current.memoryVerse)reading(container,['memoryVerse'],'Memory verse');
   for(const p of sectionPaths(section))technical(container,p,String(p[0]));
  }else if(section==='treasure'){
-  if(current.treasure){const g=block(container,'Treasure');for(const k of ['name','description','reference','artBrief'])if(current.treasure[k]!==undefined)field(g,['treasure',k],k==='artBrief'?'Art brief':k,{rows:['description','artBrief'].includes(k)?3:0})}
+  if(current.treasure){const g=block(container,'Treasure');for(const k of ['description','reference','artBrief'])if(current.treasure[k]!==undefined)field(g,['treasure',k],k==='artBrief'?'Art brief':k,{rows:['description','artBrief'].includes(k)?3:0})}
   if(current.trail){const g=block(container,'Trail');for(const k of ['theme','brief'])if(current.trail[k]!==undefined)field(g,['trail',k],k,{rows:k==='brief'?3:0})}
   for(const p of sectionPaths(section))technical(container,p,String(p[0]));
  }
