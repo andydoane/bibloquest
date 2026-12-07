@@ -1,0 +1,121 @@
+import {STORAGE_KEY,MAX_LESSON_BYTES,MAX_NOTES_BYTES,MAX_SESSION_BYTES,createSession,parseSession,serializeSession,attachNotes,restoreOriginal,validationRequest} from './session.mjs';
+
+const $=id=>document.getElementById(id);
+const el=(tag,text,cls)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(cls)node.className=cls;return node};
+const str=(value,fallback='Not supplied')=>typeof value==='string'&&value.trim()?value:fallback;
+const count=value=>Array.isArray(value)?value.length:0;
+let session=null, unreadable=null, observedRaw=null, storage=null, revision=0, importTicket=0;
+const status=text=>$('status').textContent=text;
+function download(name,text){
+  const url=URL.createObjectURL(new Blob([text],{type:'application/json;charset=utf-8'}));
+  const a=el('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
+  // Keep the object URL alive long enough for the browser to start the download.
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function clearValidation(){
+  $('issues').replaceChildren();
+  $('validation-status').textContent=session?'Not checked for this working copy. Run validation to continue.':'Import a lesson to check it against the shared schema and canonical BSB.';
+}
+function render(){
+  const active=Boolean(session);
+  for(const id of ['notes-file','export-session','export-original','reset-working','validate'])$(id).disabled=!active;
+  $('recover').hidden=unreadable===null;
+  $('draft-tag').textContent=active?'Working draft':'No lesson';
+  const overview=$('overview'),days=$('days');overview.replaceChildren();days.replaceChildren();
+  if(!active){
+    overview.append(el('p','Choose a lesson JSON file to begin. For the first quest, select content/lessons/ot55.json in your local repository.'));
+    days.append(el('p','No days loaded.'));
+    $('notes-label').textContent='No notes attached.';$('notes').hidden=true;$('notes').textContent='';return;
+  }
+  const d=session.working;
+  overview.append(el('h3',str(d.title,'Untitled lesson'),'lesson-title'),el('p',str(d.id,'Unknown ID').toUpperCase()+' · '+str(d.translation,'Unknown translation')+' · '+session.fileName,'muted'));
+  const stats=el('div',undefined,'stats');
+  for(const [label,value] of [['Devotional days',count(d.days)],['Finale questions',count(d.quiz?.questions)],['Editorial blockers',count(d.editorial?.blockers)]]){
+    const tile=el('div',undefined,'stat');tile.append(el('span',String(value),'stat-value'),el('span',label,'small'));stats.append(tile);
+  }
+  overview.append(stats,el('h4','Important Idea'),el('p',str(d.importantIdea?.text)),el('h4','Treasure'),el('p',str(d.treasure?.name)));
+  if(Array.isArray(d.editorial?.blockers)&&d.editorial.blockers.length){
+    overview.append(el('h4','Open editorial blockers'));
+    const list=el('ul');for(const b of d.editorial.blockers)list.append(el('li',str(b,'Invalid blocker entry')));overview.append(list);
+  }
+  if(Array.isArray(d.days)){
+    d.days.forEach((day,i)=>{
+      const card=el('article',undefined,'day');card.append(el('span','DAY '+(typeof day?.day==='number'?day.day:i+1),'day-number'),el('h3',str(day?.reading?.sourceReference,'Reading missing')),el('p',str(day?.lookFor?.prompt,'Look For missing')),el('p',day?.challenge?.kind==='finale'?'Finale · '+count(d.quiz?.questions)+' questions':count(day?.challenge?.questions)+' daily questions','small'));days.append(card);
+    });
+  }
+  if(!days.childElementCount)days.append(el('p','No day records available.'));
+  $('notes-label').textContent=session.notes?'Attached: '+session.notes.fileName:'No notes attached. Validation will flag unverified sidecar context.';
+  $('notes').hidden=!session.notes;$('notes').textContent=session.notes?.text??'';
+}
+function persist(){
+  try{
+    if(!storage)throw Error('Storage unavailable');
+    const current=storage.getItem(STORAGE_KEY);
+    if(current!==observedRaw){
+      status('Another tab changed the saved workspace. This copy was not saved. Download your working session, then reload to use the other saved copy.');return;
+    }
+    const raw=serializeSession(session);
+    storage.setItem(STORAGE_KEY,raw);observedRaw=raw;unreadable=null;
+    status('Saved in this browser. Download a session backup before closing if needed.');
+  }catch{status('Browser saving is unavailable or full. This working copy is still open; download a session backup before leaving.')}
+}
+function commit(next){
+  session=next;revision++;persist();render();clearValidation();
+}
+function mayReplace(){
+  if(!session&&unreadable===null)return true;
+  return window.confirm('Replace this workspace? Download a backup first if you need to keep it. Your repository files will not change.');
+}
+async function importFile(input,limit,prepare,replace=false){
+  const file=input.files?.[0];input.value='';if(!file)return;
+  const ticket=++importTicket;
+  try{
+    if(file.size>limit)throw Error('File exceeds the supported size limit.');
+    const text=await file.text();
+    if(ticket!==importTicket)return;
+    const next=prepare(text,file.name);
+    if(replace&&!mayReplace())return;
+    commit(next);
+  }catch(e){status(e.message+' Existing workspace was not changed.')}
+}
+$('lesson-file').addEventListener('change',e=>importFile(e.target,MAX_LESSON_BYTES,createSession,true));
+$('session-file').addEventListener('change',e=>importFile(e.target,MAX_SESSION_BYTES,parseSession,true));
+$('notes-file').addEventListener('change',e=>importFile(e.target,MAX_NOTES_BYTES,(text,name)=>{
+  if(!session)throw Error('Import a lesson first.');
+  if(session.notes&&!window.confirm('Replace attached notes? Download a working session first to keep the previous notes.'))throw Error('Notes replacement cancelled.');
+  return attachNotes(session,text,name);
+}));
+$('export-session').addEventListener('click',()=>{if(session)download('bibloquest-review-session.json',serializeSession(session))});
+$('export-original').addEventListener('click',()=>{if(session)download('original-'+session.fileName,JSON.stringify(session.original,null,2)+'\n')});
+$('recover').addEventListener('click',()=>{if(unreadable!==null)download('bibloquest-unreadable-session.json',unreadable)});
+$('reset-working').addEventListener('click',()=>{
+  if(session&&window.confirm('Restore the original imported lesson as the working copy? Download a session backup first to keep any differences. Notes will be retained.')){
+    importTicket++;commit(restoreOriginal(session));
+  }
+});
+$('validate').addEventListener('click',async()=>{
+  if(!session)return;
+  const token=++revision;
+  $('validate').disabled=true;$('issues').replaceChildren();$('validation-status').textContent='Checking with the local validator…';
+  try{
+    const response=await fetch('/api/validate',{method:'POST',headers:{'Content-Type':'application/json','X-Bibloquest-Review':'1'},body:JSON.stringify(validationRequest(session))});
+    if(!response.ok)throw Error('Validation request failed.');
+    const result=await response.json();if(token!==revision)return;
+    const errors=result.issues.filter(i=>i.severity==='error').length,warnings=result.issues.filter(i=>i.severity==='warning').length;
+    $('validation-status').textContent=(result.valid?'Preflight passed':'Preflight found problems')+' · '+errors+' errors · '+warnings+' warnings. Not editorial approval.';
+    for(const issue of result.issues){
+      const li=el('li',undefined,'issue '+(issue.severity==='error'?'error':'warning'));
+      li.append(el('strong',issue.severity.toUpperCase()+' · '+issue.code),el('code',issue.path||'/'),el('span',issue.message));$('issues').append(li);
+    }
+  }catch{if(token===revision)$('validation-status').textContent='Validation unavailable. Check that the local Studio server is still running, then retry. No approval inferred.'}
+  finally{if(token===revision)$('validate').disabled=!session}
+});
+window.addEventListener('storage',e=>{if(e.key===STORAGE_KEY)status('Saved workspace changed in another tab. Download your current copy before reloading; it will not automatically overwrite the other tab.')});
+try{
+  storage=window.localStorage;observedRaw=storage.getItem(STORAGE_KEY);
+  if(observedRaw!==null){
+    try{session=parseSession(observedRaw);status('Restored saved working session. Run validation again.')}
+    catch{unreadable=observedRaw;status('Saved workspace is unreadable. Download its raw data before replacing it.')}
+  }
+}catch{storage=null;status('Browser storage unavailable. Download session backups to retain your work.')}
+render();clearValidation();

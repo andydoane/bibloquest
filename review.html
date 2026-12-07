@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Curriculum Review Studio · BibloQuest</title>
+  <link rel="stylesheet" href="/src/review/studio.css">
+  <script type="module" src="/src/review/studio.mjs"></script>
+</head>
+<body>
+  <header class="top"><div><span class="brand">BIBLOQUEST / CURRICULUM</span><h1>Review Studio</h1></div><span class="local">Local workspace · Draft only</span></header>
+  <main>
+    <div class="notice"><strong>Foundation preview</strong> — Import, inspect, validate and save a working session. Editing and editorial approval arrive in later stages. Nothing is published or written to your repository.</div>
+    <div class="layout">
+      <aside class="panel" aria-labelledby="workspace-title">
+        <h2 id="workspace-title">Workspace</h2>
+        <label for="lesson-file">Import lesson JSON</label><input type="file" id="lesson-file" accept=".json,application/json">
+        <label for="session-file">Restore working session</label><input type="file" id="session-file" accept=".json,application/json">
+        <label for="notes-file">Attach editorial notes (optional)</label><input type="file" id="notes-file" accept=".md,.txt,text/plain,text/markdown" disabled>
+        <button id="export-session" disabled>Download working session</button>
+        <button id="export-original" class="secondary" disabled>Download original lesson</button>
+        <button id="reset-working" class="secondary" disabled>Restore original working copy</button>
+        <button id="recover" class="secondary" hidden>Download unreadable saved data</button>
+        <p class="small">Sessions are saved in this browser when possible. Downloads contain private curriculum and notes; keep them somewhere safe. Use the same local address to resume.</p>
+        <p id="status" role="status" aria-live="polite">No lesson loaded.</p>
+      </aside>
+      <div class="content">
+        <section class="panel" aria-labelledby="overview-title">
+          <div class="section-head"><h2 id="overview-title">Lesson overview</h2><span id="draft-tag" class="tag">No lesson</span></div>
+          <div id="overview"><p>Choose a lesson JSON file to begin. For the first quest, select <code>content/lessons/ot55.json</code> in your local repository.</p></div>
+        </section>
+        <section class="panel" aria-labelledby="days-title"><h2 id="days-title">Six-day journey</h2><div id="days" class="days"><p>No days loaded.</p></div></section>
+        <section class="panel" aria-labelledby="validation-title">
+          <div class="section-head"><h2 id="validation-title">Preflight</h2><button id="validate" disabled>Run validation</button></div>
+          <p id="validation-status" role="status" aria-live="polite">Import a lesson to check it against the shared schema and canonical BSB.</p>
+          <ul id="issues"></ul><p class="small">Passing preflight is not theological, editorial, or release approval. Notes attachment is not verification of source rights or provenance.</p>
+        </section>
+        <section class="panel" aria-labelledby="notes-title"><h2 id="notes-title">Editorial notes</h2><p id="notes-label">No notes attached.</p><pre id="notes" hidden></pre></section>
+      </div>
+    </div>
+  </main>
+  <footer>Private development tool · No child-facing functionality · No external uploads</footer>
+</body>
+</html>

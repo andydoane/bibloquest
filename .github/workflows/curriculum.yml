@@ -28,3 +28,6 @@ jobs:
         run: npm run validate:curriculum
       - name: Run curriculum regression tests
         run: npm run test:curriculum
+
+      - name: Run Review Studio regression tests
+        run: npm run test:review
