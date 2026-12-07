@@ -1,7 +1,7 @@
 # Testing and acceptance
 
 ## Baseline
-No test infrastructure or runtime exists yet. Add checks as code is introduced; this document is a proposed policy, not evidence of passing tests.
+Scripture Node tests and initial GitHub Actions workflow in PR #7: .github/workflows/scripture.yml runs historical TSV verification, reproducible USJ archive/66-book/comparison verification and 22 Node test cases on ubuntu-latest and windows-latest. Trigger pull_request, main push, workflow_dispatch; read-only contents permission; no deployment. Check exact head on PR Checks tab before merging; no runtime app yet. Content validator CI planned F1e.
 
 ## Every PR
 Record exact base/branch/head and relevant checks. Include scope, rationale, automated results (PASS/FAIL/NOT RUN), limitations, owner-device acceptance instructions and data-safety notes. Update handoff. Do not equate source review with execution, CI green with device verification, or owner scoped acceptance with full regression. Confirm exact-head CI after it exists. Owner merges.

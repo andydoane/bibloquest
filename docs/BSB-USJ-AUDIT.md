@@ -13,10 +13,23 @@ Owner provided unchanged ZIP named bsb_usj (1).zip, obtained from the official p
  
 Verification: Node v22.16.0 `node scripts/audit-bsb-usj.mjs "/mnt/data/bsb_usj (1).zip" --inspect` PASS (all 66 books); `node --test tests/usj.test.mjs` PASS 4/4 (numbered titles, poetry, inline styles, notes exclusion, shared paragraph verse separation, error cases, comparison categories). Git blob hashes for all three files match locally executed copies. Full direct TSV comparison and --write not executed because ZIP is available in sandbox but private repository corpus accessible only through separate connector; not yet committed source ZIP or generated corpus. No browser/device/CI tests, no structured reader activation. Existing reading gap behavior remains unchanged.
 
-## Owner completion of this draft PR
-1. In GitHub Desktop fetch origin and check out branch `feat/f1c3-usj-audit` (not main). Open its repository folder in Terminal (Repository > Open in Terminal).
-2. Run `node scripts/audit-bsb-usj.mjs "$HOME/Downloads/bsb_usj (1).zip" --write` (adjust path to actual saved ZIP; alternatively type the command and drag the ZIP into Terminal, then add --write). Requires Node and built-in macOS unzip, no npm dependencies. This validates both sources and writes `content/scripture/usj-candidate/` with original ZIP, 66 derived book JSON files, manifest, and comparison.json (all differing verse texts, categories, and counts). It refuses to overwrite an existing directory. No automatic canonical selection or runtime changes. If it fails, report exact output; do not manually repair Scripture.
-3. Run `node --test tests/usj.test.mjs` if desired. Commit generated directory to the same branch using GitHub Desktop and push origin. Do not merge yet. Share terminal summary; the next review will examine comparison.json, verify candidate files/hashes and decide canonical edition with owner.
-4. Only after acceptance, activate structured lookup and renderer in a subsequent focused change. Keep the old TSV authoritative until then; no bulk conversion before edition decision. Avoid shipping both corpora. Exclude ZIP, metadata notes and comparison report from child runtime. Preserve superscript numbers, visible intentional gaps, and exact excerpt clipping (never carry unselected full-verse segment text on partial selections). Test against real passages and browser/device later.
+## PR #7 — completed comparison and proposed canonical source
 
-Owner already supplied the archive; this local step is necessary solely because there is no direct large-file transfer from the attachment sandbox into private GitHub connector. This is not another download request.
+Owner ran --write on Windows via Git Bash after PR #6 merged, committed and pushed all 69 generated files to feat/f1c3-usj-data. No need to repeat import. The actual comparison.json (blob 767c18a29515ecd77aa2bf86ada18ead89d5ca56) was fetched and parsed in full:
+
+| Classification | Count |
+|---|---:|
+| Exact text | 29,493 |
+| Whitespace only | 197 |
+| Em-dash spacing only | 1,250 |
+| Other differences | 146 |
+| Matched omitted keys | 16 |
+| Missing nonblank keys / added keys | 0 / 0 |
+
+For all 146 other differences, a second diagnostic removed Unicode punctuation, symbols and whitespace and lowercased both texts (comparison only; never a text transformation). 145 then matched; one did not. This is not a word-by-word theological equivalence proof. HAB 3:19's TSV ends with "For the choirmaster. With stringed instruments." The uploaded USJ places it in an unnumbered d paragraph after verse 19, verified directly in HAB.usj; the numbered verse is unchanged in letters. Preserve it in original archive, exclude it from numbered reading under our metadata policy. Review this explicit decision at merge. Other differences include repeated quotation marks and punctuation spacing; preserve USJ source punctuation, no silent repairs. No "other" differences in 1 Samuel 17. Exact printing/date still not independently identified. No hybrid text.
+
+The canonical selection on this PR branch is content/scripture/active.json pointing to the pinned USJ-derived books. Owner acceptance/merge adopts this selection. Retain original ZIP, generation manifest, comparison report and historical TSV for audit only; future child app packages active manifest, derived book files and the USJ manifest, not raw ZIP, TSV or comparison report. The generated directory retains its historical usj-candidate name and immutable generated manifest; active.json determines authority, not the directory name.
+
+New --verify regenerates and compares all 66 book SHA-256 hashes, manifest, report, source archive and old TSV hash without writing files. Windows uses bundled tar.exe (bsdtar ZIP support); macOS/Linux uses unzip. No npm dependencies. GitHub Actions matrix Linux/Windows runs verify-bsb.mjs, USJ --verify and all 22 tests. See [Scripture library](SCRIPTURE-LIBRARY.md) for commands. The first CI run must pass before merge; if workflow not scheduled, check repository Settings > Actions > General. Actual Windows execution of the updated script and full CI not yet verified when this PR was authored.
+
+Targeted in-session regression: actual GEN, PSA, HAB, 1SA, MAT derived rows (5,928) fetched; four checked-in structured display/excerpt test bodies executed with actual module code, direct record index and DOM double (4/4). Full canonical loader, standard Node suite, complete --verify, browser/device not executed in this session; CI is the full-clone gate.

@@ -1,2 +1,5 @@
 # Keep publisher source bytes, including CRLF and BOM, unchanged.
 content/scripture/bsb/part-*.txt -text
+# Generated USJ files are hashed byte for byte; preserve LF and archive bytes.
+content/scripture/usj-candidate/*.json -text
+content/scripture/usj-candidate/source.zip -text

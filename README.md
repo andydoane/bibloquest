@@ -16,12 +16,12 @@ One new devotional per day, six days per quest, interactive Bible review, prayer
 - [Lesson schema](docs/LESSON-SCHEMA.md): versioned lesson JSON contract and validation rules.
 - [Dedicated lesson conversion chat](docs/LESSON-CONVERSION.md): copyable prompt, conversion workflow and editorial review checklist.
 - [Scripture library](docs/SCRIPTURE-LIBRARY.md): pinned BSB corpus, shared lookup and local verification commands.
-- [BSB USJ candidate audit](docs/BSB-USJ-AUDIT.md): actual archive inspection, comparison tooling and migration gate.
-- [Reading presentation](docs/READING-PRESENTATION.md): selected verse display, gap markers and USJ migration gate.
+- [BSB USJ candidate audit](docs/BSB-USJ-AUDIT.md): full comparison, source provenance and USJ selection.
+- [Reading presentation](docs/READING-PRESENTATION.md): structured selected verse display, gap markers and accessibility.
 - [Review Studio](docs/REVIEW-STUDIO.md): planned local editorial tool and approval workflow.
 - [Source audit](docs/SOURCE-AUDIT.md): F1a catalog, quiz/prayer inventory, BSB rights and remaining checks.
 - [Decision log](docs/DECISION-LOG.md): confirmed and proposed decisions.
-- [Testing](docs/TESTING.md): verification policy.
+- [Testing](docs/TESTING.md): verification policy and first GitHub Actions workflow.
 
 ## Development and rights
 Private development repository. Use focused branches and owner-reviewed PRs against main; update the handoff in every PR. No open-source license is granted by this repository. Original project and devotional materials remain subject to their rights holders' permissions. Third-party Scripture, artwork, audio and dependencies retain their own terms; verify distribution rights before bundling or publishing. No public deployment or release without owner authorization.
