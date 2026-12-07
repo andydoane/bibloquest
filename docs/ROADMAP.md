@@ -15,8 +15,15 @@ Use scoped, owner-reviewed PRs and evidence-based phase gates; no date promises.
 | F8 Release preparation | Name/rights review, privacy policy, age rating/Kids category choice, parent gates, accessibility, offline, exact SDK requirements, signing, screenshots, App Store review notes, release candidate. |
 | F9 Launch | Owner approves submission and release; monitor feedback and stabilize. Expand to Android/PWA after platform-specific checks. |
 
+## F1 development packets
+- F1a: source audit and translation decision ([findings](SOURCE-AUDIT.md)); catalog-level audit complete in candidate PR, full import remains pending.
+- F1b: versioned quest schema and validation contract (including ordered BSB verse spans, quiz/day linkage, stable IDs and rights provenance).
+- F1c: one complete six-day prototype curriculum; confirm story with owner first.
+- F1d: executable validation and import checks.
+- F1e: owner editorial acceptance before interface implementation.
+
 ## First prototype scope (proposed)
-David and Goliath: six original readings/explanations, recap/intro, Look For prompts, a few reusable question presentations, nuggets, opening/closing prayer prompts, two simple trail actions, one full quiz and David's Sling. Use licensed placeholders where rights are unconfirmed. Do not generate the whole library or final art before prototype acceptance.
+David and Goliath: six original readings/explanations, recap/intro, Look For prompts, a few reusable question presentations, nuggets, opening/closing prayer prompts, two simple trail actions, one full quiz and David's Sling. Use official BSB text once the edition is pinned; flag other rights issues and legacy quotations. Do not generate the whole library or final art before prototype acceptance.
 
 ## Initial launch scope
 One daily quest, profiles, offline reading, microgames, trail, prayer prompts/optional records, finale, vault and replay. Launch quantity open (25 quests was a suggestion, not a commitment); no public promise of full curriculum until audited. No cloud accounts, shops, arcade, arbitrary story navigation, avatar system or global rankings.
