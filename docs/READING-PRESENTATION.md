@@ -1,0 +1,24 @@
+# Scripture reading presentation and USJ migration
+
+Owner requirements (2026-12-07): verse numbers in superscript, smaller and slightly lighter than the Scripture text; intentionally skipped verses clearly marked by a separate line of spaced dots (. . . .) with vertical breathing room. Preserve original devotional selections, particularly age-sensitive excerpts such as the Sodom and Gomorrah lesson. Never add omitted verses to make a continuous passage. The printed devotional determines assigned ranges, not the classroom lesson or the Bible chapter boundaries.
+
+## Shared rendering contract
+- The shared reader projects only the ordered spans requested by the lesson. Keep exact wording, punctuation, partial-verse boundaries, order and repetition. Do not include skipped text in the rendered DOM, hidden accessibility text, search/reading navigation, narration or preloaded reading-specific strings. A full local Bible corpus remains a data resource, not a browsing feature. This is curriculum selection, not a security claim about inaccessible bundled assets.
+- Verse numbers are actual sup elements with a quieter, readable color and screen-reader label. Verify contrast and text resizing on actual device themes when integrating.
+- Genesis 1:1–5, 7–10: show verses 1–5, a standalone . . . . line (accessible label: Verses skipped in this reading), then 7–10. Adjacent spans in a chapter do not create a false gap. Adjacent chapters at the actual chapter boundary get a section label, not a gap; forward discontinuities within a book get a gap; different books and repeated/reordered selections get section labels. No interactive expansion of skipped material.
+- A numbered verse omitted by the BSB edition is a distinct explicit record, not the same as an intentional curriculum gap; Review Studio surfaces it for editorial decisions. The current fallback labels it rather than supplying text.
+- Shared `src/scripture/reading.mjs` and `reading.css` implement this plain-text fallback and DOM construction; neither a child screen nor Review Studio exists yet. Structured USJ output must preserve these selection rules, and may use publisher paragraph/poetry structure within selected text only. Default: no publisher headings, footnotes, or cross-reference text in child readings unless separately reviewed; metadata is not Scripture verse text. No leakage from unselected neighboring paragraphs, headings or notes.
+
+## USJ migration — blocked on actual archive
+Official downloads page: https://berean.bible/downloads.htm lists the current BSB (updated to third printing), USJ archive at https://bereanbible.com/bsb_usj.zip. USJ is JSON representation of the USFM data model; see https://docs.usfm.bible/usfm/3.1.1/syntax.html. Actual publisher ZIP could not be downloaded in this session (web and download tool failed). Do not claim we inspected, imported, pinned, or compared it.
+
+Owner next action: download the ZIP using the official USJ link and attach the unchanged archive to the next chat. No manual edits or conversion needed. Alternatively supply the original ZIP in a private local workspace; do not commit a large unverified archive directly to main.
+
+F1c.3 acceptance before conversion:
+1. Inspect actual archive layout and USJ version/markers; record source URL, publisher edition label, exact archive SHA-256, file inventory and hashes. Verify canonical book coverage and explicit missing/omitted/bridged verses. Never guess a publisher structure from sample data.
+2. Build lossless, fail-closed importer for actual data; separate Scripture verse text from headings, notes and cross references, preserve paragraph/poetry markers and relevant inline structure. Chapters/verses are milestones, not text containers.
+3. Compare every verse against the pinned TSV (document exact and narrowly whitespace-normalized differences, missing/additional verse keys, explicit omissions, and any wording differences). Report differences for owner review before changing the canonical snapshot. Never silently substitute text or combine two editions as one.
+4. Keep shared span lookup interface and ordered selection behavior. Test gaps (including synthetic Sodom-style selection), contiguous spans, chapter transitions, excerpt anchors, omitted verses, poetry/paragraphs, footnote and heading exclusion, text integrity and no leakage. Record actual verification, not assumptions. Make format migration in focused PR. Maintain existing verified TSV as current source until the new dataset is accepted; future app uses one authoritative corpus.
+5. Update manifest, source provenance, conversion guide and handoff; verify local browser/native packaging later.
+
+No original source ODTs or third-party images are committed in F1c.2; only the source hierarchy and data contract are updated. Full conversion remains separate.
