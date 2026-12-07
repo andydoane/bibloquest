@@ -1,3 +1,7 @@
+import {readWordHelpSelection} from '../scripture/reading.mjs';
+import {TRAIL_THEMES} from '../curriculum/trails.mjs';
+import {invalidateNoteAcknowledgments} from '../curriculum/editorial.mjs';
+import {makeWordHelp} from '../scripture/word-helps.mjs';
 import {BOOKS} from '../scripture/bsb.mjs';
 import {renderExplanation,readExplanation} from '../curriculum/explanation.mjs';
 
@@ -27,7 +31,7 @@ export function changeField(lesson,path,value){
    const q=getAt(next,path.slice(0,-3));
    if(q?.presentations?.includes('word-hunt')&&q.choices[path.at(-2)]?.id===q.correctChoiceId)q.wordHunt={word:value};
  }
- return next;
+ return invalidateNoteAcknowledgments(next,path);
 }
 
 // UI-only helpers preserve the exact existing choice IDs and storage order.
@@ -84,7 +88,7 @@ export function renderEditor(container,lesson,section,{onChange,onPreview,loadRe
   if(!redraw){
    for(const r of repairs){if(r.area.dataset.unapplied==='true'){r.stale=true;r.msg.textContent='Other edits saved. Reload before applying.'}else r.area.value=JSON.stringify(v(r.path),null,2)}
    for(const refresh of questionLinks)refresh();
-   if(path.includes('spans'))for(const refresh of previews)refresh();
+   if(path.includes('spans')||path.includes('wordHelps'))for(const refresh of previews)refresh();
   }
   return true;
  }
@@ -157,6 +161,7 @@ export function renderEditor(container,lesson,section,{onChange,onPreview,loadRe
   if(!Array.isArray(spans)){group.append(el('p','Missing verse spans; repair in Technical details.'));return}
   const target=el('div',undefined,'scripture-preview');target.setAttribute('aria-live','polite');group.append(target);
   const refreshButton=button(group,'Refresh reading preview',()=>refresh());
+  if(path[0]==='days')wordHelpEditor(group,path,target);
   function refresh(){reference.textContent=readingReference(v(spansPath));onPreview(spansPath,target,refreshButton)}previews.push(refresh);
   // Initial preview happens after the enclosing editor has been attached.
   queueMicrotask(()=>{if(target.isConnected)refresh()});
@@ -197,6 +202,69 @@ export function renderEditor(container,lesson,section,{onChange,onPreview,loadRe
    button(tools,'Remove span',()=>{if(window.confirm('Remove this reading span?'))update(spansPath,v(spansPath).filter((_,j)=>j!==i),true)});
   });
   button(details,'Add verse span',()=>{const a=v(spansPath),last=a.at(-1);update(spansPath,[...a,{book:last?.book??'GEN',chapter:last?.chapter??1,startVerse:(last?.endVerse??0)+1,endVerse:(last?.endVerse??0)+1}],true)});
+ }
+ function wordHelpEditor(group,path,target){
+  const helpPath=[...path,'wordHelps'];
+  const section=el('div',undefined,'word-help-editor');group.append(section);
+  section.append(el('h4','Bible Word Helps'),el('p','Optional: highlight text in the reading or choose words from an assigned verse, then explain them in child-friendly language. Tap an underlined phrase in the preview to see its help.','small'));
+  const helps=Array.isArray(v(helpPath))?v(helpPath):[];
+  helps.forEach((h,i)=>{
+   const card=el('div',undefined,'word-help-card');section.append(card);
+   card.append(el('strong',h.text+' — '+(bookNames.get(h.book)??h.book)+' '+h.chapter+':'+h.verse));
+   field(card,[...helpPath,i,'explanation'],'Explanation',{rows:2});
+   button(card,'Remove Word Help',()=>{if(window.confirm('Remove this Word Help?'))update(helpPath,v(helpPath).filter((_,j)=>j!==i),true)});
+  });
+  const picker=el('div');section.append(picker);
+  function saveAnchor(anchor,explanation,spans){
+   if(JSON.stringify(v([...path,'spans']))!==JSON.stringify(spans))throw Error('Reading changed; select words again.');
+   if(typeof explanation!=='string'||!explanation.trim()||Array.from(explanation.trim()).length>600)throw Error('Enter an explanation (up to 600 characters).');
+   const h={...anchor,explanation:explanation.trim()},old=v(helpPath)??[];
+   if(old.some(x=>x.book===h.book&&x.chapter===h.chapter&&x.verse===h.verse&&x.start<h.end&&x.end>h.start))throw Error('This selection overlaps an existing Word Help. Remove that help first.');
+   update(helpPath,[...old,h],true);
+  }
+  let highlighted=null;
+  const direct=button(section,'Add help from highlighted text',()=>{
+   const anchor=highlighted??readWordHelpSelection(target);highlighted=null;
+   if(!anchor){picker.textContent='Highlight text within one displayed verse, then try again. You can also choose words using the button below.';return;}
+   const spans=structuredClone(v([...path,'spans']));
+   picker.replaceChildren();picker.className='word-picker';
+   picker.append(el('p',anchor.text,'selection-text'));
+   const label=el('label','Child-friendly explanation'),area=el('textarea');area.rows=3;area.maxLength=600;label.append(area);picker.append(label);
+   const msg=el('p','','small');msg.setAttribute('role','status');
+   button(picker,'Save Word Help',()=>{try{saveAnchor(anchor,area.value,spans)}catch(err){msg.textContent=err.message}});
+   button(picker,'Cancel',()=>{picker.replaceChildren();picker.className=''});picker.append(msg);area.focus();
+  });
+  direct.addEventListener('mousedown',event=>{highlighted=readWordHelpSelection(target);event.preventDefault()});
+  button(section,'Add Word Help (choose words)',async()=>{
+   const spans=structuredClone(v([...path,'spans']));picker.textContent='Loading selected reading…';
+   try{
+    const blocks=(await loadReading(spans)).filter(b=>b.kind==='verse');
+    if(!picker.isConnected)return;
+    if(!blocks.length)throw Error('No selected verse text is available.');
+    picker.replaceChildren();picker.className='word-picker';
+    const label=el('label','Verse');const select=el('select');
+    blocks.forEach((b,i)=>{const opt=el('option',(bookNames.get(b.book)??b.book)+' '+b.chapter+':'+b.verse+(b.isExcerpt?' (partial)':'')+' — '+b.text.slice(0,45));opt.value=String(i);select.append(opt)});
+    label.append(select);picker.append(label);
+    const wordsBox=el('div'),textLabel=el('label','Child-friendly explanation'),area=el('textarea');area.rows=3;area.maxLength=600;textLabel.append(area);
+    picker.append(wordsBox,textLabel);
+    const message=el('p','','small');message.setAttribute('role','status');
+    let first=0,last=0,mode='start';
+    function choose(){
+     const b=blocks[Number(select.value)],words=verseWords(b.text);
+     first=0;last=0;mode='start';wordsBox.replaceChildren();
+     const instructions=el('p','','small'),row=el('div',undefined,'word-row'),summary=el('p','','selection-text');wordsBox.append(instructions,row,summary);
+     const buttons=words.map((w,i)=>button(row,w.text,()=>{if(mode==='start'){first=i;last=i;mode='end'}else{last=Math.max(first,i);mode='start'}paint()}));
+     function paint(){instructions.textContent=mode==='start'?'Select the first word.':'Select the last word.';buttons.forEach((btn,i)=>{btn.setAttribute('aria-pressed',String(i>=first&&i<=last));btn.classList.toggle('selected-word',i>=first&&i<=last)});summary.textContent=b.text.slice(words[first].offset,words[last].offset+words[last].text.length)}paint();
+    }
+    select.addEventListener('change',choose);choose();
+    button(picker,'Save Word Help',()=>{
+     try{
+      if(JSON.stringify(v([...path,'spans']))!==JSON.stringify(spans))throw Error('Reading changed; reopen the word selector.');
+      const h=makeWordHelp(blocks[Number(select.value)],first,last,area.value);saveAnchor(h,h.explanation,spans);
+     }catch(err){message.textContent=err.message}
+    });button(picker,'Cancel',()=>{picker.replaceChildren();picker.className=''});picker.append(message);
+   }catch(err){if(picker.isConnected)picker.textContent=err.message}
+  });
  }
  function explanation(parent,path){
   const group=block(parent,'Explanation');
@@ -268,8 +336,8 @@ export function renderEditor(container,lesson,section,{onChange,onPreview,loadRe
   if(current.memoryVerse)reading(container,['memoryVerse'],'Memory verse');
   for(const p of sectionPaths(section))technical(container,p,String(p[0]));
  }else if(section==='treasure'){
-  if(current.treasure){const g=block(container,'Treasure');for(const k of ['description','reference','artBrief'])if(current.treasure[k]!==undefined)field(g,['treasure',k],k==='artBrief'?'Art brief':k,{rows:['description','artBrief'].includes(k)?3:0})}
-  if(current.trail){const g=block(container,'Trail');for(const k of ['theme','brief'])if(current.trail[k]!==undefined)field(g,['trail',k],k,{rows:k==='brief'?3:0})}
+  if(current.treasure){const g=block(container,'Treasure');for(const k of ['description','reference'])if(current.treasure[k]!==undefined)field(g,['treasure',k],k,{rows:k==='description'?3:0})}
+  if(current.trail){const g=block(container,'Trail');field(g,['trail','theme'],'Environment',{options:TRAIL_THEMES.map(t=>[t.id,t.label])});g.append(el('p','Reusable environments will be added when their designs are ready. Unassigned is valid for editorial review.','small'))}
   for(const p of sectionPaths(section))technical(container,p,String(p[0]));
  }
 }

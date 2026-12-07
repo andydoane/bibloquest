@@ -17,11 +17,7 @@ for(const [path,allowFixture] of [...real.map(e=>['content/lessons/'+e.name,fals
     if(!/^(?:ot(?:0[1-9]|[1-6][0-9]|7[0-9])|nt(?:0[1-9]|[1-3][0-9]|4[0-4]))$/.test(id))throw new Error('Invalid lesson filename');
     if(!(await lstat(new URL(path,root))).isFile())throw new Error('Lesson must be a regular file');
     const lesson=JSON.parse(await read(path));
-    // Derive confined sidecar path from validated filename, never lesson input.
-    const review=allowFixture?'examples/'+id+'-fixture-review.md':'content/reviews/'+id+'.md';
-    let reviewExists=false;
-    try {reviewExists=(await lstat(new URL(review,root))).isFile();} catch(e){if(e.code!=='ENOENT')throw e;}
-    const result=validate(lesson,{fileName,reviewExists,allowFixture});
+    const result=validate(lesson,{fileName,allowFixture});
     console.log((result.valid?'PASS':'FAIL')+' '+path);
     // No lesson text in CI logs.
     for(const issue of result.issues)console.log('  '+issue.severity+' '+issue.code+' '+JSON.stringify(issue.path));

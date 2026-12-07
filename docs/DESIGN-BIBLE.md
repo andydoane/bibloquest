@@ -46,3 +46,6 @@ These are design principles informed by Bible study methods and general learning
 
 ## Open design choices
 Target ages, final visual identity, exact microgame count/rotation, trail library, quiz points, untimed mode details, narration, launch library quantity, reminder behavior, prayer journal navigation/privacy, accessibility, and parent settings. No open-world mode, avatar system, social features, or cloud sync in initial scope unless explicitly authorized.
+
+### Bible Word Helps and curriculum/asset separation
+Optional tap-to-explain words or phrases in selected Scripture, with short owner-reviewed definitions; accessible keyboard/touch popup, no navigation away or additional verse text. Preserve pinned BSB verbatim. Reusable trail environments come from a shared owner-designed catalog; unassigned is valid for curriculum review. Owner supplies artwork separately; no art or environment briefs in lesson data. Private conversion notes must not appear in child-facing content.

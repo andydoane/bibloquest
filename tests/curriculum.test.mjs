@@ -10,8 +10,8 @@ const bsb=await loadCanonicalBsbLibrary(path=>read('content/scripture/'+path));
 const validate=createLessonValidator(schema,bsb);
 const real=JSON.parse(await read('content/lessons/ot55.json'));
 const fixture=JSON.parse(await read('examples/ot55-fixture.json'));
-const options={fileName:'ot55.json',reviewExists:true};
-const fixtureOptions={fileName:'ot55-fixture.json',reviewExists:true,allowFixture:true};
+const options={fileName:'ot55.json'};
+const fixtureOptions={fileName:'ot55-fixture.json',allowFixture:true};
 const check=(lesson,opts=options)=>validate(lesson,opts);
 const q=d=>d.days[0].challenge.questions[0];
 const span=(startVerse,endVerse=startVerse,book='1SA',chapter=17)=>({book,chapter,startVerse,endVerse});
@@ -58,8 +58,8 @@ mutate('reject evidence from skipped curriculum verse',d=>d.quiz.questions[8].ev
 mutate('reject evidence from other day',d=>q(d).evidence[0].day=2,'evidence.day');
 mutate('reject nonexistent explanation block',d=>d.quiz.questions[9].evidence[0].locator='Day 6 explanation paragraph 999','evidence.locator');
 mutate('reject missing classroom source',d=>delete d.classroomSource,'origin.classroom');
-mutate('reject unsafe review path',d=>d.editorial.reviewFile='../private.md','review.path');
-mutate('reject missing sidecar',()=>{},'review.missing',real,{...options,reviewExists:false});
+mutate('reject obsolete review file field',d=>d.editorial.reviewFile='../private.md','schema.additionalProperties');
+mutate('reject duplicate embedded note IDs',d=>d.editorial.notes.push(structuredClone(d.editorial.notes[0])),'value.duplicate');
 mutate('reject filename mismatch',()=>{},'lesson.filename',real,{...options,fileName:'ot54.json'});
 mutate('reject approved blocked draft',d=>d.editorial.status='approved','editorial.blockers');
 mutate('reject approved fixture',d=>d.editorial.status='approved','fixture.approved',fixture,fixtureOptions);
@@ -83,7 +83,7 @@ test('exact partial evidence inside assigned excerpt passes',()=>{
 });
 mutate('full verse evidence not allowed when reading only excerpt',d=>{d.days[0].reading.spans=[span(1,3),{...span(4),excerpt:{from:'He was',through:'in height,'}},span(5,11),span(16)];},'evidence.outside');
 mutate('reject missing excerpt anchor',d=>{d.days[0].reading.spans=[{...span(4),excerpt:{from:'not a real anchor',through:'in height,'}}];},'scripture.unresolved');
-test('unknown sidecar context warns without declaring approval',()=>{const result=check(real,{fileName:'ot55.json'});assert.ok(result.valid);assert.ok(result.issues.some(i=>i.code==='review.unchecked'));});
+test('draft validates without any sidecar context',()=>assert.deepEqual(check(real,{fileName:'ot55.json'}),{valid:true,issues:[]}));
 
 test('custom feedback and hints are optional, including recaps and finale',()=>{
  const d=structuredClone(real);
@@ -114,3 +114,22 @@ test('valid italic offsets are backward-compatible optional explanation metadata
 });
 mutate('reject italic ranges outside paragraph text',d=>d.days[0].explanation[0].italics=[{start:0,end:100000}],'explanation.italics');
 mutate('reject overlapping italic ranges',d=>d.days[0].explanation[0].italics=[{start:0,end:10},{start:5,end:9}],'explanation.italics');
+
+import {TRAIL_THEMES} from '../src/curriculum/trails.mjs';
+const help=(verse,text,explanation='A short explanation.')=>{
+ const full=bsb.getVerse('1SA',17,verse).text,start=full.indexOf(text);
+ assert.ok(start>=0,text);return {book:'1SA',chapter:17,verse,start,end:start+text.length,text,explanation};
+};
+test('optional exact Word Help validates without artwork or assigned trail',()=>{
+ const d=structuredClone(real);d.days[0].reading.wordHelps=[help(4,'six cubits and a span')];
+ assert.deepEqual(check(d),{valid:true,issues:[]});
+ assert.deepEqual(schema.properties.trail.properties.theme.enum,TRAIL_THEMES.map(t=>t.id));
+ assert.equal(Object.hasOwn(d.treasure,'artBrief'),false);assert.equal(d.trail.theme,'unassigned');
+});
+mutate('reject Word Help with wrong anchor text',d=>{d.days[0].reading.wordHelps=[{...help(4,'six cubits'),text:'wrong'}]},'wordHelp.anchor');
+mutate('reject Word Help on unassigned verse',d=>{const text=bsb.getVerse('1SA',17,51).text.split(' ')[0];d.days[5].reading.wordHelps=[help(51,text)]},'wordHelp.outside');
+mutate('reject overlapping Word Helps',d=>{d.days[0].reading.wordHelps=[help(4,'six cubits'),help(4,'cubits and a span')]},'wordHelp.overlap');
+mutate('reject a help clipped by partial reading',d=>{d.days[0].reading.spans=[span(1,3),{...span(4),excerpt:{from:'six cubits',through:'six cubits'}},span(5,11),span(16)];d.days[0].reading.wordHelps=[help(4,'six cubits and a span')]},'wordHelp.outside');
+mutate('reject arbitrary trail theme',d=>d.trail.theme='invented','schema.enum');
+mutate('reject obsolete art brief',d=>d.treasure.artBrief='legacy','schema.additionalProperties');
+mutate('reject approved flag with unacknowledged notes',d=>{d.editorial.status='approved';d.editorial.blockers=[]},'editorial.notes');

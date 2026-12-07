@@ -2,7 +2,7 @@
 
 A daily Bible devotional adventure for children. Explore Scripture, develop lifelong devotional habits, and discover biblical treasures. An Eat Your Bible app.
 
-**Status:** project foundation, Scripture lookup infrastructure and first draft curriculum. Local Review Studio with draft editing and formatted notes available; no runnable child-facing app yet.
+**Status:** project foundation, Scripture lookup infrastructure and first draft curriculum. Local Review Studio with draft editing, embedded editorial notes and optional Bible Word Helps available; no runnable child-facing app yet.
 
 One new devotional per day, six days per quest, interactive Bible review, prayer, and a collectible biblical treasure after a cumulative quiz. Companion to [BibloZoo](https://github.com/andydoane/biblozoo). Planned web + Capacitor architecture, iOS first.
 
@@ -37,6 +37,6 @@ npm ci --ignore-scripts
 npm run review
 ```
 
-Open http://127.0.0.1:4173/review.html in your browser. Import `content/lessons/ot55.json` and optionally attach `content/reviews/ot55.md`. Stop the server with Ctrl+C. Use the same address to resume your saved workspace. No public server or direct repository writes. See [Review Studio](docs/REVIEW-STUDIO.md) for backup and acceptance steps.
+Open http://127.0.0.1:4173/review.html in your browser. Import `content/lessons/ot55.json` with embedded notes. For older sessions, use Older sessions and optional files → Bring editorial notes from updated lesson JSON to keep edits. Stop the server with Ctrl+C. Use the same address to resume your saved workspace. No public server or direct repository writes. See [Review Studio](docs/REVIEW-STUDIO.md) for backup and acceptance steps.
 
 The Studio remains local-only; GitHub Pages is not a supported launch method for this version. Do not publish the private repository root. See [Review Studio](docs/REVIEW-STUDIO.md).

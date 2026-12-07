@@ -41,3 +41,5 @@ Owner has final theological authority. Avoid moralizing every story; consider co
 
 ## Prototype
 David and Goliath (OT55) is the first prototype, with both ODTs supplied by the owner in chat. Do not create bulk content until one quest has passed schema and experience review. Establish content authoring tools only when needed.
+
+F1g.4: optional Bible Word Helps explain unfamiliar terms without altering Scripture. Embed only concise actionable conversion notes in lesson editorial.notes; separate Markdown no longer required. Owner creates artwork; no art/trail briefs. Trail environment chosen from shared catalog, unassigned valid during curriculum review.
