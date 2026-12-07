@@ -1,0 +1,12 @@
+{
+  "name": "bibloquest",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "validate:curriculum": "node scripts/validate-curriculum.mjs",
+    "test:curriculum": "node --test tests/curriculum.test.mjs"
+  },
+  "devDependencies": {
+    "ajv": "8.20.0"
+  }
+}

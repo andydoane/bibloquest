@@ -824,7 +824,7 @@
   "quiz": {
     "source": {
       "kind": "adapted-quiz",
-      "locator": "https://github.com/andydoane/eatyourbible/blob/main/pwa/quiz/quiz_data/ot55.json, blob 5a33738b75f4748824ebb6684d00702f517db1a4; three supplemental source-derived items"
+      "locator": "https://github.com/andydoane/eatyourbible/blob/main/pwa/quiz/quiz_data/ot55.json, blob 5a33738b75f4748824ebb6684d00702f517db1a4"
     },
     "questions": [
       {
@@ -1142,7 +1142,7 @@
         "choices": [
           {
             "id": "a",
-            "text": "There is a God in Israel, and the LORD saves without sword or spear"
+            "text": "That God doesn’t need weapons because He is the true God"
           },
           {
             "id": "b",
@@ -1186,7 +1186,7 @@
         "choices": [
           {
             "id": "a",
-            "text": "A sling; he struck Goliath on the forehead"
+            "text": "A sling; he struck Goliath in the head"
           },
           {
             "id": "b",
@@ -1259,112 +1259,6 @@
             "locator": "Day 6 explanation paragraph 4"
           }
         ]
-      },
-      {
-        "id": "ot55-fq11",
-        "kind": "multipleChoice",
-        "prompt": "Why was David upset when he heard Goliath’s challenge?",
-        "choices": [
-          {
-            "id": "a",
-            "text": "Goliath was defying the armies of the living God"
-          },
-          {
-            "id": "b",
-            "text": "Goliath had taken David’s sheep"
-          },
-          {
-            "id": "c",
-            "text": "David wanted to become a Philistine"
-          }
-        ],
-        "correctChoiceId": "a",
-        "feedback": "David was concerned that Goliath was defying the armies of the living God.",
-        "hint": "Read Day 3, verse 26 and the explanation.",
-        "origin": {
-          "kind": "adapted-classroom",
-          "locator": "OT 55 Lesson (David and Goliath).odt, printed p. 2, Story Note: David was ANGRY; p. 3, the lord"
-        },
-        "evidence": [
-          {
-            "kind": "reading",
-            "day": 3,
-            "spans": [
-              {
-                "book": "1SA",
-                "chapter": 17,
-                "startVerse": 26,
-                "endVerse": 26
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "id": "ot55-fq12",
-        "kind": "multipleChoice",
-        "prompt": "Why was David able to defeat a well-armored soldier like Goliath with one shot?",
-        "choices": [
-          {
-            "id": "a",
-            "text": "God helped David defeat him"
-          },
-          {
-            "id": "b",
-            "text": "David had secretly borrowed Saul’s armor"
-          },
-          {
-            "id": "c",
-            "text": "Goliath had no armor"
-          }
-        ],
-        "correctChoiceId": "a",
-        "feedback": "The devotional emphasizes that the LORD helped David win; David did not depend on luck.",
-        "hint": "Read Day 6, explanation paragraph 4.",
-        "origin": {
-          "kind": "adapted-devotional",
-          "locator": "New HTEYB OT 55.odt, Day 6, question 1"
-        },
-        "evidence": [
-          {
-            "kind": "explanation",
-            "day": 6,
-            "locator": "Day 6 explanation paragraph 4"
-          }
-        ]
-      },
-      {
-        "id": "ot55-fq13",
-        "kind": "multipleChoice",
-        "prompt": "How did Jesus, the Good Shepherd, lay down his life for his sheep?",
-        "choices": [
-          {
-            "id": "a",
-            "text": "He died on the cross to pay the punishment for our sins"
-          },
-          {
-            "id": "b",
-            "text": "He hid his sheep in a cave"
-          },
-          {
-            "id": "c",
-            "text": "He fought Goliath with a sling"
-          }
-        ],
-        "correctChoiceId": "a",
-        "feedback": "Jesus gave his life on the cross to save his people from sin, and he rose again.",
-        "hint": "Read Day 6, explanation paragraphs 6–7.",
-        "origin": {
-          "kind": "adapted-devotional",
-          "locator": "New HTEYB OT 55.odt, Day 6, question 2"
-        },
-        "evidence": [
-          {
-            "kind": "explanation",
-            "day": 6,
-            "locator": "Day 6 explanation paragraph 7"
-          }
-        ]
       }
     ]
   },
@@ -1383,9 +1277,9 @@
     "status": "draft",
     "reviewFile": "content/reviews/ot55.md",
     "blockers": [
-      "Owner editorial/theological review of original explanations, proposed wording adaptations, questions and the 13-item finale.",
+      "Owner editorial/theological review of original explanations, proposed wording adaptations, questions and the ten-question finale.",
       "Owner age-suitability review of explicit language in assigned 1 Samuel 17:44, 46 and 52 and original explanation; do not silently change the assigned spans.",
-      "Maintained structural/semantic validator and Review Studio signoff pending; no runtime approval.",
+      "Review Studio signoff and editorial approval pending; no runtime approval.",
       "Confirm legacy quotation/other asset rights and treasure uniqueness before distribution; artwork not created."
     ]
   }

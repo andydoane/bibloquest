@@ -25,8 +25,10 @@ Record enduring decisions with date, status, rationale, and supersession links. 
 | D017 | Proposed | One-file approved export with explicit owner and Scripture evidence; preserve working sessions and private notes separately. Schema change in F1h; no direct publishing or unapproved content. |
 
 | D018 | Confirmed | 2026-12-07: small, lighter superscript verse numbers and standalone spaced-dot marker for intentional reading gaps. Never expose skipped verses in the selected reading; preserve exact curated spans. |
-| D019 | Confirmed | Printed devotional primary, classroom lesson supplementary for voice, Story Notes, Important Idea and questions, online quiz for finale candidates. OT55 prototype. Required Important Idea and optional classroom provenance added to pre-production v1 contract. |
+| D019 | Confirmed | Printed devotional primary, classroom lesson supplementary for voice, Story Notes, Important Idea and questions, online quiz for finale (exact-ten policy clarified by D022). OT55 prototype. Required Important Idea and optional classroom provenance added to pre-production v1 contract. |
 | D020 | Confirmed direction / proposed selection at PR #7 merge | Prefer official USJ for structured reading. Full comparison: no missing/added verses, all omissions match, 145 of 146 other differences match ignoring punctuation/symbols/whitespace/case; HAB 3:19 unnumbered musical instruction retained only in source archive. Select pinned USJ as sole runtime corpus on owner merge; no hybrid or silent punctuation edits. TSV historical audit only. |
 | D021 | Proposed for PR #7 acceptance | GitHub Actions runs Scripture verification and Node tests on Linux and Windows; no deploy. Windows native tar.exe for ZIP inspection, macOS/Linux unzip. |
 
 Initial entries dated 2026-12-06, derived from project planning conversation. Proposals require owner review; do not represent them as independently approved.
+
+| D022 | Confirmed | 2026-12-07: exactly ten final quiz questions; use matching existing Eat Your Bible bank, preserve original prompts, correct answers and distractors; only compelling justified changes proposed for owner review. No mandatory all-six-day finale coverage; Day 6 Look For remains linked. Missing/invalid bank requires owner decision. Supersedes suggested quiz length/minimum and F1d supplements. |

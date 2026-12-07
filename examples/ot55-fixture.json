@@ -1002,6 +1002,166 @@
             ]
           }
         ]
+      },
+      {
+        "id": "ot55-fq07",
+        "kind": "multipleChoice",
+        "prompt": "How many days did Goliath come forward?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Forty"
+          },
+          {
+            "id": "b",
+            "text": "Seven"
+          },
+          {
+            "id": "c",
+            "text": "Ten"
+          }
+        ],
+        "correctChoiceId": "a",
+        "feedback": "The reading identifies the answer: Forty.",
+        "hint": "Look back at the assigned reading.",
+        "origin": {
+          "kind": "new",
+          "locator": "Synthetic example only; not the original quiz."
+        },
+        "evidence": [
+          {
+            "kind": "reading",
+            "day": 1,
+            "spans": [
+              {
+                "book": "1SA",
+                "chapter": 17,
+                "startVerse": 16,
+                "endVerse": 16
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ot55-fq08",
+        "kind": "multipleChoice",
+        "prompt": "What did Jesse send to the commander?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Cheese"
+          },
+          {
+            "id": "b",
+            "text": "A crown"
+          },
+          {
+            "id": "c",
+            "text": "A sword"
+          }
+        ],
+        "correctChoiceId": "a",
+        "feedback": "The reading identifies the answer: Cheese.",
+        "hint": "Look back at the assigned reading.",
+        "origin": {
+          "kind": "new",
+          "locator": "Synthetic example only; not the original quiz."
+        },
+        "evidence": [
+          {
+            "kind": "reading",
+            "day": 2,
+            "spans": [
+              {
+                "book": "1SA",
+                "chapter": 17,
+                "startVerse": 18,
+                "endVerse": 18
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ot55-fq09",
+        "kind": "multipleChoice",
+        "prompt": "How many smooth stones did David select?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Five"
+          },
+          {
+            "id": "b",
+            "text": "Two"
+          },
+          {
+            "id": "c",
+            "text": "Twelve"
+          }
+        ],
+        "correctChoiceId": "a",
+        "feedback": "The reading identifies the answer: Five.",
+        "hint": "Look back at the assigned reading.",
+        "origin": {
+          "kind": "new",
+          "locator": "Synthetic example only; not the original quiz."
+        },
+        "evidence": [
+          {
+            "kind": "reading",
+            "day": 4,
+            "spans": [
+              {
+                "book": "1SA",
+                "chapter": 17,
+                "startVerse": 40,
+                "endVerse": 40
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ot55-fq10",
+        "kind": "multipleChoice",
+        "prompt": "Where did the stone strike Goliath?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "His forehead"
+          },
+          {
+            "id": "b",
+            "text": "His foot"
+          },
+          {
+            "id": "c",
+            "text": "His arm"
+          }
+        ],
+        "correctChoiceId": "a",
+        "feedback": "The reading identifies the answer: His forehead.",
+        "hint": "Look back at the assigned reading.",
+        "origin": {
+          "kind": "new",
+          "locator": "Synthetic example only; not the original quiz."
+        },
+        "evidence": [
+          {
+            "kind": "reading",
+            "day": 6,
+            "spans": [
+              {
+                "book": "1SA",
+                "chapter": 17,
+                "startVerse": 49,
+                "endVerse": 49
+              }
+            ]
+          }
+        ]
       }
     ]
   },

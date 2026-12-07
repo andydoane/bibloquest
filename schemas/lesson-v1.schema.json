@@ -161,7 +161,8 @@
           "items": {
             "$ref": "#/$defs/quizQuestion"
           },
-          "minItems": 6
+          "minItems": 10,
+          "maxItems": 10
         }
       },
       "required": [
