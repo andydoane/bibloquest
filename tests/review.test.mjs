@@ -43,7 +43,7 @@ test('restoring original preserves notes and does not mutate old session',()=>{
 test('storage restores session and preserves unreadable raw value',()=>{
  const store=storage();assert.equal(readSession(store).session,null);
  const s=make();saveSession(store,s);assert.deepEqual(readSession(store).session,s);
- store.setItem(STORAGE_KEY,'{broken');assert.deepEqual(readSession(store),{session:null,unreadable:'{broken'}});
+ store.setItem(STORAGE_KEY,'{broken');assert.deepEqual(readSession(store),{session:null,unreadable:'{broken'});
  assert.equal(store.getItem(STORAGE_KEY),'{broken');
 });
 test('failed storage write does not mutate working session',()=>{
