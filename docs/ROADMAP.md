@@ -5,7 +5,7 @@ Use scoped, owner-reviewed PRs and evidence-based phase gates; no date promises.
 | Phase | Deliverable / exit gate |
 |---|---|
 | F0 Foundations | Owner accepts documentation, architecture direction and prototype scope. |
-| F1 Content model | Audit source library, verify Scripture rights or use licensed placeholders, define schema/validator, prepare one complete six-day quest with editorial approval. |
+| F1 Content model | Audit sources, pin BSB, define schema/validator and build local Review Studio; owner reviews and approves one complete six-day quest. |
 | F2 Vertical slice | One quest end-to-end in browser: daily checklist, resume, recap, reading, explanation, 2–3 microgame presentations, nugget, prayer, two trail interactions, finale, unlock, vault and replay. Developer-only clock controls. |
 | F3 Native foundation | Capacitor integrated early; same shared codebase, iPhone/iPad real-device smoke, offline assets, safe areas, audio lifecycle and persistent state tested. |
 | F4 Core systems | Multi-profile state, one-day gating, robust persistence and migrations, optional prayer records, settings, accessible reading, backup and recovery. |
@@ -17,10 +17,14 @@ Use scoped, owner-reviewed PRs and evidence-based phase gates; no date promises.
 
 ## F1 development packets
 - F1a: source audit and translation decision ([findings](SOURCE-AUDIT.md)); catalog-level audit merged in PR #2, full import remains pending.
-- F1b: [versioned lesson schema](LESSON-SCHEMA.md), complete synthetic example, [dedicated conversion chat instructions](LESSON-CONVERSION.md) and validation contract. Candidate for owner review; no real curriculum imported.
-- F1c: one complete six-day prototype curriculum; confirm story with owner first.
-- F1d: executable validation and import checks.
-- F1e: owner editorial acceptance before interface implementation.
+- F1b: [versioned lesson schema](LESSON-SCHEMA.md), complete synthetic example, [dedicated conversion chat instructions](LESSON-CONVERSION.md) and validation contract. Merged in PR #3; no real curriculum imported.
+- F1c: [local BSB corpus and shared lookup](SCRIPTURE-LIBRARY.md), verify integrity and establish [Review Studio plan](REVIEW-STUDIO.md) (candidate PR).
+- F1d: first real six-day lesson conversion; confirm story and source with owner.
+- F1e: executable shared structural/semantic validator and CI checks.
+- F1f: local Review Studio shell, import and working-session export.
+- F1g: day-by-day, BSB reference, question and finale editing tools.
+- F1h: shared preflight, review tracking, explicit signoff and approved one-file export; revise schema deliberately.
+- F1i: owner approves first lesson using Review Studio, before F2 and bulk conversion.
 
 ## First prototype scope (proposed)
 David and Goliath: six original readings/explanations, recap/intro, Look For prompts, a few reusable question presentations, nuggets, opening/closing prayer prompts, two simple trail actions, one full quiz and David's Sling. Use official BSB text once the edition is pinned; flag other rights issues and legacy quotations. Do not generate the whole library or final art before prototype acceptance.
