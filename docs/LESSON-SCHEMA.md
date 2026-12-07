@@ -1,12 +1,12 @@
 # BibloQuest lesson data contract — v1 candidate
 
-F1b defines the machine-readable authoring contract in [schemas/lesson-v1.schema.json](../schemas/lesson-v1.schema.json) (JSON Schema draft 2020-12). The contract is proposed for owner review; F1c will exercise it on a real lesson, and F1d will implement a maintained validator. The [complete synthetic example](../examples/ot55-fixture.json) is not imported curriculum or an approved devotional.
+F1b defines the machine-readable authoring contract in [schemas/lesson-v1.schema.json](../schemas/lesson-v1.schema.json) (JSON Schema draft 2020-12). The F1b contract was merged in PR #3. F1d will exercise it on a real lesson, and F1e will implement a maintained validator. F1h will deliberately evolve editorial signoff for Review Studio. The [complete synthetic example](../examples/ot55-fixture.json) is not imported curriculum or an approved devotional.
 
 ## File boundaries
 
 - One UTF-8 JSON file per lesson at `content/lessons/ot55.json` (example path). Source ID is stable: ot01–ot79 or nt01–nt44. File name matches ID. Preserve curriculum order; catalog/index and availability are separate, not invented by authoring chats.
 - Each lesson contains six days, all lesson-specific educational text and game question data, a finale quiz, treasure metadata and trail theme. Use plain text, not HTML or executable code. Common UI, opening prayer pool, six-petition prompt library, scoring, calendar, trail interactions, profile data and asset loaders live outside lesson files.
-- Scripture resides in a separate shared official BSB dataset and manifest (edition, source URL, checksum and attribution to be pinned before real content verification). Lesson JSON contains exact reading references and ordered verse spans, not copied Bible text. No live network required at runtime. Do not generate Scripture from memory, change its wording or insert omitted verses.
+- Scripture resides in a separate shared official BSB dataset and manifest (see [pinned Scripture library](SCRIPTURE-LIBRARY.md); exact printing/date not independently established). Lesson JSON contains exact reading references and ordered verse spans, not copied Bible text. No live network required at runtime. Do not generate Scripture from memory, change its wording or insert omitted verses.
 - Proposed review sidecar: `content/reviews/ot55.md`, linked by editorial.reviewFile. Keep original source locations and reviewed changes here, not duplicated legacy Scripture in the distributable lesson. Private original manuscripts/source snapshots remain outside the runtime bundle. No personal prayer entries in content.
 - Fixture is in examples, never in the lesson catalog or build. A source.kind of fixture must always be rejected for runtime inclusion. Draft content is not publishable.
 
@@ -44,7 +44,7 @@ Opening prayer, trail advancement and completion home are app-level steps, not r
 
 Use USFM 66-book identifiers (e.g. 1SA, JHN, PSA), integer chapter, startVerse and endVerse (inclusive; within a single chapter). Expand cross-chapter references into separate spans. Preserve order, gaps and repeated readings as assigned. Example: 1 Samuel 17:1–11, 16 becomes two spans with 1–11 and 16–16. Do not sort or merge spans if that changes what the child reads.
 
-For a partial verse, optional excerpt contains exact inclusive BSB substrings from and through, both unambiguously resolved against the same verse. Do not use this until the official dataset is available and the owner confirms any translation-dependent boundary. Missing/ambiguous anchors are blockers, not permission to render extra verses or guess. No partial selector across multiple verses. Cross-verse partial endpoints are represented by separate single-verse spans. Retain paragraph/poetry formatting from the official dataset where available. Original references must be cross-checked with resolved spans and manuscript.
+For a partial verse, optional excerpt contains exact inclusive BSB substrings from and through, both unambiguously resolved against the same verse. Use the pinned BSB lookup to resolve both anchors and have the owner confirm any translation-dependent boundary. Explicitly omitted verse records must be surfaced for review; never insert replacement text. Missing/ambiguous anchors are blockers, not permission to render extra verses or guess. No partial selector across multiple verses. Cross-verse partial endpoints are represented by separate single-verse spans. Retain paragraph/poetry formatting from the official dataset where available. Original references must be cross-checked with resolved spans and manuscript.
 
 ### Question contract
 
@@ -68,7 +68,7 @@ Stable IDs: daily question `ot55-d04-q01`, finale `ot55-fq01`, treasure `ot55-tr
 
 Day 6 refers to the top-level quiz. Preserve existing valid quiz items as much as possible; adapt BSB wording, add evidence/feedback and ensure all six days represented, including a question directly linked from Day 6 Look For. Suggested ten questions (existing banks commonly use ten), minimum six in v1 to support day coverage. Explain exceptions or replacements in review; no arbitrary deletion. No presentation/scoring/timing in quiz data. Replay uses same bank; app controls score, timer and reward policy. Day 6 replacement and exact scoring remain proposed design decisions.
 
-## Validation layers (F1d implementation pending)
+## Validation layers (F1e implementation pending)
 
 1. Structural: strict JSON, schema version, allowed fields/types, six ordered days, intro/recap and challenge/finale constraints, supported kinds/presentations, BSB only. Use a standards-compliant draft 2020-12 validator.
 2. Semantic: file/lesson ID match, unique IDs, correct choice references, distinct choices/pairs/items, one blank, word-hunt compatibility, verse start/end validity, BSB dataset existence and exact excerpt resolution, evidence containment, each Look For linked within correct challenge and grounded in that day's assigned passage, finale coverage all six days, source provenance, review sidecar exists. No unverified fallback or auto-correction.
