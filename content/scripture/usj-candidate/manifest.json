@@ -1,0 +1,624 @@
+{
+  "status": "candidate-not-authoritative",
+  "translation": "BSB",
+  "sourceUrl": "https://bereanbible.com/bsb_usj.zip",
+  "archiveSha256": "f7b2cb30d4cc527532252a2b527eb41de57487d37d4d00a737c9226879e2621f",
+  "archiveBytes": 2272559,
+  "format": "USJ 3.0",
+  "bookCount": 66,
+  "numberedVerses": 31086,
+  "missingNumbers": [
+    "MAT 17:21",
+    "MAT 18:11",
+    "MAT 23:14",
+    "MRK 7:16",
+    "MRK 9:44",
+    "MRK 9:46",
+    "MRK 11:26",
+    "MRK 15:28",
+    "LUK 17:36",
+    "LUK 23:17",
+    "JHN 5:4",
+    "ACT 8:37",
+    "ACT 15:34",
+    "ACT 24:7",
+    "ACT 28:29",
+    "ROM 16:24"
+  ],
+  "books": [
+    {
+      "book": "GEN",
+      "sourceFile": "GEN.usj",
+      "sourceSha256": "14c6e101d2492584846c12bf5ebcdc9d67c519adabd31a36d21dca8e279832a5",
+      "sourceBytes": 818597,
+      "verses": 1533,
+      "file": "GEN.json",
+      "sha256": "b1a8bd91d1f2c49ecf4632941027e40a38bd55b0a68a1498f0862c6bcfe61bd7"
+    },
+    {
+      "book": "EXO",
+      "sourceFile": "EXO.usj",
+      "sourceSha256": "8b02f341c1d33860bd53253fa2446479026a25a54ecc8884efd262ba25f2d372",
+      "sourceBytes": 660640,
+      "verses": 1213,
+      "file": "EXO.json",
+      "sha256": "ac3ee1ff3198ddbf50c303201d41a9c0a20f9d641576130621116a0e2b12f928"
+    },
+    {
+      "book": "LEV",
+      "sourceFile": "LEV.usj",
+      "sourceSha256": "95b9622da68f9d7a730230da1c25cb8be92c5468e1c9dfea2dbd9f01959c683d",
+      "sourceBytes": 402139,
+      "verses": 859,
+      "file": "LEV.json",
+      "sha256": "812c63020842f5e8c6548c0f48170589f0c099be5ed442b8038526f0be19ae2e"
+    },
+    {
+      "book": "NUM",
+      "sourceFile": "NUM.usj",
+      "sourceSha256": "babfabd8130056094535ab304870dc98b20e7b5ab448215a9183f180b2246910",
+      "sourceBytes": 590430,
+      "verses": 1288,
+      "file": "NUM.json",
+      "sha256": "9fea6e30c47536fb35c972175999f97e3b59b9b7a59bcf9a57d040c550cfed3d"
+    },
+    {
+      "book": "DEU",
+      "sourceFile": "DEU.usj",
+      "sourceSha256": "19431fb43a578056f3bfc54e690f3fbc0c475ee2a9ef8b652ac220d55c8948f3",
+      "sourceBytes": 517920,
+      "verses": 959,
+      "file": "DEU.json",
+      "sha256": "25dffa660766305ada798fdbc3ccd32b3bbc67bc95d384e499c45600804094c2"
+    },
+    {
+      "book": "JOS",
+      "sourceFile": "JOS.usj",
+      "sourceSha256": "23a1fcf7c23566056c5057920d2d1e3e62d267fc23f5a36093adc72b6401768f",
+      "sourceBytes": 333690,
+      "verses": 658,
+      "file": "JOS.json",
+      "sha256": "707c143444392cb082a545520a420e469ed702f8d03a5454b62d81d9c7747152"
+    },
+    {
+      "book": "JDG",
+      "sourceFile": "JDG.usj",
+      "sourceSha256": "24b1fb41dcca099e3c79bf5bad7741e0d94eae797f949ba2825798ae32549a11",
+      "sourceBytes": 329135,
+      "verses": 618,
+      "file": "JDG.json",
+      "sha256": "f5c14e3be71ea4dac2dc71488fa06986e7017151d34b73ebf3b862790d2e4121"
+    },
+    {
+      "book": "RUT",
+      "sourceFile": "RUT.usj",
+      "sourceSha256": "7b726576ca815e3d97e3b96f68a1edc0eb1dbd00970a6d88ca9fd8489145e1d4",
+      "sourceBytes": 56682,
+      "verses": 85,
+      "file": "RUT.json",
+      "sha256": "81e75a74461bc5a6d6f63b2a5aacad1a67717b4dcce159c5125a6a50debb02cf"
+    },
+    {
+      "book": "1SA",
+      "sourceFile": "1SA.usj",
+      "sourceSha256": "d26cbfd0538a8f7c6fc34c81f0bb623bbc3ac156d2984630ca8a3d45df2303bd",
+      "sourceBytes": 443973,
+      "verses": 810,
+      "file": "1SA.json",
+      "sha256": "42549bd285b2eef74b654088378c7e3f7b66a875a6b44099d70b99e1d25ba27e"
+    },
+    {
+      "book": "2SA",
+      "sourceFile": "2SA.usj",
+      "sourceSha256": "b2d085fcaf3f97299345f2313a154a07450adbdd1cc18b6cbadb4fc5c78855ec",
+      "sourceBytes": 448644,
+      "verses": 695,
+      "file": "2SA.json",
+      "sha256": "ffdc11233a12c70188154b35776998932291d28f7685aa5065027aa2e24c2b22"
+    },
+    {
+      "book": "1KI",
+      "sourceFile": "1KI.usj",
+      "sourceSha256": "a53f1f7d59f1ffa7fe9523b2112788fd2dd2acb4f39818291bc98ef0e28d76b7",
+      "sourceBytes": 497278,
+      "verses": 816,
+      "file": "1KI.json",
+      "sha256": "914b3c29b9dcdf95cd945cf8563d527c99e67db66fc5e6a137c807f8f445bdce"
+    },
+    {
+      "book": "2KI",
+      "sourceFile": "2KI.usj",
+      "sourceSha256": "405ba3b1aa6e75a5f4e21d842b454aded2e4ad056502155277fcbaaef725ddab",
+      "sourceBytes": 450594,
+      "verses": 719,
+      "file": "2KI.json",
+      "sha256": "89b332519b5a98679e8d57ca2d1335a6ec6f1caa390061391728c1de0991f1ed"
+    },
+    {
+      "book": "1CH",
+      "sourceFile": "1CH.usj",
+      "sourceSha256": "56e6abcfa4f8e78e3cbda23fb0ce3c40d4e37e56c80936be33b4bbef2938b712",
+      "sourceBytes": 634753,
+      "verses": 942,
+      "file": "1CH.json",
+      "sha256": "ddd4db0374373fa6fade2591fa7c43c48659daac4957097843ccc58ef01572e7"
+    },
+    {
+      "book": "2CH",
+      "sourceFile": "2CH.usj",
+      "sourceSha256": "0f9335423f9e979de22df319075a4e91ef1b46d7b2315ae68ef4f8841b85e59c",
+      "sourceBytes": 531144,
+      "verses": 822,
+      "file": "2CH.json",
+      "sha256": "4c5fdc873349c5042e4160ea880eaee6f52e5e66693815b3c26678fc75af5778"
+    },
+    {
+      "book": "EZR",
+      "sourceFile": "EZR.usj",
+      "sourceSha256": "48e105c6d188167923d5e6197bd89671635540cb45e199d007f5611585b4f181",
+      "sourceBytes": 184553,
+      "verses": 280,
+      "file": "EZR.json",
+      "sha256": "88a4ad74f8152b1e37fac40b23d03a2160f5453f06d42a92ea79a83479717cf0"
+    },
+    {
+      "book": "NEH",
+      "sourceFile": "NEH.usj",
+      "sourceSha256": "558a6faf4dff8fb8fea52b828bbb069cc44b473427ec14ed1f754fdded1b7b1e",
+      "sourceBytes": 261989,
+      "verses": 406,
+      "file": "NEH.json",
+      "sha256": "1bf1dd9e390eaf9f52c9ae7091742097ed25e075d1281748c37ada8f58806229"
+    },
+    {
+      "book": "EST",
+      "sourceFile": "EST.usj",
+      "sourceSha256": "0326586e380c7639b10e2471939ffa7009f8a2ab8722d0e4d8e05185e83e0845",
+      "sourceBytes": 93423,
+      "verses": 167,
+      "file": "EST.json",
+      "sha256": "ce83dc7f5dcccab4ab0c68dbfebfd434ab7592cc314e2ad1fc9ed8718ced53e3"
+    },
+    {
+      "book": "JOB",
+      "sourceFile": "JOB.usj",
+      "sourceSha256": "a1ab1f9d5bacf33dfb05139a45f6ce6cc4c8f4b28aa66657232c6c7b9363a680",
+      "sourceBytes": 548985,
+      "verses": 1070,
+      "file": "JOB.json",
+      "sha256": "a3b451e4d85b8a680be3a2f34ea72d4a9c5503fa47f5619f0569f0410db0c78c"
+    },
+    {
+      "book": "PSA",
+      "sourceFile": "PSA.usj",
+      "sourceSha256": "cee079b54ab81dee2861b5ce92826d5dde5e591e88dbb19b12e801f96b3d125d",
+      "sourceBytes": 1522375,
+      "verses": 2461,
+      "file": "PSA.json",
+      "sha256": "4e4cbc27101acab4d98aec30ac05ec78c92616917f60b75cb8f8bac13d737bef"
+    },
+    {
+      "book": "PRO",
+      "sourceFile": "PRO.usj",
+      "sourceSha256": "9bbf4318138e9ec090dc9b60b4a3bb1ac41e394892811fd810e052a3a93d0792",
+      "sourceBytes": 521405,
+      "verses": 915,
+      "file": "PRO.json",
+      "sha256": "dd2352aa8baf57853cf51d0132571c21c14738e52e5927b5f3feab5d56d730b5"
+    },
+    {
+      "book": "ECC",
+      "sourceFile": "ECC.usj",
+      "sourceSha256": "335694406e128a8ab38070f89bd56ffcd0f5c0e95b62fe950155041d7f5796c7",
+      "sourceBytes": 117523,
+      "verses": 222,
+      "file": "ECC.json",
+      "sha256": "03147c3ef8902e21cc14f885c401694785f6f934c9d80cf121157c75128e3064"
+    },
+    {
+      "book": "SNG",
+      "sourceFile": "SNG.usj",
+      "sourceSha256": "3e751f400893c900abf28973979a913c1079bdb562b7c209f26bb1d4f0b9775d",
+      "sourceBytes": 93564,
+      "verses": 117,
+      "file": "SNG.json",
+      "sha256": "09f9b6d614eee8c2348e6ea86e32fa6e26d08c315bc643206ed8e2a72729f25d"
+    },
+    {
+      "book": "ISA",
+      "sourceFile": "ISA.usj",
+      "sourceSha256": "9ec2b99cecf24796d84da8cdebe155c3e7d437bea3453910e3fe603bf888fa12",
+      "sourceBytes": 1085584,
+      "verses": 1292,
+      "file": "ISA.json",
+      "sha256": "481e260b03ee4668b9228a1bb92f9683b105caadda649b40e0d6952743265b16"
+    },
+    {
+      "book": "JER",
+      "sourceFile": "JER.usj",
+      "sourceSha256": "e15733ede11a0369ab75f4c9c5dad087e464629a8a06a77e0842488030838e1e",
+      "sourceBytes": 917881,
+      "verses": 1364,
+      "file": "JER.json",
+      "sha256": "252f94374ef4b8692a951f5716edf2dd148fc012f4dadc0b138cc171006551cc"
+    },
+    {
+      "book": "LAM",
+      "sourceFile": "LAM.usj",
+      "sourceSha256": "49d47e61ff9efe334283778f0919998b682a5fd0a6632f23b56b71ed0e33a055",
+      "sourceBytes": 112603,
+      "verses": 154,
+      "file": "LAM.json",
+      "sha256": "57c47e492e5c24cab516d2a81a2ee16eb3a3f36d6143ff37fabd841f620891dd"
+    },
+    {
+      "book": "EZK",
+      "sourceFile": "EZK.usj",
+      "sourceSha256": "febbe637bee670132f6b25081025bf69c8770f2a6f7a73d8b3c3a61bb8a51838",
+      "sourceBytes": 742155,
+      "verses": 1273,
+      "file": "EZK.json",
+      "sha256": "bb2551c93ed7bc78b87b76364046f9212a2d9e582a53ef1f5ddbe4aade212c26"
+    },
+    {
+      "book": "DAN",
+      "sourceFile": "DAN.usj",
+      "sourceSha256": "93b2862af7ca7a8d6f5becfa4b0562054ca16cf1f2a463de574741f7ef76f308",
+      "sourceBytes": 209036,
+      "verses": 357,
+      "file": "DAN.json",
+      "sha256": "08ab4460f2fcd4028368f0a82515500e1595e5be247640cabcaf701508aa51b7"
+    },
+    {
+      "book": "HOS",
+      "sourceFile": "HOS.usj",
+      "sourceSha256": "37edf61d065c86f11204431f1e70cdafa6764a365dfcaf62d93ab6c69283c2ed",
+      "sourceBytes": 194118,
+      "verses": 197,
+      "file": "HOS.json",
+      "sha256": "cb7934d6060af6ea70529e100d91ae4d22b16b6580daef911a677aa863c53d9f"
+    },
+    {
+      "book": "JOL",
+      "sourceFile": "JOL.usj",
+      "sourceSha256": "deed17ba02516b724bb61e65e69bbd93c2c02d6f95828e50224cd2a32b3b3216",
+      "sourceBytes": 67690,
+      "verses": 73,
+      "file": "JOL.json",
+      "sha256": "722c54242ca6231507ac108c9250003335b6d8bd337143861054dc7e0e852d24"
+    },
+    {
+      "book": "AMO",
+      "sourceFile": "AMO.usj",
+      "sourceSha256": "a14e3a9c7b2f0886e50701998225c22e80566ea05945f3575f30bf95d02616f7",
+      "sourceBytes": 131550,
+      "verses": 146,
+      "file": "AMO.json",
+      "sha256": "23429ba54e4c03d66661c7cb2fd23f2aa5aabca29a0d17f12613c53c45399622"
+    },
+    {
+      "book": "OBA",
+      "sourceFile": "OBA.usj",
+      "sourceSha256": "977ced531d8d5c81394924a726dba41611f36a40a111a87d67d08b1c938b7801",
+      "sourceBytes": 22060,
+      "verses": 21,
+      "file": "OBA.json",
+      "sha256": "8afe0c02269b6c20fd122d36ff3f7f4accdcc182ef79643bd66f281a31c8eac3"
+    },
+    {
+      "book": "JON",
+      "sourceFile": "JON.usj",
+      "sourceSha256": "bc9c0c85f9e52eee37fc3691ffc1759880eb1a0f9699abee0b637f5cf3254978",
+      "sourceBytes": 30026,
+      "verses": 48,
+      "file": "JON.json",
+      "sha256": "1aa593e8b45ecff31022deed11f1a699081a3662285b90f1a5813436702c351f"
+    },
+    {
+      "book": "MIC",
+      "sourceFile": "MIC.usj",
+      "sourceSha256": "5f1eb2fa1e8c5ea423ea0c94f1d2cb0d51830b39b9b2529673280c89e795e65e",
+      "sourceBytes": 105034,
+      "verses": 105,
+      "file": "MIC.json",
+      "sha256": "8d69169b8878f93527e48a8afcb9b800aff8bbd4cedb03b5764d7a47b4c931dd"
+    },
+    {
+      "book": "NAM",
+      "sourceFile": "NAM.usj",
+      "sourceSha256": "6402735fb0a57b17c0e6a477f8ceca71c2c9f7dbb56508fa219f469ebeb8ff62",
+      "sourceBytes": 41160,
+      "verses": 47,
+      "file": "NAM.json",
+      "sha256": "e29c98f96017e94c7135e84f9b5946d397193d917f15488bcaa6260a3edb2020"
+    },
+    {
+      "book": "HAB",
+      "sourceFile": "HAB.usj",
+      "sourceSha256": "8c8011d4411fbca3dd429103332b8fe73899f80e2903760650ee4fa15e200baa",
+      "sourceBytes": 49625,
+      "verses": 56,
+      "file": "HAB.json",
+      "sha256": "ce3aa82e267c9f6e72e36e83a89a019ddf3fc26d5354b29bd63b933a3538ffe4"
+    },
+    {
+      "book": "ZEP",
+      "sourceFile": "ZEP.usj",
+      "sourceSha256": "13de53700dd5c16004613702f84ffc206e80c3753b928504872a70964bcc2721",
+      "sourceBytes": 59628,
+      "verses": 53,
+      "file": "ZEP.json",
+      "sha256": "ab7918305b668b36e56ac4f74a6c28187a676e7d69d5b4259d620d1219e58c08"
+    },
+    {
+      "book": "HAG",
+      "sourceFile": "HAG.usj",
+      "sourceSha256": "7197a0a709251c2e27e64cb5f62f93f856c0fff18193000933394d53a8f56a46",
+      "sourceBytes": 29678,
+      "verses": 38,
+      "file": "HAG.json",
+      "sha256": "48324ad05670763a05a45f05ddb7434a7aa5a771122c6b6fbd92e7b3ca38a794"
+    },
+    {
+      "book": "ZEC",
+      "sourceFile": "ZEC.usj",
+      "sourceSha256": "94910024f219436f2955f01f4e20af6bb78aefd88c164f17b0d0ca5f82053297",
+      "sourceBytes": 146378,
+      "verses": 211,
+      "file": "ZEC.json",
+      "sha256": "4bdfcba4d7227b415f7af18ca2aeac243b469fd7f60288bb08b037d64ba18a2e"
+    },
+    {
+      "book": "MAL",
+      "sourceFile": "MAL.usj",
+      "sourceSha256": "88e56e1ba0eabe5aea905d6b02d7b7c1dc900f4322104731facc0f393f79a628",
+      "sourceBytes": 37531,
+      "verses": 55,
+      "file": "MAL.json",
+      "sha256": "29716b6780abad558b96e185649344ee9ef33bdd97dbad78a655d4589e738dd9"
+    },
+    {
+      "book": "MAT",
+      "sourceFile": "MAT.usj",
+      "sourceSha256": "b88c19e15a935e93876e872a73c7a196d8ad4276cffa484f12b382fc25708ae6",
+      "sourceBytes": 861768,
+      "verses": 1068,
+      "file": "MAT.json",
+      "sha256": "63dee1b5e67fd0d81cc671addb204f0c69b316d9af4a22c6eca3ae0055791667"
+    },
+    {
+      "book": "MRK",
+      "sourceFile": "MRK.usj",
+      "sourceSha256": "9c8260810b04ef653aa9bc25f2a273601c81a83c6e3bd78b4a0c5d9b7b82e760",
+      "sourceBytes": 555248,
+      "verses": 673,
+      "file": "MRK.json",
+      "sha256": "4cd6e1309cd4e2646e5b2a828b7a310c63bc23e83b07b577b0f14403f5814b40"
+    },
+    {
+      "book": "LUK",
+      "sourceFile": "LUK.usj",
+      "sourceSha256": "1a428fa349b5e3426a17bfbcac828b612df05f0831aa196cae6c50bb22db1e0c",
+      "sourceBytes": 887583,
+      "verses": 1149,
+      "file": "LUK.json",
+      "sha256": "891299453babbaa31f1713ab574b2a02edc5eba3f868ab937d466d31074231ea"
+    },
+    {
+      "book": "JHN",
+      "sourceFile": "JHN.usj",
+      "sourceSha256": "3312a97957bfc3f9fa72cb84538b469e22f1a473be387dd717f4921eb909bb0d",
+      "sourceBytes": 600224,
+      "verses": 878,
+      "file": "JHN.json",
+      "sha256": "e7dc435670dbe9e8dfc7e0ad5d0c0e9521aa62c312c36cbf57118dd49bdfd79e"
+    },
+    {
+      "book": "ACT",
+      "sourceFile": "ACT.usj",
+      "sourceSha256": "c4e15f2cb957895cc0d050e0a524343afca3ea3e98b5077d9e08ec4d8bbfd5a5",
+      "sourceBytes": 716212,
+      "verses": 1003,
+      "file": "ACT.json",
+      "sha256": "5304c444e4c8b9b524ad2c9fb65f8915cf8366ba6c2792b5599f8144cbcef4a7"
+    },
+    {
+      "book": "ROM",
+      "sourceFile": "ROM.usj",
+      "sourceSha256": "f9f47fb81af757b61cdc65a78404011bac768e985261a1695c2ac559ca5d11ca",
+      "sourceBytes": 334967,
+      "verses": 432,
+      "file": "ROM.json",
+      "sha256": "0475799cba664793f00523b1d0dac419656d8a34618dabdb7ae17e10e8f0ca62"
+    },
+    {
+      "book": "1CO",
+      "sourceFile": "1CO.usj",
+      "sourceSha256": "4c234642decba140312625297f055fbb72515ef059228e9492276586b2220090",
+      "sourceBytes": 286498,
+      "verses": 437,
+      "file": "1CO.json",
+      "sha256": "9f57ce2cda494557dad6f194c29ffaf923e2232620dcf6fa79ec810de9d0d4d6"
+    },
+    {
+      "book": "2CO",
+      "sourceFile": "2CO.usj",
+      "sourceSha256": "fa29c193fb3b51d3a9862d3c61b3acafc2141485bf29d3d9d12850b404a9d4b2",
+      "sourceBytes": 167860,
+      "verses": 257,
+      "file": "2CO.json",
+      "sha256": "e22643b61ed9d75f30a90f40094a66f50f9130386f49e4883017ac704e6d6d28"
+    },
+    {
+      "book": "GAL",
+      "sourceFile": "GAL.usj",
+      "sourceSha256": "4038c59a3e0d0a8339c0c8fb3c5cff1614dde0b08e6f6ed63314e3f25fc9946c",
+      "sourceBytes": 90135,
+      "verses": 149,
+      "file": "GAL.json",
+      "sha256": "2ef1d482be7fb3f4fd4a85ba55a210b90a2678bb194575852541fd18f347b8ec"
+    },
+    {
+      "book": "EPH",
+      "sourceFile": "EPH.usj",
+      "sourceSha256": "9b99ba09b5b90909bcec2b25efe21e2fb427a13be46112189776a4750dd9a3d0",
+      "sourceBytes": 92229,
+      "verses": 155,
+      "file": "EPH.json",
+      "sha256": "ba620792c259a2ecb58eb187ae8907748052f1ee1187e8e008015b9f547a99b5"
+    },
+    {
+      "book": "PHP",
+      "sourceFile": "PHP.usj",
+      "sourceSha256": "ead0fcc768c3ecac15fa26b0d1e17810e71b04d99d4dd78ade2eedfa42f55eb7",
+      "sourceBytes": 64998,
+      "verses": 104,
+      "file": "PHP.json",
+      "sha256": "c3cab394ea374afb5735576ea014d524c7a5994e25cc867e3dd693e37cc67d45"
+    },
+    {
+      "book": "COL",
+      "sourceFile": "COL.usj",
+      "sourceSha256": "a1c150a9165e4fba2d7bac835006b3451e7903f7ef8eddec2ed714fb0e47a604",
+      "sourceBytes": 61075,
+      "verses": 95,
+      "file": "COL.json",
+      "sha256": "189562363dd835bc0a59bb1c083417845cab3ce70a4609995789055e32cedb26"
+    },
+    {
+      "book": "1TH",
+      "sourceFile": "1TH.usj",
+      "sourceSha256": "c8c4e36dc51c27e864817c13a94ea16bd3057471de90763dd992e325d0c733e6",
+      "sourceBytes": 54739,
+      "verses": 89,
+      "file": "1TH.json",
+      "sha256": "b0c146702c845012d2acee69a5ac2170d18a9b3e054aa18306fd5ee84324ba77"
+    },
+    {
+      "book": "2TH",
+      "sourceFile": "2TH.usj",
+      "sourceSha256": "fa2cff8e1ebd79050b2d3153886e418805f36ba6130b2134cb4b42404ecbabb7",
+      "sourceBytes": 30472,
+      "verses": 47,
+      "file": "2TH.json",
+      "sha256": "850e0d3b1c54480261c1d2b31ddb47b3f8a7f7831fd0296bb22595cae2602195"
+    },
+    {
+      "book": "1TI",
+      "sourceFile": "1TI.usj",
+      "sourceSha256": "654110e2bb17466c5f9f13b4d081fe5f4e73b831c030be398778a7da2056c87b",
+      "sourceBytes": 81695,
+      "verses": 113,
+      "file": "1TI.json",
+      "sha256": "3ed7f2e0357999cd4e34b5c7ac04961ee45138efc1fad59ae91346f9e86b7032"
+    },
+    {
+      "book": "2TI",
+      "sourceFile": "2TI.usj",
+      "sourceSha256": "9a1af06be13e76c397213effeb06f1dd548a69f57459cbb648097628cdafd4f4",
+      "sourceBytes": 55264,
+      "verses": 83,
+      "file": "2TI.json",
+      "sha256": "9a7c180c5ddb3d165d56026ebf5c8e7e954c3528c965704b2f9e5ac8ce9d41be"
+    },
+    {
+      "book": "TIT",
+      "sourceFile": "TIT.usj",
+      "sourceSha256": "a411a9b057e4d2cef454110691307d1a592b1c62d944577b34aaf149341274fb",
+      "sourceBytes": 31051,
+      "verses": 46,
+      "file": "TIT.json",
+      "sha256": "7562c25721e87173aae97c6cb75d58da410fd9feef100017a44e1beff75ea6fb"
+    },
+    {
+      "book": "PHM",
+      "sourceFile": "PHM.usj",
+      "sourceSha256": "73f88f9386eb76d0265ab0d6a0347ba894c483ff5600caf394f067ca8db4fae5",
+      "sourceBytes": 16584,
+      "verses": 25,
+      "file": "PHM.json",
+      "sha256": "b27344be962f3b494ee4bae1150d47922a1d8a63c73118794659a63ad7b77e92"
+    },
+    {
+      "book": "HEB",
+      "sourceFile": "HEB.usj",
+      "sourceSha256": "43602d772f9791e646bd8da69f7cf90300add9f1d587e911de55ddd78e0dae90",
+      "sourceBytes": 255641,
+      "verses": 303,
+      "file": "HEB.json",
+      "sha256": "81a2bac5f6164e73a295f7d1f982559a95e7052373af87b14f72a1138d7f1433"
+    },
+    {
+      "book": "JAS",
+      "sourceFile": "JAS.usj",
+      "sourceSha256": "726f529287a2f047dad995e6d9629be8fe5a57ea827c197404805a8dea05de42",
+      "sourceBytes": 76999,
+      "verses": 108,
+      "file": "JAS.json",
+      "sha256": "d3e26dab7de8c1ecbf4dcbbee0666e8dc2a41ee810e2aed57899135500a9cce5"
+    },
+    {
+      "book": "1PE",
+      "sourceFile": "1PE.usj",
+      "sourceSha256": "12eef1e6dd49b9bbdc74936dbf4649f0da35f922ab0b0d84874efe62c2c3b84b",
+      "sourceBytes": 96926,
+      "verses": 105,
+      "file": "1PE.json",
+      "sha256": "6b69e1fcebdb2ff3d688710484d1a30e9e7b8ae5fd120fd4954db2130398e7c1"
+    },
+    {
+      "book": "2PE",
+      "sourceFile": "2PE.usj",
+      "sourceSha256": "d7c4419074b9d4e6082bd8801f81ddde91711aa0f7d0f41ce24c94400c89d5a2",
+      "sourceBytes": 57002,
+      "verses": 61,
+      "file": "2PE.json",
+      "sha256": "943c8369995ec084bc3cca0cb185e94428cdaba15eca3cde5fa0b02f54acaa99"
+    },
+    {
+      "book": "1JN",
+      "sourceFile": "1JN.usj",
+      "sourceSha256": "16b10acd18af904b4c66a4e6e9569ba383c366fc573634fb7beff5d626c3b6a2",
+      "sourceBytes": 68098,
+      "verses": 105,
+      "file": "1JN.json",
+      "sha256": "c2d45a34a6146586c31476e886b313bb2730d07929fb73a8a553f79aec386347"
+    },
+    {
+      "book": "2JN",
+      "sourceFile": "2JN.usj",
+      "sourceSha256": "0217bd556dc6b6c6d818aa458844d211dddb223019c36d1cbf05d0de8f4a2b3a",
+      "sourceBytes": 11368,
+      "verses": 13,
+      "file": "2JN.json",
+      "sha256": "6a6952e2154d9edc12df119f133f0f445005a6e682ea0b3e967c9e24fa17389c"
+    },
+    {
+      "book": "3JN",
+      "sourceFile": "3JN.usj",
+      "sourceSha256": "ee33f70840a1479c8a7d278379a7836624ac82e5bed16c5b2c713a85af467c62",
+      "sourceBytes": 11655,
+      "verses": 14,
+      "file": "3JN.json",
+      "sha256": "dbdfbc8cac96fbc09e09f61a8a5b394698db1117061703d824155118f756e544"
+    },
+    {
+      "book": "JUD",
+      "sourceFile": "JUD.usj",
+      "sourceSha256": "afcad8a6e5967efb24946a537d71b4746eab619a7fadb726084d90380818271c",
+      "sourceBytes": 21163,
+      "verses": 25,
+      "file": "JUD.json",
+      "sha256": "8a71ea723bb577c653c54e84b42ccb4fc4dc4002be2178b4c46751f5b03a2a17"
+    },
+    {
+      "book": "REV",
+      "sourceFile": "REV.usj",
+      "sourceSha256": "b912dd3c5abb0b41752037b3a565939da81c4acf77f84d0c52d5d21f61237ab1",
+      "sourceBytes": 316799,
+      "verses": 404,
+      "file": "REV.json",
+      "sha256": "666054bb446351bf91aac77e6c169077d402ecb2364bf1ef7f6c98f5abd1534b"
+    }
+  ]
+}
