@@ -1,0 +1,45 @@
+# BibloQuest — design bible
+
+## Mission and identity
+BibloQuest is an Eat Your Bible companion to BibloZoo. BibloZoo helps children memorize Scripture; BibloQuest helps children develop daily devotional habits and biblical literacy. The adventure is a treasure hunt through God's Word; collectible biblical objects are reminders of what was learned, not the real spiritual treasure. Psalm 119:162 is a proposed thematic anchor. The existing Bite by Bite devotionals are the curriculum and authoritative source of the author's explanations.
+
+## Confirmed product direction
+- One new devotional section per local calendar day, per child. Wordle-like finite daily experience, no browsing ahead, no standalone arcade or unrelated games. After completion the primary available activity is the Treasure Vault. No catch-up backlog or lost progress for missed days (recommended implementation).
+- Follow a sequential curriculum. Each six-day story is a quest, with a stable visible trail and one unique treasure earned at the end. Revisit completed story quizzes for personal high scores (correct and fast answers).
+- Web technology plus Capacitor, iOS first with eventual other-platform distribution.
+- Preserve the original Bible reading and explanation from the current devotionals, subject to Scripture permissions. Supplement, do not silently rewrite, original material.
+
+## Canonical daily flow
+1. **Opening Prayer.** Invite a quick personal prayer asking God to help the child understand and apply his Word; optionally offer a pool of short Scripture-based sample prayers.
+2. **Intro / Last Time.** Day 1: one-sentence introduction to the story. Days 2–6: very short fill-in-the-blank recap of the preceding reading with three choices (e.g. Goliath, Gary, Greg). Gentle correction; no score or penalty.
+3. **Bible Reading.** Existing passage. Include a Look For prompt explicitly connected to a question in the Explorer Challenge (or finale quiz on day 6). Reward purposeful observation, not guessing.
+4. **Explanation.** Existing devotional explanation, preserved faithfully.
+5. **Explorer Challenge.** WarioWare-inspired playful question interactions rather than conventional daily quiz screens. Examples: drag correct answer into backpack, pop balloon, swipe true/false, matching, sequence, word hunt. For word search, answer the substantive question first, then find its answer. Use existing questions as a source; provide supportive corrective feedback and a way back to Scripture. Recommended 2–3 short microgames, untimed.
+6. **Today's Nugget.** One short truth to meditate on or apply. No graded response.
+7. **Prayer Time.** One prompt grounded in today's reading and one from the Lord's Prayer guide. Optional journal and remembered requests, people prayed for, praises. Rotate the six petitions across quest days (proposed). No scoring prayer, no required written entry, no pressure to record sensitive confessions.
+8. **Move Down the Trail.** Short forgiving tactile interaction to advance a segment, e.g. trace trail, tap footprints, stepping stones, lanterns, flags or clear leaves. Different trail layouts and interactions, stable for a quest; no precision/failure barrier. Offer tap alternative and reduced motion.
+9. **Home / See You Tomorrow.** Daily completion is visible; new quest locked until next local calendar day. Treasure Vault remains primary active destination; profile switching and essential controls accessible.
+
+The checklist is a roadmap; proposed default auto-advances activities and resumes interrupted sessions without repeating completed steps.
+
+## Day 6
+Full story quiz modeled on existing Eat Your Bible quiz, proposed to replace (not add to) the normal microgames. Include a Look For-linked question. Complete nugget and prayer, travel final segment, open chest and save treasure exactly once. Completion unlocks treasure irrespective of quiz score (recommended, confirm). Quiz can be replayed from vault, recording best accuracy and high score independently. Proposed speed bonus should not punish slower readers; accessible untimed option. No global leaderboard.
+
+## Treasure Vault
+Collection of unique biblical artifacts (e.g. David's sling, Noah's ark). Each unlocked item shows story, reference, spiritual takeaway, quiz replay and personal records. Read-only access to completed readings is proposed; no future content browsing. No shops, coins, loot boxes, duplicate collectibles or required account. Overall progress display is optional.
+
+## Prayer and profiles
+Recommended local family profiles, no sign-in server or tracking. Each profile has private progress and prayer data. Use six Lord's Prayer categories: praise, kingdom/gospel, obedience, needs, forgiveness, protection. Optional requests can be revisited, marked answered/resolved, or deleted; answered prayers may return as praise prompts. Avoid storing sensitive confessions and protect prayer data in backups. Confirm journal access, deletion and export model before implementation.
+
+## Learning foundations
+- Prior knowledge and retrieval: recap, microgames, cumulative quiz and replay.
+- Purposeful observation/pre-questioning: Look For linked to a later question.
+- Interpretation: faithful original explanation in context and gospel connections.
+- Meditation/application: nugget; avoid moralizing every passage or inventing application.
+- Prayer: dependence on God before reading, response to Scripture and comprehensive petition habits.
+- Distributed practice and habit formation: predictable one-day rhythm, immediate trail celebration and six-day destination; missed days never erase progress.
+- Visual cues and feedback: story-related treasures, illustrations and informative correction.
+These are design principles informed by Bible study methods and general learning science, not proof that this exact sequence is validated.
+
+## Open design choices
+Target ages, final visual identity, exact microgame count/rotation, trail library, quiz length and points, untimed mode details, narration, launch library quantity, reminder behavior, prayer journal navigation/privacy, accessibility, and parent settings. No open-world mode, avatar system, social features, or cloud sync in initial scope unless explicitly authorized.
