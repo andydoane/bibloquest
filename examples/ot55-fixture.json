@@ -1,0 +1,986 @@
+{
+  "schemaVersion": 1,
+  "id": "ot55",
+  "title": "David and Goliath — illustrative fixture",
+  "source": {
+    "kind": "fixture",
+    "locator": "Synthetic authoring example, not Andy Doane's source lesson",
+    "revision": "f1b-example-1"
+  },
+  "translation": "BSB",
+  "days": [
+    {
+      "day": 1,
+      "sourceLocator": "Illustrative day 1; check original before production",
+      "intro": {
+        "kind": "intro",
+        "text": "In this adventure, a young shepherd will face a giant who frightens Israel."
+      },
+      "reading": {
+        "sourceReference": "1 Samuel 17:1–11, 16",
+        "spans": [
+          {
+            "book": "1SA",
+            "chapter": 17,
+            "startVerse": 1,
+            "endVerse": 11
+          },
+          {
+            "book": "1SA",
+            "chapter": 17,
+            "startVerse": 16,
+            "endVerse": 16
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for how Saul and Israel respond to the giant's challenge.",
+        "questionId": "ot55-d01-q01"
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "Israel heard the challenge and was afraid."
+        }
+      ],
+      "challenge": {
+        "kind": "microgames",
+        "questions": [
+          {
+            "id": "ot55-d01-q01",
+            "kind": "multipleChoice",
+            "prompt": "How did Saul and Israel respond?",
+            "choices": [
+              {
+                "id": "a",
+                "text": "They were afraid."
+              },
+              {
+                "id": "b",
+                "text": "They celebrated."
+              },
+              {
+                "id": "c",
+                "text": "They immediately attacked."
+              }
+            ],
+            "correctChoiceId": "a",
+            "feedback": "Israel heard the challenge and was afraid.",
+            "hint": "Look back at the assigned reading.",
+            "origin": {
+              "kind": "new",
+              "locator": "Illustrative fixture; not copied from the original devotional or quiz."
+            },
+            "evidence": [
+              {
+                "kind": "reading",
+                "day": 1,
+                "spans": [
+                  {
+                    "book": "1SA",
+                    "chapter": 17,
+                    "startVerse": 11,
+                    "endVerse": 11
+                  }
+                ]
+              }
+            ],
+            "presentations": [
+              "pack-it",
+              "choose-path"
+            ]
+          },
+          {
+            "id": "ot55-d01-q02",
+            "kind": "trueFalse",
+            "prompt": "The giant challenged Israel to send someone to fight him.",
+            "correct": true,
+            "feedback": "Israel heard the challenge and was afraid.",
+            "hint": "Check today's reading.",
+            "origin": {
+              "kind": "new",
+              "locator": "Illustrative fixture; not copied from the original devotional or quiz."
+            },
+            "evidence": [
+              {
+                "kind": "reading",
+                "day": 1,
+                "spans": [
+                  {
+                    "book": "1SA",
+                    "chapter": 17,
+                    "startVerse": 8,
+                    "endVerse": 10
+                  }
+                ]
+              }
+            ],
+            "presentations": [
+              "sort-scrolls",
+              "stamp-it"
+            ]
+          }
+        ]
+      },
+      "nugget": {
+        "truth": "God is worthy of our trust even when we feel afraid."
+      },
+      "prayer": {
+        "readingPrompt": "Father, help me trust you when I am afraid.",
+        "petition": "praise"
+      }
+    },
+    {
+      "day": 2,
+      "sourceLocator": "Illustrative day 2; check original before production",
+      "intro": {
+        "kind": "recap",
+        "prompt": "The giant who challenged Israel was named ___.",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Goliath"
+          },
+          {
+            "id": "b",
+            "text": "Gary"
+          },
+          {
+            "id": "c",
+            "text": "Greg"
+          }
+        ],
+        "correctChoiceId": "a",
+        "feedback": "That's right! Let's continue the story."
+      },
+      "reading": {
+        "sourceReference": "1 Samuel 17:12–20",
+        "spans": [
+          {
+            "book": "1SA",
+            "chapter": 17,
+            "startVerse": 12,
+            "endVerse": 20
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for who sent David to his brothers.",
+        "questionId": "ot55-d02-q01"
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "David's father sent him with supplies for his brothers."
+        }
+      ],
+      "challenge": {
+        "kind": "microgames",
+        "questions": [
+          {
+            "id": "ot55-d02-q01",
+            "kind": "multipleChoice",
+            "prompt": "Who sent David to his brothers?",
+            "choices": [
+              {
+                "id": "a",
+                "text": "Jesse"
+              },
+              {
+                "id": "b",
+                "text": "Saul"
+              },
+              {
+                "id": "c",
+                "text": "Goliath"
+              }
+            ],
+            "correctChoiceId": "a",
+            "feedback": "David's father sent him with supplies for his brothers.",
+            "hint": "Look back at the assigned reading.",
+            "origin": {
+              "kind": "new",
+              "locator": "Illustrative fixture; not copied from the original devotional or quiz."
+            },
+            "evidence": [
+              {
+                "kind": "reading",
+                "day": 2,
+                "spans": [
+                  {
+                    "book": "1SA",
+                    "chapter": 17,
+                    "startVerse": 17,
+                    "endVerse": 18
+                  }
+                ]
+              }
+            ],
+            "presentations": [
+              "pack-it",
+              "choose-path"
+            ]
+          },
+          {
+            "id": "ot55-d02-q02",
+            "kind": "trueFalse",
+            "prompt": "David left the sheep without arranging for anyone to care for them.",
+            "correct": false,
+            "feedback": "David's father sent him with supplies for his brothers.",
+            "hint": "Check today's reading.",
+            "origin": {
+              "kind": "new",
+              "locator": "Illustrative fixture; not copied from the original devotional or quiz."
+            },
+            "evidence": [
+              {
+                "kind": "reading",
+                "day": 2,
+                "spans": [
+                  {
+                    "book": "1SA",
+                    "chapter": 17,
+                    "startVerse": 20,
+                    "endVerse": 20
+                  }
+                ]
+              }
+            ],
+            "presentations": [
+              "sort-scrolls",
+              "stamp-it"
+            ]
+          }
+        ]
+      },
+      "nugget": {
+        "truth": "We can serve others faithfully in ordinary tasks."
+      },
+      "prayer": {
+        "readingPrompt": "Father, help me serve others gladly.",
+        "petition": "kingdom"
+      }
+    },
+    {
+      "day": 3,
+      "sourceLocator": "Illustrative day 3; check original before production",
+      "intro": {
+        "kind": "recap",
+        "prompt": "David went to the camp at the request of his father ___.",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Jesse"
+          },
+          {
+            "id": "b",
+            "text": "Joshua"
+          },
+          {
+            "id": "c",
+            "text": "Jacob"
+          }
+        ],
+        "correctChoiceId": "a",
+        "feedback": "That's right! Let's continue the story."
+      },
+      "reading": {
+        "sourceReference": "1 Samuel 17:22–28",
+        "spans": [
+          {
+            "book": "1SA",
+            "chapter": 17,
+            "startVerse": 22,
+            "endVerse": 28
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for the name of David's oldest brother.",
+        "questionId": "ot55-d03-q01"
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "David heard Goliath's challenge and his brother spoke angrily to him."
+        }
+      ],
+      "challenge": {
+        "kind": "microgames",
+        "questions": [
+          {
+            "id": "ot55-d03-q01",
+            "kind": "multipleChoice",
+            "prompt": "Who spoke angrily to David?",
+            "choices": [
+              {
+                "id": "a",
+                "text": "Eliab"
+              },
+              {
+                "id": "b",
+                "text": "Samuel"
+              },
+              {
+                "id": "c",
+                "text": "Jonathan"
+              }
+            ],
+            "correctChoiceId": "a",
+            "feedback": "David heard Goliath's challenge and his brother spoke angrily to him.",
+            "hint": "Look back at the assigned reading.",
+            "origin": {
+              "kind": "new",
+              "locator": "Illustrative fixture; not copied from the original devotional or quiz."
+            },
+            "evidence": [
+              {
+                "kind": "reading",
+                "day": 3,
+                "spans": [
+                  {
+                    "book": "1SA",
+                    "chapter": 17,
+                    "startVerse": 28,
+                    "endVerse": 28
+                  }
+                ]
+              }
+            ],
+            "presentations": [
+              "pack-it",
+              "choose-path"
+            ]
+          },
+          {
+            "id": "ot55-d03-q02",
+            "kind": "trueFalse",
+            "prompt": "David heard the Philistine's challenge.",
+            "correct": true,
+            "feedback": "David heard Goliath's challenge and his brother spoke angrily to him.",
+            "hint": "Check today's reading.",
+            "origin": {
+              "kind": "new",
+              "locator": "Illustrative fixture; not copied from the original devotional or quiz."
+            },
+            "evidence": [
+              {
+                "kind": "reading",
+                "day": 3,
+                "spans": [
+                  {
+                    "book": "1SA",
+                    "chapter": 17,
+                    "startVerse": 23,
+                    "endVerse": 23
+                  }
+                ]
+              }
+            ],
+            "presentations": [
+              "sort-scrolls",
+              "stamp-it"
+            ]
+          }
+        ]
+      },
+      "nugget": {
+        "truth": "Other people's anger does not determine what is right."
+      },
+      "prayer": {
+        "readingPrompt": "Father, help me respond wisely when others are angry.",
+        "petition": "obedience"
+      }
+    },
+    {
+      "day": 4,
+      "sourceLocator": "Illustrative day 4; check original before production",
+      "intro": {
+        "kind": "recap",
+        "prompt": "David's oldest brother was named ___.",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Eliab"
+          },
+          {
+            "id": "b",
+            "text": "Elijah"
+          },
+          {
+            "id": "c",
+            "text": "Elisha"
+          }
+        ],
+        "correctChoiceId": "a",
+        "feedback": "That's right! Let's continue the story."
+      },
+      "reading": {
+        "sourceReference": "1 Samuel 17:31–40",
+        "spans": [
+          {
+            "book": "1SA",
+            "chapter": 17,
+            "startVerse": 31,
+            "endVerse": 40
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for why David believed he could face Goliath.",
+        "questionId": "ot55-d04-q01"
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "David remembered how the Lord had rescued him before."
+        }
+      ],
+      "challenge": {
+        "kind": "microgames",
+        "questions": [
+          {
+            "id": "ot55-d04-q01",
+            "kind": "multipleChoice",
+            "prompt": "Why was David confident that he could face Goliath?",
+            "choices": [
+              {
+                "id": "a",
+                "text": "He trusted the Lord who had rescued him before."
+              },
+              {
+                "id": "b",
+                "text": "He had the strongest armor."
+              },
+              {
+                "id": "c",
+                "text": "He was taller than Goliath."
+              }
+            ],
+            "correctChoiceId": "a",
+            "feedback": "David remembered how the Lord had rescued him before.",
+            "hint": "Look back at the assigned reading.",
+            "origin": {
+              "kind": "new",
+              "locator": "Illustrative fixture; not copied from the original devotional or quiz."
+            },
+            "evidence": [
+              {
+                "kind": "reading",
+                "day": 4,
+                "spans": [
+                  {
+                    "book": "1SA",
+                    "chapter": 17,
+                    "startVerse": 37,
+                    "endVerse": 37
+                  }
+                ]
+              }
+            ],
+            "presentations": [
+              "pack-it",
+              "choose-path"
+            ]
+          },
+          {
+            "id": "ot55-d04-q02",
+            "kind": "trueFalse",
+            "prompt": "David kept wearing Saul's armor into the fight.",
+            "correct": false,
+            "feedback": "David remembered how the Lord had rescued him before.",
+            "hint": "Check today's reading.",
+            "origin": {
+              "kind": "new",
+              "locator": "Illustrative fixture; not copied from the original devotional or quiz."
+            },
+            "evidence": [
+              {
+                "kind": "reading",
+                "day": 4,
+                "spans": [
+                  {
+                    "book": "1SA",
+                    "chapter": 17,
+                    "startVerse": 38,
+                    "endVerse": 39
+                  }
+                ]
+              }
+            ],
+            "presentations": [
+              "sort-scrolls",
+              "stamp-it"
+            ]
+          }
+        ]
+      },
+      "nugget": {
+        "truth": "Remembering God's help can encourage us to trust him."
+      },
+      "prayer": {
+        "readingPrompt": "Father, help me remember your faithfulness.",
+        "petition": "needs"
+      }
+    },
+    {
+      "day": 5,
+      "sourceLocator": "Illustrative day 5; check original before production",
+      "intro": {
+        "kind": "recap",
+        "prompt": "David trusted the Lord to rescue him, just as God had rescued him from a lion and a ___.",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Bear"
+          },
+          {
+            "id": "b",
+            "text": "Rabbit"
+          },
+          {
+            "id": "c",
+            "text": "Donkey"
+          }
+        ],
+        "correctChoiceId": "a",
+        "feedback": "That's right! Let's continue the story."
+      },
+      "reading": {
+        "sourceReference": "1 Samuel 17:41–47",
+        "spans": [
+          {
+            "book": "1SA",
+            "chapter": 17,
+            "startVerse": 41,
+            "endVerse": 47
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for whom David says the battle belongs to.",
+        "questionId": "ot55-d05-q01"
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "David told Goliath that the victory belonged to the Lord."
+        }
+      ],
+      "challenge": {
+        "kind": "microgames",
+        "questions": [
+          {
+            "id": "ot55-d05-q01",
+            "kind": "multipleChoice",
+            "prompt": "Whom did David say the battle belonged to?",
+            "choices": [
+              {
+                "id": "a",
+                "text": "The Lord"
+              },
+              {
+                "id": "b",
+                "text": "Saul"
+              },
+              {
+                "id": "c",
+                "text": "Goliath"
+              }
+            ],
+            "correctChoiceId": "a",
+            "feedback": "David told Goliath that the victory belonged to the Lord.",
+            "hint": "Look back at the assigned reading.",
+            "origin": {
+              "kind": "new",
+              "locator": "Illustrative fixture; not copied from the original devotional or quiz."
+            },
+            "evidence": [
+              {
+                "kind": "reading",
+                "day": 5,
+                "spans": [
+                  {
+                    "book": "1SA",
+                    "chapter": 17,
+                    "startVerse": 47,
+                    "endVerse": 47
+                  }
+                ]
+              }
+            ],
+            "presentations": [
+              "pack-it",
+              "choose-path"
+            ]
+          },
+          {
+            "id": "ot55-d05-q02",
+            "kind": "trueFalse",
+            "prompt": "David's confidence rested on a sword and spear.",
+            "correct": false,
+            "feedback": "David told Goliath that the victory belonged to the Lord.",
+            "hint": "Check today's reading.",
+            "origin": {
+              "kind": "new",
+              "locator": "Illustrative fixture; not copied from the original devotional or quiz."
+            },
+            "evidence": [
+              {
+                "kind": "reading",
+                "day": 5,
+                "spans": [
+                  {
+                    "book": "1SA",
+                    "chapter": 17,
+                    "startVerse": 45,
+                    "endVerse": 47
+                  }
+                ]
+              }
+            ],
+            "presentations": [
+              "sort-scrolls",
+              "stamp-it"
+            ]
+          }
+        ]
+      },
+      "nugget": {
+        "truth": "God's power does not depend on human strength."
+      },
+      "prayer": {
+        "readingPrompt": "Father, teach me to rely on you.",
+        "petition": "forgiveness"
+      }
+    },
+    {
+      "day": 6,
+      "sourceLocator": "Illustrative day 6; check original before production",
+      "intro": {
+        "kind": "recap",
+        "prompt": "David said the battle belonged to the ___.",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Lord"
+          },
+          {
+            "id": "b",
+            "text": "King of Egypt"
+          },
+          {
+            "id": "c",
+            "text": "Philistines"
+          }
+        ],
+        "correctChoiceId": "a",
+        "feedback": "That's right! Let's continue the story."
+      },
+      "reading": {
+        "sourceReference": "1 Samuel 17:48–50, 52–53",
+        "spans": [
+          {
+            "book": "1SA",
+            "chapter": 17,
+            "startVerse": 48,
+            "endVerse": 50
+          },
+          {
+            "book": "1SA",
+            "chapter": 17,
+            "startVerse": 52,
+            "endVerse": 53
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for what David used to strike Goliath.",
+        "questionId": "ot55-fq06"
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "David struck Goliath with a sling and a stone."
+        }
+      ],
+      "challenge": {
+        "kind": "finale"
+      },
+      "nugget": {
+        "truth": "God's saving power is greater than human strength."
+      },
+      "prayer": {
+        "readingPrompt": "Father, thank you for your saving power.",
+        "petition": "protection"
+      }
+    }
+  ],
+  "quiz": {
+    "source": {
+      "kind": "new",
+      "locator": "Illustrative fixture; not copied from the original devotional or quiz."
+    },
+    "questions": [
+      {
+        "id": "ot55-fq01",
+        "kind": "multipleChoice",
+        "prompt": "How did Saul and Israel respond?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "They were afraid."
+          },
+          {
+            "id": "b",
+            "text": "They celebrated."
+          },
+          {
+            "id": "c",
+            "text": "They immediately attacked."
+          }
+        ],
+        "correctChoiceId": "a",
+        "feedback": "Israel heard the challenge and was afraid.",
+        "hint": "Look back at the assigned reading.",
+        "origin": {
+          "kind": "new",
+          "locator": "Illustrative fixture; not copied from the original devotional or quiz."
+        },
+        "evidence": [
+          {
+            "kind": "reading",
+            "day": 1,
+            "spans": [
+              {
+                "book": "1SA",
+                "chapter": 17,
+                "startVerse": 11,
+                "endVerse": 11
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ot55-fq02",
+        "kind": "multipleChoice",
+        "prompt": "Who sent David to his brothers?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Jesse"
+          },
+          {
+            "id": "b",
+            "text": "Saul"
+          },
+          {
+            "id": "c",
+            "text": "Goliath"
+          }
+        ],
+        "correctChoiceId": "a",
+        "feedback": "David's father sent him with supplies for his brothers.",
+        "hint": "Look back at the assigned reading.",
+        "origin": {
+          "kind": "new",
+          "locator": "Illustrative fixture; not copied from the original devotional or quiz."
+        },
+        "evidence": [
+          {
+            "kind": "reading",
+            "day": 2,
+            "spans": [
+              {
+                "book": "1SA",
+                "chapter": 17,
+                "startVerse": 17,
+                "endVerse": 18
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ot55-fq03",
+        "kind": "multipleChoice",
+        "prompt": "Who spoke angrily to David?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Eliab"
+          },
+          {
+            "id": "b",
+            "text": "Samuel"
+          },
+          {
+            "id": "c",
+            "text": "Jonathan"
+          }
+        ],
+        "correctChoiceId": "a",
+        "feedback": "David heard Goliath's challenge and his brother spoke angrily to him.",
+        "hint": "Look back at the assigned reading.",
+        "origin": {
+          "kind": "new",
+          "locator": "Illustrative fixture; not copied from the original devotional or quiz."
+        },
+        "evidence": [
+          {
+            "kind": "reading",
+            "day": 3,
+            "spans": [
+              {
+                "book": "1SA",
+                "chapter": 17,
+                "startVerse": 28,
+                "endVerse": 28
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ot55-fq04",
+        "kind": "multipleChoice",
+        "prompt": "Why was David confident that he could face Goliath?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "He trusted the Lord who had rescued him before."
+          },
+          {
+            "id": "b",
+            "text": "He had the strongest armor."
+          },
+          {
+            "id": "c",
+            "text": "He was taller than Goliath."
+          }
+        ],
+        "correctChoiceId": "a",
+        "feedback": "David remembered how the Lord had rescued him before.",
+        "hint": "Look back at the assigned reading.",
+        "origin": {
+          "kind": "new",
+          "locator": "Illustrative fixture; not copied from the original devotional or quiz."
+        },
+        "evidence": [
+          {
+            "kind": "reading",
+            "day": 4,
+            "spans": [
+              {
+                "book": "1SA",
+                "chapter": 17,
+                "startVerse": 37,
+                "endVerse": 37
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ot55-fq05",
+        "kind": "multipleChoice",
+        "prompt": "Whom did David say the battle belonged to?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "The Lord"
+          },
+          {
+            "id": "b",
+            "text": "Saul"
+          },
+          {
+            "id": "c",
+            "text": "Goliath"
+          }
+        ],
+        "correctChoiceId": "a",
+        "feedback": "David told Goliath that the victory belonged to the Lord.",
+        "hint": "Look back at the assigned reading.",
+        "origin": {
+          "kind": "new",
+          "locator": "Illustrative fixture; not copied from the original devotional or quiz."
+        },
+        "evidence": [
+          {
+            "kind": "reading",
+            "day": 5,
+            "spans": [
+              {
+                "book": "1SA",
+                "chapter": 17,
+                "startVerse": 47,
+                "endVerse": 47
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ot55-fq06",
+        "kind": "multipleChoice",
+        "prompt": "What did David use to strike Goliath?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "A sling and a stone"
+          },
+          {
+            "id": "b",
+            "text": "A spear"
+          },
+          {
+            "id": "c",
+            "text": "A bow"
+          }
+        ],
+        "correctChoiceId": "a",
+        "feedback": "David struck Goliath with a sling and a stone.",
+        "hint": "Look back at the assigned reading.",
+        "origin": {
+          "kind": "new",
+          "locator": "Illustrative fixture; not copied from the original devotional or quiz."
+        },
+        "evidence": [
+          {
+            "kind": "reading",
+            "day": 6,
+            "spans": [
+              {
+                "book": "1SA",
+                "chapter": 17,
+                "startVerse": 49,
+                "endVerse": 50
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "treasure": {
+    "id": "ot55-treasure",
+    "name": "David's Sling",
+    "description": "A reminder of God's power in David's victory.",
+    "reference": "1 Samuel 17",
+    "artBrief": "Illustrated ancient shepherd's sling with a stone; no modern slingshot."
+  },
+  "trail": {
+    "theme": "hillside",
+    "brief": "A winding valley and hillside trail."
+  },
+  "editorial": {
+    "status": "draft",
+    "reviewFile": "examples/ot55-fixture-review.md",
+    "blockers": [
+      "Synthetic example only; never include in production catalog.",
+      "Original manuscript, BSB edition, existing quiz and artwork not reviewed."
+    ]
+  }
+}
