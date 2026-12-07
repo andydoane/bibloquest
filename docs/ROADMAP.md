@@ -20,7 +20,7 @@ Use scoped, owner-reviewed PRs and evidence-based phase gates; no date promises.
 - F1b: [versioned lesson schema](LESSON-SCHEMA.md), complete synthetic example, [dedicated conversion chat instructions](LESSON-CONVERSION.md) and validation contract. Merged in PR #3; no real curriculum imported.
 - F1c: [local BSB corpus and shared lookup](SCRIPTURE-LIBRARY.md), verify integrity and establish [Review Studio plan](REVIEW-STUDIO.md) (merged PR #4).
 - F1c.2: [reading presentation contract](READING-PRESENTATION.md), selected-span renderer and dual-source curriculum schema (merged PR #5).
-- F1c.3: [USJ candidate audit](BSB-USJ-AUDIT.md); archive inspected, parser and comparison script tested. Owner runs local generation/comparison and pushes data to draft PR; review actual differences before choosing canonical edition. Structured reader activation remains a separate gate.
+- F1c.3: [USJ audit](BSB-USJ-AUDIT.md) tooling merged PR #6; owner generated/pushed candidate. PR #7 proposes canonical USJ selection, structured lookup/rendering, full reproducible data audit and Windows/Linux CI. Owner review and green checks before F1d.
 - F1d: first real six-day OT55 conversion using owner-provided printed devotional and classroom lesson plus matching quiz.
 - F1e: executable shared structural/semantic validator and CI checks.
 - F1f: local Review Studio shell, import and working-session export.
