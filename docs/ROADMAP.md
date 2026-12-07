@@ -16,8 +16,8 @@ Use scoped, owner-reviewed PRs and evidence-based phase gates; no date promises.
 | F9 Launch | Owner approves submission and release; monitor feedback and stabilize. Expand to Android/PWA after platform-specific checks. |
 
 ## F1 development packets
-- F1a: source audit and translation decision ([findings](SOURCE-AUDIT.md)); catalog-level audit complete in candidate PR, full import remains pending.
-- F1b: versioned quest schema and validation contract (including ordered BSB verse spans, quiz/day linkage, stable IDs and rights provenance).
+- F1a: source audit and translation decision ([findings](SOURCE-AUDIT.md)); catalog-level audit merged in PR #2, full import remains pending.
+- F1b: [versioned lesson schema](LESSON-SCHEMA.md), complete synthetic example, [dedicated conversion chat instructions](LESSON-CONVERSION.md) and validation contract. Candidate for owner review; no real curriculum imported.
 - F1c: one complete six-day prototype curriculum; confirm story with owner first.
 - F1d: executable validation and import checks.
 - F1e: owner editorial acceptance before interface implementation.
