@@ -2,22 +2,21 @@
 
 > Read this first after AGENTS.md. This is the current snapshot, not an append-only journal. Update it in every PR; historical changes live in PRs and Git history.
 
-## CURRENT — F1a source audit (2026-12-06 US Eastern)
-- Foundation [PR #1](https://github.com/andydoane/bibloquest/pull/1) verified merged (merge commit 2d926495e1a5ef69494ddfadce3d2977a42e035e). No open PRs at inspection before F1a. Private repo, stable main.
-- This documentation-only candidate on docs/f1a-source-audit records [source audit](SOURCE-AUDIT.md), updates canonical content/design references and decision log, and defines F1 packet sequence. Owner review/merge required.
-- Owner selected BSB; official terms verified public-domain dedication April 30, 2023. Exact official dataset edition/hash and migration/QA not yet performed. Non-BSB quotations and other third-party assets not cleared by this decision.
-- Verified catalog 79 OT + 44 NT = 123 listed studies; 738 days projected, four representative pages reviewed. OT 20/21 apparent shared link needs verification. Quiz registry parsed: 119 unique IDs; nt29–31 present but unlisted; ot34 expected file 404. Six banks/60 questions passed limited answer-index check; 116 listed banks unverified individually. Prayer source: 36 petition prompts plus instruction. BibloZoo README/package reviewed for reuse candidates only.
-- No runtime code, dependencies, actual dataset import, CI, native/device tests or complete editorial review. No changes to source repositories or distribution authorization.
-- Product decisions and proposed architecture remain in [design bible](DESIGN-BIBLE.md), [roadmap](ROADMAP.md), [architecture](ARCHITECTURE.md), [content guide](CONTENT-GUIDE.md), [decision log](DECISION-LOG.md), [testing](TESTING.md).
+## CURRENT — F1b lesson contract (2026-12-07 US Eastern)
+- F1a [PR #2](https://github.com/andydoane/bibloquest/pull/2) verified merged at 16442ef222b15eba7663f6e3cf63a41687aa63ca; no open PRs at initial inspection. Stable main, private repo.
+- Owner wants a standardized lesson data file and dedicated-chat conversion workflow. Candidate branch docs/f1b-lesson-contract supplies [JSON Schema v1](../schemas/lesson-v1.schema.json), [field/validation guide](LESSON-SCHEMA.md), [conversion prompt and workflow](LESSON-CONVERSION.md), [six-day synthetic fixture](../examples/ot55-fixture.json) and [fixture review](../examples/ot55-fixture-review.md). Owner review/merge pending.
+- Proposed one JSON per lesson, separate editorial review, BSB references into shared pinned dataset, stable question/choice IDs, compatible microgame presentations, Day 6 cumulative quiz, treasure and trail metadata. Fixture is NOT the actual OT55 curriculum, not eligible for catalog inclusion. No actual manuscript or quiz bank converted.
+- Validation: final schema/fixture re-fetched, both JSON parsed; limited in-session keyword checker accepted fixture, rejected 7 structural mutations. Targeted semantic checks accepted fixture, rejected 6 cross-field mutations; example covers five question kinds and word-hunt. Not a standards-compliant maintained validator, BSB verse resolution, CI or runtime/device test. F1d implements durable validation.
+- F1a findings remain in [SOURCE-AUDIT.md](SOURCE-AUDIT.md): 123 listed studies (738 days projected), 119 quiz menu IDs + 3 verified unlisted banks, ot34 expected file missing, 36 prayer prompts. Full inventory not yet checked. BSB confirmed public domain text, dataset not pinned.
+- References: [design bible](DESIGN-BIBLE.md), [roadmap](ROADMAP.md), [architecture](ARCHITECTURE.md), [content guide](CONTENT-GUIDE.md), [decision log](DECISION-LOG.md), [testing](TESTING.md). No application code, dependencies, CI, native builds, imported curriculum or public release.
 
 ## Next authorized step
-Owner reviews F1a and merges if accepted; then fetch/pull main in GitHub Desktop. Next proposed packet F1b: versioned quest schema and validation contract, using source exceptions documented in audit. Confirm authoritative manuscript availability and prototype selection (David and Goliath recommended, not confirmed) before F1c. No bulk import or application initialization yet.
+Owner reviews and merges F1b if accepted, then fetch/pull main. Next F1c: choose one real six-day lesson (David and Goliath / OT55 recommended, not yet confirmed), obtain authoritative manuscript or verify website source, pin official BSB dataset/edition/checksum, adapt existing matching quiz and prepare draft lesson JSON + editorial review using conversion guide. Resolve contract issues in focused PR if necessary. F1d executable validator; F1e owner approval. No bulk conversion before prototype acceptance.
 
 ## Open decisions / blockers
-- Obtain/pin official BSB dataset; confirm verse-reference mapping and review all embedded legacy translation quotations and wording. Other asset rights remain open.
-- Verify full study/day and bank inventory, resolve OT 21 link anomaly and OT 34 quiz source or replacement; verify owner manuscripts vs website. Decide content launch quantity.
-- Confirm audience, art style, quiz timing/points, prayer privacy/backups, stack/minimum OS, Kids category, name clearance and distribution strategy.
-- Full reusable BibloZoo module audit remains pending. Release NOT STARTED.
+- Pin BSB dataset and verify actual verse spans/partial boundaries; review legacy quotations and wording; other asset rights remain open.
+- Full manuscript/day and quiz-bank inventory, OT21 link anomaly and OT34 quiz source/replacement; launch quantity.
+- Confirm prototype, audience, art, exact quiz timing/points, prayer privacy/backups, stack/minimum OS, Kids category and name clearance. Full BibloZoo reuse audit pending. Release NOT STARTED.
 
 ## Session restart
-In a fresh chat: provide repository URL and ask agent to read AGENTS.md and this file on latest main, inspect open PRs, then resume the next authorized task.
+Fresh development chat: read AGENTS.md and this file on latest main, inspect open PRs and resume next authorized task. Dedicated content chat: use [LESSON-CONVERSION.md](LESSON-CONVERSION.md) prompt; read latest schema, do only assigned lesson, no changes outside authorized scope.

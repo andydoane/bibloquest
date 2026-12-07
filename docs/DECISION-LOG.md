@@ -18,4 +18,7 @@ Record enduring decisions with date, status, rationale, and supersession links. 
 | D012 | Open | Full manuscript/quiz-bank audit, non-BSB quotation and asset rights, launch quantity, art direction, audience, quiz scoring, privacy/backups, minimum OS, Kids category and name clearance. Catalog-level inventory completed in F1a. |
 | D013 | Confirmed | 2026-12-06: owner selects BSB for BibloQuest Scripture. Official public-domain terms verified; preserve verbatim official text, original reading references and review translation-dependent commentary/questions. Supersedes translation-selection uncertainty in D012; not clearance of other assets or legacy quotations. |
 
+| D014 | Confirmed | 2026-12-07: owner wants one standardized lesson data file and reusable instructions for a dedicated curriculum-conversion chat. |
+| D015 | Proposed | F1b v1 schema: one JSON per lesson plus review sidecar, BSB references resolved from shared pinned dataset, stable question IDs, separate presentation keys, Day 6 finale marker and cumulative quiz. Synthetic example only; refine after real prototype; no bulk conversion yet. |
+
 Initial entries dated 2026-12-06, derived from project planning conversation. Proposals require owner review; do not represent them as independently approved.

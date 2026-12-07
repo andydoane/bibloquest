@@ -1,0 +1,54 @@
+# Dedicated curriculum chat — one lesson at a time
+
+This is the repeatable workflow for a fresh chat converting an existing Bite by Bite lesson into BibloQuest data. Use it after the owner accepts the schema and prototype. During F1c the first real lesson is a test of the contract; no bulk conversion until approved.
+
+## Start a fresh chat
+
+Copy this prompt and replace the bracketed fields:
+
+> I'm preparing one BibloQuest lesson for the private repository https://github.com/andydoane/bibloquest.
+> 
+> Read AGENTS.md, docs/PROJECT-HANDOFF.md, docs/DESIGN-BIBLE.md, docs/CONTENT-GUIDE.md, docs/LESSON-SCHEMA.md and docs/LESSON-CONVERSION.md on current main, plus schemas/lesson-v1.schema.json and examples/ot55-fixture.json. Treat the schema as the machine-readable contract; example is synthetic, not source content.
+>
+> Convert lesson [OT/NT number and title]. Source: [original manuscript attached or precise source URL]. Use its six daily readings, explanations, and questions, plus the existing matching quiz if available. Use BSB for Bible references/wording and preserve my original explanations except clearly flagged necessary adaptations. Follow the conversion procedure and return the complete lesson JSON and a separate editorial review Markdown file, with any blockers and validation results. Do not change app code, schema, other lessons, or repository files unless I specifically authorize a PR. Do not claim editorial approval or invent missing source material.
+
+The owner may provide manuscript text directly. If it conflicts with the website, report the discrepancy; the owner decides which version is authoritative. Read the current schema, not an old chat summary. If a source cannot be accessed, say exactly which and stop short of inventing material. A partial draft/review is acceptable, but not a falsely complete lesson.
+
+## Conversion procedure
+
+### 1. Gather sources and verify identity
+- Record normalized ID, exact source title, six-day order, source URL/file and revision/snapshot identifier.
+- Read all six days, not only excerpts. Capture original reference labels, selected verse spans including gaps, commentary blocks, original questions/activities, memory verse and any cross references.
+- Fetch matching source quiz at https://github.com/andydoane/eatyourbible/blob/main/pwa/quiz/quiz_data/ID.json (replace ID with lowercase lesson ID). Verify lessonId and subject, count, source revision/blob when available and valid original correctIndex. Missing bank: report, draft proposed replacement only if owner authorizes. Do not assume menu omission means missing file.
+- Obtain the official pinned BSB dataset if available; otherwise preserve structured references and mark unresolved BSB checks. Never invent verse text or call another translation BSB.
+
+### 2. Preserve and adapt
+- Preserve each original reading reference and exact assigned verse selection. Translate labels to USFM spans; separate across chapters; retain partial-verse issues for review.
+- Preserve the author's explanation wording, paragraph order and theological connections. Do not summarize, simplify or rewrite wholesale. Where it quotes or relies on legacy translation wording, compare to official BSB and propose the smallest necessary change. Record location, original wording if permissible in private review, proposed wording, reason and evidence. Preserve the original source separately. No silent changes; ambiguous references or rights are blockers.
+- For each original question or activity, retain its intended learning objective. Record mapping to new items or explain omission. Existing drawing/writing tasks need thoughtful conversion, not arbitrary deletion.
+
+### 3. Author the daily additions
+- Day 1 one-sentence story intro. Days 2–6 one-sentence recap with exactly one blank and 3 choices; answer from previous day, easy distractors, concise feedback.
+- One Look For per day, concise and answerable from actual day's Bible passage. Write the linked question at the same time. On Day 6 link to an actual finale quiz question.
+- Days 1–5 aim for two or three short educational microgames from original questions, with a range of compatible interactions. Do not choose games for entertainment alone. Use correct ID, feedback, hint and exact source evidence. Word-hunt requires first answering a question whose answer is the searched word. No timing, motor-skill scoring or game code.
+- One short nugget (truth and optionally one reflection/application question). Do not force a moral lesson or speculative gospel connection; preserve the original teaching.
+- One short reading-specific prayer prompt, grounded in passage or explanation. Assign one of six shared petition keys; do not invent new global prompt bank. No personal prayer records or scoring.
+- Day 6 finale replaces daily microgames in v1. Ensure cumulative quiz covers all six days and the final Look For. Retain valid existing questions, review BSB wording, add feedback/hint/evidence and stable IDs. Keep ten as target when feasible, explain changes and do not fabricate coverage.
+- Propose one distinctive biblical treasure directly related to lesson, with short meaning, reference and consistent art brief. Check existing treasure IDs and potential duplicate objects; if catalog not available flag uniqueness review. Do not create artwork or claim asset exists. Suggest trail theme/brief only.
+
+### 4. Produce two deliverables
+- `content/lessons/ID.json`: valid JSON, all fields specified in v1 schema, status draft, reviewFile path and blockers. Return a complete file rather than fragments. Do not mark approved.
+- `content/reviews/ID.md`: concise private editorial review, with source inventory and version, per-day source reference/BSB mapping, original question-to-game mapping, adaptation log, quiz source/count/changes and day coverage, Look For target IDs/evidence, treasure rationale/duplicate risk, unresolved questions, rights/asset status, structural/semantic validation results, and owner approval pending. Record exact checks performed and NOT RUN; don't claim validation merely because JSON parses.
+
+If asked to commit, use a single focused branch/PR, preserve existing reviewed lessons and stable IDs, update living handoff as required by AGENTS.md. Do not merge or publish. Otherwise return both files for owner review. Never put copyrighted legacy Bible passages, personal data or credentials in public output.
+
+## Owner acceptance checklist
+- Six days match original sequence; no missing or added verses, paragraphs or activities without documented approval.
+- BSB rendering and references verified against pinned dataset, embedded quotations reviewed.
+- Recaps really follow preceding day; Look For linked to correct item and reading evidence; microgames reinforce meaning.
+- Every correct answer and distractor checked; finale includes all six days; original questions retained or adaptation explained.
+- Nugget and prayer faithful, short and child-appropriate; treasure is a suitable reminder rather than invented biblical artifact.
+- All blockers resolved or explicitly deferred outside release; validation actual PASS/FAIL/NOT RUN recorded. Owner alone changes status to approved. App testing and release readiness are separate.
+
+## Scope guard
+No UI implementation, narration generation, final artwork, global scoring changes, new lesson types, accounts, publication or release in a conversion chat. If the contract cannot represent a genuine source exception, report it with evidence; request a focused schema change in the development chat instead of inventing fields.
