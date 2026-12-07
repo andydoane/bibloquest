@@ -16,6 +16,7 @@ One new devotional per day, six days per quest, interactive Bible review, prayer
 - [Lesson schema](docs/LESSON-SCHEMA.md): versioned lesson JSON contract and validation rules.
 - [Dedicated lesson conversion chat](docs/LESSON-CONVERSION.md): copyable prompt, conversion workflow and editorial review checklist.
 - [Scripture library](docs/SCRIPTURE-LIBRARY.md): pinned BSB corpus, shared lookup and local verification commands.
+- [BSB USJ candidate audit](docs/BSB-USJ-AUDIT.md): actual archive inspection, comparison tooling and migration gate.
 - [Reading presentation](docs/READING-PRESENTATION.md): selected verse display, gap markers and USJ migration gate.
 - [Review Studio](docs/REVIEW-STUDIO.md): planned local editorial tool and approval workflow.
 - [Source audit](docs/SOURCE-AUDIT.md): F1a catalog, quiz/prayer inventory, BSB rights and remaining checks.

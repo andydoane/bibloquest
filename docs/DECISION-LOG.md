@@ -26,6 +26,6 @@ Record enduring decisions with date, status, rationale, and supersession links. 
 
 | D018 | Confirmed | 2026-12-07: small, lighter superscript verse numbers and standalone spaced-dot marker for intentional reading gaps. Never expose skipped verses in the selected reading; preserve exact curated spans. |
 | D019 | Confirmed | Printed devotional primary, classroom lesson supplementary for voice, Story Notes, Important Idea and questions, online quiz for finale candidates. OT55 prototype. Required Important Idea and optional classroom provenance added to pre-production v1 contract. |
-| D020 | Confirmed direction / open implementation | Prefer official USJ for structured reading; actual archive inaccessible in session. TSV remains authoritative until full text comparison, provenance and owner acceptance. |
+| D020 | Confirmed direction / open implementation | Prefer official USJ for structured reading; owner-supplied archive parsed in F1c.3; book fingerprints differ for 64 books. TSV remains authoritative until full per-verse text comparison, provenance and owner acceptance. |
 
 Initial entries dated 2026-12-06, derived from project planning conversation. Proposals require owner review; do not represent them as independently approved.
