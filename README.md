@@ -2,7 +2,7 @@
 
 A daily Bible devotional adventure for children. Explore Scripture, develop lifelong devotional habits, and discover biblical treasures. An Eat Your Bible app.
 
-**Status:** project foundation, Scripture lookup infrastructure and first draft curriculum. No runnable child-facing app or Review Studio yet.
+**Status:** project foundation, Scripture lookup infrastructure and first draft curriculum. Initial local Review Studio available; no runnable child-facing app yet.
 
 One new devotional per day, six days per quest, interactive Bible review, prayer, and a collectible biblical treasure after a cumulative quiz. Companion to [BibloZoo](https://github.com/andydoane/biblozoo). Planned web + Capacitor architecture, iOS first.
 
@@ -18,7 +18,7 @@ One new devotional per day, six days per quest, interactive Bible review, prayer
 - [Scripture library](docs/SCRIPTURE-LIBRARY.md): pinned BSB corpus, shared lookup and local verification commands.
 - [BSB USJ candidate audit](docs/BSB-USJ-AUDIT.md): full comparison, source provenance and USJ selection.
 - [Reading presentation](docs/READING-PRESENTATION.md): structured selected verse display, gap markers and accessibility.
-- [Review Studio](docs/REVIEW-STUDIO.md): planned local editorial tool and approval workflow.
+- [Review Studio](docs/REVIEW-STUDIO.md): local editorial tool and planned approval workflow.
 - [Source audit](docs/SOURCE-AUDIT.md): F1a catalog, quiz/prayer inventory, BSB rights and remaining checks.
 - [Decision log](docs/DECISION-LOG.md): confirmed and proposed decisions.
 - [Testing](docs/TESTING.md): verification policy and first GitHub Actions workflow.
@@ -27,3 +27,14 @@ One new devotional per day, six days per quest, interactive Bible review, prayer
 Private development repository. Use focused branches and owner-reviewed PRs against main; update the handoff in every PR. No open-source license is granted by this repository. Original project and devotional materials remain subject to their rights holders' permissions. Third-party Scripture, artwork, audio and dependencies retain their own terms; verify distribution rights before bundling or publishing. No public deployment or release without owner authorization.
 
 Curriculum checks (Node 22): `npm ci --ignore-scripts`, `npm run validate:curriculum`, `npm run test:curriculum`. See [testing](docs/TESTING.md).
+
+## Start the local Review Studio
+
+From the repository root with Node 22 installed:
+
+```sh
+npm ci --ignore-scripts
+npm run review
+```
+
+Open http://127.0.0.1:4173/review.html in your browser. Import `content/lessons/ot55.json` and optionally attach `content/reviews/ot55.md`. Stop the server with Ctrl+C. Use the same address to resume your saved workspace. No public server or direct repository writes. See [Review Studio](docs/REVIEW-STUDIO.md) for backup and acceptance steps.
