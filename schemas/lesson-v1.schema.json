@@ -427,6 +427,14 @@
               "type": "string",
               "minLength": 1,
               "pattern": "\\S"
+            },
+            "fromOffset": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "throughOffset": {
+              "type": "integer",
+              "minimum": 0
             }
           },
           "required": [
@@ -643,8 +651,7 @@
         "kind",
         "prompt",
         "choices",
-        "correctChoiceId",
-        "feedback"
+        "correctChoiceId"
       ],
       "additionalProperties": false
     },
@@ -747,8 +754,6 @@
       "required": [
         "id",
         "prompt",
-        "feedback",
-        "hint",
         "origin",
         "evidence",
         "kind",
@@ -812,8 +817,6 @@
       "required": [
         "id",
         "prompt",
-        "feedback",
-        "hint",
         "origin",
         "evidence",
         "kind",
@@ -902,8 +905,6 @@
       "required": [
         "id",
         "prompt",
-        "feedback",
-        "hint",
         "origin",
         "evidence",
         "kind",
@@ -986,8 +987,6 @@
       "required": [
         "id",
         "prompt",
-        "feedback",
-        "hint",
         "origin",
         "evidence",
         "kind",
@@ -1057,8 +1056,6 @@
       "required": [
         "id",
         "prompt",
-        "feedback",
-        "hint",
         "origin",
         "evidence",
         "kind",
@@ -1108,8 +1105,8 @@
           "items": {
             "$ref": "#/$defs/choice"
           },
-          "minItems": 2,
-          "maxItems": 5
+          "minItems": 4,
+          "maxItems": 4
         },
         "correctChoiceId": {
           "type": "string",
@@ -1119,8 +1116,6 @@
       "required": [
         "id",
         "prompt",
-        "feedback",
-        "hint",
         "origin",
         "evidence",
         "kind",

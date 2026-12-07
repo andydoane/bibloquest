@@ -21,7 +21,7 @@ F1b defines the machine-readable authoring contract in [schemas/lesson-v1.schema
 | importantIdea | Required object: text, origin (classroom, devotional, or new), locator. Preserve classroom Important Idea verbatim when present; otherwise derive from devotional, flag new wording for review. |
 | translation | BSB only. Actual edition is resolved through the shared manifest. |
 | days | Exactly six ordered day records, numbered 1–6. |
-| quiz | Exactly ten cumulative multiple-choice questions with source provenance, stable IDs and evidence. |
+| quiz | Exactly ten cumulative multiple-choice questions, each with one correct answer and three decoys, with source provenance, stable IDs and evidence. |
 | treasure | ID, name, description, Bible reference, art brief; optional assetId until artwork is prepared. |
 | trail | Reusable theme key and environment brief; stable map seed derived by app from lesson identity. |
 | memoryVerse | Optional original weekly verse reference, resolved to BSB; no separate required exercise. |
@@ -32,7 +32,7 @@ F1b defines the machine-readable authoring contract in [schemas/lesson-v1.schema
 | Field | Instruction |
 |---|---|
 | day, sourceLocator | Day number and exact source section locator. |
-| intro | Day 1: short intro. Days 2–6: recap with exactly one blank, three distinct choices, correctChoiceId and gentle feedback. Answer based on preceding day, not future content. |
+| intro | Day 1: short intro. Days 2–6: recap with exactly one blank, three distinct choices, correctChoiceId; custom feedback optional. Answer based on preceding day, not future content. |
 | reading | sourceReference is the source's original reference label; spans is the ordered list used to render BSB. |
 | lookFor | Brief purpose for reading and questionId of the corresponding daily question (Day 6: finale question). |
 | explanation | Ordered text blocks, preserving author wording, order, paragraph/poetry/list structure; substantive or translation-linked changes must be recorded for owner review. |
@@ -46,11 +46,11 @@ Opening prayer, trail advancement and completion home are app-level steps, not r
 
 Use USFM 66-book identifiers (e.g. 1SA, JHN, PSA), integer chapter, startVerse and endVerse (inclusive; within a single chapter). Expand cross-chapter references into separate spans. Preserve order, gaps and repeated readings as assigned. Example: 1 Samuel 17:1–11, 16 becomes two spans with 1–11 and 16–16. Do not sort or merge spans if that changes what the child reads. The shared [reading presentation](READING-PRESENTATION.md) inserts visual gap markers without adding verse text.
 
-For a partial verse, optional excerpt contains exact inclusive BSB substrings from and through, both unambiguously resolved against the same verse. Use the pinned BSB lookup to resolve both anchors and have the owner confirm any translation-dependent boundary. Explicitly omitted verse records must be surfaced for review; never insert replacement text. Missing/ambiguous anchors are blockers, not permission to render extra verses or guess. No partial selector across multiple verses. Cross-verse partial endpoints are represented by separate single-verse spans. Retain paragraph/poetry formatting from the official dataset where available. Original references must be cross-checked with resolved spans and manuscript.
+For a partial verse, optional excerpt contains exact inclusive BSB substrings from and through, both resolved against the same verse. Optional paired fromOffset/throughOffset are zero-based UTF-16 indices into the exact pinned verse, checked against the corresponding anchor strings; use them to disambiguate repeated words. Older unique anchors without offsets remain supported. Use the pinned BSB lookup to resolve both anchors and have the owner confirm any translation-dependent boundary. Explicitly omitted verse records must be surfaced for review; never insert replacement text. Missing/ambiguous anchors are blockers, not permission to render extra verses or guess. No partial selector across multiple verses. Cross-verse partial endpoints are represented by separate single-verse spans. Retain paragraph/poetry formatting from the official dataset where available. Original references must be cross-checked with resolved spans and manuscript.
 
 ### Question contract
 
-All challenge/quiz questions have id, kind, prompt, feedback (explanatory correction), hint (direct the child back to relevant reading), origin (adapted-devotional, adapted-classroom, adapted-quiz or new with precise locator), and evidence (day and reading spans, or day and explanation locator). Do not fabricate source locators. A reading evidence span must be inside that day's assigned reading; explanation evidence must identify an actual block using `Day N explanation paragraph M` (1-based index into explanation array; use `block` instead of `paragraph` for other block kinds). Review theological correctness manually.
+All challenge/quiz questions have id, kind, prompt, origin (adapted-devotional, adapted-classroom, adapted-quiz or new with precise locator), and evidence (day and reading spans, or day and explanation locator). Do not fabricate source locators. A reading evidence span must be inside that day's assigned reading; explanation evidence must identify an actual block using `Day N explanation paragraph M` (1-based index into explanation array; use `block` instead of `paragraph` for other block kinds). Review theological correctness manually. Legacy feedback and hint are accepted optional fields, not required authoring content. The child app will supply standard correction/retry and quiz results; no mandatory custom messages or mid-finale reading hints. Evidence is authoring metadata hidden in ordinary Review Studio controls. Do not silently update evidence after substantive edits; preflight checks containment, not factual correctness.
 
 | kind | Answer structure | compatible presentation keys |
 |---|---|---|
@@ -68,7 +68,7 @@ Stable IDs: daily question `ot55-d04-q01`, finale `ot55-fq01`, treasure `ot55-tr
 
 ### Finale
 
-Day 6 refers to the top-level quiz. Exactly ten questions: reuse the matching Eat Your Bible bank, preserving prompts, correct answers and distractors unless a compelling documented reason (BSB discrepancy, factual error, unavailable evidence) requires a proposed change for owner review. Add evidence/feedback and stable IDs. Do not add items to cover each day; coverage across all six days is not mandatory. Day 6 Look For must still target an existing finale question with Day 6 reading evidence. Missing/invalid bank or no suitable link requires owner decision, not invention. No presentation/scoring/timing in quiz data. Replay uses same bank; app controls score, timer and reward policy. Day 6 replacement and exact scoring remain proposed design decisions.
+Day 6 refers to the top-level quiz. Exactly ten questions: reuse the matching Eat Your Bible bank, preserving prompts, correct answers and distractors unless a compelling documented reason (BSB discrepancy, factual error, unavailable evidence) requires a proposed change for owner review. Add evidence and stable IDs. Exactly four choices per question. Do not author custom quiz hints or feedback by default. Do not add items to cover each day; coverage across all six days is not mandatory. Day 6 Look For must still target an existing finale question with Day 6 reading evidence. Missing/invalid bank or no suitable link requires owner decision, not invention. No presentation/scoring/timing in quiz data. Replay uses same bank; app controls score, timer and reward policy. Day 6 replacement and exact scoring remain proposed design decisions.
 
 ## Validation layers (F1e)
 

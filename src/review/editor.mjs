@@ -17,89 +17,204 @@ export function changeField(lesson,path,value){
  if(!obj||typeof obj!=='object')throw Error('Missing field');
  const key=path.at(-1);
  if(Array.isArray(obj)&&(!Number.isInteger(key)||key<0||key>=obj.length))throw Error('Invalid array index');
- obj[key]=structuredClone(value);return next;
+ obj[key]=structuredClone(value);
+ // Keep word-hunt's technical duplicate synchronized with its visible answer.
+ if(path.at(-1)==='text'&&path.at(-3)==='choices'){
+   const q=getAt(next,path.slice(0,-3));
+   if(q?.presentations?.includes('word-hunt')&&q.choices[path.at(-2)]?.id===q.correctChoiceId)q.wordHunt={word:value};
+ }
+ return next;
 }
-const names={importantIdea:'Important Idea',memoryVerse:'Memory verse',sourceReference:'Reading reference',spans:'Selected verse spans',book:'Bible book (USFM)',chapter:'Chapter',startVerse:'First verse',endVerse:'Last verse',excerpt:'Partial verse',from:'Start text (exact)',through:'End text (exact)',intro:'Intro / Last Time',reading:'Bible Reading',lookFor:'Look For',explanation:'Explanation',challenge:'Explorer Challenge',nugget:"Today's Nugget",prayer:'Prayer Time',correctChoiceId:'Correct choice ID',questionId:'Linked question ID',readingPrompt:'Reading-related prayer',questions:'Questions',choices:'Answer choices',presentations:'Microgame presentations',wordHunt:'Word hunt',source:'Quiz source',evidence:'Answer evidence',origin:'Question source',artBrief:'Art brief',assetId:'Asset ID'};
-const label=k=>names[k]??String(k).replace(/([a-z])([A-Z])/g,'$1 $2').replace(/^./,c=>c.toUpperCase());
-const long=new Set(['text','prompt','feedback','hint','truth','reflection','readingPrompt','description','artBrief','brief','locator','from','through']);
-const selects={petition:['praise','kingdom','obedience','needs','forgiveness','protection'],book:'GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV'.split(' ')};
+
+// UI-only helpers preserve the exact existing choice IDs and storage order.
+export function answerSlots(q){
+ if(!Array.isArray(q?.choices))return [];
+ const right=q.choices.findIndex(c=>c?.id===q.correctChoiceId);
+ return right<0?[]:[right,...q.choices.map((_,i)=>i).filter(i=>i!==right)];
+}
+export function verseWords(text){
+ return Array.from(text.matchAll(/\S+/gu),m=>({text:m[0],offset:m.index}));
+}
+export function makeExcerpt(text,first,last){
+ const words=verseWords(text);
+ if(!Number.isInteger(first)||!Number.isInteger(last)||first<0||last<first||last>=words.length)throw Error('Choose a valid start and end word');
+ if(first===0&&last===words.length-1)return undefined;
+ return {from:words[first].text,through:words[last].text,fromOffset:words[first].offset,throughOffset:words[last].offset};
+}
+export function excerptSpan(spans,index,verse,excerpt){
+ const s=spans[index];
+ if(!s||!Number.isSafeInteger(verse)||verse<s.startVerse||verse>s.endVerse)throw Error('Verse must belong to the selected span');
+ const base={book:s.book,chapter:s.chapter};
+ const replacement=[];
+ if(verse>s.startVerse)replacement.push({...base,startVerse:s.startVerse,endVerse:verse-1});
+ replacement.push({...base,startVerse:verse,endVerse:verse,...(excerpt?{excerpt}:{})});
+ if(verse<s.endVerse)replacement.push({...base,startVerse:verse+1,endVerse:s.endVerse});
+ return [...spans.slice(0,index),...replacement,...spans.slice(index+1)];
+}
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
-export function renderEditor(container,lesson,section,{onChange,onPreview}){
- container.replaceChildren();
- if(!lesson)return;
- let fields=0,current=lesson;
- const repairs=[];
- const update=(path,value,redraw=false)=>{
+const books='GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV'.split(' ');
+// EZK and DAN follow LAM in the canonical order.
+books.splice(books.indexOf('HOS'),0,'EZK','DAN');
+const kinds={multipleChoice:'Multiple choice',trueFalse:'True / false',matching:'Matching',sequence:'Sequence',fillBlank:'Fill in the blank'};
+const newId=items=>{let n=1;while(items.some(x=>x.id==='entry-'+n))n++;return 'entry-'+n};
+export function renderEditor(container,lesson,section,{onChange,onPreview,loadReading}){
+ container.replaceChildren();if(!lesson)return;
+ let current=lesson;const repairs=[],previews=[],questionLinks=[];
+ const v=path=>getAt(current,path);
+ function update(path,value,redraw=false){
+  if(redraw&&repairs.some(r=>r.area.dataset.unapplied==='true')&&!window.confirm('Discard unapplied technical JSON text?'))return false;
   if(!onChange(path,value,redraw))return false;
   current=changeField(current,path,value);
-  if(!redraw)for(const r of repairs){
-   if(r.area.dataset.unapplied==='true'){r.stale=true;r.msg.textContent='Other field edits were saved. Reload this JSON before applying it.'}
-   else r.area.value=JSON.stringify(getAt(current,r.path),null,2);
+  if(!redraw){
+   for(const r of repairs){if(r.area.dataset.unapplied==='true'){r.stale=true;r.msg.textContent='Other edits saved. Reload before applying.'}else r.area.value=JSON.stringify(v(r.path),null,2)}
+   for(const refresh of questionLinks)refresh();
+   if(path.includes('spans'))for(const refresh of previews)refresh();
   }
   return true;
- };
- const structural=(path,value)=>{
-  if(repairs.some(r=>r.area.dataset.unapplied==='true')&&!window.confirm('Discard unapplied Advanced JSON text?'))return;
-  update(path,value,true);
- };
- function field(parent,path,value,title,depth=0){
-  if(++fields>1600||depth>12){parent.append(el('p','Use the section JSON repair tool for this unusually large or deep value.','small'));return}
-  const key=path.at(-1);
-  if(value!==null&&typeof value==='object'){
-   const group=el('fieldset',undefined,'editor-group');group.append(el('legend',title));parent.append(group);
-   if(Array.isArray(value)){
-    value.forEach((v,i)=>field(group,[...path,i],v,title.replace(/s$/,'')+' '+(i+1),depth+1));
-    if(!value.length)group.append(el('p','No entries. Use section JSON repair to add entries.','small'));
-   }else for(const [k,v] of Object.entries(value))if(!forbidden.has(k))field(group,[...path,k],v,label(k),depth+1);
-   if(key==='spans'&&Array.isArray(value)){
-    const add=el('button','Add verse span','secondary');add.type='button';
-    add.addEventListener('click',()=>{const spans=getAt(current,path),last=spans.at(-1);const newSpan={book:last?.book??'GEN',chapter:last?.chapter??1,startVerse:last?.endVerse??1,endVerse:last?.endVerse??1};structural(path,[...spans,newSpan])});
-    group.append(add);
-    const btn=el('button','Preview selected BSB verses','secondary');btn.type='button';
-    const preview=el('div',undefined,'scripture-preview');preview.setAttribute('aria-live','polite');
-    btn.addEventListener('click',()=>onPreview(path,preview,btn));group.append(btn,preview);
-   }
-   if(path.length>1&&typeof key==='number'&&path.at(-2)==='spans'&&!Array.isArray(value)){
-    const remove=el('button','Remove this span','secondary');remove.type='button';
-    remove.addEventListener('click',()=>{if(window.confirm('Remove this selected span from the working copy?')){const p=path.slice(0,-1);structural(p,getAt(current,p).filter((_,i)=>i!==key))}});group.append(remove);
-    const excerpt=el('button',value.excerpt?'Use whole verse (remove excerpt)':'Use partial verse (add exact anchors)','secondary');excerpt.type='button';
-    excerpt.addEventListener('click',()=>{const v=structuredClone(getAt(current,path));if(v.excerpt)delete v.excerpt;else v.excerpt={from:'',through:''};structural(path,v)});group.append(excerpt);
-   }
-   return;
-  }
-  const wrap=el('label',undefined,'editor-field');wrap.append(el('span',title));
-  let input;
-  if(typeof value==='boolean'){input=el('select');for(const x of [true,false]){const o=el('option',String(x));o.value=String(x);input.append(o)}input.value=String(value);}
-  else if(key==='correctChoiceId'&&Array.isArray(getAt(current,path.slice(0,-1))?.choices)){
-   input=el('select');const choices=getAt(current,path.slice(0,-1)).choices;
-   if(!choices.some(c=>c?.id===value)){const o=el('option',String(value)+' (unmatched)');o.value=value;input.append(o)}
-   for(const c of choices){if(typeof c?.id!=='string')continue;const o=el('option',c.id+' — '+String(c.text??''));o.value=c.id;input.append(o)}input.value=value;
-  }
-  else if(selects[key]&&typeof value==='string'){input=el('select');for(const x of new Set([value,...selects[key]])){const o=el('option',x);o.value=x;input.append(o)}input.value=value;}
-  else if(typeof value==='number'){input=el('input');input.type='number';input.step='1';input.value=String(value)}
-  else{input=el(long.has(key)?'textarea':'input');if(input.tagName==='TEXTAREA')input.rows=key==='text'?4:2;else input.type='text';input.value=value??''}
-  // Stable identity/type keys should not accidentally change. JSON repair is explicit.
-  if(['id','day','kind'].includes(key))input.readOnly=true,input.disabled=input.tagName==='SELECT';
-  input.addEventListener(typeof value==='number'||input.tagName==='SELECT'?'change':'input',()=>{
-   let v=input.value;if(typeof value==='number'){v=input.valueAsNumber;if(!Number.isSafeInteger(v)){input.value=String(getAt(current,path));return}}
-   if(typeof value==='boolean')v=v==='true';
-   if(!update(path,v))input.value=String(getAt(current,path)??'');
-  });
-  wrap.append(input);parent.append(wrap);
  }
- for(const path of sectionPaths(section)){
-  const value=getAt(lesson,path);
-  if(value===undefined){container.append(el('p',label(path.at(-1))+' not present. Use section JSON repair where available.','small'));continue}
-  const title=section.startsWith('day')?'Day '+section.slice(3):label(path.at(-1));
-  field(container,path,value,title);
-  const repair=el('details',undefined,'repair');repair.append(el('summary','Advanced: edit '+title+' JSON (add/remove entries or repair fields)'));
-  const area=el('textarea');area.rows=9;area.value=JSON.stringify(value,null,2);area.setAttribute('aria-label',title+' JSON');
-  const apply=el('button','Apply JSON changes','secondary');apply.type='button';
-  const msg=el('p',undefined,'small');msg.setAttribute('role','status');
-  const item={path,area,msg,stale:false};repairs.push(item);
-  area.addEventListener('input',()=>{area.dataset.unapplied='true';if(!item.stale)msg.textContent='Not saved until Apply JSON changes is clicked.'});
-  const reload=el('button','Reload saved JSON','secondary');reload.type='button';reload.addEventListener('click',()=>{if(area.dataset.unapplied==='true'&&!window.confirm('Discard unapplied JSON text?'))return;area.value=JSON.stringify(getAt(current,path),null,2);area.dataset.unapplied='false';item.stale=false;msg.textContent='Reloaded saved fields.'});
-  apply.addEventListener('click',()=>{try{if(item.stale)throw Error('Reload saved JSON before applying');const parsed=JSON.parse(area.value);if(!window.confirm('Apply these JSON changes to the working copy? The original is preserved.'))return;if(update(path,parsed,true))msg.textContent='Applied.'}catch(e){msg.textContent='Not applied: '+e.message}});
-  repair.append(area,apply,reload,msg);container.append(repair);
+ function button(parent,label,fn){const b=el('button',label,'secondary');b.type='button';b.addEventListener('click',fn);parent.append(b);return b}
+ function block(parent,title,cls='compact-block'){const g=el('section',undefined,cls);g.append(el('h3',title));parent.append(g);return g}
+ function field(parent,path,title,{rows=0,options=null,number=false,cls=''}={}){
+  const wrap=el('label',undefined,'editor-field '+cls);wrap.append(el('span',title));let input;
+  if(options){input=el('select');for(const [key,name] of options){const o=el('option',name);o.value=key;input.append(o)}input.value=String(v(path)??'');}
+  else{input=el(rows?'textarea':'input');if(rows)input.rows=rows;else input.type=number?'number':'text';if(number){input.min='1';input.step='1'}input.value=v(path)??''}
+  input.addEventListener(options||number?'change':'input',()=>{
+   let value=number?input.valueAsNumber:input.value;
+   if(options&&typeof v(path)==='boolean')value=value==='true';
+   if(number&&(!Number.isSafeInteger(value)||value<1)){input.value=v(path);return}
+   if(!update(path,value))input.value=String(v(path)??'');
+  });wrap.append(input);parent.append(wrap);return input;
+ }
+ function technical(parent,path,title){
+  if(v(path)===undefined)return;
+  const d=el('details',undefined,'repair');d.append(el('summary','Technical details — '+title));
+  const area=el('textarea');area.rows=8;area.value=JSON.stringify(v(path),null,2);area.setAttribute('aria-label',title+' technical JSON');
+  const msg=el('p','','small');msg.setAttribute('role','status');const item={path,area,msg,stale:false};repairs.push(item);
+  area.addEventListener('input',()=>{area.dataset.unapplied='true';if(!item.stale)msg.textContent='Not saved until Apply is clicked.'});
+  d.append(area);
+  button(d,'Reload saved JSON',()=>{if(area.dataset.unapplied==='true'&&!window.confirm('Discard unapplied JSON?'))return;area.value=JSON.stringify(v(path),null,2);area.dataset.unapplied='false';item.stale=false;msg.textContent='Reloaded.'});
+  button(d,'Apply JSON changes',()=>{try{if(item.stale)throw Error('Reload saved JSON first');const data=JSON.parse(area.value);if(!window.confirm('Apply technical changes?'))return;area.dataset.unapplied='false';if(!update(path,data,true))area.dataset.unapplied='true'}catch(e){msg.textContent=e.message}});
+  d.append(msg);parent.append(d);
+ }
+ function choices(parent,path,{fixed=false}={}){
+  const q=v(path),slots=answerSlots(q);
+  if(!slots.length){parent.append(el('p','Answer mapping needs repair in Technical details.','small'));return}
+  const grid=el('div',undefined,'answer-grid');parent.append(grid);
+  slots.forEach((index,i)=>field(grid,[...path,'choices',index,'text'],i===0?'Correct answer':'Decoy '+i,{cls:i===0?'correct-field':''}));
+  if(!fixed){
+   if(slots.length<5)button(parent,'Add decoy',()=>{const a=v(path).choices;update([...path,'choices'],[...a,{id:newId(a),text:''}],true)});
+   if(slots.length>2)button(parent,'Remove last decoy',()=>{const a=v(path).choices,idx=answerSlots(v(path)).at(-1);update([...path,'choices'],a.filter((_,i)=>i!==idx),true)});
+  }
+ }
+ function question(parent,path,index,finale=false){
+  const q=v(path);if(!q||typeof q!=='object'){parent.append(el('p','Invalid question. Use Technical details.'));return}
+  const box=block(parent,'Question '+(index+1)+(finale?'':' · '+(q.presentations?.includes('word-hunt')?'Word hunt':kinds[q.kind]??'Unknown type')),'question-card');
+  field(box,[...path,'prompt'],q.kind==='trueFalse'?'Statement':q.kind==='matching'?'Instructions':'Question',{rows:2});
+  if(q.kind==='multipleChoice'||q.kind==='fillBlank'){
+   if(finale&&q.choices?.length!==4)box.append(el('p','This quiz item needs exactly four answers. Add or remove a decoy here before approval.','small'));
+   choices(box,path,{fixed:finale&&q.choices?.length===4});
+   if(q.presentations?.includes('word-hunt')){
+    // Word-hunt uses the correct answer; synchronize the hidden word on edits via model helper.
+    box.append(el('p','Word hunt uses the correct answer above. It must be one alphabetic word.','small'));
+   }
+  }else if(q.kind==='trueFalse')field(box,[...path,'correct'],'Correct answer',{options:[['true','True'],['false','False']]});
+  else if(q.kind==='matching'&&Array.isArray(q.pairs)){
+   const pairs=el('div',undefined,'pair-grid');box.append(pairs);
+   q.pairs.forEach((_,i)=>{field(pairs,[...path,'pairs',i,'left'],'Item '+(i+1));field(pairs,[...path,'pairs',i,'right'],'Match '+(i+1))});
+   if(q.pairs.length<5)button(box,'Add matching pair',()=>{const a=v(path).pairs;update([...path,'pairs'],[...a,{id:newId(a),left:'',right:''}],true)});
+   if(q.pairs.length>2)button(box,'Remove last pair',()=>update([...path,'pairs'],v(path).pairs.slice(0,-1),true));
+  }else if(q.kind==='sequence'&&Array.isArray(q.items)){
+   q.items.forEach((_,i)=>{
+    const row=el('div',undefined,'sequence-row');box.append(row);field(row,[...path,'items',i,'text'],'Step '+(i+1));
+    if(i>0)button(row,'↑ Move up',()=>{const a=[...v(path).items];[a[i-1],a[i]]=[a[i],a[i-1]];update([...path,'items'],a,true)});
+    if(i<q.items.length-1)button(row,'↓ Move down',()=>{const a=[...v(path).items];[a[i],a[i+1]]=[a[i+1],a[i]];update([...path,'items'],a,true)});
+   });
+   if(q.items.length<5)button(box,'Add step',()=>{const a=v(path).items;update([...path,'items'],[...a,{id:newId(a),text:''}],true)});
+   if(q.items.length>2)button(box,'Remove last step',()=>update([...path,'items'],v(path).items.slice(0,-1),true));
+  }else box.append(el('p','Use Technical details to repair this question.','small'));
+ }
+ function reading(parent,path,title='Bible Reading'){
+  const group=block(parent,title);
+  field(group,[...path,'sourceReference'],'Reading reference');
+  const spansPath=[...path,'spans'],spans=v(spansPath);
+  if(!Array.isArray(spans)){group.append(el('p','Missing verse spans; repair in Technical details.'));return}
+  const target=el('div',undefined,'scripture-preview');target.setAttribute('aria-live','polite');group.append(target);
+  const refreshButton=button(group,'Refresh reading preview',()=>refresh());
+  function refresh(){onPreview(spansPath,target,refreshButton)}previews.push(refresh);
+  // Initial preview happens after the enclosing editor has been attached.
+  queueMicrotask(()=>{if(target.isConnected)refresh()});
+  const details=el('details',undefined,'span-controls');details.append(el('summary','Edit reading selection'));group.append(details);
+  spans.forEach((s,i)=>{
+   if(!s||typeof s!=='object')return;
+   const p=[...spansPath,i],row=el('div',undefined,'span-grid');details.append(row);
+   field(row,[...p,'book'],'Book',{options:books.map(x=>[x,x])});field(row,[...p,'chapter'],'Chapter',{number:true});field(row,[...p,'startVerse'],'Start verse',{number:true});field(row,[...p,'endVerse'],'End verse',{number:true});
+   if(s.excerpt)details.append(el('p','Partial verse selected. Use Choose words to change it.','small'));
+   const tools=el('div',undefined,'span-tools');details.append(tools);
+   button(tools,'Choose words in a verse',async()=>{
+    const live=v(p);if(!live||!Number.isSafeInteger(live.startVerse)||!Number.isSafeInteger(live.endVerse)||live.startVerse<1||live.endVerse<live.startVerse||live.endVerse-live.startVerse>=200){window.alert('Enter a valid verse range first.');return;}
+    tools.querySelector('.word-picker')?.remove();const picker=el('div',undefined,'word-picker');tools.append(picker);
+    const label=el('label','Verse');const select=el('select');for(let n=live.startVerse;n<=live.endVerse;n++){const o=el('option',String(n));o.value=String(n);select.append(o)}label.append(select);picker.append(label);
+    const wordsBox=el('div');picker.append(wordsBox);let generation=0;
+    async function choose(){
+     const token=++generation,verse=Number(select.value);wordsBox.textContent='Loading full verse for editorial selection…';
+     try{
+      const blocks=await loadReading([{book:live.book,chapter:live.chapter,startVerse:verse,endVerse:verse}]);if(token!==generation||!picker.isConnected)return;
+      const text=blocks.find(b=>b.kind==='verse')?.text;if(!text)throw Error('This verse has no BSB text.');
+      const words=verseWords(text);let first=0,last=words.length-1,mode='start';
+      if(live.excerpt&&live.startVerse===verse&&live.endVerse===verse){
+       const e=live.excerpt,a=e.fromOffset??text.indexOf(e.from),b=(e.throughOffset??text.indexOf(e.through))+e.through.length;
+       const start=words.findIndex(w=>w.offset===a),end=words.findIndex(w=>w.offset+w.text.length===b);
+       if(start>=0&&end>=start){first=start;last=end}else{wordsBox.textContent='The previous excerpt uses non-word boundaries. Selecting new words will replace it.'}
+      }
+      wordsBox.replaceChildren();const instructions=el('p','Select the first word, then the last word.','small'),wordRow=el('div',undefined,'word-row'),summary=el('p',undefined,'selection-text');wordsBox.append(instructions,wordRow,summary);
+      const wordButtons=words.map((w,j)=>button(wordRow,w.text,()=>{if(mode==='start'){first=j;last=Math.max(j,last);mode='end'}else{last=j;if(first>j)first=j;mode='start'}paint()}));
+      function paint(){instructions.textContent=mode==='start'?'Select the first word.':'Select the last word.';wordButtons.forEach((b,j)=>{b.setAttribute('aria-pressed',String(j>=first&&j<=last));b.classList.toggle('selected-word',j>=first&&j<=last)});summary.textContent=text.slice(words[first].offset,words[last].offset+words[last].text.length)}paint();
+      button(wordsBox,'Select entire verse',()=>{first=0;last=words.length-1;mode='start';paint()});
+      button(wordsBox,'Apply selected words',()=>{if(JSON.stringify(v(p))!==JSON.stringify(live)){wordsBox.textContent='Reading changed. Open the word selector again.';return}update(spansPath,excerptSpan(v(spansPath),i,verse,makeExcerpt(text,first,last)),true)});
+     }catch(e){if(token===generation&&picker.isConnected)wordsBox.textContent=e.message}
+    }
+    select.addEventListener('change',choose);button(picker,'Close word selector',()=>picker.remove());await choose();
+   });
+   if(s.excerpt)button(tools,'Use whole verse',()=>{const next={...v(p)};delete next.excerpt;update(p,next,true)});
+   button(tools,'Remove span',()=>{if(window.confirm('Remove this reading span?'))update(spansPath,v(spansPath).filter((_,j)=>j!==i),true)});
+  });
+  button(details,'Add verse span',()=>{const a=v(spansPath),last=a.at(-1);update(spansPath,[...a,{book:last?.book??'GEN',chapter:last?.chapter??1,startVerse:(last?.endVerse??0)+1,endVerse:(last?.endVerse??0)+1}],true)});
+ }
+ function linkQuestion(parent,path,dayPath){
+  const wrap=el('label',undefined,'editor-field');wrap.append(el('span','Linked question'));
+  const select=el('select');wrap.append(select);parent.append(wrap);
+  const refresh=()=>{
+   const d=v(dayPath),qs=d?.challenge?.kind==='finale'?current.quiz?.questions:d?.challenge?.questions;
+   select.replaceChildren();
+   if(!Array.isArray(qs)||!qs.some(q=>q?.id===v(path))){const o=el('option','Select a linked question');o.value='';select.append(o)}
+   if(Array.isArray(qs))qs.forEach((q,i)=>{if(typeof q?.id!=='string')return;const o=el('option','Question '+(i+1)+' — '+(q.prompt??'Untitled'));o.value=q.id;select.append(o)});
+   select.value=v(path)??'';
+  };refresh();questionLinks.push(refresh);select.addEventListener('change',()=>{if(select.value)update(path,select.value)});
+ }
+ if(/^day[1-6]$/.test(section)){
+  const p=['days',Number(section.slice(3))-1],d=v(p);
+  if(!d||typeof d!=='object'){container.append(el('p','Missing day. Restore or repair the original lesson.'));return}
+  if(d.intro?.kind==='intro')field(block(container,'Introduction'),[...p,'intro','text'],'Introduction',{rows:2});
+  else if(d.intro?.kind==='recap'){const g=block(container,'Last Time');field(g,[...p,'intro','prompt'],'Recap sentence',{rows:2});choices(g,[...p,'intro'],{fixed:true})}
+  if(d.reading)reading(container,[...p,'reading']);
+  if(d.lookFor){const g=block(container,'Look For');field(g,[...p,'lookFor','prompt'],'Observation prompt',{rows:2});linkQuestion(g,[...p,'lookFor','questionId'],p)}
+  if(Array.isArray(d.explanation)){const g=block(container,'Explanation');d.explanation.forEach((x,i)=>field(g,[...p,'explanation',i,'text'],'Paragraph '+(i+1),{rows:Math.min(12,Math.max(3,Math.ceil((x?.text?.length??0)/90)))}))}
+  const g=block(container,d.challenge?.kind==='finale'?'Final quiz':'Explorer Challenge');
+  if(d.challenge?.kind==='finale')g.append(el('p','Review the ten questions on the Final quiz tab.','small'));
+  else if(Array.isArray(d.challenge?.questions))d.challenge.questions.forEach((_,i)=>question(g,[...p,'challenge','questions',i],i));
+  if(d.nugget){const n=block(container,"Today's Nugget");field(n,[...p,'nugget','truth'],'Truth',{rows:2});if(d.nugget.reflection!==undefined)field(n,[...p,'nugget','reflection'],'Reflection',{rows:2})}
+  if(d.prayer){const n=block(container,'Prayer Time');field(n,[...p,'prayer','readingPrompt'],'Reading-related prayer',{rows:2});field(n,[...p,'prayer','petition'],"Lord's Prayer category",{options:['praise','kingdom','obedience','needs','forgiveness','protection'].map(x=>[x,x])})}
+  technical(container,p,'Day '+section.slice(3));
+ }else if(section==='quiz'){
+  if(Array.isArray(current.quiz?.questions))current.quiz.questions.forEach((_,i)=>question(container,['quiz','questions',i],i,true));
+  technical(container,['quiz'],'Final quiz');
+ }else if(section==='overview'){
+  field(container,['title'],'Lesson title');if(current.importantIdea)field(container,['importantIdea','text'],'Important Idea',{rows:2});
+  if(current.memoryVerse)reading(container,['memoryVerse'],'Memory verse');
+  for(const p of sectionPaths(section))technical(container,p,String(p[0]));
+ }else if(section==='treasure'){
+  if(current.treasure){const g=block(container,'Treasure');for(const k of ['name','description','reference','artBrief'])if(current.treasure[k]!==undefined)field(g,['treasure',k],k==='artBrief'?'Art brief':k,{rows:['description','artBrief'].includes(k)?3:0})}
+  if(current.trail){const g=block(container,'Trail');for(const k of ['theme','brief'])if(current.trail[k]!==undefined)field(g,['trail',k],k,{rows:k==='brief'?3:0})}
+  for(const p of sectionPaths(section))technical(container,p,String(p[0]));
  }
 }

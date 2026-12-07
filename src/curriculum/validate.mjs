@@ -1,5 +1,5 @@
 import Ajv2020 from 'ajv/dist/2020.js';
-import {resolveSpans} from '../scripture/bsb.mjs';
+import {resolveSpans,excerptBounds} from '../scripture/bsb.mjs';
 
 const norm = text => text.normalize('NFC').trim().replace(/\s+/gu, ' ').toLowerCase();
 const verseKey = record => [record.book, record.chapter, record.verse].join(':');
@@ -65,7 +65,7 @@ export function createLessonValidator(schema, scripture) {
         for(const rec of records){
           if(rec.omitted){add('scripture.omitted',p,'BSB omits this numbered verse',evidence?'error':'warning');continue;}
           const full=scripture.getVerse(rec.book,rec.chapter,rec.verse).text;
-          const start=span.excerpt ? full.indexOf(span.excerpt.from) : 0;
+          const start=span.excerpt ? excerptBounds(full,span.excerpt).start : 0;
           const interval=[start,start+rec.text.length];
           const key=verseKey(rec);
           if(!map.has(key))map.set(key,[]);

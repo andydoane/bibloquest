@@ -32,3 +32,5 @@ Record enduring decisions with date, status, rationale, and supersession links. 
 Initial entries dated 2026-12-06, derived from project planning conversation. Proposals require owner review; do not represent them as independently approved.
 
 | D022 | Confirmed | 2026-12-07: exactly ten final quiz questions; use matching existing Eat Your Bible bank, preserve original prompts, correct answers and distractors; only compelling justified changes proposed for owner review. No mandatory all-six-day finale coverage; Day 6 Look For remains linked. Missing/invalid bank requires owner decision. Supersedes suggested quiz length/minimum and F1d supplements. |
+
+| D023 | Confirmed | 2026-12-07: editorial-first compact Review Studio controls; finale ten items with exactly four answers (one correct, three decoys), no mandatory custom feedback/hints; standard app feedback/retry and results, no mid-finale reading hints. Keep evidence, provenance and IDs behind the scenes; visual word-occurrence excerpt selection; no automatic evidence rewriting. Refine editor before signoff. |

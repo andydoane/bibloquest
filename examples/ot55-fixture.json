@@ -779,6 +779,10 @@
           {
             "id": "c",
             "text": "They immediately attacked."
+          },
+          {
+            "id": "d",
+            "text": "They built a temple."
           }
         ],
         "correctChoiceId": "a",
@@ -819,6 +823,10 @@
           {
             "id": "c",
             "text": "Goliath"
+          },
+          {
+            "id": "d",
+            "text": "A visiting merchant"
           }
         ],
         "correctChoiceId": "a",
@@ -859,6 +867,10 @@
           {
             "id": "c",
             "text": "Jonathan"
+          },
+          {
+            "id": "d",
+            "text": "A foreign king"
           }
         ],
         "correctChoiceId": "a",
@@ -899,6 +911,10 @@
           {
             "id": "c",
             "text": "He was taller than Goliath."
+          },
+          {
+            "id": "d",
+            "text": "He had a large army of his own."
           }
         ],
         "correctChoiceId": "a",
@@ -939,6 +955,10 @@
           {
             "id": "c",
             "text": "Goliath"
+          },
+          {
+            "id": "d",
+            "text": "The king of Egypt"
           }
         ],
         "correctChoiceId": "a",
@@ -979,6 +999,10 @@
           {
             "id": "c",
             "text": "A bow"
+          },
+          {
+            "id": "d",
+            "text": "A chariot wheel"
           }
         ],
         "correctChoiceId": "a",
@@ -1019,6 +1043,10 @@
           {
             "id": "c",
             "text": "Ten"
+          },
+          {
+            "id": "d",
+            "text": "Twenty days"
           }
         ],
         "correctChoiceId": "a",
@@ -1059,6 +1087,10 @@
           {
             "id": "c",
             "text": "A sword"
+          },
+          {
+            "id": "d",
+            "text": "A basket of figs"
           }
         ],
         "correctChoiceId": "a",
@@ -1099,6 +1131,10 @@
           {
             "id": "c",
             "text": "Twelve"
+          },
+          {
+            "id": "d",
+            "text": "Nine"
           }
         ],
         "correctChoiceId": "a",
@@ -1139,6 +1175,10 @@
           {
             "id": "c",
             "text": "His arm"
+          },
+          {
+            "id": "d",
+            "text": "His shoulder"
           }
         ],
         "correctChoiceId": "a",
