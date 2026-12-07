@@ -1,0 +1,18 @@
+# BibloQuest — standing agent instructions
+
+## Start every session here
+1. Confirm repository, current branch, default branch, relevant open PRs and latest merged state.
+2. Read [living handoff](docs/PROJECT-HANDOFF.md) first, then [design bible](docs/DESIGN-BIBLE.md), [roadmap](docs/ROADMAP.md), and the documents relevant to the requested task.
+3. Summarize the current state, the next authorized task, and any blocking decisions. Verify against current repository evidence; do not treat stale chat context as proof.
+
+## Authority and workflow
+- Andy Doane owns product, editorial, theological, release and merge decisions. The user's latest explicit decisions take priority; record significant changes in the decision log and applicable canonical document. Clearly distinguish confirmed decisions, recommendations, and open questions.
+- Normal work branches from current stable main; use one focused PR per task or coherent packet. Inspect existing PRs to avoid conflicting work. Do not merge, publish, deploy, release, upload to App Store Connect, change visibility, or alter signing/versioning without owner authorization. Do not push directly to main. Owner reviews/merges and pulls in GitHub Desktop.
+- Update docs/PROJECT-HANDOFF.md in every PR, including docs-only work. Replace the CURRENT snapshot rather than repeatedly appending history. Keep previous evidence in PRs/Git history; retain durable decisions in DESIGN-BIBLE.md, ARCHITECTURE.md or DECISION-LOG.md. Do not silently erase unresolved blockers.
+- Keep the handoff actionable: current phase, verified base/PR status, scoped change, actual tests and limitations, next task, owner acceptance checks, blockers. Never claim CI, device, or owner acceptance without evidence. A candidate PR is not a merged release.
+- Preserve existing user data. No destructive reset, migration, deletion, or reinstall of valuable profiles without explicit authorization and recovery plan. Use isolated fixtures and development-only clock/reset tools.
+- Keep private content, credentials, prayer records, signing keys and personal data out of logs, fixtures and public deployments. Do not add dependencies, external services or tracking casually. Rights/permissions must be verified before redistribution.
+- No speculative feature expansion. The daily sequence, one-new-day limit, and completed-story vault are the core product. Discuss substantial scope, theological, privacy or architecture changes with the owner.
+
+## Validation
+Follow [TESTING.md](docs/TESTING.md). Report exact commands/results and what was not tested. For UI, provide concrete owner-device checks. Do not infer a full test matrix from a narrow positive report. 

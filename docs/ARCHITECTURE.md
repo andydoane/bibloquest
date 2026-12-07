@@ -1,0 +1,23 @@
+# Technical architecture
+
+## Confirmed direction
+Shared web implementation + Capacitor; iOS first, Android and web later. Stable main with focused feature branches. Native testing early, not a late migration. Keep curriculum separate from runtime. No dependency installed or implementation selected yet.
+
+## Proposed stack (review before initialization)
+TypeScript, HTML/CSS, Vite, minimal dependencies; CSS/SVG/Canvas for gestures and art; Vitest for logic, Playwright for browser flows, GitHub Actions for checks; Capacitor native wrappers. Consider IndexedDB behind persistence interface and native-backed persistence based on actual platform tests. Do not assume WebView storage is immune to eviction. Decide minimum OS and package versions with current requirements. Do not copy entire BibloZoo app.
+
+## Boundaries
+- Content catalog/schema and validator: immutable stable IDs, versioned content; source attribution and asset manifest.
+- Quest flow: finite state machine (start/resume, eight steps, complete, next-day availability); day 6 substitutes cumulative quiz. Completion is transactional/idempotent, independent of animation.
+- Calendar service: injectable clock, local date semantics, tested midnight/timezone changes. Persist daily completion and in-progress state per profile. No missed-day backlog; no server just to prevent clock manipulation. Resolve travel/clock edge policy before production.
+- Microgame engine: separate educational question data and interaction renderer, compatible types, common accessible fallback, untimed daily flow. Corrective feedback; no scoring based on prayer or motor dexterity.
+- Trail engine: stable quest seed/layout, segment state, gesture/tap alternative. Trail interaction must not cause loss of progress.
+- Quiz and treasure service: cumulative quiz, exactly-once reward, replay unlocked completed stories only, accuracy and points separately; no data loss on app termination during reward reveal.
+- Profiles/persistence: versioned data, isolation, migration, recovery, export/import with explicit consent. Sensitive prayer data isolated; determine encryption, backup inclusion and parent access before implementation. No sensitive fixture/log data.
+- Platform adapter: web/native lifecycle, safe areas, audio, notifications, storage, accessibility; local bundled content with optional future updates. Offline start/resume. Service worker only where appropriate; avoid stale native bundles.
+
+## BibloZoo reuse audit
+Reference https://github.com/andydoane/biblozoo/tree/ios-prep (owner project). Inspect module boundaries, tests, licenses and dependencies before reuse. Candidate areas: build, Capacitor configuration, audio/silent mode/interruptions, safe areas, profiles, backup, privacy and PWA cache. Adapt narrowly; do not import memorization game state or platform assumptions. No audit yet beyond README and handoff.
+
+## Security and release
+Private repository, no secrets or production prayer entries, no tracking/ads/accounts as proposed baseline. Check Kids category requirements, parental gates, third-party SDK privacy, required-reason APIs and licenses before distribution. Build only generated artifacts from validated source. Owner controls release.
