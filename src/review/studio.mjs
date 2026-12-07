@@ -1,10 +1,14 @@
 import {STORAGE_KEY,MAX_LESSON_BYTES,MAX_NOTES_BYTES,MAX_SESSION_BYTES,createSession,parseSession,serializeSession,attachNotes,restoreOriginal,validationRequest} from './session.mjs';
 
+import {sections,renderEditor,changeField,getAt} from './editor.mjs';
+import {renderNotes} from './markdown.mjs';
+import {renderReading} from '../scripture/reading.mjs';
+
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(cls)node.className=cls;return node};
 const str=(value,fallback='Not supplied')=>typeof value==='string'&&value.trim()?value:fallback;
 const count=value=>Array.isArray(value)?value.length:0;
-let session=null, unreadable=null, observedRaw=null, storage=null, revision=0, importTicket=0;
+let session=null, unreadable=null, observedRaw=null, storage=null, revision=0, importTicket=0, selected='overview', rawNotes=false;
 const status=text=>$('status').textContent=text;
 function download(name,text){
   const url=URL.createObjectURL(new Blob([text],{type:'application/json;charset=utf-8'}));
@@ -25,7 +29,7 @@ function render(){
   if(!active){
     overview.append(el('p','Choose a lesson JSON file to begin. For the first quest, select content/lessons/ot55.json in your local repository.'));
     days.append(el('p','No days loaded.'));
-    $('notes-label').textContent='No notes attached.';$('notes').hidden=true;$('notes').textContent='';return;
+    $('notes-label').textContent='No notes attached.';$('notes').hidden=true;$('notes').textContent='';$('toggle-notes').hidden=true;return;
   }
   const d=session.working;
   overview.append(el('h3',str(d.title,'Untitled lesson'),'lesson-title'),el('p',str(d.id,'Unknown ID').toUpperCase()+' · '+str(d.translation,'Unknown translation')+' · '+session.fileName,'muted'));
@@ -40,12 +44,48 @@ function render(){
   }
   if(Array.isArray(d.days)){
     d.days.forEach((day,i)=>{
-      const card=el('article',undefined,'day');card.append(el('span','DAY '+(typeof day?.day==='number'?day.day:i+1),'day-number'),el('h3',str(day?.reading?.sourceReference,'Reading missing')),el('p',str(day?.lookFor?.prompt,'Look For missing')),el('p',day?.challenge?.kind==='finale'?'Finale · '+count(d.quiz?.questions)+' questions':count(day?.challenge?.questions)+' daily questions','small'));days.append(card);
+      const card=el('article',undefined,'day');card.append(el('span','DAY '+(typeof day?.day==='number'?day.day:i+1),'day-number'),el('h3',str(day?.reading?.sourceReference,'Reading missing')),el('p',str(day?.lookFor?.prompt,'Look For missing')),el('p',day?.challenge?.kind==='finale'?'Finale · '+count(d.quiz?.questions)+' questions':count(day?.challenge?.questions)+' daily questions','small'));const button=el('button','Edit day '+(i+1),'secondary');button.type='button';button.addEventListener('click',()=>{selectSection('day'+(i+1));$('editor-panel').scrollIntoView({block:'start'})});if(i<6)card.append(button);days.append(card);
     });
   }
   if(!days.childElementCount)days.append(el('p','No day records available.'));
   $('notes-label').textContent=session.notes?'Attached: '+session.notes.fileName:'No notes attached. Validation will flag unverified sidecar context.';
-  $('notes').hidden=!session.notes;$('notes').textContent=session.notes?.text??'';
+  $('notes').hidden=!session.notes;$('toggle-notes').hidden=!session.notes;displayNotes();
+}
+function displayNotes(){
+ const box=$('notes');$('toggle-notes').textContent=rawNotes?'Show formatted notes':'Show raw Markdown';
+ if(!session?.notes){box.replaceChildren();return}
+ if(rawNotes)box.replaceChildren(el('pre',session.notes.text));else renderNotes(box,session.notes.text);
+}
+$('toggle-notes').addEventListener('click',()=>{rawNotes=!rawNotes;displayNotes()});
+function selectSection(section){if($('editor-fields').querySelector('[data-unapplied="true"]')&&!window.confirm('Discard unapplied Advanced JSON text? Saved field edits are kept.'))return;selected=section;drawEditor()}
+function drawEditor(){
+ $('editor-panel').hidden=!session;
+ const nav=$('editor-nav');nav.replaceChildren();
+ if(!session){$('editor-fields').replaceChildren();return}
+ for(const [id,title] of sections){
+   const btn=el('button',title,id===selected?'':'secondary');btn.type='button';btn.setAttribute('aria-pressed',String(id===selected));btn.addEventListener('click',()=>selectSection(id));nav.append(btn);
+ }
+ renderEditor($('editor-fields'),session.working,selected,{onChange:edit,onPreview:preview});
+}
+function edit(path,value,redraw=false){
+ try{
+   const next={...session,working:changeField(session.working,path,value)};
+   serializeSession(next);session=next;revision++;persist();render();clearValidation();
+   for(const p of $('editor-fields').querySelectorAll('.scripture-preview'))p.replaceChildren();
+   if(redraw)drawEditor();
+   return true;
+ }catch(e){status('Edit not saved: '+e.message);return false}
+}
+async function preview(path,target,button){
+ const token=revision,spans=getAt(session?.working,path);
+ target.textContent='Loading selected BSB verses…';button.disabled=true;
+ try{
+   const response=await fetch('/api/reading',{method:'POST',headers:{'Content-Type':'application/json','X-Bibloquest-Review':'1'},body:JSON.stringify({spans})});
+   if(!response.ok)throw Error('The selected verses could not be resolved. Check the spans.');
+   const data=await response.json();
+   if(token===revision&&target.isConnected)renderReading(target,data.blocks);
+ }catch(e){if(token===revision&&target.isConnected)target.textContent=e.message}
+ finally{button.disabled=false}
 }
 function persist(){
   try{
@@ -60,7 +100,7 @@ function persist(){
   }catch{status('Browser saving is unavailable or full. This working copy is still open; download a session backup before leaving.')}
 }
 function commit(next){
-  session=next;revision++;persist();render();clearValidation();
+  session=next;revision++;persist();render();drawEditor();clearValidation();
 }
 function mayReplace(){
   if(!session&&unreadable===null)return true;
@@ -118,4 +158,4 @@ try{
     catch{unreadable=observedRaw;status('Saved workspace is unreadable. Download its raw data before replacing it.')}
   }
 }catch{storage=null;status('Browser storage unavailable. Download session backups to retain your work.')}
-render();clearValidation();
+render();drawEditor();clearValidation();
