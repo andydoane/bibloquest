@@ -4,13 +4,16 @@
 - Author's original Bite by Bite devotionals: https://www.eatyourbible.com/devotionals
 - Prayer guide: https://andydoane.github.io/eatyourbible/pwa/prayer/ (source repository andydoane/eatyourbible, pwa/prayer/index.html).
 - Quiz: https://andydoane.github.io/eatyourbible/pwa/quiz/ (pwa/quiz/index.html).
-Inventory the actual manuscripts, readings, questions and existing quizzes before claiming completeness. 123 six-day studies / 738 days are planning assumptions, not a completed audit. Preserve original explanations and source reference; do not silently rewrite. Translation text must be verified and licensed for intended distribution; do not assume website or book rights transfer to a bundled app. See Biblica and Crossway permissions; record rights and attribution by translation/asset.
+[F1a source audit](SOURCE-AUDIT.md) verifies 123 listed studies (79 OT, 44 NT), with 738 days projected pending full manuscript checks. Quiz registry has 119 IDs, three additional unlisted banks verified, one expected file missing; prayer guide has 36 petition prompts. Preserve original explanations and source reference; do not silently rewrite.
+
+## Scripture translation (confirmed)
+Use the Berean Standard Bible (BSB), selected by owner on 2026-12-06. The [official terms](https://berean.bible/terms.htm) dedicate the text to the public domain as of April 30, 2023; attribution is appreciated but not required. Import verbatim text from a pinned [official edition](https://berean.bible/downloads.htm), record URL, edition and checksum, and credit BSB. Generate ordered verse spans from original references (including gaps, repeats, cross-book and partial references). Do not import NIrV/ESV Scripture text as BSB. Compare all wording-dependent explanations, embedded quotations, questions, prayers and memory verses to BSB; flag adaptations for owner review. Separate asset rights still require verification. See [source audit](SOURCE-AUDIT.md).
 
 ## Quest record (conceptual, not finalized JSON schema)
 Stable quest ID, sequence/order, title, source citation/version, passage range, six day records, quiz bank, treasure (ID/name/art/reference/theological takeaway), trail environment/seed, licensing and editorial status.
 
 ## Day record
-- Day number and original reading/reference, translation/attribution, original explanation.
+- Day number and original reading reference (ordered verse spans), BSB edition/attribution, original explanation and reviewed adaptation/provenance if needed.
 - Day 1 one-sentence story intro; Days 2–6 one-sentence recap of prior reading with blank, 3 choices, correct answer and feedback.
 - Look For prompt and stable target question ID. Answer must be found in the actual passage, not only explanation.
 - Question items: prompt, answer choices/pairs/order/word, correct answer(s), evidence/reference, explanation, compatible microgame presentations. Day 6 target is in finale quiz. For word search require substantive question first.
