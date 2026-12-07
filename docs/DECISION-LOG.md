@@ -24,4 +24,8 @@ Record enduring decisions with date, status, rationale, and supersession links. 
 | D016 | Confirmed | Owner approved local BSB Scripture library and Review Studio direction; shared corpus/lookup/validation, local-only initial editorial tool, excluded from child bundle. F1c uses verified exact existing Worksheet Studio snapshot, not fresh publisher download; richer formatting deferred. |
 | D017 | Proposed | One-file approved export with explicit owner and Scripture evidence; preserve working sessions and private notes separately. Schema change in F1h; no direct publishing or unapproved content. |
 
+| D018 | Confirmed | 2026-12-07: small, lighter superscript verse numbers and standalone spaced-dot marker for intentional reading gaps. Never expose skipped verses in the selected reading; preserve exact curated spans. |
+| D019 | Confirmed | Printed devotional primary, classroom lesson supplementary for voice, Story Notes, Important Idea and questions, online quiz for finale candidates. OT55 prototype. Required Important Idea and optional classroom provenance added to pre-production v1 contract. |
+| D020 | Confirmed direction / open implementation | Prefer official USJ for structured reading; actual archive inaccessible in session. TSV remains authoritative until full text comparison, provenance and owner acceptance. |
+
 Initial entries dated 2026-12-06, derived from project planning conversation. Proposals require owner review; do not represent them as independently approved.

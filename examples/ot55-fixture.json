@@ -1023,5 +1023,10 @@
       "Synthetic example only; never include in production catalog.",
       "Original manuscript, BSB edition, existing quiz and artwork not reviewed."
     ]
+  },
+  "importantIdea": {
+    "text": "God is powerful and saves his people.",
+    "origin": "new",
+    "locator": "Synthetic fixture; not original classroom Important Idea."
   }
 }

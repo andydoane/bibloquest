@@ -1,6 +1,6 @@
 # BibloQuest lesson data contract — v1 candidate
 
-F1b defines the machine-readable authoring contract in [schemas/lesson-v1.schema.json](../schemas/lesson-v1.schema.json) (JSON Schema draft 2020-12). The F1b contract was merged in PR #3. F1d will exercise it on a real lesson, and F1e will implement a maintained validator. F1h will deliberately evolve editorial signoff for Review Studio. The [complete synthetic example](../examples/ot55-fixture.json) is not imported curriculum or an approved devotional.
+F1b defines the machine-readable authoring contract in [schemas/lesson-v1.schema.json](../schemas/lesson-v1.schema.json) (JSON Schema draft 2020-12). The F1b contract was merged in PR #3. F1c.2 extends v1 before any real content exists (required Important Idea, optional classroomSource, adapted-classroom origin; synthetic fixture updated). F1d will exercise it on a real lesson, and F1e will implement a maintained validator. F1h will deliberately evolve editorial signoff for Review Studio. The [complete synthetic example](../examples/ot55-fixture.json) is not imported curriculum or an approved devotional.
 
 ## File boundaries
 
@@ -17,6 +17,8 @@ F1b defines the machine-readable authoring contract in [schemas/lesson-v1.schema
 | schemaVersion | Integer 1; incompatible contract changes need explicit migration/version decision. |
 | id, title | Stable original ID; actual source title, not a newly invented title. |
 | source | kind webpage/manuscript (fixture only in examples), locator (URL or owner-supplied file), revision (date/hash/version or clearly documented source snapshot identifier). |
+| classroomSource | Optional supplementary classroom manuscript provenance; does not override source or reading spans. |
+| importantIdea | Required object: text, origin (classroom, devotional, or new), locator. Preserve classroom Important Idea verbatim when present; otherwise derive from devotional, flag new wording for review. |
 | translation | BSB only. Actual edition is resolved through the shared manifest. |
 | days | Exactly six ordered day records, numbered 1–6. |
 | quiz | Cumulative multiple-choice bank with source provenance, stable IDs and evidence. |
@@ -42,13 +44,13 @@ Opening prayer, trail advancement and completion home are app-level steps, not r
 
 ### Verse spans
 
-Use USFM 66-book identifiers (e.g. 1SA, JHN, PSA), integer chapter, startVerse and endVerse (inclusive; within a single chapter). Expand cross-chapter references into separate spans. Preserve order, gaps and repeated readings as assigned. Example: 1 Samuel 17:1–11, 16 becomes two spans with 1–11 and 16–16. Do not sort or merge spans if that changes what the child reads.
+Use USFM 66-book identifiers (e.g. 1SA, JHN, PSA), integer chapter, startVerse and endVerse (inclusive; within a single chapter). Expand cross-chapter references into separate spans. Preserve order, gaps and repeated readings as assigned. Example: 1 Samuel 17:1–11, 16 becomes two spans with 1–11 and 16–16. Do not sort or merge spans if that changes what the child reads. The shared [reading presentation](READING-PRESENTATION.md) inserts visual gap markers without adding verse text.
 
 For a partial verse, optional excerpt contains exact inclusive BSB substrings from and through, both unambiguously resolved against the same verse. Use the pinned BSB lookup to resolve both anchors and have the owner confirm any translation-dependent boundary. Explicitly omitted verse records must be surfaced for review; never insert replacement text. Missing/ambiguous anchors are blockers, not permission to render extra verses or guess. No partial selector across multiple verses. Cross-verse partial endpoints are represented by separate single-verse spans. Retain paragraph/poetry formatting from the official dataset where available. Original references must be cross-checked with resolved spans and manuscript.
 
 ### Question contract
 
-All challenge/quiz questions have id, kind, prompt, feedback (explanatory correction), hint (direct the child back to relevant reading), origin (adapted-devotional, adapted-quiz or new with precise locator), and evidence (day and reading spans, or day and explanation locator). Do not fabricate source locators. A reading evidence span must be inside that day's assigned reading; explanation evidence must identify an actual explanation block/section. Review theological correctness manually.
+All challenge/quiz questions have id, kind, prompt, feedback (explanatory correction), hint (direct the child back to relevant reading), origin (adapted-devotional, adapted-classroom, adapted-quiz or new with precise locator), and evidence (day and reading spans, or day and explanation locator). Do not fabricate source locators. A reading evidence span must be inside that day's assigned reading; explanation evidence must identify an actual explanation block/section. Review theological correctness manually.
 
 | kind | Answer structure | compatible presentation keys |
 |---|---|---|
@@ -71,7 +73,7 @@ Day 6 refers to the top-level quiz. Preserve existing valid quiz items as much a
 ## Validation layers (F1e implementation pending)
 
 1. Structural: strict JSON, schema version, allowed fields/types, six ordered days, intro/recap and challenge/finale constraints, supported kinds/presentations, BSB only. Use a standards-compliant draft 2020-12 validator.
-2. Semantic: file/lesson ID match, unique IDs, correct choice references, distinct choices/pairs/items, one blank, word-hunt compatibility, verse start/end validity, BSB dataset existence and exact excerpt resolution, evidence containment, each Look For linked within correct challenge and grounded in that day's assigned passage, finale coverage all six days, source provenance, review sidecar exists. No unverified fallback or auto-correction.
+2. Semantic: file/lesson ID match, unique IDs, correct choice references, distinct choices/pairs/items, one blank, word-hunt compatibility, verse start/end validity, BSB dataset existence and exact excerpt resolution, evidence containment, each Look For linked within correct challenge and grounded in that day's assigned passage, finale coverage all six days, source provenance (classroom origin requires classroomSource; Important Idea must have accurate locator and origin), review sidecar exists. No unverified fallback or auto-correction.
 3. Editorial: source text preserved, BSB adaptations tracked, correct answers and theological implications verified, language age-appropriate, all content coherent with passage; owner approval required. Automated checks cannot guarantee this.
 4. Runtime/release: approved non-fixture only, no unresolved blockers, verified rights and actual asset IDs, pinned dataset with all reading references resolved, no private source snapshots or review notes in runtime bundle. Release approval separate from content approval.
 

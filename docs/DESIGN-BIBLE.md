@@ -22,6 +22,9 @@ BibloQuest is an Eat Your Bible companion to BibloZoo. BibloZoo helps children m
 
 The checklist is a roadmap; proposed default auto-advances activities and resumes interrupted sessions without repeating completed steps.
 
+## Scripture reading presentation
+Use small, slightly lighter superscript verse numbers with accessible contrast. Show an intentional forward gap as a separate line of spaced dots (. . . .), with space above and below. Never insert unassigned verses, including when the devotional deliberately avoids age-sensitive material. Preserve the selected spans exactly in reading, narration and previews. See [reading contract](READING-PRESENTATION.md). The classroom Important Idea informs the final takeaway and treasure, but never expands the child's assigned readings.
+
 ## Day 6
 Full story quiz modeled on existing Eat Your Bible quiz, proposed to replace (not add to) the normal microgames. Include a Look For-linked question. Complete nugget and prayer, travel final segment, open chest and save treasure exactly once. Completion unlocks treasure irrespective of quiz score (recommended, confirm). Quiz can be replayed from vault, recording best accuracy and high score independently. Proposed speed bonus should not punish slower readers; accessible untimed option. No global leaderboard.
 
