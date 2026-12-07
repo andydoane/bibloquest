@@ -13,6 +13,7 @@ One new devotional per day, six days per quest, interactive Bible review, prayer
 - [Roadmap](docs/ROADMAP.md): phased delivery and release gates.
 - [Architecture](docs/ARCHITECTURE.md): technical plan.
 - [Content guide](docs/CONTENT-GUIDE.md): devotional conversion and review.
+- [Source audit](docs/SOURCE-AUDIT.md): F1a catalog, quiz/prayer inventory, BSB rights and remaining checks.
 - [Decision log](docs/DECISION-LOG.md): confirmed and proposed decisions.
 - [Testing](docs/TESTING.md): verification policy.
 
