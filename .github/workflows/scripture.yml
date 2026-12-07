@@ -1,0 +1,30 @@
+name: Scripture verification
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scripture:
+    name: Scripture checks (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify historical BSB snapshot
+        run: node scripts/verify-bsb.mjs
+      - name: Reproduce USJ import and comparison
+        run: node scripts/audit-bsb-usj.mjs content/scripture/usj-candidate/source.zip --verify
+      - name: Run Scripture tests
+        run: node --test tests/bsb.test.mjs tests/reading.test.mjs tests/usj.test.mjs tests/structured.test.mjs
