@@ -9,15 +9,17 @@ const names='Genesis|Exodus|Leviticus|Numbers|Deuteronomy|Joshua|Judges|Ruth|1 S
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const expected='f7b2cb30d4cc527532252a2b527eb41de57487d37d4d00a737c9226879e2621f';
 const [arg,mode]=process.argv.slice(2);
-if(!arg||!['--inspect','--write',undefined].includes(mode))throw Error('Usage: node scripts/audit-bsb-usj.mjs PATH_TO_ZIP [--inspect|--write]');
+if(!arg||!['--inspect','--write','--verify',undefined].includes(mode))throw Error('Usage: node scripts/audit-bsb-usj.mjs PATH_TO_ZIP [--inspect|--write|--verify]');
 const zip=resolve(arg),bytes=await readFile(zip);
 if(sha(bytes)!==expected)throw Error('Archive SHA-256 differs from the owner-supplied snapshot');
-const unzip=(...args)=>execFileSync('unzip',args,{maxBuffer:64*1024*1024});
-const members=unzip('-Z1',zip).toString('utf8').trim().split(/\r?\n/u);
+// Windows includes bsdtar (tar.exe), which supports ZIP archives. No Git Bash required.
+const windows=process.platform==='win32';
+const run=(args)=>execFileSync(windows?'tar.exe':'unzip',args,{maxBuffer:64*1024*1024});
+const members=run(windows?['-tf',zip]:['-Z1',zip]).toString('utf8').trim().split(/\r?\n/u);
 if(members.length!==66||new Set(members).size!==66||codes.some(c=>!members.includes(c+'.usj')))throw Error('Unexpected archive inventory');
 const rows=new Map(),books=[],files=new Map();let rawBytes=0;
 for(const code of codes){
- const original=unzip('-p',zip,code+'.usj');rawBytes+=original.length;
+ const original=run(windows?['-xOf',zip,code+'.usj']:['-p',zip,code+'.usj']);rawBytes+=original.length;
  const records=parseUsjBook(JSON.parse(original.toString('utf8')),code);
  for(const r of records){const key=code+' '+r.chapter+':'+r.verse;if(rows.has(key))throw Error('Duplicate '+key);rows.set(key,r);}
  const output=JSON.stringify(records)+'\n';files.set(code+'.json',output);
@@ -57,4 +59,18 @@ if(mode==='--write'){
  await writeFile(join(out,'manifest.json'),JSON.stringify(manifest,null,2)+'\n',{flag:'wx'});
  await writeFile(join(out,'comparison.json'),JSON.stringify(report,null,2)+'\n',{flag:'wx'});
  console.log('Candidate written; TSV remains authoritative. Review comparison.json before adoption.');
+}
+
+if(mode==='--verify'){
+ const out=join(root,'content/scripture/usj-candidate');
+ if(sha(await readFile(join(out,'source.zip')))!==expected)throw Error('Committed archive differs');
+ const storedManifest=JSON.parse(await readFile(join(out,'manifest.json'),'utf8'));
+ if(JSON.stringify(storedManifest)!==JSON.stringify(manifest))throw Error('USJ manifest differs from regeneration');
+ for(const [name,body] of files){
+  if(sha(await readFile(join(out,name)))!==sha(body))throw Error('USJ derived book differs: '+name);
+ }
+ const storedReport=JSON.parse(await readFile(join(out,'comparison.json'),'utf8'));
+ if(JSON.stringify(storedReport)!==JSON.stringify(report))throw Error('USJ comparison report differs');
+ if(!omittedKeysMatch||comparison.missing||comparison.additional)throw Error('Verse coverage mismatch');
+ console.log('All 66 derived books, manifest, original archive and comparison report verified.');
 }
