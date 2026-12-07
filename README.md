@@ -1,2 +1,20 @@
-# bibloquest
+# BibloQuest
+
 A daily Bible devotional adventure for children. Explore Scripture, develop lifelong devotional habits, and discover biblical treasures. An Eat Your Bible app.
+
+**Status:** project foundation; documentation only. No runnable application or build instructions yet.
+
+One new devotional per day, six days per quest, interactive Bible review, prayer, and a collectible biblical treasure after a cumulative quiz. Companion to [BibloZoo](https://github.com/andydoane/biblozoo). Planned web + Capacitor architecture, iOS first.
+
+## Start here
+- [AGENTS.md](AGENTS.md): standing agent instructions and owner-reviewed workflow.
+- [Living project handoff](docs/PROJECT-HANDOFF.md): current state, blockers and next steps.
+- [Design bible](docs/DESIGN-BIBLE.md): product and educational design.
+- [Roadmap](docs/ROADMAP.md): phased delivery and release gates.
+- [Architecture](docs/ARCHITECTURE.md): technical plan.
+- [Content guide](docs/CONTENT-GUIDE.md): devotional conversion and review.
+- [Decision log](docs/DECISION-LOG.md): confirmed and proposed decisions.
+- [Testing](docs/TESTING.md): verification policy.
+
+## Development and rights
+Private development repository. Use focused branches and owner-reviewed PRs against main; update the handoff in every PR. No open-source license is granted by this repository. Original project and devotional materials remain subject to their rights holders' permissions. Third-party Scripture, artwork, audio and dependencies retain their own terms; verify distribution rights before bundling or publishing. No public deployment or release without owner authorization.
