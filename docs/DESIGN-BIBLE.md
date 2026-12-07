@@ -7,12 +7,12 @@ BibloQuest is an Eat Your Bible companion to BibloZoo. BibloZoo helps children m
 - One new devotional section per local calendar day, per child. Wordle-like finite daily experience, no browsing ahead, no standalone arcade or unrelated games. After completion the primary available activity is the Treasure Vault. No catch-up backlog or lost progress for missed days (recommended implementation).
 - Follow a sequential curriculum. Each six-day story is a quest, with a stable visible trail and one unique treasure earned at the end. Revisit completed story quizzes for personal high scores (correct and fast answers).
 - Web technology plus Capacitor, iOS first with eventual other-platform distribution.
-- Preserve the original Bible reading and explanation from the current devotionals, subject to Scripture permissions. Supplement, do not silently rewrite, original material.
+- Preserve the original reading references and explanations from the current devotionals; use the owner-selected Berean Standard Bible (BSB) for Scripture text. Review translation-specific quotations and wording with the owner; do not silently rewrite original material. See [content guide](CONTENT-GUIDE.md) and [source audit](SOURCE-AUDIT.md).
 
 ## Canonical daily flow
 1. **Opening Prayer.** Invite a quick personal prayer asking God to help the child understand and apply his Word; optionally offer a pool of short Scripture-based sample prayers.
 2. **Intro / Last Time.** Day 1: one-sentence introduction to the story. Days 2–6: very short fill-in-the-blank recap of the preceding reading with three choices (e.g. Goliath, Gary, Greg). Gentle correction; no score or penalty.
-3. **Bible Reading.** Existing passage. Include a Look For prompt explicitly connected to a question in the Explorer Challenge (or finale quiz on day 6). Reward purposeful observation, not guessing.
+3. **Bible Reading.** Existing passage references rendered in verbatim BSB. Include a Look For prompt explicitly connected to a question in the Explorer Challenge (or finale quiz on day 6). Reward purposeful observation, not guessing.
 4. **Explanation.** Existing devotional explanation, preserved faithfully.
 5. **Explorer Challenge.** WarioWare-inspired playful question interactions rather than conventional daily quiz screens. Examples: drag correct answer into backpack, pop balloon, swipe true/false, matching, sequence, word hunt. For word search, answer the substantive question first, then find its answer. Use existing questions as a source; provide supportive corrective feedback and a way back to Scripture. Recommended 2–3 short microgames, untimed.
 6. **Today's Nugget.** One short truth to meditate on or apply. No graded response.
