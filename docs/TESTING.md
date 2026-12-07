@@ -1,7 +1,7 @@
 # Testing and acceptance
 
 ## Baseline
-Scripture Node tests and initial GitHub Actions workflow in PR #7: .github/workflows/scripture.yml runs historical TSV verification, reproducible USJ archive/66-book/comparison verification and 22 Node test cases on ubuntu-latest and windows-latest. Trigger pull_request, main push, workflow_dispatch; read-only contents permission; no deployment. Check exact head on PR Checks tab before merging; no runtime app yet. Content validator CI planned F1e.
+Scripture Node tests and initial GitHub Actions workflow in PR #7: .github/workflows/scripture.yml runs historical TSV verification, reproducible USJ archive/66-book/comparison verification and 22 Node test cases on ubuntu-latest and windows-latest. Trigger pull_request, main push, workflow_dispatch; read-only contents permission; no deployment. Check exact head on PR Checks tab before merging; no runtime app yet. F1e adds curriculum validation CI on Linux and Windows.
 
 ## Every PR
 Record exact base/branch/head and relevant checks. Include scope, rationale, automated results (PASS/FAIL/NOT RUN), limitations, owner-device acceptance instructions and data-safety notes. Update handoff. Do not equate source review with execution, CI green with device verification, or owner scoped acceptance with full regression. Confirm exact-head CI after it exists. Owner merges.
@@ -20,3 +20,6 @@ Test iPhone and iPad, portrait/landscape as supported, safe areas, large text, V
 
 ## Family beta
 Observe children completing a real routine across two or more quests, independently and with parents. Evaluate understanding, ease, duration and return habit; avoid collecting unnecessary personal data. Obtain appropriate parent consent. No release without owner acceptance and rights/privacy review.
+
+## Curriculum validation (F1e)
+Use Node 22 and npm from the repository root. `npm ci --ignore-scripts` installs the lock-pinned development-only Ajv 8.20.0 and its four transitive dependencies. The dependency is justified by standards-compliant draft 2020-12 checking instead of a custom partial schema interpreter; MIT/BSD-3-Clause licenses, no runtime service, no browser app dependency yet. `npm run validate:curriculum` validates every JSON file in content/lessons and the explicitly identified synthetic fixture against the canonical BSB loader; `npm run test:curriculum` runs 42 positive/negative Node tests. CI runs both. Warnings do not equal approval; errors fail the CLI. Review-file checks use a confined relative path and actual file existence. No full source-text or theological verification, approval, release/asset audit or browser tests are implied by green CI. Runtime release gate remains F1h/later; authoring validation accepts drafts and explicit fixture only.

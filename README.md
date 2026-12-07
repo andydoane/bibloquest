@@ -2,7 +2,7 @@
 
 A daily Bible devotional adventure for children. Explore Scripture, develop lifelong devotional habits, and discover biblical treasures. An Eat Your Bible app.
 
-**Status:** project foundation and Scripture lookup infrastructure. No runnable child-facing app or Review Studio yet.
+**Status:** project foundation, Scripture lookup infrastructure and first draft curriculum. No runnable child-facing app or Review Studio yet.
 
 One new devotional per day, six days per quest, interactive Bible review, prayer, and a collectible biblical treasure after a cumulative quiz. Companion to [BibloZoo](https://github.com/andydoane/biblozoo). Planned web + Capacitor architecture, iOS first.
 
@@ -25,3 +25,5 @@ One new devotional per day, six days per quest, interactive Bible review, prayer
 
 ## Development and rights
 Private development repository. Use focused branches and owner-reviewed PRs against main; update the handoff in every PR. No open-source license is granted by this repository. Original project and devotional materials remain subject to their rights holders' permissions. Third-party Scripture, artwork, audio and dependencies retain their own terms; verify distribution rights before bundling or publishing. No public deployment or release without owner authorization.
+
+Curriculum checks (Node 22): `npm ci --ignore-scripts`, `npm run validate:curriculum`, `npm run test:curriculum`. See [testing](docs/TESTING.md).

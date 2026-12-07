@@ -1,7 +1,7 @@
 # Technical architecture
 
 ## Confirmed direction
-Shared web implementation + Capacitor; iOS first, Android and web later. Stable main with focused feature branches. Native testing early, not a late migration. Keep curriculum separate from runtime. No app framework or dependencies installed yet. F1c introduces dependency-free shared JavaScript Scripture lookup and Node verification/tests.
+Shared web implementation + Capacitor; iOS first, Android and web later. Stable main with focused feature branches. Native testing early, not a late migration. Keep curriculum separate from runtime. No app framework installed yet. F1e introduces one development dependency, Ajv 2020-12, for shared schema validation; lockfile pins transitive dependencies. F1c introduces dependency-free shared JavaScript Scripture lookup and Node verification/tests.
 
 ## Proposed stack (review before initialization)
 TypeScript, HTML/CSS, Vite, minimal dependencies; CSS/SVG/Canvas for gestures and art; Vitest for logic, Playwright for browser flows, GitHub Actions for checks; Capacitor native wrappers. Consider IndexedDB behind persistence interface and native-backed persistence based on actual platform tests. Do not assume WebView storage is immune to eviction. Decide minimum OS and package versions with current requirements. Do not copy entire BibloZoo app.
@@ -17,7 +17,7 @@ TypeScript, HTML/CSS, Vite, minimal dependencies; CSS/SVG/Canvas for gestures an
 - Platform adapter: web/native lifecycle, safe areas, audio, notifications, storage, accessibility; local bundled content with optional future updates. Offline start/resume. Service worker only where appropriate; avoid stale native bundles.
 
 ## Scripture and review tooling
-The [Scripture library](SCRIPTURE-LIBRARY.md) selects the pinned USJ-derived BSB corpus via active.json (PR #7 owner merge); historical Worksheet Studio TSV retained only for audit, not runtime. Shared USFM span lookup, paragraph/poetry runs and explicit omitted records. Both child reader and [Review Studio](REVIEW-STUDIO.md) use the same corpus and shared validator once implemented. Proposed separate local review.html entry point; exclude editor, private source/review sessions and drafts from child bundle. Review Studio import/export, owner signoff and publication are separate actions. No publisher fetch at runtime; future packaging must verify corpus before bundling.
+The [Scripture library](SCRIPTURE-LIBRARY.md) selects the pinned USJ-derived BSB corpus via active.json (PR #7 owner merge); historical Worksheet Studio TSV retained only for audit, not runtime. Shared USFM span lookup, paragraph/poetry runs and explicit omitted records. Both child reader and [Review Studio](REVIEW-STUDIO.md) use the same corpus and shared curriculum validator (F1e; runtime integration later). Proposed separate local review.html entry point; exclude editor, private source/review sessions and drafts from child bundle. Review Studio import/export, owner signoff and publication are separate actions. No publisher fetch at runtime; future packaging must verify corpus before bundling.
 
 Both interfaces use the same [reading presentation contract](READING-PRESENTATION.md) and selected-span projection; no hidden full-chapter content. Superscript verse numbers, visible gap markers, separate omitted-number records. USJ selection and full comparison documented in the audit; CI verifies generated data on Windows and Linux. Package only canonical derived books and required manifests; omit original ZIP, TSV and comparison. No child runtime/build yet.
 

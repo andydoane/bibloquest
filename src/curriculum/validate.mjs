@@ -1,0 +1,129 @@
+import Ajv2020 from 'ajv/dist/2020.js';
+import {resolveSpans} from '../scripture/bsb.mjs';
+
+const norm = text => text.normalize('NFC').trim().replace(/\s+/gu, ' ').toLowerCase();
+const verseKey = record => [record.book, record.chapter, record.verse].join(':');
+const pointer = (base, key) => base + '/' + String(key).replace(/~/g, '~0').replace(/\//g, '~1');
+
+/** Compile only the trusted repository schema. Return path-addressed issues
+ * without mutating data or accessing filesystem/network. Draft validity is
+ * not editorial or release approval. */
+export function createLessonValidator(schema, scripture) {
+  if (schema?.$schema !== 'https://json-schema.org/draft/2020-12/schema') throw new Error('Expected trusted draft 2020-12 schema');
+  if (typeof scripture?.getVerse !== 'function' || scripture.translation !== 'BSB') throw new Error('Canonical BSB index required');
+  const structural = new Ajv2020({allErrors:true, strict:true, strictTypes:false, strictTuples:false}).compile(schema);
+
+  return function validateLesson(lesson, {fileName, reviewExists, allowFixture=false} = {}) {
+    const issues = [];
+    const add = (code, path, message, severity='error') => issues.push({code,path,message,severity});
+    const result = () => ({valid:!issues.some(issue=>issue.severity==='error'),issues});
+    if (!structural(lesson)) {
+      for (const e of structural.errors ?? []) {
+        const key = e.keyword === 'required' ? e.params.missingProperty : e.keyword === 'additionalProperties' ? e.params.additionalProperty : null;
+        add('schema.'+e.keyword, key === null ? e.instancePath : pointer(e.instancePath,key), e.message ?? 'Invalid schema value');
+      }
+      return result();
+    }
+    const fixture = lesson.source.kind === 'fixture';
+    if (fixture && !allowFixture) add('fixture.notAllowed','/source/kind','Fixture not allowed in real curriculum');
+    if (lesson.classroomSource?.kind === 'fixture' && !fixture) add('fixture.notAllowed','/classroomSource/kind','Fixture classroom source not allowed in real curriculum');
+    if (fixture && lesson.editorial.status !== 'draft') add('fixture.approved','/editorial/status','Fixture cannot be approved');
+    if (fileName !== undefined && fileName !== (fixture && allowFixture ? lesson.id+'-fixture.json' : lesson.id+'.json')) add('lesson.filename','/id','Lesson ID must match filename');
+    const expectedReview = fixture && allowFixture ? 'examples/'+lesson.id+'-fixture-review.md' : 'content/reviews/'+lesson.id+'.md';
+    if (lesson.editorial.reviewFile !== expectedReview) add('review.path','/editorial/reviewFile','Expected '+expectedReview);
+    else if (reviewExists === false) add('review.missing','/editorial/reviewFile','Review sidecar missing');
+    else if (reviewExists === undefined) add('review.unchecked','/editorial/reviewFile','Review sidecar existence not supplied','warning');
+    if (lesson.editorial.status === 'approved' && lesson.editorial.blockers.length) add('editorial.blockers','/editorial/blockers','Approved lesson cannot have unresolved blockers');
+    if (lesson.importantIdea.origin === 'classroom' && !lesson.classroomSource) add('origin.classroom','/importantIdea/origin','Classroom provenance required');
+    if (lesson.treasure.id !== lesson.id+'-treasure') add('id.treasure','/treasure/id','Treasure ID must belong to lesson');
+    const unique = (items,path,normalize=x=>x) => {
+      const seen=new Set();
+      items.forEach((item,i)=>{
+        const key=normalize(item);
+        if(seen.has(key))add('value.duplicate',pointer(path,i),'Duplicate value');
+        seen.add(key);
+      });
+    };
+    const checkChoices = (q,path) => {
+      unique(q.choices.map(c=>c.id),path+'/choices');
+      unique(q.choices.map(c=>c.text),path+'/choices',norm);
+      if(q.choices.filter(c=>c.id===q.correctChoiceId).length!==1) add('answer.choice',path+'/correctChoiceId','Correct choice ID must identify exactly one option');
+    };
+    const blank=(prompt,path)=>{if((prompt.match(/_+/g)??[]).filter(s=>s.length>=3).join(',')!=='___')add('answer.blank',path,'Expected exactly one three-underscore blank');};
+    // Resolve through shared BSB projection. Intervals are half-open;
+    // adjacent excerpts can jointly cover an evidence interval.
+    const resolve = (spans,path,evidence=false) => {
+      const map=new Map();
+      spans.forEach((span,i)=>{
+        const p=pointer(path,i);
+        if(![span.chapter,span.startVerse,span.endVerse].every(Number.isSafeInteger)||span.endVerse-span.startVerse>200||span.endVerse<span.startVerse) {
+          add('scripture.range',p,'Invalid verse range'); return;
+        }
+        let records;
+        try {records=resolveSpans(scripture,[span])[0].records;}
+        catch {add('scripture.unresolved',p,'Verse range or exact excerpt cannot be resolved in canonical BSB');return;}
+        for(const rec of records){
+          if(rec.omitted){add('scripture.omitted',p,'BSB omits this numbered verse',evidence?'error':'warning');continue;}
+          const full=scripture.getVerse(rec.book,rec.chapter,rec.verse).text;
+          const start=span.excerpt ? full.indexOf(span.excerpt.from) : 0;
+          const interval=[start,start+rec.text.length];
+          const key=verseKey(rec);
+          if(!map.has(key))map.set(key,[]);
+          map.get(key).push(interval);
+        }
+      });
+      return map;
+    };
+    const covers = (ranges, target) => {
+      let end=target[0];
+      for(const [a,b] of [...(ranges??[])].sort((x,y)=>x[0]-y[0])){
+        if(a>end)break;
+        if(b>end)end=b;
+        if(end>=target[1])return true;
+      }
+      return false;
+    };
+    const assigned = lesson.days.map((d,i)=>resolve(d.reading.spans,'/days/'+i+'/reading/spans'));
+    if(lesson.memoryVerse)resolve(lesson.memoryVerse.spans,'/memoryVerse/spans');
+    const seenIds=new Set();
+    const checkQuestion=(q,path,day=null)=>{
+      const prefix=day===null?lesson.id+'-fq':lesson.id+'-d'+String(day).padStart(2,'0')+'-q';
+      if(!q.id.startsWith(prefix)||!/^\d{2,}$/.test(q.id.slice(prefix.length)))add('id.question',path+'/id','Question ID must match lesson and challenge');
+      if(seenIds.has(q.id))add('id.duplicate',path+'/id','Duplicate question ID');
+      seenIds.add(q.id);
+      if(q.choices)checkChoices(q,path);
+      if(q.kind==='fillBlank')blank(q.prompt,path+'/prompt');
+      if(q.kind==='matching')for(const key of ['id','left','right'])unique(q.pairs.map(x=>x[key]),path+'/pairs',key==='id'?x=>x:norm);
+      if(q.kind==='sequence')for(const key of ['id','text'])unique(q.items.map(x=>x[key]),path+'/items',key==='id'?x=>x:norm);
+      if(q.kind==='multipleChoice' && q.presentations){
+        const hunt=q.presentations.includes('word-hunt');
+        const answer=q.choices.find(c=>c.id===q.correctChoiceId)?.text;
+        if(hunt!==Boolean(q.wordHunt)|| (hunt&&norm(answer??'')!==norm(q.wordHunt?.word??'')))add('answer.wordHunt',path+'/wordHunt','Word-hunt requires matching single-word correct answer and presentation');
+      }
+      if(q.origin.kind==='adapted-classroom'&&!lesson.classroomSource)add('origin.classroom',path+'/origin','Classroom provenance required');
+      q.evidence.forEach((e,i)=>{
+        const p=pointer(path+'/evidence',i);
+        if(day!==null&&e.day!==day)add('evidence.day',p+'/day','Daily question evidence must come from its own day');
+        if(e.kind==='reading'){
+          const map=resolve(e.spans,p+'/spans',true);
+          for(const [key,ranges] of map)for(const range of ranges)if(!covers(assigned[e.day-1].get(key),range))add('evidence.outside',p+'/spans','Evidence includes unassigned Scripture: '+key);
+        }else{
+          const m=/^Day ([1-6]) explanation (paragraph|block) ([1-9]\d*)$/.exec(e.locator);
+          const block=m&&lesson.days[e.day-1].explanation[Number(m[3])-1];
+          if(!m||Number(m[1])!==e.day||!block||(m[2]==='paragraph'&&block.kind!=='paragraph'))add('evidence.locator',p+'/locator','Identify an existing explanation block in the stated day');
+        }
+      });
+    };
+    lesson.days.forEach((d,i)=>{
+      const path='/days/'+i;
+      if(d.intro.kind==='recap'){checkChoices(d.intro,path+'/intro');blank(d.intro.prompt,path+'/intro/prompt');}
+      const questions=d.challenge.kind==='microgames'?d.challenge.questions:lesson.quiz.questions;
+      if(d.challenge.kind==='microgames')questions.forEach((q,k)=>checkQuestion(q,path+'/challenge/questions/'+k,d.day));
+      const matches=questions.filter(q=>q.id===d.lookFor.questionId);
+      if(matches.length!==1||!matches[0].evidence.some(e=>e.kind==='reading'&&e.day===d.day))add('lookFor.target',path+'/lookFor/questionId','Look For must link uniquely to reading evidence from its own day in the correct challenge');
+    });
+    lesson.quiz.questions.forEach((q,i)=>checkQuestion(q,'/quiz/questions/'+i));
+    if(lesson.quiz.source.kind==='adapted-classroom'&&!lesson.classroomSource)add('origin.classroom','/quiz/source','Classroom provenance required');
+    return result();
+  };
+}
