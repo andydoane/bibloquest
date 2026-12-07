@@ -2,7 +2,7 @@
 
 A daily Bible devotional adventure for children. Explore Scripture, develop lifelong devotional habits, and discover biblical treasures. An Eat Your Bible app.
 
-**Status:** project foundation; documentation only. No runnable application or build instructions yet.
+**Status:** project foundation and Scripture lookup infrastructure. No runnable child-facing app or Review Studio yet.
 
 One new devotional per day, six days per quest, interactive Bible review, prayer, and a collectible biblical treasure after a cumulative quiz. Companion to [BibloZoo](https://github.com/andydoane/biblozoo). Planned web + Capacitor architecture, iOS first.
 
@@ -15,6 +15,8 @@ One new devotional per day, six days per quest, interactive Bible review, prayer
 - [Content guide](docs/CONTENT-GUIDE.md): devotional conversion and review.
 - [Lesson schema](docs/LESSON-SCHEMA.md): versioned lesson JSON contract and validation rules.
 - [Dedicated lesson conversion chat](docs/LESSON-CONVERSION.md): copyable prompt, conversion workflow and editorial review checklist.
+- [Scripture library](docs/SCRIPTURE-LIBRARY.md): pinned BSB corpus, shared lookup and local verification commands.
+- [Review Studio](docs/REVIEW-STUDIO.md): planned local editorial tool and approval workflow.
 - [Source audit](docs/SOURCE-AUDIT.md): F1a catalog, quiz/prayer inventory, BSB rights and remaining checks.
 - [Decision log](docs/DECISION-LOG.md): confirmed and proposed decisions.
 - [Testing](docs/TESTING.md): verification policy.
