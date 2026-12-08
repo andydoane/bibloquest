@@ -15,7 +15,8 @@ export function buildReading(index, spans) {
      const sameChapter=sameBook&&previous.chapter===first.chapter;
      const consecutive=sameChapter&&first.verse===previous.verse+1;
      const nextChapter=sameBook&&first.chapter===previous.chapter+1&&first.verse===1&&!index.getVerse(previous.book,previous.chapter,previous.verse+1);
-     if(!consecutive&&!nextChapter){
+     const sameVerse=first.isExcerpt&&previous.isExcerpt&&sameChapter&&first.verse===previous.verse&&first.sourceStart>=previous.sourceStart+previous.text.length;
+     if(!consecutive&&!nextChapter&&!sameVerse){
        const forward=sameBook&&(first.chapter>previous.chapter||(sameChapter&&first.verse>previous.verse));
        blocks.push(Object.freeze(forward?{kind:'gap'}:{kind:'section',reference:span.reference}));
      }else if(nextChapter){
@@ -23,11 +24,21 @@ export function buildReading(index, spans) {
      }
    }
    for(const record of span.records){
-     blocks.push(Object.freeze(record.omitted?{kind:'omitted',book:record.book,chapter:record.chapter,verse:record.verse}:{kind:'verse',book:record.book,chapter:record.chapter,verse:record.verse,text:record.text,isExcerpt:record.isExcerpt,...(record.isExcerpt?{sourceStart:record.sourceStart}:{}),...(record.segments?{segments:record.segments}:{})}));
+     blocks.push(Object.freeze(record.omitted?{kind:'omitted',book:record.book,chapter:record.chapter,verse:record.verse}:{kind:'verse',book:record.book,chapter:record.chapter,verse:record.verse,text:record.text,isExcerpt:record.isExcerpt,...(record.isExcerpt?{sourceStart:record.sourceStart,sourceLength:index.getVerse(record.book,record.chapter,record.verse).text.length}:{}),...(record.segments?{segments:record.segments}:{})}));
    }
    previous=span.records.at(-1);
  }
- return Object.freeze(blocks);
+ // Neighboring, forward nonoverlapping excerpts of the same verse form one
+ // numbered verse. Only numeric omission metadata survives projection.
+ const same=(a,b)=>a?.kind==='verse'&&b?.kind==='verse'&&a.isExcerpt&&b.isExcerpt&&a.book===b.book&&a.chapter===b.chapter&&a.verse===b.verse&&a.sourceStart+a.text.length<=b.sourceStart;
+ return Object.freeze(blocks.map((b,i)=>{
+   if(b.kind!=='verse'||!b.isExcerpt)return b;
+   const prev=blocks[i-1],next=blocks[i+1],continuation=same(prev,b),continues=same(b,next);
+   const end=b.sourceStart+b.text.length;
+   const gap=continues?index.getVerse(b.book,b.chapter,b.verse).text.slice(end,next.sourceStart):'';
+   const omittedAfter=continues? /\S/u.test(gap):end<b.sourceLength;
+   return Object.freeze({...b,continuation,omittedBefore:!continuation&&b.sourceStart>0,omittedAfter,spaceAfter:continues&&!omittedAfter&&gap.length>0});
+ }));
 }
 
 const verseTextPositions=new WeakMap();
@@ -70,8 +81,13 @@ export function renderReading(container, blocks, {wordHelps=[]}={}) {
    }
    if(block.kind!=='verse')throw Error('Unknown reading block');
    const helps=wordHelpsForBlock(block,wordHelps);
+   // Display-only punctuation adjustment. Source text, anchors and positions
+   // remain exact; do not feed ellipses into Word Help selection.
+   const visibleLength=block.omittedAfter&&/[,.;:]$/u.test(block.text)?block.text.replace(/[,.;:]$/u,'').length:block.text.length;
    let offset=0;
    function appendRun(text,style){
+     const length=text.length;
+     text=text.slice(0,Math.max(0,visibleLength-offset));
      let position=offset;
      for(const piece of splitHelpText(text,offset,helps)){
        let node=doc.createTextNode(piece.text);
@@ -86,19 +102,22 @@ export function renderReading(container, blocks, {wordHelps=[]}={}) {
        }
        paragraph.append(node);
      }
-     offset+=text.length;
+     offset+=length;
    }
+   function begin(){if(!block.continuation)appendNumber(block.verse);if(block.omittedBefore)paragraph.append(doc.createTextNode('... '));}
+   function finish(){if(block.omittedAfter)paragraph.append(doc.createTextNode(blocks[blocks.indexOf(block)+1]?.continuation?'... ':'...'));else if(block.spaceAfter)paragraph.append(doc.createTextNode(' '));}
    if(!block.segments){
      if(!paragraph||paragraphId!==null)startParagraph();
-     appendNumber(block.verse);appendRun(block.text);continue;
+     begin();appendRun(block.text);finish();continue;
    }
    for(let i=0;i<block.segments.length;i++){
      const s=block.segments[i],id=block.book+':'+block.chapter+':'+s.paragraph;
      if(!paragraph||paragraphId!==id)startParagraph(id,s.marker,s.blankBefore);
-     if(i===0)appendNumber(block.verse);
+     if(i===0)begin();
      for(const r of s.runs)appendRun(r.text,r.style);
      offset++; // canonical flattened separator between segments
    }
+   finish();
  }
  container.replaceChildren(fragment);
 }

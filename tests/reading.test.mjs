@@ -72,3 +72,40 @@ test('Word Help renderer uses accessible buttons and preserves exact selected te
  assert.ok(!JSON.stringify(target).includes('Fixture GEN 1:2'));
  assert.equal(target.childNodes[0].childNodes[0].childNodes.slice(2).map(n=>n.tag==='button'?n.childNodes[0].textContent:n.textContent).join(''),text);
 });
+
+test('inline omission punctuation is presentation-only, preserves ? and !',()=>{
+ class Node{
+  constructor(tag,text=''){this.tag=tag;this.textContent=text;this.childNodes=[]}
+  append(...nodes){this.childNodes.push(...nodes)}prepend(...nodes){this.childNodes.unshift(...nodes)}
+  setAttribute(){}replaceChildren(...nodes){this.childNodes=nodes}
+ }
+ const doc={createElement:t=>new Node(t),createTextNode:t=>new Node('#text',t),createDocumentFragment:()=>new Node('#fragment')};
+ for(const [end,want] of [[',','Word...'],['.','Word...'],[';','Word...'],[':','Word...'],['','Word...'],['?','Word?...'],['!','Word!...']]){
+  const record={book:'GEN',chapter:1,verse:1,text:'Word'+end+' next word.',omitted:false};
+  const idx={getVerse:()=>record},blocks=buildReading(idx,[{...s('GEN',1,1),excerpt:{from:'Word'+end,through:'Word'+end}}]);
+  const target=new Node('div');target.ownerDocument=doc;renderReading(target,blocks);
+  assert.equal(target.childNodes[0].childNodes[0].childNodes.slice(2).map(n=>n.textContent).join(''),want);
+  assert.equal(blocks[0].text,'Word'+end);assert.equal(record.text,'Word'+end+' next word.');
+ }
+});
+test('adjacent selections separated by whitespace do not falsely mark omitted words',()=>{
+ const record={book:'GEN',chapter:1,verse:1,text:'First second last.',omitted:false},idx={getVerse:()=>record};
+ const blocks=buildReading(idx,[{...s('GEN',1,1),excerpt:{from:'First',through:'First'}},{...s('GEN',1,1),excerpt:{from:'second',through:'last.'}}]);
+ assert.equal(blocks[0].omittedAfter,false);assert.equal(blocks[0].spaceAfter,true);
+ assert.equal(blocks[1].continuation,true);assert.equal(blocks[1].omittedBefore,false);assert.equal(blocks[1].omittedAfter,false);
+});
+test('Word Help uses original offset even when terminal punctuation is visually suppressed',()=>{
+ class Node{
+  constructor(tag,text=''){this.tag=tag;this.textContent=text;this.childNodes=[]}
+  append(...nodes){this.childNodes.push(...nodes)}prepend(...nodes){this.childNodes.unshift(...nodes)}
+  setAttribute(){}addEventListener(){}replaceChildren(...nodes){this.childNodes=nodes}
+ }
+ const record={book:'GEN',chapter:1,verse:1,text:'First Word, next.',omitted:false},idx={getVerse:()=>record};
+ const blocks=buildReading(idx,[{...s('GEN',1,1),excerpt:{from:'Word,',through:'Word,'}}]);
+ const doc={createElement:t=>new Node(t),createTextNode:t=>new Node('#text',t),createDocumentFragment:()=>new Node('#fragment')};
+ const target=new Node('div');target.ownerDocument=doc;
+ renderReading(target,blocks,{wordHelps:[{book:'GEN',chapter:1,verse:1,start:6,end:11,text:'Word,',explanation:'Meaning'}]});
+ const walk=n=>[n,...n.childNodes.flatMap(walk)],button=walk(target).find(n=>n.tag==='button');
+ assert.equal(button.childNodes[0].textContent,'Word');
+ assert.equal(blocks[0].text,'Word,');assert.equal(blocks[0].sourceStart,6);
+});

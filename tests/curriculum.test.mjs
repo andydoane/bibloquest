@@ -133,3 +133,39 @@ mutate('reject a help clipped by partial reading',d=>{d.days[0].reading.spans=[s
 mutate('reject arbitrary trail theme',d=>d.trail.theme='invented','schema.enum');
 mutate('reject obsolete art brief',d=>d.treasure.artBrief='legacy','schema.additionalProperties');
 mutate('reject approved flag with unacknowledged notes',d=>{d.editorial.status='approved';d.editorial.blockers=[]},'editorial.notes');
+
+import {reviewSupport,supportSnapshot} from '../src/curriculum/answer-support.mjs';
+const day5Partial=()=>{const d=structuredClone(real);d.days[4].reading.spans=[span(41,45),{...span(46),excerpt:{from:'This day the LORD',through:'strike you down,'}},span(47)];return d};
+const affected=['/days/4/challenge/questions/1','/quiz/questions/7'];
+test('owner Day 5 selection: strict conversion rejects, Studio requests two explicit answer-support reviews',()=>{
+ const d=day5Partial();
+ assert.equal(check(d).valid,false);assert.equal(check(d).issues.filter(i=>i.code==='evidence.outside').length,2);
+ const result=check(d,{...options,reviewMode:true});
+ assert.equal(result.valid,false);assert.equal(result.issues.filter(i=>i.severity==='error').length,0);
+ assert.deepEqual(result.issues.filter(i=>i.code==='evidence.reviewPending').map(i=>i.path),affected);
+ assert.deepEqual(result.issues.filter(i=>i.code==='evidence.reviewPending').map(i=>i.days),[[5],[5]]);
+ const s=affected.reduce((s,p)=>reviewSupport(s,p),{working:d});
+ const reviewed=check(d,{...options,reviewMode:true,supportReviews:s.supportReviews});
+ assert.equal(reviewed.valid,true);assert.deepEqual(reviewed.issues.map(i=>i.code),['evidence.reviewed','evidence.reviewed']);
+ assert.equal(check(d,{...options,supportReviews:s.supportReviews}).valid,false);
+});
+test('review snapshots invalidate after question, explanation or reading changes; other errors remain strict',()=>{
+ const d=day5Partial(),s=affected.reduce((s,p)=>reviewSupport(s,p),{working:d});
+ const opts={...options,reviewMode:true,supportReviews:s.supportReviews};
+ d.quiz.questions[7].choices[0].text='Changed answer';
+ assert.deepEqual(check(d,opts).issues.filter(i=>i.code==='evidence.reviewPending').map(i=>i.path),[affected[1]]);
+ d.days[4].explanation[0].text+=' Changed.';
+ assert.equal(check(d,opts).issues.filter(i=>i.code==='evidence.reviewPending').length,2);
+ d.days[4].reading.spans[1].excerpt.through='deliver you into my hand.';
+ assert.notEqual(s.supportReviews[0].snapshot,supportSnapshot(d,affected[0]));
+ d.days[4].challenge.questions[1].correctChoiceId='bad';
+ assert.ok(check(d,opts).issues.some(i=>i.code==='answer.choice'&&i.severity==='error'));
+ d.days[4].challenge.questions[1].evidence[0].spans=[span(999)];
+ assert.ok(check(d,opts).issues.some(i=>i.code==='scripture.unresolved'&&i.severity==='error'));
+});
+test('restored ending of verse supports exact revised evidence while conversion remains strict',()=>{
+ const d=day5Partial(),tail={...span(46),excerpt:{from:'Then the whole world',through:'a God in Israel.'}};
+ d.days[4].reading.spans.splice(2,0,tail);
+ for(const question of [d.days[4].challenge.questions[1],d.quiz.questions[7]])question.evidence[0].spans=[tail,span(47)];
+ assert.deepEqual(check(d),{valid:true,issues:[]});
+});

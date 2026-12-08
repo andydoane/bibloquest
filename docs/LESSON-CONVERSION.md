@@ -57,3 +57,5 @@ The [local editor](REVIEW-STUDIO.md) imports draft JSON with embedded editorial 
 
 ## Scope guard
 No UI implementation, narration generation, final artwork, global scoring changes, new lesson types, accounts, publication or release in a conversion chat. If the contract cannot represent a genuine source exception, report it with evidence; request a focused schema change in the development chat instead of inventing fields.
+
+F1g.5: do not invent or waive answer evidence. All conversion drafts must pass the strict validator with exact evidence contained in assigned spans. Owner-only Studio answer-support confirmation is a separate private session review of changed readings, not a conversion workaround. Use multiple exact excerpt spans where the original manuscript intentionally retains nonconsecutive portions of a verse; do not insert omission punctuation into canonical anchors.

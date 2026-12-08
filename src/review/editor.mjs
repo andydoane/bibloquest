@@ -2,7 +2,7 @@ import {readWordHelpSelection} from '../scripture/reading.mjs';
 import {TRAIL_THEMES} from '../curriculum/trails.mjs';
 import {invalidateNoteAcknowledgments} from '../curriculum/editorial.mjs';
 import {makeWordHelp} from '../scripture/word-helps.mjs';
-import {BOOKS} from '../scripture/bsb.mjs';
+import {BOOKS,excerptBounds} from '../scripture/bsb.mjs';
 import {renderExplanation,readExplanation} from '../curriculum/explanation.mjs';
 
 // Form controls edit only the working copy. Approval and source files are not editable here.
@@ -59,6 +59,31 @@ export function excerptSpan(spans,index,verse,excerpt){
  if(verse<s.endVerse)replacement.push({...base,startVerse:verse+1,endVerse:s.endVerse});
  return [...spans.slice(0,index),...replacement,...spans.slice(index+1)];
 }
+// Contiguous entries for the same verse are edited as one group of excerpts.
+export function portionGroup(spans,index){
+ const s=spans[index];if(!s?.excerpt)return [index,index+1];
+ const same=x=>x?.excerpt&&x.book===s.book&&x.chapter===s.chapter&&x.startVerse===s.startVerse&&x.endVerse===s.endVerse;
+ let a=index,b=index+1;
+ while(a>0&&same(spans[a-1]))a--;
+ while(b<spans.length&&same(spans[b]))b++;
+ return [a,b];
+}
+export function editVersePortion(spans,index,verse,excerpt,text,{add=false}={}){
+ const s=spans[index];
+ if(!s?.excerpt){if(add)throw Error('Select a partial verse first.');return excerptSpan(spans,index,verse,excerpt)}
+ if(verse!==s.startVerse)throw Error('Verse changed. Reopen the selector.');
+ const [a,b]=portionGroup(spans,index),base={book:s.book,chapter:s.chapter,startVerse:verse,endVerse:verse};
+ if(!excerpt){if(add)throw Error('Choose a smaller portion to add.');return [...spans.slice(0,a),base,...spans.slice(b)]}
+ const portions=spans.slice(a,b);
+ if(add)portions.push({...base,excerpt});else portions[index-a]={...base,excerpt};
+ const ordered=portions.map(span=>({span,...excerptBounds(text,span.excerpt)})).sort((x,y)=>x.start-y.start);
+ if(ordered.some((p,i)=>i>0&&p.start<ordered[i-1].end))throw Error('Selected portions overlap. Choose words outside the other portions.');
+ return [...spans.slice(0,a),...ordered.map(p=>p.span),...spans.slice(b)];
+}
+export function wholeVersePortion(spans,index){
+ const [a,b]=portionGroup(spans,index),s={...spans[index]};delete s.excerpt;
+ return [...spans.slice(0,a),s,...spans.slice(b)];
+}
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
 const books=BOOKS.map(b=>b.id);
 const bookNames=new Map(BOOKS.map(b=>[b.id,b.name]));
@@ -67,6 +92,7 @@ export function readingReference(spans){
  let previous=null;const parts=[];
  for(const span of spans){
   if(!span||!bookNames.has(span.book)||![span.chapter,span.startVerse,span.endVerse].every(n=>Number.isSafeInteger(n)&&n>0)||span.endVerse<span.startVerse)return 'Check reading selection';
+  if(previous?.excerpt&&span.excerpt&&previous.book===span.book&&previous.chapter===span.chapter&&previous.startVerse===span.startVerse&&previous.endVerse===span.endVerse){previous=span;continue}
   const range=span.startVerse+(span.endVerse===span.startVerse?'':'–'+span.endVerse)+(span.excerpt?' (partial)':'');
   if(previous&&previous.book===span.book&&previous.chapter===span.chapter)parts.push(', '+range);
   else if(previous&&previous.book===span.book)parts.push('; '+span.chapter+':'+range);
@@ -77,13 +103,13 @@ export function readingReference(spans){
 }
 const kinds={multipleChoice:'Multiple choice',trueFalse:'True / false',matching:'Matching',sequence:'Sequence',fillBlank:'Fill in the blank'};
 const newId=items=>{let n=1;while(items.some(x=>x.id==='entry-'+n))n++;return 'entry-'+n};
-export function renderEditor(container,lesson,section,{onChange,onPreview,loadReading,onRestoreReading}){
+export function renderEditor(container,lesson,section,{onChange,onPreview,loadReading,onRestoreReading,readingOpen=false,focusSpan=null}){
  container.replaceChildren();if(!lesson)return;
  let current=lesson;const repairs=[],previews=[],questionLinks=[];
  const v=path=>getAt(current,path);
- function update(path,value,redraw=false){
+ function update(path,value,redraw=false,view={}){
   if(redraw&&repairs.some(r=>r.area.dataset.unapplied==='true')&&!window.confirm('Discard unapplied technical JSON text?'))return false;
-  if(!onChange(path,value,redraw))return false;
+  if(!onChange(path,value,redraw,view))return false;
   current=changeField(current,path,value);
   if(!redraw){
    for(const r of repairs){if(r.area.dataset.unapplied==='true'){r.stale=true;r.msg.textContent='Other edits saved. Reload before applying.'}else r.area.value=JSON.stringify(v(r.path),null,2)}
@@ -165,12 +191,12 @@ export function renderEditor(container,lesson,section,{onChange,onPreview,loadRe
   function refresh(){reference.textContent=readingReference(v(spansPath));onPreview(spansPath,target,refreshButton)}previews.push(refresh);
   // Initial preview happens after the enclosing editor has been attached.
   queueMicrotask(()=>{if(target.isConnected)refresh()});
-  const details=el('details',undefined,'span-controls');details.append(el('summary','Edit reading selection'));group.append(details);
+  const details=el('details',undefined,'span-controls');details.open=readingOpen;details.append(el('summary','Edit reading selection'));group.append(details);
   if(onRestoreReading)button(details,'Restore imported reading only',()=>{if(window.confirm('Restore the imported reading selection? Your other edits will be kept.'))onRestoreReading(path)});
   spans.forEach((s,i)=>{
    if(!s||typeof s!=='object')return;
    const p=[...spansPath,i],row=el('div',undefined,'span-grid');details.append(row);
-   field(row,[...p,'book'],'Book',{options:books.map(x=>[x,x])});field(row,[...p,'chapter'],'Chapter',{number:true});field(row,[...p,'startVerse'],'Start verse',{number:true});field(row,[...p,'endVerse'],'End verse',{number:true});
+   const bookInput=field(row,[...p,'book'],'Book',{options:books.map(x=>[x,x])});if(focusSpan===i)queueMicrotask(()=>{if(bookInput.isConnected){bookInput.focus({preventScroll:true});bookInput.scrollIntoView({block:'nearest'})}});field(row,[...p,'chapter'],'Chapter',{number:true});field(row,[...p,'startVerse'],'Start verse',{number:true});field(row,[...p,'endVerse'],'End verse',{number:true});
    if(s.excerpt)details.append(el('p','Partial verse selected. Use Choose words to change it.','small'));
    const tools=el('div',undefined,'span-tools');details.append(tools);
    button(tools,'Choose words in a verse',async()=>{
@@ -193,15 +219,24 @@ export function renderEditor(container,lesson,section,{onChange,onPreview,loadRe
       const wordButtons=words.map((w,j)=>button(wordRow,w.text,()=>{if(mode==='start'){first=j;last=Math.max(j,last);mode='end'}else{last=j;if(first>j)first=j;mode='start'}paint()}));
       function paint(){instructions.textContent=mode==='start'?'Select the first word.':'Select the last word.';wordButtons.forEach((b,j)=>{b.setAttribute('aria-pressed',String(j>=first&&j<=last));b.classList.toggle('selected-word',j>=first&&j<=last)});summary.textContent=text.slice(words[first].offset,words[last].offset+words[last].text.length)}paint();
       button(wordsBox,'Select entire verse',()=>{first=0;last=words.length-1;mode='start';paint()});
-      button(wordsBox,'Apply selected words',()=>{if(JSON.stringify(v(p))!==JSON.stringify(live)){wordsBox.textContent='Reading changed. Open the word selector again.';return}update(spansPath,excerptSpan(v(spansPath),i,verse,makeExcerpt(text,first,last)),true)});
+      const msg=el('p','','small');msg.setAttribute('role','status');
+      const apply=add=>{try{
+       if(JSON.stringify(v(p))!==JSON.stringify(live))throw Error('Reading changed. Open the word selector again.');
+       const excerpt=makeExcerpt(text,first,last);
+       if(!excerpt&&live.excerpt&&portionGroup(v(spansPath),i)[1]-portionGroup(v(spansPath),i)[0]>1&&!window.confirm('Replace all selected portions of this verse with the whole verse?'))return;
+       update(spansPath,editVersePortion(v(spansPath),i,verse,excerpt,text,{add}),true);
+      }catch(err){msg.textContent=err.message}};
+      button(wordsBox,'Apply selected words',()=>apply(false));
+      if(live.excerpt)button(wordsBox,'Add another selected portion of this verse',()=>apply(true));
+      wordsBox.append(msg);
      }catch(e){if(token===generation&&picker.isConnected)wordsBox.textContent=e.message}
     }
     select.addEventListener('change',choose);button(picker,'Close word selector',()=>picker.remove());await choose();
    });
-   if(s.excerpt)button(tools,'Use whole verse',()=>{const next={...v(p)};delete next.excerpt;update(p,next,true)});
+   if(s.excerpt)button(tools,'Use whole verse',()=>{const [a,b]=portionGroup(v(spansPath),i);if(b-a>1&&!window.confirm('Replace all selected portions with the whole verse?'))return;update(spansPath,wholeVersePortion(v(spansPath),i),true)});
    button(tools,'Remove span',()=>{if(window.confirm('Remove this reading span?'))update(spansPath,v(spansPath).filter((_,j)=>j!==i),true)});
   });
-  button(details,'Add verse span',()=>{const a=v(spansPath),last=a.at(-1);update(spansPath,[...a,{book:last?.book??'GEN',chapter:last?.chapter??1,startVerse:(last?.endVerse??0)+1,endVerse:(last?.endVerse??0)+1}],true)});
+  button(details,'Add verse span',()=>{const a=v(spansPath),last=a.at(-1);update(spansPath,[...a,{book:last?.book??'GEN',chapter:last?.chapter??1,startVerse:(last?.endVerse??0)+1,endVerse:(last?.endVerse??0)+1}],true,{focusSpan:a.length})});
  }
  function wordHelpEditor(group,path,target){
   const helpPath=[...path,'wordHelps'];

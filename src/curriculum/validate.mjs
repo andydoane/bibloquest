@@ -1,3 +1,4 @@
+import {supportSnapshot,validSupportReviews,answerSummary} from './answer-support.mjs';
 import Ajv2020 from 'ajv/dist/2020.js';
 import {validItalics} from './explanation.mjs';
 import {resolveSpans,excerptBounds} from '../scripture/bsb.mjs';
@@ -14,10 +15,10 @@ export function createLessonValidator(schema, scripture) {
   if (typeof scripture?.getVerse !== 'function' || scripture.translation !== 'BSB') throw new Error('Canonical BSB index required');
   const structural = new Ajv2020({allErrors:true, strict:true, strictTypes:false, strictTuples:false}).compile(schema);
 
-  return function validateLesson(lesson, {fileName, allowFixture=false} = {}) {
+  return function validateLesson(lesson, {fileName, allowFixture=false, reviewMode=false, supportReviews=[]} = {}) {
     const issues = [];
     const add = (code, path, message, severity='error') => issues.push({code,path,message,severity});
-    const result = () => ({valid:!issues.some(issue=>issue.severity==='error'),issues});
+    const result = () => ({valid:!issues.some(issue=>issue.severity==='error'||issue.code==='evidence.reviewPending'),issues});
     if (!structural(lesson)) {
       for (const e of structural.errors ?? []) {
         const key = e.keyword === 'required' ? e.params.missingProperty : e.keyword === 'additionalProperties' ? e.params.additionalProperty : null;
@@ -25,6 +26,7 @@ export function createLessonValidator(schema, scripture) {
       }
       return result();
     }
+    if(reviewMode&&!validSupportReviews(supportReviews)){add('review.support','/','Invalid answer-support review state');return result()}
     const fixture = lesson.source.kind === 'fixture';
     if (fixture && !allowFixture) add('fixture.notAllowed','/source/kind','Fixture not allowed in real curriculum');
     if (lesson.classroomSource?.kind === 'fixture' && !fixture) add('fixture.notAllowed','/classroomSource/kind','Fixture classroom source not allowed in real curriculum');
@@ -112,18 +114,23 @@ export function createLessonValidator(schema, scripture) {
         if(hunt!==Boolean(q.wordHunt)|| (hunt&&norm(answer??'')!==norm(q.wordHunt?.word??'')))add('answer.wordHunt',path+'/wordHunt','Word-hunt requires matching single-word correct answer and presentation');
       }
       if(q.origin.kind==='adapted-classroom'&&!lesson.classroomSource)add('origin.classroom',path+'/origin','Classroom provenance required');
+      const outsideDays=new Set();
       q.evidence.forEach((e,i)=>{
         const p=pointer(path+'/evidence',i);
         if(day!==null&&e.day!==day)add('evidence.day',p+'/day','Daily question evidence must come from its own day');
         if(e.kind==='reading'){
           const map=resolve(e.spans,p+'/spans',true);
-          for(const [key,ranges] of map)for(const range of ranges)if(!covers(assigned[e.day-1].get(key),range))add('evidence.outside',p+'/spans','Evidence includes unassigned Scripture: '+key);
+          for(const [key,ranges] of map)for(const range of ranges)if(!covers(assigned[e.day-1].get(key),range)){if(reviewMode&&lesson.editorial.status==='draft')outsideDays.add(e.day);else add('evidence.outside',p+'/spans','Evidence includes unassigned Scripture: '+key);}
         }else{
           const m=/^Day ([1-6]) explanation (paragraph|block) ([1-9]\d*)$/.exec(e.locator);
           const block=m&&lesson.days[e.day-1].explanation[Number(m[3])-1];
           if(!m||Number(m[1])!==e.day||!block||(m[2]==='paragraph'&&block.kind!=='paragraph'))add('evidence.locator',p+'/locator','Identify an existing explanation block in the stated day');
         }
       });
+      if(outsideDays.size){
+        const reviewed=supportReviews.some(r=>r.path===path&&r.snapshot===supportSnapshot(lesson,path));
+        issues.push({code:reviewed?'evidence.reviewed':'evidence.reviewPending',path,severity:reviewed?'info':'warning',message:reviewed?'You confirmed this question remains appropriate for the current reading.':'The selected reading no longer contains all of the original answer evidence. Review the question and answer against the reading and explanation.',question:q.prompt,answer:answerSummary(q),days:[...outsideDays].sort((a,b)=>a-b)});
+      }
     };
     lesson.days.forEach((d,i)=>{
       const path='/days/'+i;

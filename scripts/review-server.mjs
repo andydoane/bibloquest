@@ -15,6 +15,7 @@ const assets=new Map([
   ['/src/review/studio.css',['src/review/studio.css','text/css; charset=utf-8']],
   ['/src/curriculum/explanation.mjs',['src/curriculum/explanation.mjs','text/javascript; charset=utf-8']],
   ['/src/curriculum/trails.mjs',['src/curriculum/trails.mjs','text/javascript; charset=utf-8']],
+  ['/src/curriculum/answer-support.mjs',['src/curriculum/answer-support.mjs','text/javascript; charset=utf-8']],
   ['/src/curriculum/editorial.mjs',['src/curriculum/editorial.mjs','text/javascript; charset=utf-8']],
   ['/src/scripture/word-helps.mjs',['src/scripture/word-helps.mjs','text/javascript; charset=utf-8']],
   ['/src/review/editor.mjs',['src/review/editor.mjs','text/javascript; charset=utf-8']],
@@ -84,11 +85,11 @@ export function createReviewServer(validate,preview){
         try{reply(res,200,{blocks:preview(data.spans)})}catch(e){const msg=typeof e?.message==='string'&&/^(Reading span \d+:|Select one or more verse spans$|Reading is too large$)/.test(e.message)?e.message:'Selected reading could not be resolved in canonical BSB';reply(res,422,{error:msg})}
         return;
       }
-      if(!data||typeof data!=='object'||Array.isArray(data)||!Object.hasOwn(data,'lesson')||typeof data.fileName!=='string'||Object.keys(data).some(k=>!['lesson','fileName'].includes(k))){
+      if(!data||typeof data!=='object'||Array.isArray(data)||!Object.hasOwn(data,'lesson')||typeof data.fileName!=='string'||Object.keys(data).some(k=>!['lesson','fileName','supportReviews'].includes(k))){
         reply(res,400,{error:'Invalid validation request'});return;
       }
       // Only validate supplied data. Never read a path supplied by the caller.
-      const result=validate(data.lesson,{fileName:data.fileName});
+      const result=validate(data.lesson,{fileName:data.fileName,reviewMode:true,supportReviews:data.supportReviews??[]});
       reply(res,200,result);
     }catch{if(!res.headersSent)reply(res,500,{error:'Validation failed; no approval inferred'})}
   });

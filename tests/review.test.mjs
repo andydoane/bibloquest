@@ -63,8 +63,12 @@ test('real loopback server serves only Studio assets and validates through canon
  const page=await fetch(origin+'/review.html');assert.equal(page.status,200);assert.match(await page.text(),/Review Studio/);
  assert.match(page.headers.get('content-security-policy'),/frame-ancestors 'none'/);
  assert.equal(page.headers.get('cache-control'),'no-store');
- for(const path of ['/src/review/studio.mjs','/src/review/session.mjs','/src/review/studio.css','/src/review/editor.mjs','/src/curriculum/explanation.mjs','/src/curriculum/editorial.mjs','/src/curriculum/trails.mjs','/src/scripture/word-helps.mjs','/src/review/markdown.mjs','/src/scripture/reading.mjs','/src/scripture/bsb.mjs','/src/scripture/reading.css'])assert.equal((await fetch(origin+path)).status,200);
+ for(const path of ['/src/review/studio.mjs','/src/review/session.mjs','/src/review/studio.css','/src/review/editor.mjs','/src/curriculum/explanation.mjs','/src/curriculum/editorial.mjs','/src/curriculum/answer-support.mjs','/src/curriculum/trails.mjs','/src/scripture/word-helps.mjs','/src/review/markdown.mjs','/src/scripture/reading.mjs','/src/scripture/bsb.mjs','/src/scripture/reading.css'])assert.equal((await fetch(origin+path)).status,200);
  for(const path of ['/content/lessons/ot55.json','/content/reviews/ot55.md','/schemas/lesson-v1.schema.json','/package.json','/node_modules/ajv/package.json','/content/scripture/active.json'])assert.equal((await fetch(origin+path)).status,404);
+ const support=make();support.working.days[4].reading.spans=[{book:'1SA',chapter:17,startVerse:41,endVerse:45},{book:'1SA',chapter:17,startVerse:46,endVerse:46,excerpt:{from:'This day the LORD',through:'strike you down,'}},{book:'1SA',chapter:17,startVerse:47,endVerse:47}];
+ const pending=await (await post(validationRequest(support))).json();assert.equal(pending.valid,false);assert.equal(pending.issues.filter(i=>i.code==='evidence.reviewPending').length,2);
+ const confirmed=pending.issues.reduce((s,i)=>i.code==='evidence.reviewPending'?reviewSupport(s,i.path):s,support);
+ const passed=await (await post(validationRequest(confirmed))).json();assert.equal(passed.valid,true);assert.equal(passed.issues.filter(i=>i.code==='evidence.reviewed').length,2);
  const s=make();let res=await post(validationRequest(s));assert.equal(res.status,200);let result=await res.json();
  assert.deepEqual(result,{valid:true,issues:[]});
  res=await post(validationRequest(attachNotes(s,'review','ot55.md')));assert.deepEqual(await res.json(),{valid:true,issues:[]});
@@ -95,7 +99,7 @@ test('real loopback server serves only Studio assets and validates through canon
  assert.equal(clipped.status,200);assert.equal((await clipped.json()).blocks[0].text,part);
 });
 
-import {changeField,sectionPaths,getAt,answerSlots,verseWords,makeExcerpt,excerptSpan,readingReference} from '../src/review/editor.mjs';
+import {changeField,sectionPaths,getAt,answerSlots,verseWords,makeExcerpt,excerptSpan,readingReference,editVersePortion,wholeVersePortion} from '../src/review/editor.mjs';
 import {renderNotes} from '../src/review/markdown.mjs';
 test('editor sections cover all six days, finale, lesson details and treasure',()=>{
  for(let n=1;n<=6;n++)assert.deepEqual(sectionPaths('day'+n),[['days',n-1]]);
@@ -261,4 +265,26 @@ test('Word Help selects exact repeated occurrence in a clipped block',()=>{
  assert.equal(pieces.map(x=>x.text).join(''),block.text);assert.equal(pieces.find(x=>x.help).text,'word,');
  assert.deepEqual(wordHelpsForBlock({...block,text:'word,',sourceStart:12},[h]),[]);
  assert.throws(()=>makeWordHelp(block,2,1,'Meaning'));
+});
+
+import {reviewSupport,retainCurrentReviews} from '../src/curriculum/answer-support.mjs';
+test('session support review survives refresh, invalidates on related edit and clears on restore',()=>{
+ const s=make(),p='/quiz/questions/7',reviewed=reviewSupport(s,p);
+ assert.deepEqual(parseSession(serializeSession(reviewed)),reviewed);
+ const unrelated=retainCurrentReviews({...reviewed,working:changeField(reviewed.working,['treasure','name'],'New name')});
+ assert.equal(unrelated.supportReviews.length,1);
+ const changed=retainCurrentReviews({...reviewed,working:changeField(reviewed.working,['days',4,'reading','spans'],[{book:'1SA',chapter:17,startVerse:47,endVerse:47}])});
+ assert.equal(changed.supportReviews.length,0);
+ assert.equal(Object.hasOwn(restoreOriginal(reviewed),'supportReviews'),false);
+});
+test('additional verse portions insert in source order, reject overlap, whole verse replaces group',()=>{
+ const text='First second third fourth last.',base={book:'1SA',chapter:17,startVerse:46,endVerse:46};
+ const head=makeExcerpt(text,0,1),tail=makeExcerpt(text,3,4);
+ const spans=[{...base,startVerse:41,endVerse:45},{...base,excerpt:tail},{...base,startVerse:47,endVerse:47}];
+ const result=editVersePortion(spans,1,46,head,text,{add:true});
+ assert.deepEqual(result.map(s=>[s.startVerse,s.endVerse]),[[41,45],[46,46],[46,46],[47,47]]);
+ assert.deepEqual(result.slice(1,3).map(s=>s.excerpt),[head,tail]);
+ assert.throws(()=>editVersePortion(result,1,46,makeExcerpt(text,1,2),text,{add:true}),/overlap/);
+ assert.deepEqual(wholeVersePortion(result,2),[spans[0],base,spans[2]]);
+ assert.equal(readingReference(result),'1 Samuel 17:41–45, 46 (partial), 47');
 });
