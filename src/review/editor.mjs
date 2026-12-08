@@ -1,4 +1,7 @@
-import {readWordHelpSelection} from '../scripture/reading.mjs';
+import {QUESTION_LIMITS,QUESTION_KINDS,charCount} from '../curriculum/question-limits.mjs';
+import {questionWithKind,newDailyQuestion,moveQuestion} from '../curriculum/questions.mjs';
+import {addScriptureLink,validLinkAnchor,renderQuestionPrompt} from '../curriculum/scripture-links.mjs';
+import {readWordHelpSelection,renderReading} from '../scripture/reading.mjs';
 import {TRAIL_THEMES} from '../curriculum/trails.mjs';
 import {invalidateNoteAcknowledgments} from '../curriculum/editorial.mjs';
 import {makeWordHelp} from '../scripture/word-helps.mjs';
@@ -26,11 +29,6 @@ export function changeField(lesson,path,value){
  if(Array.isArray(obj)&&(!Number.isInteger(key)||key<0||key>=obj.length))throw Error('Invalid array index');
  obj[key]=structuredClone(value);
  if(path.length===2&&path[0]==='importantIdea'&&key==='text'&&value!==lesson.importantIdea?.text){next.importantIdea.origin='new';next.importantIdea.locator='Owner edit in Review Studio; original provenance retained in imported session.';}
- // Keep word-hunt's technical duplicate synchronized with its visible answer.
- if(path.at(-1)==='text'&&path.at(-3)==='choices'){
-   const q=getAt(next,path.slice(0,-3));
-   if(q?.presentations?.includes('word-hunt')&&q.choices[path.at(-2)]?.id===q.correctChoiceId)q.wordHunt={word:value};
- }
  return invalidateNoteAcknowledgments(next,path);
 }
 
@@ -125,12 +123,13 @@ export function readingReference(spans){
  }
  return parts.join('');
 }
-const kinds={multipleChoice:'Multiple choice',trueFalse:'True / false',matching:'Matching',sequence:'Sequence',fillBlank:'Fill in the blank'};
+const kinds=QUESTION_KINDS;
 const newId=items=>{let n=1;while(items.some(x=>x.id==='entry-'+n))n++;return 'entry-'+n};
-export function renderEditor(container,lesson,section,{onChange,onPreview,loadReading,onRestoreReading,readingOpen=false,focusSpan=null}){
+export function renderEditor(container,lesson,section,{onChange,onPreview,loadReading,onRestoreReading,readingOpen=false,focusSpan=null,focusReadingPath=null,openDetails=[]}){
  container.replaceChildren();if(!lesson)return;
  let current=lesson;const repairs=[],previews=[],questionLinks=[];
  const v=path=>getAt(current,path);
+ function keepOpen(details,key,initial=false){details.dataset.detailsKey=key;details.open=openDetails.includes(key)||initial;return details}
  function update(path,value,redraw=false,view={}){
   if(redraw&&repairs.some(r=>r.area.dataset.unapplied==='true')&&!window.confirm('Discard unapplied technical JSON text?'))return false;
   if(!onChange(path,value,redraw,view))return false;
@@ -144,16 +143,18 @@ export function renderEditor(container,lesson,section,{onChange,onPreview,loadRe
  }
  function button(parent,label,fn){const b=el('button',label,'secondary');b.type='button';b.addEventListener('click',fn);parent.append(b);return b}
  function block(parent,title,cls='compact-block'){const g=el('section',undefined,cls);g.append(el('h3',title));parent.append(g);return g}
- function field(parent,path,title,{rows=0,options=null,number=false,cls=''}={}){
+ function field(parent,path,title,{rows=0,options=null,number=false,cls='',limit=null}={}){
   const wrap=el('label',undefined,'editor-field '+cls);wrap.append(el('span',title));let input;
   if(options){input=el('select');for(const [key,name] of options){const o=el('option',name);o.value=key;input.append(o)}input.value=String(v(path)??'');}
   else{input=el(rows?'textarea':'input');if(rows)input.rows=rows;else input.type=number?'number':'text';if(number){input.min='1';input.step='1'}input.value=v(path)??''}
+  let counter=null;
+  const paintCount=()=>{if(counter){const n=charCount(input.value);counter.textContent=n+' / '+limit+' characters';counter.classList.toggle('over-limit',n>limit)}};
   input.addEventListener(options||number?'change':'input',()=>{
    let value=number?input.valueAsNumber:input.value;
    if(options&&typeof v(path)==='boolean')value=value==='true';
    if(number&&(!Number.isSafeInteger(value)||value<1)){input.value=v(path);return}
-   if(!update(path,value))input.value=String(v(path)??'');
-  });wrap.append(input);parent.append(wrap);return input;
+   if(!update(path,value))input.value=String(v(path)??'');paintCount();
+  });wrap.append(input);if(Number.isInteger(limit)){counter=el('small','','field-count');wrap.append(counter);paintCount()}parent.append(wrap);return input;
  }
  function technical(parent,path,title){
   if(v(path)===undefined)return;
@@ -166,59 +167,166 @@ export function renderEditor(container,lesson,section,{onChange,onPreview,loadRe
   button(d,'Apply JSON changes',()=>{try{if(item.stale)throw Error('Reload saved JSON first');const data=JSON.parse(area.value);if(!window.confirm('Apply technical changes?'))return;area.dataset.unapplied='false';if(!update(path,data,true))area.dataset.unapplied='true'}catch(e){msg.textContent=e.message}});
   d.append(msg);parent.append(d);
  }
- function choices(parent,path,{fixed=false}={}){
+ function choices(parent,path,{fixed=false,limits=null,finale=false}={}){
   const q=v(path),slots=answerSlots(q);
   if(!slots.length){parent.append(el('p','Answer mapping needs repair in Technical details.','small'));return}
   const grid=el('div',undefined,'answer-grid');parent.append(grid);
-  slots.forEach((index,i)=>field(grid,[...path,'choices',index,'text'],i===0?'Correct answer':'Decoy '+i,{cls:i===0?'correct-field':''}));
+  slots.forEach((index,i)=>field(grid,[...path,'choices',index,'text'],i===0?'Correct answer':'Decoy '+i,{cls:i===0?'correct-field':'',limit:limits?.answer??null}));
   if(!fixed){
-   if(slots.length<5)button(parent,'Add decoy',()=>{const a=v(path).choices;update([...path,'choices'],[...a,{id:newId(a),text:''}],true)});
-   if(slots.length>2)button(parent,'Remove last decoy',()=>{const a=v(path).choices,idx=answerSlots(v(path)).at(-1);update([...path,'choices'],a.filter((_,i)=>i!==idx),true)});
+   if(slots.length<(finale?4:(limits?.maxDecoys??4)+1))button(parent,'Add decoy',()=>{const a=v(path).choices;update([...path,'choices'],[...a,{id:newId(a),text:''}],true)});
+   if(slots.length>(finale?4:(limits?.minDecoys??1)+1))button(parent,'Remove last decoy',()=>{const a=v(path).choices,idx=answerSlots(v(path)).at(-1);update([...path,'choices'],a.filter((_,i)=>i!==idx),true)});
   }
+ }
+ function scriptureLinks(parent,path,promptInput){
+  const box=el('div',undefined,'question-links');parent.append(box);
+  const preview=el('p',undefined,'question-link-preview'),msg=el('p','','small');msg.setAttribute('role','status');
+  box.append(el('h4','Scripture links'),el('p','Highlight words in the question, then add a link. Choose the exact BSB passage, including any partial verses.','small'),preview,msg);
+  async function openLink(link,trigger){
+   const dialog=el('dialog',undefined,'scripture-help-dialog'),body=el('div','Loading BSB…','scripture-preview');
+   dialog.setAttribute('aria-label','Bible passage: '+readingReference(link.spans));dialog.append(el('h3',readingReference(link.spans)),body);
+   button(dialog,'Close',()=>dialog.close());document.body.append(dialog);
+   dialog.addEventListener('close',()=>{dialog.remove();if(trigger.isConnected)trigger.focus()},{once:true});dialog.showModal();
+   try{const blocks=await loadReading(link.spans);if(dialog.isConnected)renderReading(body,blocks)}catch(err){body.textContent=err.message}
+  }
+  const refresh=()=>{const q=v(path);if(q&&typeof q.prompt==='string')renderQuestionPrompt(preview,q.prompt,Array.isArray(q.scriptureLinks)?q.scriptureLinks:[],openLink)};
+  refresh();questionLinks.push(refresh);
+  let selection=null;
+  const add=button(box,'Add Scripture link from highlighted words',()=>{
+   try{
+    const q=v(path),[a,b]=selection??[promptInput.selectionStart,promptInput.selectionEnd];selection=null;
+    const links=addScriptureLink(q,a,b);
+    // New links deliberately start empty; the editor must choose their passage.
+    update([...path,'scriptureLinks'],links,true);
+   }catch(err){msg.textContent=err.message}
+  });
+  add.addEventListener('mousedown',ev=>{selection=[promptInput.selectionStart,promptInput.selectionEnd];ev.preventDefault()});
+  for(const [i,l] of (v(path).scriptureLinks??[]).entries()){
+   const linkPath=[...path,'scriptureLinks',i],card=el('div',undefined,'question-link-card');
+   box.append(card);const label=el('p','Linked text: '+l.text);
+   card.append(label);
+   const anchorStatus=el('p','','small');card.append(anchorStatus);
+   const check=()=>{anchorStatus.textContent=validLinkAnchor(v(path).prompt,v(linkPath))?'':'Linked words changed: highlight the intended words and use Re-anchor.'};
+   check();questionLinks.push(check);
+   let anchorSelection=null;
+   const reanchor=button(card,'Re-anchor to highlighted words',()=>{
+    try{
+     const q=v(path),[a,b]=anchorSelection??[promptInput.selectionStart,promptInput.selectionEnd];anchorSelection=null;
+     const next={...v(linkPath),start:a,end:b,text:q.prompt.slice(a,b)};
+     if(!validLinkAnchor(q.prompt,next))throw Error('Highlight the intended words.');
+     if(q.scriptureLinks.some((x,j)=>j!==i&&a<x.end&&b>x.start))throw Error('Selection overlaps another link.');
+     const links=q.scriptureLinks.map((x,j)=>j===i?next:x).sort((a,b)=>a.start-b.start);
+     update([...path,'scriptureLinks'],links,true);
+    }catch(err){msg.textContent=err.message}
+   });
+   reanchor.addEventListener('mousedown',ev=>{anchorSelection=[promptInput.selectionStart,promptInput.selectionEnd];ev.preventDefault()});
+   const details=keepOpen(el('details',undefined,'link-passage'),JSON.stringify(linkPath),!l.spans?.length);details.append(el('summary','Edit linked passage — '+readingReference(l.spans)));card.append(details);
+   reading(details,linkPath,'Linked Bible passage',{linked:true});
+   button(card,'Remove Scripture link',()=>{
+    if(v(path).evidence?.some(ev=>ev.kind==='scriptureLink'&&ev.linkId===l.id)){msg.textContent='Remove or replace this link’s answer evidence first.';return}
+    if(window.confirm('Remove this Scripture link?'))update([...path,'scriptureLinks'],v(path).scriptureLinks.filter((_,j)=>i!==j),true)
+   });
+  }
+ }
+ function evidenceEditor(parent,path){
+  const q=v(path);if(!Array.isArray(q.evidence))return;
+  const details=keepOpen(el('details',undefined,'question-evidence'),JSON.stringify([...path,'evidence']));details.append(el('summary','Answer support (editorial only)'));parent.append(details);
+  details.append(el('p','Use the assigned reading, a specific explanation block, or an explicit Scripture link. Review the actual correct answer before confirming.','small'));
+  for(const [i,ev] of q.evidence.entries()){
+   const row=el('div',undefined,'evidence-row');details.append(row);
+   row.append(el('p','Day '+ev.day+' · '+(ev.kind==='reading'?readingReference(ev.spans):ev.kind==='scriptureLink'?'Linked Scripture: '+(q.scriptureLinks?.find(l=>l.id===ev.linkId)?.text??ev.linkId):ev.locator)));
+   if(ev.kind==='reading'){
+    const d=keepOpen(el('details'),JSON.stringify([...path,'evidence',i]));d.append(el('summary','Edit exact evidence spans'));row.append(d);reading(d,[...path,'evidence',i],'Answer evidence',{linked:true});
+   }
+   button(row,'Remove evidence',()=>{if(window.confirm('Remove this evidence?'))update([...path,'evidence'],v(path).evidence.filter((_,j)=>i!==j),true)});
+  }
+  const daySelect=el('select');const daily=path[0]==='days'?Number(path[1])+1:null;
+  for(const day of daily?[daily]:[1,2,3,4,5,6]){const o=el('option','Day '+day);o.value=String(day);daySelect.append(o)}
+  const kindSelect=el('select');for(const [id,label] of [['reading','Assigned reading'],['explanation','Explanation block'],['scriptureLink','Scripture link']]){const o=el('option',label);o.value=id;kindSelect.append(o)}
+  const targetSelect=el('select'),form=el('div',undefined,'evidence-controls'),msg=el('p','','small');details.append(form);
+  const label=(name,input)=>{const l=el('label',name);l.append(input);form.append(l)};
+  label('Evidence day',daySelect);label('Support source',kindSelect);label('Select support',targetSelect);
+  function targets(){
+   targetSelect.replaceChildren();const day=Number(daySelect.value),d=current.days?.[day-1];
+   if(kindSelect.value==='reading'){const o=el('option','All selected reading (edit spans after adding)');o.value='all';targetSelect.append(o)}
+   if(kindSelect.value==='explanation')for(const [i,b] of (d?.explanation??[]).entries()){const o=el('option','Block '+(i+1)+' — '+b.text.slice(0,65));o.value=String(i);targetSelect.append(o)}
+   if(kindSelect.value==='scriptureLink')for(const l of (v(path).scriptureLinks??[])){const o=el('option',l.text+' — '+readingReference(l.spans));o.value=l.id;targetSelect.append(o)}
+  }
+  targets();daySelect.addEventListener('change',targets);kindSelect.addEventListener('change',targets);
+  button(form,'Add answer evidence',()=>{
+   const day=Number(daySelect.value),d=current.days?.[day-1],kind=kindSelect.value;
+   let ev;
+   if(kind==='reading'&&d?.reading?.spans?.length)ev={kind,day,spans:structuredClone(d.reading.spans)};
+   if(kind==='explanation'&&targetSelect.value!==''){const i=Number(targetSelect.value),b=d?.explanation?.[i];if(b)ev={kind,day,locator:'Day '+day+' explanation '+(b.kind==='paragraph'?'paragraph':'block')+' '+(i+1)}}
+   if(kind==='scriptureLink'&&targetSelect.value)ev={kind,day,linkId:targetSelect.value};
+   if(!ev){msg.textContent='Choose existing support first.';return}
+   update([...path,'evidence'],[...v(path).evidence,ev],true)
+  });form.append(msg);
  }
  function question(parent,path,index,finale=false){
   const q=v(path);if(!q||typeof q!=='object'){parent.append(el('p','Invalid question. Use Technical details.'));return}
-  const box=block(parent,'Question '+(index+1)+(finale?'':' · '+(q.presentations?.includes('word-hunt')?'Word hunt':kinds[q.kind]??'Unknown type')),'question-card');
-  box.dataset.questionIndex=String(index);field(box,[...path,'prompt'],q.kind==='trueFalse'?'Statement':q.kind==='matching'?'Instructions':'Question',{rows:2});
-  if(q.kind==='multipleChoice'||q.kind==='fillBlank'){
-   if(finale&&q.choices?.length!==4)box.append(el('p','This quiz item needs exactly four answers. Add or remove a decoy here before approval.','small'));
-   choices(box,path,{fixed:finale&&q.choices?.length===4});
-   if(q.presentations?.includes('word-hunt')){
-    // Word-hunt uses the correct answer; synchronize the hidden word on edits via model helper.
-    box.append(el('p','Word hunt uses the correct answer above. It must be one alphabetic word.','small'));
-   }
+  const l=finale?null:QUESTION_LIMITS[q.kind],box=block(parent,'Question '+(index+1)+(finale?'':' · '+(kinds[q.kind]??'Unknown type')),'question-card');
+  box.dataset.questionIndex=String(index);
+  if(!finale){
+   const label=el('label','Question format'),select=el('select');
+   for(const [id,name] of Object.entries(kinds)){const o=el('option',name);o.value=id;select.append(o)}select.value=q.kind;label.append(select);box.append(label);
+   select.addEventListener('change',()=>{
+    if(!window.confirm('Change question format? Compatible choices and Scripture links are kept; incompatible answers and old hint/feedback are replaced with editable fields. Check the prompt and answer support before review.')){select.value=v(path).kind;return}
+    if(!update(path,questionWithKind(v(path),select.value),true))select.value=v(path).kind;
+   });
+   const qp=path.slice(0,-1),questions=v(qp),day=Number(path[1])+1;
+   if(index>0)button(box,'↑ Move question up',()=>update(qp,moveQuestion(v(qp),index,-1),true));
+   if(index<questions.length-1)button(box,'↓ Move question down',()=>update(qp,moveQuestion(v(qp),index,1),true));
+   if(questions.length>QUESTION_LIMITS.dailyQuestions.min)button(box,'Remove question',()=>{
+    if(v(['days',day-1,'lookFor','questionId'])===q.id){window.alert('Select a different Look For question before removing this one.');return}
+    if(window.confirm('Remove this question from the working lesson?'))update(qp,v(qp).filter((_,j)=>j!==index),true)
+   });
+  }
+  const prompt=field(box,[...path,'prompt'],q.kind==='trueFalse'?'Statement':q.kind==='matching'?'Instructions':'Question',{rows:2,limit:l?.prompt??null});
+  if(['multipleChoice','singleWordChoice','fillBlank'].includes(q.kind)){
+   if(q.kind==='singleWordChoice')box.append(el('p','Each answer and decoy must be a single word.','small'));
+   if(finale&&q.choices?.length!==4)box.append(el('p','This quiz item needs exactly four answers.','small'));
+   choices(box,path,{fixed:finale&&q.choices?.length===4,limits:l,finale});
   }else if(q.kind==='trueFalse')field(box,[...path,'correct'],'Correct answer',{options:[['true','True'],['false','False']]});
   else if(q.kind==='matching'&&Array.isArray(q.pairs)){
    const pairs=el('div',undefined,'pair-grid');box.append(pairs);
-   q.pairs.forEach((_,i)=>{field(pairs,[...path,'pairs',i,'left'],'Item '+(i+1));field(pairs,[...path,'pairs',i,'right'],'Match '+(i+1))});
-   if(q.pairs.length<5)button(box,'Add matching pair',()=>{const a=v(path).pairs;update([...path,'pairs'],[...a,{id:newId(a),left:'',right:''}],true)});
-   if(q.pairs.length>2)button(box,'Remove last pair',()=>update([...path,'pairs'],v(path).pairs.slice(0,-1),true));
-  }else if(q.kind==='sequence'&&Array.isArray(q.items)){
+   q.pairs.forEach((_,i)=>{field(pairs,[...path,'pairs',i,'left'],'Item '+(i+1),{limit:l.item});field(pairs,[...path,'pairs',i,'right'],'Match '+(i+1),{limit:l.item})});
+   if(q.pairs.length<l.max)button(box,'Add matching pair',()=>{const a=v(path).pairs;update([...path,'pairs'],[...a,{id:newId(a),left:'',right:''}],true)});
+   if(q.pairs.length>l.min)button(box,'Remove last pair',()=>update([...path,'pairs'],v(path).pairs.slice(0,-1),true));
+  }else if(['sequence','multipleSelect','categorization'].includes(q.kind)&&Array.isArray(q.items)){
+   if(q.kind==='categorization')q.categories.forEach((_,i)=>field(box,[...path,'categories',i,'text'],'Category '+(i+1),{limit:l.category}));
+   const categoryOptions=()=>v(path).categories?.map((c,i)=>[c.id,'Category '+(i+1)+': '+c.text]);
    q.items.forEach((_,i)=>{
-    const row=el('div',undefined,'sequence-row');box.append(row);field(row,[...path,'items',i,'text'],'Step '+(i+1));
-    if(i>0)button(row,'↑ Move up',()=>{const a=[...v(path).items];[a[i-1],a[i]]=[a[i],a[i-1]];update([...path,'items'],a,true)});
-    if(i<q.items.length-1)button(row,'↓ Move down',()=>{const a=[...v(path).items];[a[i],a[i+1]]=[a[i+1],a[i]];update([...path,'items'],a,true)});
+    const row=el('div',undefined,'sequence-row');box.append(row);field(row,[...path,'items',i,'text'],(q.kind==='sequence'?'Step ':'Item ')+(i+1),{limit:l.item});
+    if(q.kind==='sequence'){
+     if(i>0)button(row,'↑ Move up',()=>update([...path,'items'],moveQuestion(v(path).items,i,-1),true));
+     if(i<q.items.length-1)button(row,'↓ Move down',()=>update([...path,'items'],moveQuestion(v(path).items,i,1),true));
+    }else if(q.kind==='multipleSelect')field(row,[...path,'items',i,'correct'],'Belongs / correct',{options:[['true','Correct'],['false','Decoy']]});
+    else {
+     const input=field(row,[...path,'items',i,'categoryId'],'Belongs to',{options:categoryOptions()});
+     questionLinks.push(()=>{const value=v([...path,'items',i,'categoryId']);input.replaceChildren();for(const [id,label] of categoryOptions()){const o=el('option',label);o.value=id;input.append(o)}input.value=value});
+    }
+    if(q.items.length>l.min)button(row,'Remove item',()=>update([...path,'items'],v(path).items.filter((_,j)=>j!==i),true));
    });
-   if(q.items.length<5)button(box,'Add step',()=>{const a=v(path).items;update([...path,'items'],[...a,{id:newId(a),text:''}],true)});
-   if(q.items.length>2)button(box,'Remove last step',()=>update([...path,'items'],v(path).items.slice(0,-1),true));
+   if(q.items.length<l.max)button(box,'Add item',()=>{const a=v(path).items;update([...path,'items'],[...a,{id:newId(a),text:'',...(q.kind==='multipleSelect'?{correct:false}:q.kind==='categorization'?{categoryId:v(path).categories[0].id}:{})}],true)});
   }else box.append(el('p','Use Technical details to repair this question.','small'));
+  scriptureLinks(box,path,prompt);evidenceEditor(box,path);
  }
- function reading(parent,path,title='Bible Reading'){
+ function reading(parent,path,title='Bible Reading',{linked=false}={}){
   const group=block(parent,title);
   const spansPath=[...path,'spans'],spans=v(spansPath);
   const reference=el('p',readingReference(spans),'reading-reference');group.append(reference);
-  const manuscript=el('details',undefined,'source-reference');manuscript.append(el('summary','Original manuscript reference'),el('p',v([...path,'sourceReference'])??'Not supplied'));group.append(manuscript);
+  if(!linked){const manuscript=el('details',undefined,'source-reference');manuscript.append(el('summary','Original manuscript reference'),el('p',v([...path,'sourceReference'])??'Not supplied'));group.append(manuscript)}
   if(!Array.isArray(spans)){group.append(el('p','Missing verse spans; repair in Technical details.'));return}
   const target=el('div',undefined,'scripture-preview');target.setAttribute('aria-live','polite');group.append(target);
   const refreshButton=button(group,'Refresh reading preview',()=>refresh());
-  if(path[0]==='days')wordHelpEditor(group,path,target);
+  if(!linked&&path[0]==='days')wordHelpEditor(group,path,target);
   function refresh(){reference.textContent=readingReference(v(spansPath));onPreview(spansPath,target,refreshButton)}previews.push(refresh);
   // Initial preview happens after the enclosing editor has been attached.
   queueMicrotask(()=>{if(target.isConnected)refresh()});
-  const details=el('details',undefined,'span-controls');details.open=readingOpen;details.append(el('summary','Edit reading selection'));group.append(details);
-  if(onRestoreReading)button(details,'Restore imported reading only',()=>{if(window.confirm('Restore the imported reading selection? Your other edits will be kept.'))onRestoreReading(path)});
+  const details=el('details',undefined,'span-controls');details.open=linked||readingOpen;details.append(el('summary','Edit reading selection'));group.append(details);
+  if(!linked&&onRestoreReading)button(details,'Restore imported reading only',()=>{if(window.confirm('Restore the imported reading selection? Your other edits will be kept.'))onRestoreReading(path)});
   const groups=readingGroups(spans);
-  function insert(index){update(spansPath,insertReadingSpan(v(spansPath),index),true,{focusSpan:index})}
+  function insert(index){update(spansPath,insertReadingSpan(v(spansPath),index),true,{focusSpan:index,focusReadingPath:JSON.stringify(spansPath)})}
   if(groups.length)button(details,'Insert span before first selection',()=>insert(0));
   groups.forEach((group,g)=>{
    const i=group.start,s=group.spans[0];if(!s||typeof s!=='object')return;
@@ -228,7 +336,7 @@ export function renderEditor(container,lesson,section,{onChange,onPreview,loadRe
    else{
     card.append(row);
     const bookInput=field(row,[...p,'book'],'Book',{options:books.map(x=>[x,x])});
-    if(focusSpan===i)queueMicrotask(()=>{if(bookInput.isConnected){bookInput.focus({preventScroll:true});bookInput.scrollIntoView({block:'nearest'})}});
+    if(focusSpan===i&&(!focusReadingPath||focusReadingPath===JSON.stringify(spansPath)))queueMicrotask(()=>{if(bookInput.isConnected){bookInput.focus({preventScroll:true});bookInput.scrollIntoView({block:'nearest'})}});
     field(row,[...p,'chapter'],'Chapter',{number:true});field(row,[...p,'startVerse'],'Start verse',{number:true});field(row,[...p,'endVerse'],'End verse',{number:true});
    }
    const tools=el('div',undefined,'span-tools');card.append(tools);
@@ -399,13 +507,13 @@ export function renderEditor(container,lesson,section,{onChange,onPreview,loadRe
   const p=['days',Number(section.slice(3))-1],d=v(p);
   if(!d||typeof d!=='object'){container.append(el('p','Missing day. Restore or repair the original lesson.'));return}
   if(d.intro?.kind==='intro')field(block(container,'Introduction'),[...p,'intro','text'],'Introduction',{rows:2});
-  else if(d.intro?.kind==='recap'){const g=block(container,'Last Time');field(g,[...p,'intro','prompt'],'Recap sentence',{rows:2});choices(g,[...p,'intro'],{fixed:true})}
+  else if(d.intro?.kind==='recap'){const g=block(container,'Last Time'),prompt=field(g,[...p,'intro','prompt'],'Recap sentence',{rows:2});choices(g,[...p,'intro'],{fixed:true});scriptureLinks(g,[...p,'intro'],prompt)}
   if(d.reading)reading(container,[...p,'reading']);
   if(d.lookFor){const g=block(container,'Look For');field(g,[...p,'lookFor','prompt'],'Observation prompt',{rows:2});linkQuestion(g,[...p,'lookFor','questionId'],p)}
   if(Array.isArray(d.explanation))explanation(container,[...p,'explanation']);
   const g=block(container,d.challenge?.kind==='finale'?'Final quiz':'Explorer Challenge');
   if(d.challenge?.kind==='finale')g.append(el('p','Review the ten questions on the Final quiz tab.','small'));
-  else if(Array.isArray(d.challenge?.questions))d.challenge.questions.forEach((_,i)=>question(g,[...p,'challenge','questions',i],i));
+  else if(Array.isArray(d.challenge?.questions)){const qp=[...p,'challenge','questions'];d.challenge.questions.forEach((_,i)=>question(g,[...qp,i],i));if(d.challenge.questions.length<QUESTION_LIMITS.dailyQuestions.max)button(g,'Add daily question',()=>update(qp,[...v(qp),newDailyQuestion(current,d.day)],true))}
   if(d.nugget){const n=block(container,"Today's Nugget");field(n,[...p,'nugget','truth'],'Truth',{rows:2});if(d.nugget.reflection!==undefined)field(n,[...p,'nugget','reflection'],'Reflection',{rows:2})}
   if(d.prayer){const n=block(container,'Prayer Time');field(n,[...p,'prayer','readingPrompt'],'Reading-related prayer',{rows:2});field(n,[...p,'prayer','petition'],"Lord's Prayer category",{options:['praise','kingdom','obedience','needs','forgiveness','protection'].map(x=>[x,x])})}
   technical(container,p,'Day '+section.slice(3));

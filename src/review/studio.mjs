@@ -122,21 +122,21 @@ function refreshNav(){
    const btn=el('button',title+(reviewed.includes(id)?' ✓':''),id===selected?'':'secondary');btn.type='button';btn.setAttribute('aria-pressed',String(id===selected));btn.addEventListener('click',()=>selectSection(id));nav.append(btn);
  }
 }
-function drawEditor({readingOpen=false,focusSpan=null,scroll=null}={}){
+function drawEditor({readingOpen=false,focusSpan=null,focusReadingPath=null,openDetails=[],scroll=null}={}){
  $('editor-panel').hidden=!session;
  refreshNav();
  if(!session){$('editor-fields').replaceChildren();renderEditorialNotes();renderSectionReview();return}
  renderEditorialNotes();
- renderEditor($('editor-fields'),session.working,selected,{onChange:edit,onPreview:preview,loadReading,onRestoreReading:restoreReading,readingOpen,focusSpan});
+ renderEditor($('editor-fields'),session.working,selected,{onChange:edit,onPreview:preview,loadReading,onRestoreReading:restoreReading,readingOpen,focusSpan,focusReadingPath,openDetails});
  renderSectionReview();if(scroll!==null)window.scrollTo(0,scroll);
 }
 function restoreReading(path){if($('editor-fields').querySelector('[data-unapplied="true"]')&&!window.confirm('Discard unapplied Technical details?'))return;const original=getAt(session?.original,path);if(!original||!Array.isArray(original.spans)){status('Imported reading is unavailable.');return;}const reading=structuredClone(original);const existing=getAt(session.working,[...path,'wordHelps']);if(Array.isArray(existing))reading.wordHelps=existing;edit(path,reading,true)}
 function edit(path,value,redraw=false,view={}){
  try{
-   const readingOpen=Boolean($('editor-fields').querySelector('.span-controls')?.open),scroll=window.scrollY;
+   const readingOpen=Boolean($('editor-fields').querySelector('.span-controls')?.open),scroll=window.scrollY,openDetails=Array.from($('editor-fields').querySelectorAll('details[open][data-details-key]'),d=>d.dataset.detailsKey);
    const next=retainSectionReviews(retainCurrentReviews({...session,working:changeField(session.working,path,value)}));
    serializeSession(next);session=next;revision++;persist();render();clearValidation();
-   if(redraw)drawEditor({readingOpen,scroll,...view});else {renderEditorialNotes();renderSectionReview();refreshNav();}
+   if(redraw)drawEditor({readingOpen,scroll,openDetails,...view});else {renderEditorialNotes();renderSectionReview();refreshNav();}
    return true;
  }catch(e){status('Edit not saved: '+e.message);return false}
 }

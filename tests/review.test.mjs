@@ -63,7 +63,7 @@ test('real loopback server serves only Studio assets and validates through canon
  const page=await fetch(origin+'/review.html');assert.equal(page.status,200);assert.match(await page.text(),/Review Studio/);
  assert.match(page.headers.get('content-security-policy'),/frame-ancestors 'none'/);
  assert.equal(page.headers.get('cache-control'),'no-store');
- for(const path of ['/src/review/studio.mjs','/src/review/session.mjs','/src/review/review-state.mjs','/src/review/studio.css','/src/review/editor.mjs','/src/curriculum/explanation.mjs','/src/curriculum/editorial.mjs','/src/curriculum/answer-support.mjs','/src/curriculum/trails.mjs','/src/scripture/word-helps.mjs','/src/review/markdown.mjs','/src/scripture/reading.mjs','/src/scripture/bsb.mjs','/src/scripture/reading.css'])assert.equal((await fetch(origin+path)).status,200);
+ for(const path of ['/src/review/studio.mjs','/src/review/session.mjs','/src/review/review-state.mjs','/src/review/studio.css','/src/review/editor.mjs','/src/curriculum/explanation.mjs','/src/curriculum/editorial.mjs','/src/curriculum/answer-support.mjs','/src/curriculum/question-limits.mjs','/src/curriculum/questions.mjs','/src/curriculum/scripture-links.mjs','/src/curriculum/trails.mjs','/src/scripture/word-helps.mjs','/src/review/markdown.mjs','/src/scripture/reading.mjs','/src/scripture/bsb.mjs','/src/scripture/reading.css'])assert.equal((await fetch(origin+path)).status,200);
  for(const path of ['/content/lessons/ot55.json','/content/reviews/ot55.md','/schemas/lesson-v1.schema.json','/package.json','/node_modules/ajv/package.json','/content/scripture/active.json'])assert.equal((await fetch(origin+path)).status,404);
  const support=make();support.working.days[4].reading.spans=[{book:'1SA',chapter:17,startVerse:41,endVerse:45},{book:'1SA',chapter:17,startVerse:46,endVerse:46,excerpt:{from:'This day the LORD',through:'strike you down,'}},{book:'1SA',chapter:17,startVerse:47,endVerse:47}];
  const pending=await (await post(validationRequest(support))).json();assert.equal(pending.valid,false);assert.equal(pending.issues.filter(i=>i.code==='evidence.reviewPending').length,2);
@@ -163,11 +163,11 @@ test('partial verse splits a selected span without adding or removing neighborin
  assert.deepEqual(next.map(s=>[s.startVerse,s.endVerse]),[[1,3],[4,4],[5,11],[16,16]]);
  assert.deepEqual(next[1].excerpt,e);assert.equal(spans[0].endVerse,11);
 });
-test('editing the correct word-hunt answer updates the hidden duplicate only',()=>{
+test('one-word edits do not generate presentation metadata',()=>{
  const l=structuredClone(source),p=['days',0,'challenge','questions',0],q=getAt(l,p);
- q.presentations=['word-hunt'];q.wordHunt={word:'Goliath'};q.choices[0].text='Goliath';
+ q.kind='singleWordChoice';q.choices[0].text='Goliath';
  const next=changeField(l,[...p,'choices',0,'text'],'David');
- assert.equal(getAt(next,p).wordHunt.word,'David');assert.equal(q.wordHunt.word,'Goliath');
+ assert.equal(getAt(next,p).choices[0].text,'David');assert.equal(q.choices[0].text,'Goliath');assert.ok(!Object.hasOwn(getAt(next,p),'wordHunt'));
 });
 
 import {validItalics,inlineParts,renderExplanation,readExplanation} from '../src/curriculum/explanation.mjs';
@@ -343,4 +343,36 @@ test('approval endpoint refuses incomplete reviews and returns only approved art
  assert.equal(lesson.editorial.status,'approved');assert.equal(lesson.editorial.approval.releaseReady,false);assert.ok(!Object.hasOwn(lesson.editorial,'notes'));
  assert.equal(s.working.editorial.status,'draft');assert.deepEqual(validate(lesson,{fileName:'ot55.json'}),{valid:true,issues:[]});
  lesson.title+=' changed';assert.ok(validate(lesson,{fileName:'ot55.json'}).issues.some(i=>i.code==='editorial.integrity'));
+});
+
+import {questionWithKind,newDailyQuestion,moveQuestion} from '../src/curriculum/questions.mjs';
+import {addScriptureLink,validLinkAnchor,promptParts,renderQuestionPrompt} from '../src/curriculum/scripture-links.mjs';
+test('legacy daily formats migrate only working copy; retired metadata and owner edits survive',()=>{
+ const s=make(),q=s.working.days[0].challenge.questions[0];q.presentations=['word-hunt'];q.wordHunt={word:'Goliath'};q.choices.forEach((c,i)=>c.text=['Goliath','David','Saul'][i]);
+ s.original.days[0].challenge.questions[0].presentations=['choose-path'];
+ const next=parseSession(JSON.stringify(s));
+ assert.equal(next.working.days[0].challenge.questions[0].kind,'singleWordChoice');assert.equal(next.working.days[0].challenge.questions[0].choices[0].text,'Goliath');
+ assert.ok(!Object.hasOwn(next.working.days[0].challenge.questions[0],'presentations'));assert.deepEqual(next.original,s.original);
+ assert.deepEqual(next.legacy.questionPresentations[q.id],{presentations:['word-hunt'],wordHunt:{word:'Goliath'}});
+ assert.deepEqual(parseSession(serializeSession(next)),next);
+});
+test('switch format keeps ID, links and support; resets incompatible answers',()=>{
+ const s=make(),q=s.working.days[0].challenge.questions[0],next=questionWithKind(q,'matching');
+ assert.equal(next.id,q.id);assert.equal(next.kind,'matching');assert.deepEqual(next.evidence,q.evidence);assert.deepEqual(next.scriptureLinks,q.scriptureLinks);
+ assert.ok(!Object.hasOwn(next,'choices'));assert.ok(next.pairs.every(p=>p.left===''&&p.right===''));
+ const one=questionWithKind(q,'singleWordChoice');assert.deepEqual(one.choices,q.choices);assert.equal(one.correctChoiceId,q.correctChoiceId);
+ const fresh=newDailyQuestion(s.working,1);assert.equal(fresh.id,'ot55-d01-q03');assert.equal(fresh.evidence[0].day,1);
+ const original=s.working.days[0].challenge.questions,ordered=moveQuestion([...original,fresh],2,-1);assert.deepEqual(ordered.map(q=>q.id),[original[0].id,fresh.id,original[1].id]);assert.equal(s.working.days[0].lookFor.questionId,original[0].id);
+});
+test('Scripture links target exact repeated text, reject overlap and render clickable plain text',()=>{
+ const q={prompt:'See verse 4, then verse 4.'};
+ const start=q.prompt.lastIndexOf('verse 4'),end=start+7,spans=[{book:'JHN',chapter:10,startVerse:11,endVerse:11}];
+ const links=addScriptureLink(q,start,end,spans);
+ assert.equal(links[0].start,start);assert.ok(validLinkAnchor(q.prompt,links[0]));assert.ok(!validLinkAnchor('Changed '+q.prompt,links[0]));
+ assert.throws(()=>addScriptureLink({...q,scriptureLinks:links},start,end));
+ assert.deepEqual(promptParts(q.prompt,links).map(p=>p.text),['See verse 4, then ','verse 4','.']);
+ const create=(tag,text='')=>({tag,textContent:text,children:[],attrs:{},append(...nodes){this.children.push(...nodes)},replaceChildren(...nodes){this.children=nodes},setAttribute(k,v){this.attrs[k]=v},addEventListener(k,fn){this[k]=fn}});
+ const target=create('div');target.ownerDocument={createDocumentFragment:()=>create('fragment'),createTextNode:t=>create('text',t),createElement:t=>create(t)};
+ let clicked=null;renderQuestionPrompt(target,q.prompt,links,l=>{clicked=l});
+ const button=target.children[0].children[1];assert.equal(button.tag,'button');assert.equal(button.attrs['aria-haspopup'],'dialog');button.click();assert.deepEqual(clicked.spans,spans);
 });

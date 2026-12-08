@@ -40,7 +40,7 @@ mutate('reject wrong day order',d=>[d.days[0],d.days[1]]=[d.days[1],d.days[0]],'
 mutate('reject unknown field',d=>d.unexpected=true,'schema.additionalProperties');
 mutate('reject wrong translation',d=>d.translation='ESV','schema.const');
 mutate('reject Day 6 microgames',d=>d.days[5].challenge=structuredClone(d.days[0].challenge),'schema.const');
-mutate('reject incompatible presentation',d=>q(d).presentations=['match-pairs'],'schema.enum');
+mutate('reject game-specific assignment',d=>q(d).presentations=['match-pairs'],'schema.additionalProperties');
 mutate('reject wrong answer ID',d=>q(d).correctChoiceId='z','answer.choice');
 mutate('reject duplicate choice text',d=>q(d).choices[1].text=q(d).choices[0].text.toUpperCase(),'value.duplicate');
 mutate('reject duplicate choice IDs',d=>q(d).choices[1].id=q(d).choices[0].id,'value.duplicate');
@@ -63,8 +63,8 @@ mutate('reject duplicate embedded note IDs',d=>d.editorial.notes.push(structured
 mutate('reject filename mismatch',()=>{},'lesson.filename',real,{...options,fileName:'ot54.json'});
 mutate('reject approved blocked draft',d=>d.editorial.status='approved','editorial.blockers');
 mutate('reject approved fixture',d=>d.editorial.status='approved','fixture.approved',fixture,fixtureOptions);
-mutate('reject word hunt without data',d=>{const x=d.days[2].challenge.questions.find(q=>q.kind==='multipleChoice');x.presentations=['word-hunt'];delete x.wordHunt;},'answer.wordHunt',fixture,fixtureOptions);
-mutate('reject mismatched word hunt',d=>{const x=d.days[2].challenge.questions.find(q=>q.kind==='multipleChoice');x.presentations=['word-hunt'];x.wordHunt={word:'Banana'};},'answer.wordHunt',fixture,fixtureOptions);
+mutate('reject old word hunt metadata',d=>{d.days[2].challenge.questions[0].wordHunt={word:'Eliab'};},'schema.additionalProperties',fixture,fixtureOptions);
+mutate('reject phrase in one-word choice',d=>{d.days[2].challenge.questions[0].choices[0].text='Eliab and Saul';},'question.limit',fixture,fixtureOptions);
 mutate('reject duplicate pair side',d=>{const x=d.days[0].challenge.questions[1];x.pairs[1].left=x.pairs[0].left;},'value.duplicate');
 mutate('reject duplicate sequence item',d=>{const x=d.days[2].challenge.questions.find(q=>q.kind==='sequence');x.items[1].text=x.items[0].text;},'value.duplicate',fixture,fixtureOptions);
 test('omitted BSB number surfaces as warning, not invented text',()=>{
@@ -194,4 +194,52 @@ test('approval refuses stale support and unused exception IDs',()=>{
  const valid=ready(day5Partial()),a=approveLesson(validate,valid,'Test reviewer',true);
  a.editorial.approval.answerSupportQuestionIds.push('fake-id');a.editorial.approval.contentSha256=approvalDigest(a);
  assert.ok(check(a).issues.some(i=>i.code==='editorial.support'));
+});
+
+import {QUESTION_LIMITS,QUESTION_KINDS,questionLimitIssues,singleWord} from '../src/curriculum/question-limits.mjs';
+import {questionWithKind} from '../src/curriculum/questions.mjs';
+import {addScriptureLink} from '../src/curriculum/scripture-links.mjs';
+const replaceQ=(d,kind,fields)=>{const old=d.days[0].challenge.questions[1];d.days[0].challenge.questions[1]={...questionWithKind(old,kind),...fields}};
+const items=(words)=>words.map((text,i)=>({id:'item-'+i,text}));
+test('all eight question formats validate and no game names are necessary',()=>{
+ const variants={
+ multipleChoice:{prompt:'Choose the right answer.',choices:items(['A bronze helmet','A golden crown','A bow']),correctChoiceId:'item-0'},
+ singleWordChoice:{prompt:'What metal?',choices:items(['Bronze','Gold','Iron']),correctChoiceId:'item-0'},
+ trueFalse:{prompt:'Goliath wore a bronze helmet.',correct:true},
+ matching:{prompt:'Match each item.',pairs:[{id:'a',left:'Helmet',right:'Bronze'},{id:'b',left:'Spear',right:'Iron'}]},
+ sequence:{prompt:'Arrange the items.',items:items(['First','Second'])},
+ fillBlank:{prompt:'The helmet was made of ___.',choices:items(['bronze','gold','stone']),correctChoiceId:'item-0'},
+ multipleSelect:{prompt:'Which items belonged to Goliath?',items:items(['Helmet','Spear','Crown','Harp']).map((x,i)=>({...x,correct:i<2}))},
+ categorization:{prompt:'Sort the items.',categories:items(['Armor','Weapons']),items:items(['Helmet','Coat of mail','Spear','Javelin']).map((x,i)=>({...x,categoryId:'item-'+Number(i>=2)}))}
+ };
+ assert.deepEqual(Object.keys(variants).sort(),Object.keys(QUESTION_KINDS).sort());
+ for(const [kind,fields] of Object.entries(variants)){const d=structuredClone(real);replaceQ(d,kind,fields);assert.deepEqual(check(d),{valid:true,issues:[]},kind)}
+});
+mutate('enforce phrase answer character limit',d=>q(d).choices[0].text='X'.repeat(QUESTION_LIMITS.multipleChoice.answer+1),'question.limit');
+mutate('enforce minimum decoys',d=>q(d).choices.pop(),'question.limit');
+mutate('enforce true false statement limit',d=>d.days[3].challenge.questions[1].prompt='X'.repeat(QUESTION_LIMITS.trueFalse.prompt+1),'question.limit');
+mutate('enforce matching item limit',d=>d.days[0].challenge.questions[1].pairs[0].left='X'.repeat(QUESTION_LIMITS.matching.item+1),'question.limit');
+mutate('enforce multiple select correctness mix',d=>replaceQ(d,'multipleSelect',{items:items(['A','B','C','D']).map(x=>({...x,correct:true}))}),'question.limit');
+mutate('enforce exactly two categories',d=>replaceQ(d,'categorization',{categories:items(['A','B','C']),items:items(['One','Two','Three','Four']).map(x=>({...x,categoryId:'item-0'}))}),'schema.maxItems');
+mutate('reject unknown category assignment',d=>replaceQ(d,'categorization',{categories:items(['A','B']),items:items(['One','Two','Three','Four']).map((x,i)=>({...x,categoryId:'item-'+i}))}),'answer.category');
+mutate('reject empty second category',d=>replaceQ(d,'categorization',{categories:items(['A','B']),items:items(['One','Two','Three','Four']).map(x=>({...x,categoryId:'item-0'}))}),'question.limit');
+test('outside-reading Scripture links may be explicit evidence without modifying the assigned reading',()=>{
+ const d=structuredClone(real),x=d.days[0].challenge.questions[1],reading=structuredClone(d.days[0].reading);
+ x.prompt='Read Psalm 118:6.';
+ x.scriptureLinks=addScriptureLink(x,5,16,[span(6,6,'PSA',118)]);
+ x.evidence=[{kind:'scriptureLink',day:1,linkId:x.scriptureLinks[0].id}];
+ assert.deepEqual(check(d),{valid:true,issues:[]});assert.deepEqual(d.days[0].reading,reading);
+});
+mutate('reject stale linked question text',d=>q(d).prompt='Changed '+q(d).prompt,'scriptureLink.anchor');
+mutate('reject unknown linked verse',d=>q(d).scriptureLinks[0].spans=[span(999)],'scripture.unresolved');
+mutate('reject missing linked evidence',d=>d.days[0].challenge.questions[1].evidence=[{kind:'scriptureLink',day:1,linkId:'missing'}],'evidence.link');
+mutate('Look For still requires assigned reading evidence',d=>q(d).evidence=[{kind:'scriptureLink',day:1,linkId:q(d).scriptureLinks[0].id}],'lookFor.target');
+test('limit helpers handle Unicode words and all boundary lengths',()=>{
+ assert.ok(singleWord('Abinadab'));assert.ok(singleWord('Beth-el'));assert.ok(!singleWord('King Saul'));assert.ok(!singleWord('123'));
+ for(const [kind,l] of Object.entries(QUESTION_LIMITS)){
+  if(kind==='dailyQuestions')continue;
+  const q=questionWithKind({id:'x',prompt:'a'.repeat(l.prompt),evidence:[]},kind);
+  assert.ok(!questionLimitIssues(q,'/q').some(i=>i.path==='/q/prompt'));
+  q.prompt+='a';assert.ok(questionLimitIssues(q,'/q').some(i=>i.path==='/q/prompt'));
+ }
 });

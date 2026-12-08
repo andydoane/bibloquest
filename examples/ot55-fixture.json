@@ -84,10 +84,6 @@
                   }
                 ]
               }
-            ],
-            "presentations": [
-              "pack-it",
-              "choose-path"
             ]
           },
           {
@@ -114,10 +110,6 @@
                   }
                 ]
               }
-            ],
-            "presentations": [
-              "sort-scrolls",
-              "stamp-it"
             ]
           }
         ]
@@ -179,7 +171,7 @@
         "questions": [
           {
             "id": "ot55-d02-q01",
-            "kind": "multipleChoice",
+            "kind": "singleWordChoice",
             "prompt": "Who sent David to his brothers?",
             "choices": [
               {
@@ -215,10 +207,6 @@
                   }
                 ]
               }
-            ],
-            "presentations": [
-              "pack-it",
-              "choose-path"
             ]
           },
           {
@@ -236,10 +224,6 @@
                 "left": "Their commander",
                 "right": "Cheese"
               }
-            ],
-            "presentations": [
-              "connect-dots",
-              "match-pairs"
             ],
             "feedback": "Jesse gave David food for his brothers and cheese for their commander.",
             "hint": "Read verses 17–18 again.",
@@ -321,7 +305,7 @@
         "questions": [
           {
             "id": "ot55-d03-q01",
-            "kind": "multipleChoice",
+            "kind": "singleWordChoice",
             "prompt": "Who spoke angrily to David?",
             "choices": [
               {
@@ -357,15 +341,7 @@
                   }
                 ]
               }
-            ],
-            "presentations": [
-              "pack-it",
-              "choose-path",
-              "word-hunt"
-            ],
-            "wordHunt": {
-              "word": "Eliab"
-            }
+            ]
           },
           {
             "id": "ot55-d03-q02",
@@ -384,10 +360,6 @@
                 "id": "c",
                 "text": "David hears Goliath's challenge."
               }
-            ],
-            "presentations": [
-              "build-bridge",
-              "story-scramble"
             ],
             "feedback": "David left the supplies, greeted his brothers, then heard Goliath.",
             "hint": "Follow verses 22–23.",
@@ -505,10 +477,6 @@
                   }
                 ]
               }
-            ],
-            "presentations": [
-              "pack-it",
-              "choose-path"
             ]
           },
           {
@@ -535,10 +503,6 @@
                   }
                 ]
               }
-            ],
-            "presentations": [
-              "sort-scrolls",
-              "stamp-it"
             ]
           }
         ]
@@ -636,10 +600,6 @@
                   }
                 ]
               }
-            ],
-            "presentations": [
-              "pack-it",
-              "choose-path"
             ]
           },
           {
@@ -661,9 +621,6 @@
               }
             ],
             "correctChoiceId": "a",
-            "presentations": [
-              "repair-scroll"
-            ],
             "feedback": "David trusted the Lord rather than his own weapons.",
             "hint": "Look at verse 45.",
             "origin": {

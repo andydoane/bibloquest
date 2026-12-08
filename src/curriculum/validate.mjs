@@ -1,3 +1,5 @@
+import {QUESTION_LIMITS,questionLimitIssues} from './question-limits.mjs';
+import {validLinkAnchor} from './scripture-links.mjs';
 import {approvalDigest} from './approval.mjs';
 import {supportSnapshot,validSupportReviews,answerSummary} from './answer-support.mjs';
 import Ajv2020 from 'ajv/dist/2020.js';
@@ -106,20 +108,38 @@ export function createLessonValidator(schema, scripture) {
       }
     });
     if(lesson.memoryVerse)resolve(lesson.memoryVerse.spans,'/memoryVerse/spans');
+    const checkLinks=(q,path)=>{
+      const links=q.scriptureLinks??[];
+      unique(links.map(l=>l.id),path+'/scriptureLinks');
+      let last=0;
+      for(const [i,l] of [...links].entries()){
+        const p=path+'/scriptureLinks/'+i;
+        if(!validLinkAnchor(q.prompt,l))add('scriptureLink.anchor',p,'Linked words no longer match the question. Remove and reselect them.');
+        if(l.start<last)add('scriptureLink.overlap',p,'Scripture links must be ordered and nonoverlapping.');
+        last=Math.max(last,l.end);
+        const count=l.spans.reduce((n,s)=>n+s.endVerse-s.startVerse+1,0);
+        if(count>100)add('scriptureLink.range',p,'Keep a popup to at most 100 selected verses.');
+        resolve(l.spans,p+'/spans',true);
+      }
+    };
     const seenIds=new Set();
     const checkQuestion=(q,path,day=null)=>{
       const prefix=day===null?lesson.id+'-fq':lesson.id+'-d'+String(day).padStart(2,'0')+'-q';
       if(!q.id.startsWith(prefix)||!/^\d{2,}$/.test(q.id.slice(prefix.length)))add('id.question',path+'/id','Question ID must match lesson and challenge');
       if(seenIds.has(q.id))add('id.duplicate',path+'/id','Duplicate question ID');
       seenIds.add(q.id);
+      checkLinks(q,path);
+      if(day!==null)issues.push(...questionLimitIssues(q,path));
       if(q.choices)checkChoices(q,path);
       if(q.kind==='fillBlank')blank(q.prompt,path+'/prompt');
       if(q.kind==='matching')for(const key of ['id','left','right'])unique(q.pairs.map(x=>x[key]),path+'/pairs',key==='id'?x=>x:norm);
       if(q.kind==='sequence')for(const key of ['id','text'])unique(q.items.map(x=>x[key]),path+'/items',key==='id'?x=>x:norm);
-      if(q.kind==='multipleChoice' && q.presentations){
-        const hunt=q.presentations.includes('word-hunt');
-        const answer=q.choices.find(c=>c.id===q.correctChoiceId)?.text;
-        if(hunt!==Boolean(q.wordHunt)|| (hunt&&norm(answer??'')!==norm(q.wordHunt?.word??'')))add('answer.wordHunt',path+'/wordHunt','Word-hunt requires matching single-word correct answer and presentation');
+      if(q.kind==='multipleSelect'||q.kind==='categorization'){
+        unique(q.items.map(x=>x.id),path+'/items');unique(q.items.map(x=>x.text),path+'/items',norm);
+        if(q.kind==='categorization'){
+          unique(q.categories.map(x=>x.id),path+'/categories');unique(q.categories.map(x=>x.text),path+'/categories',norm);
+          q.items.forEach((item,i)=>{if(!q.categories.some(c=>c.id===item.categoryId))add('answer.category',path+'/items/'+i+'/categoryId','Choose one of the two categories.')});
+        }
       }
       if(q.origin.kind==='adapted-classroom'&&!lesson.classroomSource)add('origin.classroom',path+'/origin','Classroom provenance required');
       const outsideDays=new Set();
@@ -129,6 +149,8 @@ export function createLessonValidator(schema, scripture) {
         if(e.kind==='reading'){
           const map=resolve(e.spans,p+'/spans',true);
           for(const [key,ranges] of map)for(const range of ranges)if(!covers(assigned[e.day-1].get(key),range)){if(reviewMode&&!approved)outsideDays.add(e.day);else if(approved&&approval&&approvedSupport.has(q.id))usedSupport.add(q.id);else add('evidence.outside',p+'/spans','Evidence includes unassigned Scripture: '+key);}
+        }else if(e.kind==='scriptureLink'){
+          if(!q.scriptureLinks?.some(l=>l.id===e.linkId))add('evidence.link',p+'/linkId','Answer evidence must identify an existing Scripture link in this question.');
         }else{
           const m=/^Day ([1-6]) explanation (paragraph|block) ([1-9]\d*)$/.exec(e.locator);
           const block=m&&lesson.days[e.day-1].explanation[Number(m[3])-1];
@@ -143,8 +165,9 @@ export function createLessonValidator(schema, scripture) {
     lesson.days.forEach((d,i)=>{
       const path='/days/'+i;
       d.explanation.forEach((block,j)=>{if(!validItalics(block))add('explanation.italics',path+'/explanation/'+j+'/italics','Italic selections must be ordered, nonoverlapping and within the explanation text');});
-      if(d.intro.kind==='recap'){checkChoices(d.intro,path+'/intro');blank(d.intro.prompt,path+'/intro/prompt');}
+      if(d.intro.kind==='recap'){checkLinks(d.intro,path+'/intro');checkChoices(d.intro,path+'/intro');blank(d.intro.prompt,path+'/intro/prompt');}
       const questions=d.challenge.kind==='microgames'?d.challenge.questions:lesson.quiz.questions;
+      if(d.challenge.kind==='microgames'&&(questions.length<QUESTION_LIMITS.dailyQuestions.min||questions.length>QUESTION_LIMITS.dailyQuestions.max))add('question.limit',path+'/challenge/questions','Use '+QUESTION_LIMITS.dailyQuestions.min+'–'+QUESTION_LIMITS.dailyQuestions.max+' daily questions.');
       if(d.challenge.kind==='microgames')questions.forEach((q,k)=>checkQuestion(q,path+'/challenge/questions/'+k,d.day));
       const matches=questions.filter(q=>q.id===d.lookFor.questionId);
       if(matches.length!==1||!matches[0].evidence.some(e=>e.kind==='reading'&&e.day===d.day))add('lookFor.target',path+'/lookFor/questionId','Look For must link uniquely to reading evidence from its own day in the correct challenge');
