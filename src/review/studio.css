@@ -12,3 +12,5 @@
 .compact-block .scripture-word-help{margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;text-decoration:underline dotted;text-underline-offset:.18em}
 
 .issue.reviewed{border-color:var(--accent);background:#eff6ef}.issue button{justify-self:start;margin-top:4px}.issue p{margin:2px 0}
+
+.reading-selection{border-top:1px solid var(--line);padding:12px 0}.reading-selection h4{margin:0 0 6px}.word-row button.retained-word:not(.selected-word){border-color:#61966f;background:#f0f7ed}.retained-portion{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.retained-portion span{flex:1}.review-progress{font-size:.9rem;color:var(--muted)}#section-review{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}.approval-blocker{padding:10px 0;border-bottom:1px solid var(--line)}.approval-blocker select{display:block;max-width:100%;margin-top:6px}
