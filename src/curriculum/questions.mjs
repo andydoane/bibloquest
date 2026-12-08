@@ -18,7 +18,7 @@ export function questionWithKind(q,kind){
  if(!Object.hasOwn(QUESTION_KINDS,kind))throw Error('Unknown question format');
  if(q.kind===kind)return structuredClone(q);
  const next={id:q.id,kind,prompt:q.prompt,origin:{kind:'new',locator:'Owner revision of '+q.id+' in Review Studio.'},evidence:structuredClone(q.evidence)};
- if(q.scriptureLinks)next.scriptureLinks=structuredClone(q.scriptureLinks);
+ if(q.checkBible)next.checkBible=structuredClone(q.checkBible);
  const choiceKinds=['multipleChoice','singleWordChoice','fillBlank'];
  if(choiceKinds.includes(kind)){
   if(choiceKinds.includes(q.kind)){next.choices=structuredClone(q.choices);next.correctChoiceId=q.correctChoiceId}
@@ -37,7 +37,7 @@ export function newDailyQuestion(lesson,day,kind='multipleChoice',reservedIds=[]
  const d=lesson.days[day-1],prefix=lesson.id+'-d'+String(day).padStart(2,'0')+'-q';
  const ids=new Set([...d.challenge.questions.map(q=>q.id),...reservedIds]);
  let n=1;while(ids.has(prefix+String(n).padStart(2,'0')))n++;
- return questionWithKind({id:prefix+String(n).padStart(2,'0'),prompt:'',evidence:[{kind:'reading',day,spans:structuredClone(d.reading.spans)}]},kind);
+ return questionWithKind({id:prefix+String(n).padStart(2,'0'),prompt:'',checkBible:{spans:[]},evidence:[{kind:'reading',day,spans:structuredClone(d.reading.spans)}]},kind);
 }
 export function moveQuestion(questions,index,delta){
  const next=questions.slice(),to=index+delta;if(![-1,1].includes(delta)||!next[index]||!next[to])return next;

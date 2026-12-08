@@ -1,3 +1,4 @@
+import {migrateBibleHelp} from '../curriculum/scripture-links.mjs';
 import {migrateQuestions} from '../curriculum/questions.mjs';
 import {validSectionReviews,validBlockerDecisions,retainSectionReviews} from './review-state.mjs';
 import {validSupportReviews,retainCurrentReviews} from '../curriculum/answer-support.mjs';
@@ -38,6 +39,7 @@ export function migrateSession(session){
   if(!Object.hasOwn(d.editorial,'notes'))d.editorial.notes=[];
  }
  const retired=migrateQuestions(d);if(Object.keys(retired).length)legacy.questionPresentations={...retired,...(legacy.questionPresentations??{})};
+ const links=migrateBibleHelp(d);if(Object.keys(links).length)legacy.scriptureLinks={...links,...(legacy.scriptureLinks??{})};
  if(Object.keys(legacy).length)next.legacy=legacy;
  return next;
 }
@@ -72,7 +74,7 @@ export function createSession(text,name){
 export function serializeSession(session){
   if(!keys(session,['format','version','fileName','original','working','notes',...['legacy','supportReviews','sectionReviews','blockerDecisions'].filter(k=>Object.hasOwn(session??{},k))])||session.format!=='bibloquest-review-session'||session.version!==1)throw Error('Unsupported review session format');
   fileName(session.fileName);lessonObject(session.original);lessonObject(session.working);notesObject(session.notes);
-  if(session.legacy!==undefined&&(!record(session.legacy)||Object.keys(session.legacy).some(k=>!['artBrief','trailBrief','trailTheme','reviewFile','questionPresentations'].includes(k))))throw Error('Invalid legacy session data');
+  if(session.legacy!==undefined&&(!record(session.legacy)||Object.keys(session.legacy).some(k=>!['artBrief','trailBrief','trailTheme','reviewFile','questionPresentations','scriptureLinks'].includes(k))))throw Error('Invalid legacy session data');
   if(session.supportReviews!==undefined&&!validSupportReviews(session.supportReviews))throw Error('Invalid answer-support reviews');
   if(session.sectionReviews!==undefined&&!validSectionReviews(session.sectionReviews))throw Error('Invalid section review state');
   if(session.blockerDecisions!==undefined&&!validBlockerDecisions(session.blockerDecisions))throw Error('Invalid blocker decisions');

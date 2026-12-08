@@ -79,6 +79,7 @@ test('exact partial evidence inside assigned excerpt passes',()=>{
  d.days[0].reading.spans=[span(1,3),s,span(5,11),span(16)];
  q(d).evidence[0].spans=[{...span(4),excerpt:{from:'six cubits',through:'a span'}}];
  d.quiz.questions[0].evidence[0].spans=[structuredClone(s)];
+ q(d).checkBible={spans:[s]};d.quiz.questions[0].checkBible={spans:[s]};
  assert.equal(check(d).valid,true,JSON.stringify(check(d).issues));
 });
 mutate('full verse evidence not allowed when reading only excerpt',d=>{d.days[0].reading.spans=[span(1,3),{...span(4),excerpt:{from:'He was',through:'in height,'}},span(5,11),span(16)];},'evidence.outside');
@@ -103,6 +104,7 @@ test('evidence containment distinguishes repeated anchor occurrences',()=>{
  d.days[0].reading.spans=[span(1,3),e(occurrences[1]),span(5,11),span(16)];
  q(d).evidence[0].spans=[e(occurrences[1])];
  d.quiz.questions[0].evidence[0].spans=[e(occurrences[1])];
+ q(d).checkBible={spans:[e(occurrences[1])]};d.quiz.questions[0].checkBible={spans:[e(occurrences[1])]};
  assert.equal(check(d).valid,true,JSON.stringify(check(d).issues));
  q(d).evidence[0].spans=[e(occurrences[0])];
  assert.ok(check(d).issues.some(i=>i.code==='evidence.outside'));
@@ -135,7 +137,7 @@ mutate('reject obsolete art brief',d=>d.treasure.artBrief='legacy','schema.addit
 mutate('reject approved flag with unacknowledged notes',d=>{d.editorial.status='approved';d.editorial.blockers=[]},'editorial.notes');
 
 import {reviewSupport,supportSnapshot} from '../src/curriculum/answer-support.mjs';
-const day5Partial=()=>{const d=structuredClone(real);d.days[4].reading.spans=[span(41,45),{...span(46),excerpt:{from:'This day the LORD',through:'strike you down,'}},span(47)];return d};
+const day5Partial=()=>{const d=structuredClone(real);d.days[4].reading.spans=[span(41,45),{...span(46),excerpt:{from:'This day the LORD',through:'strike you down,'}},span(47)];for(const q of [d.days[4].challenge.questions[1],d.quiz.questions[7]])q.checkBible={spans:readingHelpSpans(d,q)};return d};
 const affected=['/days/4/challenge/questions/1','/quiz/questions/7'];
 test('owner Day 5 selection: strict conversion rejects, Studio requests two explicit answer-support reviews',()=>{
  const d=day5Partial();
@@ -198,7 +200,7 @@ test('approval refuses stale support and unused exception IDs',()=>{
 
 import {QUESTION_LIMITS,QUESTION_KINDS,questionLimitIssues,singleWord} from '../src/curriculum/question-limits.mjs';
 import {questionWithKind} from '../src/curriculum/questions.mjs';
-import {addScriptureLink} from '../src/curriculum/scripture-links.mjs';
+import {readingHelpSpans} from '../src/curriculum/scripture-links.mjs';
 const replaceQ=(d,kind,fields)=>{const old=d.days[0].challenge.questions[1];d.days[0].challenge.questions[1]={...questionWithKind(old,kind),...fields}};
 const items=(words)=>words.map((text,i)=>({id:'item-'+i,text}));
 test('all eight question formats validate and no game names are necessary',()=>{
@@ -226,14 +228,14 @@ mutate('reject empty second category',d=>replaceQ(d,'categorization',{categories
 test('outside-reading Scripture links may be explicit evidence without modifying the assigned reading',()=>{
  const d=structuredClone(real),x=d.days[0].challenge.questions[1],reading=structuredClone(d.days[0].reading);
  x.prompt='Read Psalm 118:6.';
- x.scriptureLinks=addScriptureLink(x,5,16,[span(6,6,'PSA',118)]);
- x.evidence=[{kind:'scriptureLink',day:1,linkId:x.scriptureLinks[0].id}];
+ x.checkBible={spans:[span(6,6,'PSA',118)]};
+ x.evidence=[{kind:'scripture',day:1,spans:[span(6,6,'PSA',118)]}];
  assert.deepEqual(check(d),{valid:true,issues:[]});assert.deepEqual(d.days[0].reading,reading);
 });
-mutate('reject stale linked question text',d=>q(d).prompt='Changed '+q(d).prompt,'scriptureLink.anchor');
-mutate('reject unknown linked verse',d=>q(d).scriptureLinks[0].spans=[span(999)],'scripture.unresolved');
-mutate('reject missing linked evidence',d=>d.days[0].challenge.questions[1].evidence=[{kind:'scriptureLink',day:1,linkId:'missing'}],'evidence.link');
-mutate('Look For still requires assigned reading evidence',d=>q(d).evidence=[{kind:'scriptureLink',day:1,linkId:q(d).scriptureLinks[0].id}],'lookFor.target');
+test('editing question wording never breaks Check Bible',()=>{const d=structuredClone(real);q(d).prompt='How tall was Goliath?';assert.deepEqual(check(d),{valid:true,issues:[]})});
+mutate('reject unknown linked verse',d=>q(d).checkBible.spans=[span(999)],'scripture.unresolved');
+mutate('reject missing linked evidence',d=>d.days[0].challenge.questions[1].evidence=[{kind:'scripture',day:1,spans:[span(6,6,'PSA',118)]}],'evidence.link');
+mutate('Look For still requires assigned reading evidence',d=>q(d).evidence=[{kind:'scripture',day:1,spans:q(d).checkBible.spans}],'lookFor.target');
 test('limit helpers handle Unicode words and all boundary lengths',()=>{
  assert.ok(singleWord('Abinadab'));assert.ok(singleWord('Beth-el'));assert.ok(!singleWord('King Saul'));assert.ok(!singleWord('123'));
  for(const [kind,l] of Object.entries(QUESTION_LIMITS)){
@@ -242,4 +244,14 @@ test('limit helpers handle Unicode words and all boundary lengths',()=>{
   assert.ok(!questionLimitIssues(q,'/q').some(i=>i.path==='/q/prompt'));
   q.prompt+='a';assert.ok(questionLimitIssues(q,'/q').some(i=>i.path==='/q/prompt'));
  }
+});
+
+test('source verse references are prepopulated for all ten daily OT55 questions',()=>{
+ const expected=[[4,4],[5,7],[13,13],[17,18],[25,25],[28,28],[37,37],[39,39],[44,44],[46,47]];
+ const daily=real.days.flatMap(d=>d.challenge.questions??[]);
+ assert.deepEqual(daily.map(q=>[q.checkBible.spans[0].startVerse,q.checkBible.spans.at(-1).endVerse]),expected);
+});
+mutate('reject popup that restores omitted partial verse text',d=>{d.days[4].reading.spans=day5Partial().days[4].reading.spans},'scriptureHelp.outside');
+test('empty Check Bible means no passage and is valid for ordinary reading evidence',()=>{
+ const d=structuredClone(real);q(d).checkBible={spans:[]};assert.deepEqual(check(d),{valid:true,issues:[]});
 });

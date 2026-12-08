@@ -1,4 +1,4 @@
-import {REVIEW_SECTIONS,reviewedSections,retainSectionReviews,markSection,decideBlocker,approvalGaps} from './review-state.mjs';
+import {REVIEW_SECTIONS,reviewedSections,retainSectionReviews,markSection,decideBlocker,approvalGaps,approvalTasks,outstandingBlockers} from './review-state.mjs';
 import {reviewSupport,retainCurrentReviews} from '../curriculum/answer-support.mjs';
 import {acknowledgeNote} from '../curriculum/editorial.mjs';
 import {STORAGE_KEY,MAX_LESSON_BYTES,MAX_NOTES_BYTES,MAX_SESSION_BYTES,createSession,parseSession,serializeSession,attachNotes,restoreOriginal,validationRequest,mergeEditorialNotes} from './session.mjs';
@@ -11,7 +11,7 @@ const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(cls)node.className=cls;return node};
 const str=(value,fallback='Not supplied')=>typeof value==='string'&&value.trim()?value:fallback;
 const count=value=>Array.isArray(value)?value.length:0;
-let approvedExport=null, session=null, unreadable=null, observedRaw=null, storage=null, revision=0, importTicket=0, selected='overview', rawNotes=false;
+let approvalBusy=false, session=null, unreadable=null, observedRaw=null, storage=null, revision=0, importTicket=0, selected='overview', rawNotes=false;
 const status=text=>$('status').textContent=text;
 function download(name,text){
   const url=URL.createObjectURL(new Blob([text],{type:'application/json;charset=utf-8'}));
@@ -20,7 +20,7 @@ function download(name,text){
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function clearValidation(){
-  approvedExport=null;$('download-approved').disabled=true;$('approval-status').textContent='Approve the current reviewed draft to generate a new export.';renderApproval();$('validate').disabled=!session;
+  approvalBusy=false;$('approval-status').textContent='Approve the current reviewed draft to generate a new export.';renderApproval();$('validate').disabled=!session;
   $('issues').replaceChildren();
   $('validation-status').textContent=session?'Not checked for this working copy. Run validation to continue.':'Import a lesson to check it against the shared schema and canonical BSB.';
 }
@@ -40,14 +40,14 @@ function render(){
   const d=session.working;
   overview.append(el('h3',str(d.title,'Untitled lesson'),'lesson-title'),el('p',str(d.id,'Unknown ID').toUpperCase()+' · '+str(d.translation,'Unknown translation')+' · '+session.fileName,'muted'));
   const stats=el('div',undefined,'stats');
-  for(const [label,value] of [['Devotional days',count(d.days)],['Finale questions',count(d.quiz?.questions)],['Editorial blockers',count(d.editorial?.blockers)]]){
+  for(const [label,value] of [['Devotional days',count(d.days)],['Finale questions',count(d.quiz?.questions)],['Editorial blockers',outstandingBlockers(session).length]]){
     const tile=el('div',undefined,'stat');tile.append(el('span',String(value),'stat-value'),el('span',label,'small'));stats.append(tile);
   }
   overview.append(stats);
   const notes=d.editorial?.notes??[];if(Array.isArray(notes)&&notes.length)overview.append(el('p',notes.filter(n=>!n.acknowledged).length+' editorial notes still to review. Open a lesson section to see its notes.','small'));
-  if(Array.isArray(d.editorial?.blockers)&&d.editorial.blockers.length){
+  if(outstandingBlockers(session).length){
     overview.append(el('h4','Open editorial blockers'));
-    const list=el('ul');for(const b of d.editorial.blockers)list.append(el('li',str(b,'Invalid blocker entry')));overview.append(list);
+    const list=el('ul');for(const b of outstandingBlockers(session))list.append(el('li',str(b.text,'Invalid blocker entry')));overview.append(list);
   }
   if(Array.isArray(d.days)){
     d.days.forEach((day,i)=>{
@@ -93,20 +93,35 @@ function renderApproval(){
  if(!session)return;
  const reviewed=reviewedSections(session),gaps=approvalGaps(session);
  $('review-progress').textContent=reviewed.length+' of '+REVIEW_SECTIONS.length+' sections reviewed'+(gaps.length?' · '+gaps.length+' review steps outstanding':' · Ready for final preflight and signoff');
- $('approve-lesson').disabled=Boolean(gaps.length);
- $('approval-blockers').replaceChildren();
- for(const [i,value] of (Array.isArray(session.working.editorial?.blockers)?session.working.editorial.blockers:[]).entries()){
-  const row=el('div',undefined,'approval-blocker'),label=el('label',value),select=el('select');
-  for(const [id,title] of [['','Decision needed'],['resolved','Reviewed and resolved for this lesson'],['release-only','Deferred: release/asset/rights only']]){const o=el('option',title);o.value=id;select.append(o)}
-  select.value=(session.blockerDecisions??[]).find(d=>d.index===i&&d.text===value)?.decision??'';
-  select.addEventListener('change',()=>{if(select.value==='release-only'&&!window.confirm('Confirm this is only a release, artwork, or distribution issue, not an unresolved educational, theological, age-suitability or answer-support issue.')){renderApproval();return}
-   try{const next=decideBlocker(session,i,select.value);serializeSession(next);session=next;revision++;persist();clearValidation()}catch(e){status(e.message);renderApproval()}
-  });
-  label.append(select);row.append(label);$('approval-blockers').append(row);
+ $('approve-lesson').disabled=approvalBusy||Boolean(gaps.length);
+ const tasks=$('approval-tasks');tasks.replaceChildren();
+ for(const [id,name] of sections){
+  const row=el('div',undefined,'completion-row');
+  row.append(el('strong',(reviewed.includes(id)?'✓ ':'')+name));tasks.append(row);
+  for(const task of approvalTasks(session).filter(t=>t.section===id)){
+   const b=el('button',task.label,'secondary');b.type='button';
+   b.addEventListener('click',()=>{selectSection(id);if(selected===id)$(task.target==='notes'?'section-notes':task.target==='blockers'?'section-blockers':'section-review').scrollIntoView({block:'start'})});row.append(b);
+  }
  }
 }
+function renderBlockers(){
+ const area=$('section-blockers');area.replaceChildren();
+ if(!session||selected!=='overview')return;
+ const blockers=outstandingBlockers(session);if(!blockers.length)return;
+ area.append(el('h3','Specific outstanding editorial issues'));
+ for(const {index,text} of blockers){
+  const row=el('div',undefined,'approval-blocker');row.append(el('p',text));
+  for(const [id,label] of [['resolved','Reviewed and resolved'],['release-only','Defer release-only issue']]){
+   const b=el('button',label,'secondary');b.type='button';b.addEventListener('click',()=>{
+    if(!window.confirm(id==='release-only'?'Confirm this is only a release/asset/rights issue, not an educational or theological concern.':'Confirm this specific issue is resolved for the current lesson.'))return;
+    try{const next=decideBlocker(session,index,id);serializeSession(next);session=next;revision++;persist();render();clearValidation();renderBlockers()}catch(e){status(e.message)}
+   });row.append(b);
+  }area.append(row);
+ }
+}
+
 function renderSectionReview(){
- const box=$('section-review');box.replaceChildren();if(!session)return;
+ renderBlockers();const box=$('section-review');box.replaceChildren();if(!session)return;
  const reviewed=reviewedSections(session).includes(selected),button=el('button',reviewed?'Reopen this section for review':'Mark this section reviewed',reviewed?'secondary':'');button.type='button';
  button.addEventListener('click',()=>{
   if($('editor-fields').querySelector('[data-unapplied="true"]')){status('Apply or discard pending Technical details before marking reviewed.');return}
@@ -218,17 +233,16 @@ $('approve-lesson').addEventListener('click',async()=>{
  if(!reviewer){$('approval-status').textContent='Enter the reviewer name.';return}
  if(!window.confirm('Approve this exact curriculum for editorial use? Confirm you reviewed its content, notes, answers, theology and age suitability. This does not authorize distribution or establish artwork or rights readiness.'))return;
  const token=revision;
- $('approve-lesson').disabled=true;$('approval-status').textContent='Checking final approval…';
+ approvalBusy=true;$('approve-lesson').disabled=true;$('approval-status').textContent='Checking final approval…';
  try{
   const response=await fetch('/api/approve',{method:'POST',headers:{'Content-Type':'application/json','X-Bibloquest-Review':'1'},body:JSON.stringify({...validationRequest(session),sectionReviews:session.sectionReviews??[],blockerDecisions:session.blockerDecisions??[],reviewer,confirmed:true})});
   const result=await response.json();if(token!==revision)return;
   if(!response.ok)throw Error(result.error??'Approval failed');
-  approvedExport=result.lesson;$('download-approved').disabled=false;
-  $('approval-status').textContent='Editorial approval recorded. Download the approved lesson JSON and keep the working session separately. No repository file changed.';
- }catch(e){if(token===revision){$('approval-status').textContent=e.message+' Run preflight to inspect any issues.';approvedExport=null;$('download-approved').disabled=true}}
- finally{if(token===revision)renderApproval()}
+  download(result.lesson.id+'.json',JSON.stringify(result.lesson,null,2)+'\n');
+  $('approval-status').textContent='Editorial approval recorded and download requested. Keep the working session separately. No repository file changed.';
+ }catch(e){if(token===revision){$('approval-status').textContent=e.message+' Run preflight to inspect any issues.';approvalBusy=false}}
+ finally{if(token===revision){approvalBusy=false;renderApproval()}}
 });
-$('download-approved').addEventListener('click',()=>{if(approvedExport)download(approvedExport.id+'.json',JSON.stringify(approvedExport,null,2)+'\n')});
 $('validate').addEventListener('click',async()=>{
   if(!session)return;
   const token=++revision;
