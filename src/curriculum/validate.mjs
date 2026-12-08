@@ -1,3 +1,4 @@
+import {approvalDigest} from './approval.mjs';
 import {supportSnapshot,validSupportReviews,answerSummary} from './answer-support.mjs';
 import Ajv2020 from 'ajv/dist/2020.js';
 import {validItalics} from './explanation.mjs';
@@ -32,6 +33,13 @@ export function createLessonValidator(schema, scripture) {
     if (lesson.classroomSource?.kind === 'fixture' && !fixture) add('fixture.notAllowed','/classroomSource/kind','Fixture classroom source not allowed in real curriculum');
     if (fixture && lesson.editorial.status !== 'draft') add('fixture.approved','/editorial/status','Fixture cannot be approved');
     if (fileName !== undefined && fileName !== (fixture && allowFixture ? lesson.id+'-fixture.json' : lesson.id+'.json')) add('lesson.filename','/id','Lesson ID must match filename');
+    const approved=lesson.editorial.status==='approved',approval=lesson.editorial.approval,approvedSupport=new Set(approval?.answerSupportQuestionIds??[]),usedSupport=new Set();
+    if(!approved&&(!Array.isArray(lesson.editorial.notes)||approval))add('editorial.draft','/editorial','Draft requires notes and must not contain an approval record');
+    if(approved){
+      if(!approval)add('editorial.approval','/editorial/approval','Explicit approval record required');
+      else if(approval.scriptureArchiveSha256!==scripture.archiveSha256||!Number.isFinite(Date.parse(approval.approvedAt))||approval.contentSha256!==approvalDigest(lesson))add('editorial.integrity','/editorial/approval','Approval does not match this content or canonical Scripture dataset');
+      if(Object.hasOwn(lesson.editorial,'notes'))add('editorial.notes','/editorial/notes','Approved artifact must exclude private editorial notes');
+    }
     if (lesson.editorial.status === 'approved' && lesson.editorial.blockers.length) add('editorial.blockers','/editorial/blockers','Approved lesson cannot have unresolved blockers');
     if (lesson.importantIdea.origin === 'classroom' && !lesson.classroomSource) add('origin.classroom','/importantIdea/origin','Classroom provenance required');
     if (lesson.treasure.id !== lesson.id+'-treasure') add('id.treasure','/treasure/id','Treasure ID must belong to lesson');
@@ -43,8 +51,8 @@ export function createLessonValidator(schema, scripture) {
         seen.add(key);
       });
     };
-    unique(lesson.editorial.notes.map(n=>n.id),'/editorial/notes');
-    if(lesson.editorial.status==='approved'&&lesson.editorial.notes.some(n=>!n.acknowledged))add('editorial.notes','/editorial/notes','Approved lesson cannot have unacknowledged editorial notes');
+    unique((lesson.editorial.notes??[]).map(n=>n.id),'/editorial/notes');
+    if(lesson.editorial.status==='approved'&&(lesson.editorial.notes??[]).some(n=>!n.acknowledged))add('editorial.notes','/editorial/notes','Approved lesson cannot have unacknowledged editorial notes');
     const checkChoices = (q,path) => {
       unique(q.choices.map(c=>c.id),path+'/choices');
       unique(q.choices.map(c=>c.text),path+'/choices',norm);
@@ -120,7 +128,7 @@ export function createLessonValidator(schema, scripture) {
         if(day!==null&&e.day!==day)add('evidence.day',p+'/day','Daily question evidence must come from its own day');
         if(e.kind==='reading'){
           const map=resolve(e.spans,p+'/spans',true);
-          for(const [key,ranges] of map)for(const range of ranges)if(!covers(assigned[e.day-1].get(key),range)){if(reviewMode&&lesson.editorial.status==='draft')outsideDays.add(e.day);else add('evidence.outside',p+'/spans','Evidence includes unassigned Scripture: '+key);}
+          for(const [key,ranges] of map)for(const range of ranges)if(!covers(assigned[e.day-1].get(key),range)){if(reviewMode&&!approved)outsideDays.add(e.day);else if(approved&&approval&&approvedSupport.has(q.id))usedSupport.add(q.id);else add('evidence.outside',p+'/spans','Evidence includes unassigned Scripture: '+key);}
         }else{
           const m=/^Day ([1-6]) explanation (paragraph|block) ([1-9]\d*)$/.exec(e.locator);
           const block=m&&lesson.days[e.day-1].explanation[Number(m[3])-1];
@@ -142,6 +150,7 @@ export function createLessonValidator(schema, scripture) {
       if(matches.length!==1||!matches[0].evidence.some(e=>e.kind==='reading'&&e.day===d.day))add('lookFor.target',path+'/lookFor/questionId','Look For must link uniquely to reading evidence from its own day in the correct challenge');
     });
     lesson.quiz.questions.forEach((q,i)=>checkQuestion(q,'/quiz/questions/'+i));
+    if(approved&&[...approvedSupport].some(id=>!usedSupport.has(id)))add('editorial.support','/editorial/approval/answerSupportQuestionIds','Approval includes unused or unknown answer-support confirmations');
     if(lesson.quiz.source.kind==='adapted-classroom'&&!lesson.classroomSource)add('origin.classroom','/quiz/source','Classroom provenance required');
     return result();
   };

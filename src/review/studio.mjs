@@ -1,3 +1,4 @@
+import {REVIEW_SECTIONS,reviewedSections,retainSectionReviews,markSection,decideBlocker,approvalGaps} from './review-state.mjs';
 import {reviewSupport,retainCurrentReviews} from '../curriculum/answer-support.mjs';
 import {acknowledgeNote} from '../curriculum/editorial.mjs';
 import {STORAGE_KEY,MAX_LESSON_BYTES,MAX_NOTES_BYTES,MAX_SESSION_BYTES,createSession,parseSession,serializeSession,attachNotes,restoreOriginal,validationRequest,mergeEditorialNotes} from './session.mjs';
@@ -10,7 +11,7 @@ const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(cls)node.className=cls;return node};
 const str=(value,fallback='Not supplied')=>typeof value==='string'&&value.trim()?value:fallback;
 const count=value=>Array.isArray(value)?value.length:0;
-let session=null, unreadable=null, observedRaw=null, storage=null, revision=0, importTicket=0, selected='overview', rawNotes=false;
+let approvedExport=null, session=null, unreadable=null, observedRaw=null, storage=null, revision=0, importTicket=0, selected='overview', rawNotes=false;
 const status=text=>$('status').textContent=text;
 function download(name,text){
   const url=URL.createObjectURL(new Blob([text],{type:'application/json;charset=utf-8'}));
@@ -19,11 +20,12 @@ function download(name,text){
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function clearValidation(){
+  approvedExport=null;$('download-approved').disabled=true;$('approval-status').textContent='Approve the current reviewed draft to generate a new export.';renderApproval();$('validate').disabled=!session;
   $('issues').replaceChildren();
   $('validation-status').textContent=session?'Not checked for this working copy. Run validation to continue.':'Import a lesson to check it against the shared schema and canonical BSB.';
 }
 function render(){
-  const active=Boolean(session);
+  const active=Boolean(session);renderApproval();
   for(const id of ['notes-file','embedded-notes-file','export-session','export-original','reset-working','validate'])$(id).disabled=!active;
   $('recover').hidden=unreadable===null;
   $('draft-tag').textContent=active?'Working draft':'No lesson';
@@ -75,28 +77,66 @@ function renderEditorialNotes(){
   if(n.before!==undefined)card.append(el('p','Original: '+n.before,'note-before'));
   if(n.after!==undefined)card.append(el('p','Proposed: '+n.after,'note-after'));
   const label=el('label',undefined,'note-check');const input=el('input');input.type='checkbox';input.checked=n.acknowledged===true;
-  input.addEventListener('change',()=>{try{const next={...session,working:acknowledgeNote(session.working,n.id,input.checked)};serializeSession(next);session=next;revision++;persist();render();clearValidation();renderEditorialNotes()}catch(e){status(e.message);input.checked=!input.checked}});
+  input.addEventListener('change',()=>{try{const next=retainSectionReviews({...session,working:acknowledgeNote(session.working,n.id,input.checked)});serializeSession(next);session=next;revision++;persist();render();clearValidation();renderEditorialNotes();renderSectionReview();refreshNav()}catch(e){status(e.message);input.checked=!input.checked}});
   label.append(input,document.createTextNode(' I have reviewed this note'));card.append(label);box.append(card);
+ }
+}
+function navigateIssue(path){
+ const parts=path.split('/').filter(Boolean);
+ const tab=parts[0]==='days'&&/^[0-5]$/.test(parts[1])?'day'+(Number(parts[1])+1):parts[0]==='quiz'?'quiz':['treasure','trail'].includes(parts[0])?'treasure':'overview';
+ selectSection(tab);if(selected!==tab)return;
+ const i=parts.indexOf('questions'),target=i>=0&&/^\d+$/.test(parts[i+1])?$('editor-fields').querySelector('[data-question-index="'+Number(parts[i+1])+'"]'):null;
+ (target??$('editor-panel')).scrollIntoView({block:'start'});
+}
+function renderApproval(){
+ const area=$('approval-panel');area.hidden=!session;
+ if(!session)return;
+ const reviewed=reviewedSections(session),gaps=approvalGaps(session);
+ $('review-progress').textContent=reviewed.length+' of '+REVIEW_SECTIONS.length+' sections reviewed'+(gaps.length?' · '+gaps.length+' review steps outstanding':' · Ready for final preflight and signoff');
+ $('approve-lesson').disabled=Boolean(gaps.length);
+ $('approval-blockers').replaceChildren();
+ for(const [i,value] of (Array.isArray(session.working.editorial?.blockers)?session.working.editorial.blockers:[]).entries()){
+  const row=el('div',undefined,'approval-blocker'),label=el('label',value),select=el('select');
+  for(const [id,title] of [['','Decision needed'],['resolved','Reviewed and resolved for this lesson'],['release-only','Deferred: release/asset/rights only']]){const o=el('option',title);o.value=id;select.append(o)}
+  select.value=(session.blockerDecisions??[]).find(d=>d.index===i&&d.text===value)?.decision??'';
+  select.addEventListener('change',()=>{if(select.value==='release-only'&&!window.confirm('Confirm this is only a release, artwork, or distribution issue, not an unresolved educational, theological, age-suitability or answer-support issue.')){renderApproval();return}
+   try{const next=decideBlocker(session,i,select.value);serializeSession(next);session=next;revision++;persist();clearValidation()}catch(e){status(e.message);renderApproval()}
+  });
+  label.append(select);row.append(label);$('approval-blockers').append(row);
+ }
+}
+function renderSectionReview(){
+ const box=$('section-review');box.replaceChildren();if(!session)return;
+ const reviewed=reviewedSections(session).includes(selected),button=el('button',reviewed?'Reopen this section for review':'Mark this section reviewed',reviewed?'secondary':'');button.type='button';
+ button.addEventListener('click',()=>{
+  if($('editor-fields').querySelector('[data-unapplied="true"]')){status('Apply or discard pending Technical details before marking reviewed.');return}
+  try{const next=markSection(session,selected,!reviewed);serializeSession(next);session=next;revision++;persist();clearValidation();renderSectionReview();refreshNav()}catch(e){status(e.message)}
+ });
+ box.append(el('p',reviewed?'Reviewed. Related changes will reopen this section.':'Review the content and any notes, then mark this section reviewed.','small'),button);
+ if(reviewed&&REVIEW_SECTIONS.indexOf(selected)<REVIEW_SECTIONS.length-1){const next=el('button','Next section','secondary');next.type='button';next.addEventListener('click',()=>{selectSection(REVIEW_SECTIONS[REVIEW_SECTIONS.indexOf(selected)+1]);$('editor-panel').scrollIntoView({block:'start'})});box.append(next)}
+}
+function refreshNav(){
+ const nav=$('editor-nav');nav.replaceChildren();if(!session)return;
+ const reviewed=reviewedSections(session);
+ for(const [id,title] of sections){
+   const btn=el('button',title+(reviewed.includes(id)?' ✓':''),id===selected?'':'secondary');btn.type='button';btn.setAttribute('aria-pressed',String(id===selected));btn.addEventListener('click',()=>selectSection(id));nav.append(btn);
  }
 }
 function drawEditor({readingOpen=false,focusSpan=null,scroll=null}={}){
  $('editor-panel').hidden=!session;
- const nav=$('editor-nav');nav.replaceChildren();
- if(!session){$('editor-fields').replaceChildren();renderEditorialNotes();return}
- for(const [id,title] of sections){
-   const btn=el('button',title,id===selected?'':'secondary');btn.type='button';btn.setAttribute('aria-pressed',String(id===selected));btn.addEventListener('click',()=>selectSection(id));nav.append(btn);
- }
+ refreshNav();
+ if(!session){$('editor-fields').replaceChildren();renderEditorialNotes();renderSectionReview();return}
  renderEditorialNotes();
  renderEditor($('editor-fields'),session.working,selected,{onChange:edit,onPreview:preview,loadReading,onRestoreReading:restoreReading,readingOpen,focusSpan});
- if(scroll!==null)window.scrollTo(0,scroll);
+ renderSectionReview();if(scroll!==null)window.scrollTo(0,scroll);
 }
 function restoreReading(path){if($('editor-fields').querySelector('[data-unapplied="true"]')&&!window.confirm('Discard unapplied Technical details?'))return;const original=getAt(session?.original,path);if(!original||!Array.isArray(original.spans)){status('Imported reading is unavailable.');return;}const reading=structuredClone(original);const existing=getAt(session.working,[...path,'wordHelps']);if(Array.isArray(existing))reading.wordHelps=existing;edit(path,reading,true)}
 function edit(path,value,redraw=false,view={}){
  try{
    const readingOpen=Boolean($('editor-fields').querySelector('.span-controls')?.open),scroll=window.scrollY;
-   const next=retainCurrentReviews({...session,working:changeField(session.working,path,value)});
+   const next=retainSectionReviews(retainCurrentReviews({...session,working:changeField(session.working,path,value)}));
    serializeSession(next);session=next;revision++;persist();render();clearValidation();
-   if(redraw)drawEditor({readingOpen,scroll,...view});else renderEditorialNotes();
+   if(redraw)drawEditor({readingOpen,scroll,...view});else {renderEditorialNotes();renderSectionReview();refreshNav();}
    return true;
  }catch(e){status('Edit not saved: '+e.message);return false}
 }
@@ -171,6 +211,24 @@ $('reset-working').addEventListener('click',()=>{
     importTicket++;commit(restoreOriginal(session));
   }
 });
+$('approve-lesson').addEventListener('click',async()=>{
+ if(!session||approvalGaps(session).length)return;
+ if($('editor-fields').querySelector('[data-unapplied="true"]')){status('Apply or discard pending Technical details first.');return}
+ const reviewer=$('reviewer').value.trim();
+ if(!reviewer){$('approval-status').textContent='Enter the reviewer name.';return}
+ if(!window.confirm('Approve this exact curriculum for editorial use? Confirm you reviewed its content, notes, answers, theology and age suitability. This does not authorize distribution or establish artwork or rights readiness.'))return;
+ const token=revision;
+ $('approve-lesson').disabled=true;$('approval-status').textContent='Checking final approval…';
+ try{
+  const response=await fetch('/api/approve',{method:'POST',headers:{'Content-Type':'application/json','X-Bibloquest-Review':'1'},body:JSON.stringify({...validationRequest(session),sectionReviews:session.sectionReviews??[],blockerDecisions:session.blockerDecisions??[],reviewer,confirmed:true})});
+  const result=await response.json();if(token!==revision)return;
+  if(!response.ok)throw Error(result.error??'Approval failed');
+  approvedExport=result.lesson;$('download-approved').disabled=false;
+  $('approval-status').textContent='Editorial approval recorded. Download the approved lesson JSON and keep the working session separately. No repository file changed.';
+ }catch(e){if(token===revision){$('approval-status').textContent=e.message+' Run preflight to inspect any issues.';approvedExport=null;$('download-approved').disabled=true}}
+ finally{if(token===revision)renderApproval()}
+});
+$('download-approved').addEventListener('click',()=>{if(approvedExport)download(approvedExport.id+'.json',JSON.stringify(approvedExport,null,2)+'\n')});
 $('validate').addEventListener('click',async()=>{
   if(!session)return;
   const token=++revision;
@@ -202,12 +260,13 @@ $('validate').addEventListener('click',async()=>{
           confirm.addEventListener('click',()=>{
             if(token!==revision){status('Lesson changed. Run preflight again.');return}
             if(!window.confirm('Confirm that the current reading or explanation actually supports this question and answer. If it does not, edit the reading or question instead. This is not final lesson approval.'))return;
-            try{const next=reviewSupport(session,issue.path);serializeSession(next);session=next;revision++;persist();clearValidation();$('validate').click()}catch(e){status(e.message)}
+            try{const next=retainSectionReviews(reviewSupport(session,issue.path));serializeSession(next);session=next;revision++;persist();clearValidation();renderSectionReview();refreshNav();$('validate').click()}catch(e){status(e.message)}
           });li.append(confirm);
         }else{
-          const revoke=el('button','Review again','secondary');revoke.type='button';revoke.addEventListener('click',()=>{if(token!==revision)return;session={...session,supportReviews:(session.supportReviews??[]).filter(r=>r.path!==issue.path)};revision++;persist();clearValidation();$('validate').click()});li.append(revoke);
+          const revoke=el('button','Review again','secondary');revoke.type='button';revoke.addEventListener('click',()=>{if(token!==revision)return;session=retainSectionReviews({...session,supportReviews:(session.supportReviews??[]).filter(r=>r.path!==issue.path)});revision++;persist();clearValidation();$('validate').click()});li.append(revoke);
         }
       }
+      const jump=el('button','Open affected section','secondary');jump.type='button';jump.addEventListener('click',()=>navigateIssue(issue.path));li.append(jump);
       const details=el('details');details.append(el('summary','Technical details'),el('code',issue.code+' '+(issue.path||'/')));li.append(details);$('issues').append(li);
     }
   }catch{if(token===revision)$('validation-status').textContent='Validation unavailable. Check that the local Studio server is still running, then retry. No approval inferred.'}

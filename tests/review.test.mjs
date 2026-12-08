@@ -63,7 +63,7 @@ test('real loopback server serves only Studio assets and validates through canon
  const page=await fetch(origin+'/review.html');assert.equal(page.status,200);assert.match(await page.text(),/Review Studio/);
  assert.match(page.headers.get('content-security-policy'),/frame-ancestors 'none'/);
  assert.equal(page.headers.get('cache-control'),'no-store');
- for(const path of ['/src/review/studio.mjs','/src/review/session.mjs','/src/review/studio.css','/src/review/editor.mjs','/src/curriculum/explanation.mjs','/src/curriculum/editorial.mjs','/src/curriculum/answer-support.mjs','/src/curriculum/trails.mjs','/src/scripture/word-helps.mjs','/src/review/markdown.mjs','/src/scripture/reading.mjs','/src/scripture/bsb.mjs','/src/scripture/reading.css'])assert.equal((await fetch(origin+path)).status,200);
+ for(const path of ['/src/review/studio.mjs','/src/review/session.mjs','/src/review/review-state.mjs','/src/review/studio.css','/src/review/editor.mjs','/src/curriculum/explanation.mjs','/src/curriculum/editorial.mjs','/src/curriculum/answer-support.mjs','/src/curriculum/trails.mjs','/src/scripture/word-helps.mjs','/src/review/markdown.mjs','/src/scripture/reading.mjs','/src/scripture/bsb.mjs','/src/scripture/reading.css'])assert.equal((await fetch(origin+path)).status,200);
  for(const path of ['/content/lessons/ot55.json','/content/reviews/ot55.md','/schemas/lesson-v1.schema.json','/package.json','/node_modules/ajv/package.json','/content/scripture/active.json'])assert.equal((await fetch(origin+path)).status,404);
  const support=make();support.working.days[4].reading.spans=[{book:'1SA',chapter:17,startVerse:41,endVerse:45},{book:'1SA',chapter:17,startVerse:46,endVerse:46,excerpt:{from:'This day the LORD',through:'strike you down,'}},{book:'1SA',chapter:17,startVerse:47,endVerse:47}];
  const pending=await (await post(validationRequest(support))).json();assert.equal(pending.valid,false);assert.equal(pending.issues.filter(i=>i.code==='evidence.reviewPending').length,2);
@@ -287,4 +287,60 @@ test('additional verse portions insert in source order, reject overlap, whole ve
  assert.throws(()=>editVersePortion(result,1,46,makeExcerpt(text,1,2),text,{add:true}),/overlap/);
  assert.deepEqual(wholeVersePortion(result,2),[spans[0],base,spans[2]]);
  assert.equal(readingReference(result),'1 Samuel 17:41–45, 46 (partial), 47');
+});
+
+import {readingGroups,moveReadingGroup,insertReadingSpan,replaceVersePortions} from '../src/review/editor.mjs';
+import {REVIEW_SECTIONS,markSection,reviewedSections,retainSectionReviews,decideBlocker,approvalGaps} from '../src/review/review-state.mjs';
+test('misordered Day 5 selections can be moved then edited as one retained-portion group',()=>{
+ const text='First second omitted last words.',base={book:'1SA',chapter:17,startVerse:46,endVerse:46};
+ const head=makeExcerpt(text,0,1),tail=makeExcerpt(text,3,4);
+ const first={...base,startVerse:41,endVerse:45},next={...base,startVerse:47,endVerse:47};
+ const misordered=[first,{...base,excerpt:head},next,{...base,excerpt:tail}];
+ const ordered=moveReadingGroup(misordered,3,-1);
+ assert.deepEqual(ordered,[first,{...base,excerpt:head},{...base,excerpt:tail},next]);
+ assert.equal(readingGroups(ordered).length,3);
+ assert.deepEqual(moveReadingGroup(ordered,1,1),[first,next,{...base,excerpt:head},{...base,excerpt:tail}]);
+ assert.deepEqual(replaceVersePortions([first,base,next],1,46,[tail,head],text),ordered);
+ assert.deepEqual(replaceVersePortions(ordered,1,46,[head],text),[first,{...base,excerpt:head},next]);
+ assert.throws(()=>replaceVersePortions(ordered,1,46,[head,undefined],text),/overlap/);
+ assert.deepEqual(insertReadingSpan(ordered,3),[...ordered.slice(0,3),next,next]);
+ assert.equal(misordered[2].startVerse,47);
+});
+function allReviewed(){
+ let s=make();
+ s.working.editorial.notes=s.working.editorial.notes.map(n=>({...n,acknowledged:true}));
+ for(const section of REVIEW_SECTIONS)s=markSection(s,section);
+ for(const [i] of s.working.editorial.blockers.entries())s=decideBlocker(s,i,i===3?'release-only':'resolved');
+ return s;
+}
+test('section review requires acknowledged notes and persists through backup',()=>{
+ assert.throws(()=>markSection(make(),'day1'),/notes/);
+ const s=allReviewed();assert.deepEqual(approvalGaps(s),[]);assert.equal(reviewedSections(s).length,9);
+ assert.deepEqual(parseSession(serializeSession(s)),s);
+ assert.equal(Object.hasOwn(restoreOriginal(s),'sectionReviews'),false);
+});
+test('editing a reading invalidates affected day, dependent recap and quiz reviews',()=>{
+ const s=allReviewed(),working=changeField(s.working,['days',4,'reading','spans'],[{book:'1SA',chapter:17,startVerse:47,endVerse:47}]);
+ const next=retainSectionReviews({...s,working});
+ assert.ok(!reviewedSections(next).includes('day5'));assert.ok(!reviewedSections(next).includes('day6'));assert.ok(!reviewedSections(next).includes('quiz'));
+ assert.ok(reviewedSections(next).includes('day1'));assert.ok(reviewedSections(next).includes('treasure'));
+ assert.ok(approvalGaps(next).length);
+});
+test('explicit blocker decisions are tied to exact text',()=>{
+ const s=allReviewed();s.working.editorial.blockers[0]='New editorial issue';
+ assert.ok(approvalGaps(s).includes('Decide blocker 1'));
+});
+test('approval endpoint refuses incomplete reviews and returns only approved artifact after signoff',async t=>{
+ const {validate,preview}=await loadReviewServices();
+ const server=createReviewServer(validate,preview);server.listen(0,'127.0.0.1');await once(server,'listening');t.after(()=>new Promise(resolve=>server.close(resolve)));
+ const origin='http://127.0.0.1:'+server.address().port;
+ const post=data=>fetch(origin+'/api/approve',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json','X-Bibloquest-Review':'1'},body:JSON.stringify(data)});
+ const request=s=>({...validationRequest(s),sectionReviews:s.sectionReviews??[],blockerDecisions:s.blockerDecisions??[],reviewer:'Test reviewer',confirmed:true});
+ assert.equal((await post(request(make()))).status,422);
+ const s=allReviewed();assert.equal((await post({...request(s),confirmed:false})).status,422);
+ const response=await post(request(s));assert.equal(response.status,200);
+ const {lesson}=await response.json();
+ assert.equal(lesson.editorial.status,'approved');assert.equal(lesson.editorial.approval.releaseReady,false);assert.ok(!Object.hasOwn(lesson.editorial,'notes'));
+ assert.equal(s.working.editorial.status,'draft');assert.deepEqual(validate(lesson,{fileName:'ot55.json'}),{valid:true,issues:[]});
+ lesson.title+=' changed';assert.ok(validate(lesson,{fileName:'ot55.json'}).issues.some(i=>i.code==='editorial.integrity'));
 });

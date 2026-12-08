@@ -1,3 +1,4 @@
+import {validSectionReviews,validBlockerDecisions,retainSectionReviews} from './review-state.mjs';
 import {validSupportReviews,retainCurrentReviews} from '../curriculum/answer-support.mjs';
 import {TRAIL_THEMES} from '../curriculum/trails.mjs';
 import {validNote} from '../curriculum/editorial.mjs';
@@ -49,7 +50,7 @@ export function mergeEditorialNotes(session,text){
   // Existing notes/acknowledgments are never overwritten by an import.
   if(!byId.has(note.id))byId.set(note.id,{...note,acknowledged:false});
  }
- if(byId.size>200)throw Error('Too many editorial notes');next.working.editorial.notes=[...byId.values()];serializeSession(next);return next;
+ if(byId.size>200)throw Error('Too many editorial notes');next.working.editorial.notes=[...byId.values()];const retained=retainSectionReviews(next);serializeSession(retained);return retained;
 }
 function notesObject(notes){
   if(notes===null)return;
@@ -67,16 +68,18 @@ export function createSession(text,name){
   return migrateSession({format:'bibloquest-review-session',version:1,fileName:name,original:clone(lesson),working:clone(lesson),notes:null});
 }
 export function serializeSession(session){
-  if(!keys(session,['format','version','fileName','original','working','notes',...['legacy','supportReviews'].filter(k=>Object.hasOwn(session??{},k))])||session.format!=='bibloquest-review-session'||session.version!==1)throw Error('Unsupported review session format');
+  if(!keys(session,['format','version','fileName','original','working','notes',...['legacy','supportReviews','sectionReviews','blockerDecisions'].filter(k=>Object.hasOwn(session??{},k))])||session.format!=='bibloquest-review-session'||session.version!==1)throw Error('Unsupported review session format');
   fileName(session.fileName);lessonObject(session.original);lessonObject(session.working);notesObject(session.notes);
   if(session.legacy!==undefined&&(!record(session.legacy)||Object.keys(session.legacy).some(k=>!['artBrief','trailBrief','trailTheme','reviewFile'].includes(k))))throw Error('Invalid legacy session data');
   if(session.supportReviews!==undefined&&!validSupportReviews(session.supportReviews))throw Error('Invalid answer-support reviews');
+  if(session.sectionReviews!==undefined&&!validSectionReviews(session.sectionReviews))throw Error('Invalid section review state');
+  if(session.blockerDecisions!==undefined&&!validBlockerDecisions(session.blockerDecisions))throw Error('Invalid blocker decisions');
   const text=JSON.stringify(session);bounded(text,MAX_SESSION_BYTES,'Session');return text;
 }
 export function parseSession(text){
   bounded(text,MAX_SESSION_BYTES,'Session');
   let data;try{data=JSON.parse(text)}catch{throw Error('Invalid session JSON')}
-  serializeSession(data);const next=retainCurrentReviews(migrateSession(data));serializeSession(next);return next;
+  serializeSession(data);const next=retainSectionReviews(retainCurrentReviews(migrateSession(data)));serializeSession(next);return next;
 }
 export function attachNotes(session,text,name){
   const next={...session,notes:{fileName:name,text}};
@@ -84,7 +87,7 @@ export function attachNotes(session,text,name){
 }
 export function restoreOriginal(session){
   const next=migrateSession({...session,working:clone(session.original)});
-  delete next.supportReviews;
+  delete next.supportReviews;delete next.sectionReviews;delete next.blockerDecisions;
   if(record(next.working.editorial)&&Array.isArray(session.working.editorial?.notes))next.working.editorial.notes=session.working.editorial.notes.map(n=>({...n,acknowledged:false}));
   serializeSession(next);return next;
 }

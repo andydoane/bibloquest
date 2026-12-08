@@ -7,6 +7,8 @@ import {wordHelpsForBlock,splitHelpText,openWordHelp,anchorFromOffsets} from './
  */
 export function buildReading(index, spans) {
  const resolved=resolveSpans(index,spans);
+ const selected=resolved.flatMap(s=>s.records);
+ const compare=(a,b)=>a.chapter-b.chapter||a.verse-b.verse;
  const blocks=[]; let previous=null;
  for(const span of resolved){
    const first=span.records[0];
@@ -18,7 +20,8 @@ export function buildReading(index, spans) {
      const sameVerse=first.isExcerpt&&previous.isExcerpt&&sameChapter&&first.verse===previous.verse&&first.sourceStart>=previous.sourceStart+previous.text.length;
      if(!consecutive&&!nextChapter&&!sameVerse){
        const forward=sameBook&&(first.chapter>previous.chapter||(sameChapter&&first.verse>previous.verse));
-       blocks.push(Object.freeze(forward?{kind:'gap'}:{kind:'section',reference:span.reference}));
+       const reordered=forward&&selected.some(r=>r.book===first.book&&compare(previous,r)<0&&compare(r,first)<0);
+       blocks.push(Object.freeze(forward&&!reordered?{kind:'gap'}:{kind:'section',reference:span.reference}));
      }else if(nextChapter){
        blocks.push(Object.freeze({kind:'section',reference:span.reference}));
      }

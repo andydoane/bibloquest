@@ -5,12 +5,14 @@ import {loadCanonicalBsbLibrary} from '../src/scripture/structured.mjs';
 import {createLessonValidator} from '../src/curriculum/validate.mjs';
 import {buildReading} from '../src/scripture/reading.mjs';
 import {resolveSpans} from '../src/scripture/bsb.mjs';
+import {approveLesson} from '../src/curriculum/approval.mjs';
 import {MAX_SESSION_BYTES} from '../src/review/session.mjs';
 
 const root=new URL('../',import.meta.url);
 const assets=new Map([
   ['/review.html',['review.html','text/html; charset=utf-8']],
   ['/src/review/studio.mjs',['src/review/studio.mjs','text/javascript; charset=utf-8']],
+  ['/src/review/review-state.mjs',['src/review/review-state.mjs','text/javascript; charset=utf-8']],
   ['/src/review/session.mjs',['src/review/session.mjs','text/javascript; charset=utf-8']],
   ['/src/review/studio.css',['src/review/studio.css','text/css; charset=utf-8']],
   ['/src/curriculum/explanation.mjs',['src/curriculum/explanation.mjs','text/javascript; charset=utf-8']],
@@ -65,7 +67,7 @@ export function createReviewServer(validate,preview){
       try{reply(res,200,await readFile(new URL(file,root)),type)}catch{reply(res,500,{error:'Studio asset unavailable'})}
       return;
     }
-    if(req.method!=='POST'||!['/api/validate','/api/reading'].includes(path)){reply(res,404,{error:'Not found'});return}
+    if(req.method!=='POST'||!['/api/validate','/api/reading','/api/approve'].includes(path)){reply(res,404,{error:'Not found'});return}
     if(req.headers.origin!=='http://'+host||req.headers['content-type']!=='application/json'||req.headers['x-bibloquest-review']!=='1'){
       reply(res,403,{error:'Local Studio request required'});return;
     }
@@ -84,6 +86,11 @@ export function createReviewServer(validate,preview){
         if(!preview||!data||typeof data!=='object'||Array.isArray(data)||Object.keys(data).length!==1||!Object.hasOwn(data,'spans')){reply(res,400,{error:'Invalid reading request'});return}
         try{reply(res,200,{blocks:preview(data.spans)})}catch(e){const msg=typeof e?.message==='string'&&/^(Reading span \d+:|Select one or more verse spans$|Reading is too large$)/.test(e.message)?e.message:'Selected reading could not be resolved in canonical BSB';reply(res,422,{error:msg})}
         return;
+      }
+      if(path==='/api/approve'){
+        if(!data||typeof data!=='object'||Array.isArray(data)||Object.keys(data).some(k=>!['lesson','fileName','supportReviews','sectionReviews','blockerDecisions','reviewer','confirmed'].includes(k))||typeof data.fileName!=='string'){reply(res,400,{error:'Invalid approval request'});return}
+        try{const lesson=approveLesson(validate,{working:data.lesson,fileName:data.fileName,supportReviews:data.supportReviews,sectionReviews:data.sectionReviews,blockerDecisions:data.blockerDecisions},data.reviewer,data.confirmed);reply(res,200,{lesson})}
+        catch(e){reply(res,422,{error:e.message});}return;
       }
       if(!data||typeof data!=='object'||Array.isArray(data)||!Object.hasOwn(data,'lesson')||typeof data.fileName!=='string'||Object.keys(data).some(k=>!['lesson','fileName','supportReviews'].includes(k))){
         reply(res,400,{error:'Invalid validation request'});return;

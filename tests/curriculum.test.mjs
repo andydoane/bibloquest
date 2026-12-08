@@ -169,3 +169,29 @@ test('restored ending of verse supports exact revised evidence while conversion 
  for(const question of [d.days[4].challenge.questions[1],d.quiz.questions[7]])question.evidence[0].spans=[tail,span(47)];
  assert.deepEqual(check(d),{valid:true,issues:[]});
 });
+
+import {approveLesson,approvalDigest} from '../src/curriculum/approval.mjs';
+import {REVIEW_SECTIONS,markSection,decideBlocker} from '../src/review/review-state.mjs';
+function ready(d){
+ d.editorial.notes=d.editorial.notes.map(n=>({...n,acknowledged:true}));
+ let s={working:d,fileName:'ot55.json'};
+ for(const p of affected)s=reviewSupport(s,p);
+ for(const section of REVIEW_SECTIONS)s=markSection(s,section);
+ for(const [i] of d.editorial.blockers.entries())s=decideBlocker(s,i,i===3?'release-only':'resolved');
+ return s;
+}
+test('approved partial reading retains explicit owner answer-support IDs, not private snapshots',()=>{
+ const s=ready(day5Partial()),a=approveLesson(validate,s,'Test reviewer',true,new Date('2026-12-07T00:00:00.000Z'));
+ assert.deepEqual(a.editorial.approval.answerSupportQuestionIds,[s.working.days[4].challenge.questions[1].id,s.working.quiz.questions[7].id]);
+ assert.equal(a.editorial.approval.contentSha256,approvalDigest(a));assert.equal(a.editorial.approval.scriptureArchiveSha256,bsb.archiveSha256);
+ assert.deepEqual(check(a),{valid:true,issues:[]});assert.equal(check(s.working).valid,false);
+ assert.ok(!Object.hasOwn(a.editorial,'notes'));assert.ok(!Object.hasOwn(a,'supportReviews'));assert.equal(s.working.editorial.status,'draft');
+ a.days[4].reading.spans.reverse();assert.ok(check(a).issues.some(i=>i.code==='editorial.integrity'));
+});
+test('approval refuses stale support and unused exception IDs',()=>{
+ const s=ready(day5Partial());s.working.quiz.questions[7].choices[0].text='Changed answer';
+ assert.throws(()=>approveLesson(validate,s,'Test reviewer',true),/Preflight/);
+ const valid=ready(day5Partial()),a=approveLesson(validate,valid,'Test reviewer',true);
+ a.editorial.approval.answerSupportQuestionIds.push('fake-id');a.editorial.approval.contentSha256=approvalDigest(a);
+ assert.ok(check(a).issues.some(i=>i.code==='editorial.support'));
+});

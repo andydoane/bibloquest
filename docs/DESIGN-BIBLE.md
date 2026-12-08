@@ -49,3 +49,5 @@ Target ages, final visual identity, exact microgame count/rotation, trail librar
 
 ### Bible Word Helps and curriculum/asset separation
 Optional tap-to-explain words or phrases in selected Scripture, with short owner-reviewed definitions; accessible keyboard/touch popup, no navigation away or additional verse text. Preserve pinned BSB verbatim. Reusable trail environments come from a shared owner-designed catalog; unassigned is valid for curriculum review. Owner supplies artwork separately; no art or environment briefs in lesson data. Private conversion notes must not appear in child-facing content.
+
+F1h: the owner may intentionally reorder selected Bible verses for educational clarity; display actual verse numbers, distinguish sequence transitions from omissions. Editorial approval of one exact lesson precedes F2; release and artwork readiness remain separate.

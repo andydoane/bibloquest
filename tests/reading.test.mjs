@@ -109,3 +109,8 @@ test('Word Help uses original offset even when terminal punctuation is visually 
  assert.equal(button.childNodes[0].textContent,'Word');
  assert.equal(blocks[0].text,'Word,');assert.equal(blocks[0].sourceStart,6);
 });
+
+test('intentionally reordered verses keep order and do not claim selected intervening verses were omitted',()=>{
+ const blocks=buildReading(index,[s('GEN',1,1),s('GEN',1,3),s('GEN',1,2)]);
+ assert.deepEqual(blocks.map(b=>b.kind==='verse'?b.verse:b.kind),[1,'section',3,'section',2]);
+});
