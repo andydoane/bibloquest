@@ -88,3 +88,28 @@ test('repeated word offsets select exact occurrence and clip structured runs',()
  assert.throws(()=>buildReading(index,[{...s('GEN',1,1),excerpt:{...excerpt,fromOffset:start+1}}]));
  assert.throws(()=>buildReading(index,[{...s('GEN',1,1),excerpt:{from:'the',through:'earth.',fromOffset:start}}]));
 });
+
+const flatten=n=>n.tag==='#text'?n.textContent:n.childNodes.map(flatten).join('');
+const renderedText=nodes=>nodes.map(flatten).join(' ');
+const verse46=s('1SA',17,46);
+const head46={...verse46,excerpt:{from:'This day the LORD',through:'strike you down,'}};
+const tail46={...verse46,excerpt:{from:'Then the whole world',through:'a God in Israel.'}};
+test('OT55 partial end trims comma and shows inline ellipsis without modifying BSB',()=>{
+ const blocks=buildReading(index,[head46,s('1SA',17,47)]);
+ assert.equal(blocks[0].text,'This day the LORD will deliver you into my hand. This day I will strike you down,');
+ assert.equal(blocks[0].omittedAfter,true);assert.equal(blocks[0].omittedBefore,false);
+ const shown=renderedText(dom(blocks));
+ assert.match(shown,/strike you down\.\.\. /);
+ assert.ok(!shown.includes('cut off your head'));assert.ok(!JSON.stringify(blocks).includes('cut off your head'));
+ assert.ok(index.getVerse('1SA',17,46).text.includes('strike you down,'));
+});
+test('two forward excerpts from same verse use one number and one middle ellipsis',()=>{
+ const blocks=buildReading(index,[head46,tail46,s('1SA',17,47)]),nodes=dom(blocks);
+ assert.deepEqual(ids(blocks),[46,46,47]);assert.equal(blocks[1].continuation,true);
+ assert.equal(nodes.reduce((a,n)=>a+count(n,'sup'),0),2);
+ assert.match(renderedText(nodes),/strike you down\.\.\. Then the whole world will know that there is a God in Israel\./);
+ assert.ok(!JSON.stringify(blocks).includes('cut off your head'));
+ assert.ok(!nodes.some(n=>n.className==='scripture-gap'));
+ assert.match(renderedText(dom(buildReading(index,[tail46]))),/\.\.\. Then the whole world/);
+ assert.deepEqual(ids(buildReading(index,[tail46,head46])),[46,'section',46]);
+});
