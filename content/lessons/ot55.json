@@ -106,22 +106,16 @@
               }
             ],
             "correctChoiceId": "a",
-            "scriptureLinks": [
-              {
-                "id": "ref-1",
-                "start": 35,
-                "end": 42,
-                "text": "verse 4",
-                "spans": [
-                  {
-                    "book": "1SA",
-                    "chapter": 17,
-                    "startVerse": 4,
-                    "endVerse": 4
-                  }
-                ]
-              }
-            ]
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "1SA",
+                  "chapter": 17,
+                  "startVerse": 4,
+                  "endVerse": 4
+                }
+              ]
+            }
           },
           {
             "id": "ot55-d01-q02",
@@ -168,7 +162,17 @@
                 "left": "Javelin",
                 "right": "Slung between his shoulders"
               }
-            ]
+            ],
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "1SA",
+                  "chapter": 17,
+                  "startVerse": 5,
+                  "endVerse": 7
+                }
+              ]
+            }
           }
         ]
       },
@@ -201,7 +205,10 @@
           }
         ],
         "correctChoiceId": "a",
-        "feedback": "Goliath was the Philistines’ champion."
+        "feedback": "Goliath was the Philistines’ champion.",
+        "checkBible": {
+          "spans": []
+        }
       },
       "reading": {
         "sourceReference": "1 Samuel 17:12-20",
@@ -265,7 +272,17 @@
                 "text": "Moses, Aaron and Joshua"
               }
             ],
-            "correctChoiceId": "a"
+            "correctChoiceId": "a",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "1SA",
+                  "chapter": 17,
+                  "startVerse": 13,
+                  "endVerse": 13
+                }
+              ]
+            }
           },
           {
             "id": "ot55-d02-q02",
@@ -302,7 +319,17 @@
                 "left": "Their commander",
                 "right": "Ten portions of cheese"
               }
-            ]
+            ],
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "1SA",
+                  "chapter": 17,
+                  "startVerse": 17,
+                  "endVerse": 18
+                }
+              ]
+            }
           }
         ]
       },
@@ -335,7 +362,10 @@
           }
         ],
         "correctChoiceId": "a",
-        "feedback": "Jesse wanted to know how David’s brothers were doing."
+        "feedback": "Jesse wanted to know how David’s brothers were doing.",
+        "checkBible": {
+          "spans": []
+        }
       },
       "reading": {
         "sourceReference": "1 Samuel 17:22-28",
@@ -399,7 +429,17 @@
                 "text": "A bronze helmet and a seat in the army"
               }
             ],
-            "correctChoiceId": "a"
+            "correctChoiceId": "a",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "1SA",
+                  "chapter": 17,
+                  "startVerse": 25,
+                  "endVerse": 25
+                }
+              ]
+            }
           },
           {
             "id": "ot55-d03-q02",
@@ -439,7 +479,17 @@
                 "text": "David had refused to visit his brothers"
               }
             ],
-            "correctChoiceId": "a"
+            "correctChoiceId": "a",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "1SA",
+                  "chapter": 17,
+                  "startVerse": 28,
+                  "endVerse": 28
+                }
+              ]
+            }
           }
         ]
       },
@@ -472,7 +522,10 @@
           }
         ],
         "correctChoiceId": "a",
-        "feedback": "David cared about the honor of the living God."
+        "feedback": "David cared about the honor of the living God.",
+        "checkBible": {
+          "spans": []
+        }
       },
       "reading": {
         "sourceReference": "1 Samuel 17:31-40",
@@ -536,7 +589,17 @@
                 "text": "He had a bigger spear than Goliath"
               }
             ],
-            "correctChoiceId": "a"
+            "correctChoiceId": "a",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "1SA",
+                  "chapter": 17,
+                  "startVerse": 37,
+                  "endVerse": 37
+                }
+              ]
+            }
           },
           {
             "id": "ot55-d04-q02",
@@ -562,7 +625,17 @@
               }
             ],
             "kind": "trueFalse",
-            "correct": false
+            "correct": false,
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "1SA",
+                  "chapter": 17,
+                  "startVerse": 39,
+                  "endVerse": 39
+                }
+              ]
+            }
           }
         ]
       },
@@ -595,7 +668,10 @@
           }
         ],
         "correctChoiceId": "a",
-        "feedback": "David remembered the LORD’s rescue from the lion and the bear."
+        "feedback": "David remembered the LORD’s rescue from the lion and the bear.",
+        "checkBible": {
+          "spans": []
+        }
       },
       "reading": {
         "sourceReference": "1 Samuel 17:41-47",
@@ -659,7 +735,17 @@
                 "text": "Make him the king of Israel"
               }
             ],
-            "correctChoiceId": "a"
+            "correctChoiceId": "a",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "1SA",
+                  "chapter": 17,
+                  "startVerse": 44,
+                  "endVerse": 44
+                }
+              ]
+            }
           },
           {
             "id": "ot55-d05-q02",
@@ -699,7 +785,17 @@
                 "text": "Goliath’s gods are real, and only giants can win"
               }
             ],
-            "correctChoiceId": "a"
+            "correctChoiceId": "a",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "1SA",
+                  "chapter": 17,
+                  "startVerse": 46,
+                  "endVerse": 47
+                }
+              ]
+            }
           }
         ]
       },
@@ -732,7 +828,10 @@
           }
         ],
         "correctChoiceId": "a",
-        "feedback": "David knew the LORD would give the victory."
+        "feedback": "David knew the LORD would give the victory.",
+        "checkBible": {
+          "spans": []
+        }
       },
       "reading": {
         "sourceReference": "1 Samuel 17:48-50, 52-53",
@@ -845,7 +944,17 @@
               }
             ]
           }
-        ]
+        ],
+        "checkBible": {
+          "spans": [
+            {
+              "book": "1SA",
+              "chapter": 17,
+              "startVerse": 4,
+              "endVerse": 4
+            }
+          ]
+        }
       },
       {
         "id": "ot55-fq02",
@@ -889,7 +998,17 @@
               }
             ]
           }
-        ]
+        ],
+        "checkBible": {
+          "spans": [
+            {
+              "book": "1SA",
+              "chapter": 17,
+              "startVerse": 8,
+              "endVerse": 10
+            }
+          ]
+        }
       },
       {
         "id": "ot55-fq03",
@@ -933,7 +1052,17 @@
               }
             ]
           }
-        ]
+        ],
+        "checkBible": {
+          "spans": [
+            {
+              "book": "1SA",
+              "chapter": 17,
+              "startVerse": 16,
+              "endVerse": 16
+            }
+          ]
+        }
       },
       {
         "id": "ot55-fq04",
@@ -977,7 +1106,17 @@
               }
             ]
           }
-        ]
+        ],
+        "checkBible": {
+          "spans": [
+            {
+              "book": "1SA",
+              "chapter": 17,
+              "startVerse": 17,
+              "endVerse": 18
+            }
+          ]
+        }
       },
       {
         "id": "ot55-fq05",
@@ -1021,7 +1160,17 @@
               }
             ]
           }
-        ]
+        ],
+        "checkBible": {
+          "spans": [
+            {
+              "book": "1SA",
+              "chapter": 17,
+              "startVerse": 37,
+              "endVerse": 37
+            }
+          ]
+        }
       },
       {
         "id": "ot55-fq06",
@@ -1065,7 +1214,17 @@
               }
             ]
           }
-        ]
+        ],
+        "checkBible": {
+          "spans": [
+            {
+              "book": "1SA",
+              "chapter": 17,
+              "startVerse": 38,
+              "endVerse": 39
+            }
+          ]
+        }
       },
       {
         "id": "ot55-fq07",
@@ -1109,7 +1268,17 @@
               }
             ]
           }
-        ]
+        ],
+        "checkBible": {
+          "spans": [
+            {
+              "book": "1SA",
+              "chapter": 17,
+              "startVerse": 42,
+              "endVerse": 43
+            }
+          ]
+        }
       },
       {
         "id": "ot55-fq08",
@@ -1153,7 +1322,17 @@
               }
             ]
           }
-        ]
+        ],
+        "checkBible": {
+          "spans": [
+            {
+              "book": "1SA",
+              "chapter": 17,
+              "startVerse": 46,
+              "endVerse": 47
+            }
+          ]
+        }
       },
       {
         "id": "ot55-fq09",
@@ -1197,7 +1376,17 @@
               }
             ]
           }
-        ]
+        ],
+        "checkBible": {
+          "spans": [
+            {
+              "book": "1SA",
+              "chapter": 17,
+              "startVerse": 49,
+              "endVerse": 50
+            }
+          ]
+        }
       },
       {
         "id": "ot55-fq10",
@@ -1234,7 +1423,10 @@
             "day": 6,
             "locator": "Day 6 explanation paragraph 4"
           }
-        ]
+        ],
+        "checkBible": {
+          "spans": []
+        }
       }
     ]
   },

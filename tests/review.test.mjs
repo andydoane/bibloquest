@@ -66,6 +66,7 @@ test('real loopback server serves only Studio assets and validates through canon
  for(const path of ['/src/review/studio.mjs','/src/review/session.mjs','/src/review/review-state.mjs','/src/review/studio.css','/src/review/editor.mjs','/src/curriculum/explanation.mjs','/src/curriculum/editorial.mjs','/src/curriculum/answer-support.mjs','/src/curriculum/question-limits.mjs','/src/curriculum/questions.mjs','/src/curriculum/scripture-links.mjs','/src/curriculum/trails.mjs','/src/scripture/word-helps.mjs','/src/review/markdown.mjs','/src/scripture/reading.mjs','/src/scripture/bsb.mjs','/src/scripture/reading.css'])assert.equal((await fetch(origin+path)).status,200);
  for(const path of ['/content/lessons/ot55.json','/content/reviews/ot55.md','/schemas/lesson-v1.schema.json','/package.json','/node_modules/ajv/package.json','/content/scripture/active.json'])assert.equal((await fetch(origin+path)).status,404);
  const support=make();support.working.days[4].reading.spans=[{book:'1SA',chapter:17,startVerse:41,endVerse:45},{book:'1SA',chapter:17,startVerse:46,endVerse:46,excerpt:{from:'This day the LORD',through:'strike you down,'}},{book:'1SA',chapter:17,startVerse:47,endVerse:47}];
+ for(const q of [support.working.days[4].challenge.questions[1],support.working.quiz.questions[7]])q.checkBible={spans:readingHelpSpans(support.working,q)};
  const pending=await (await post(validationRequest(support))).json();assert.equal(pending.valid,false);assert.equal(pending.issues.filter(i=>i.code==='evidence.reviewPending').length,2);
  const confirmed=pending.issues.reduce((s,i)=>i.code==='evidence.reviewPending'?reviewSupport(s,i.path):s,support);
  const passed=await (await post(validationRequest(confirmed))).json();assert.equal(passed.valid,true);assert.equal(passed.issues.filter(i=>i.code==='evidence.reviewed').length,2);
@@ -248,11 +249,11 @@ test('note import only accepts same source and does not overwrite acknowledgment
  const merged=mergeEditorialNotes(s,text);assert.equal(merged.working.editorial.notes[0].acknowledged,true);
  const wrong=structuredClone(source);wrong.source.revision='wrong';assert.throws(()=>mergeEditorialNotes(s,JSON.stringify(wrong)));
 });
-test('acknowledgments survive session restore and invalidate on related edits',()=>{
+test('acknowledgments survive related content edits and session restore',()=>{
  const s=make(),day1=s.working.editorial.notes.find(n=>n.section==='day1'),day2=s.working.editorial.notes.find(n=>n.section==='day2');
  s.working=acknowledgeNote(acknowledgeNote(s.working,day1.id,true),day2.id,true);
  const edited=changeField(s.working,['days',0,'lookFor','prompt'],'New wording');
- assert.equal(edited.editorial.notes.find(n=>n.id===day1.id).acknowledged,false);
+ assert.equal(edited.editorial.notes.find(n=>n.id===day1.id).acknowledged,true);
  assert.equal(edited.editorial.notes.find(n=>n.id===day2.id).acknowledged,true);
  assert.equal(s.working.editorial.notes.find(n=>n.id===day1.id).acknowledged,true);
  assert.deepEqual(parseSession(serializeSession({...s,working:edited})).working,edited);
@@ -346,7 +347,7 @@ test('approval endpoint refuses incomplete reviews and returns only approved art
 });
 
 import {questionWithKind,newDailyQuestion,moveQuestion} from '../src/curriculum/questions.mjs';
-import {addScriptureLink,validLinkAnchor,promptParts,renderQuestionPrompt} from '../src/curriculum/scripture-links.mjs';
+import {readingHelpSpans,migrateBibleHelp,lessonWordHelps} from '../src/curriculum/scripture-links.mjs';
 test('legacy daily formats migrate only working copy; retired metadata and owner edits survive',()=>{
  const s=make(),q=s.working.days[0].challenge.questions[0];q.presentations=['word-hunt'];q.wordHunt={word:'Goliath'};q.choices.forEach((c,i)=>c.text=['Goliath','David','Saul'][i]);
  s.original.days[0].challenge.questions[0].presentations=['choose-path'];
@@ -358,21 +359,47 @@ test('legacy daily formats migrate only working copy; retired metadata and owner
 });
 test('switch format keeps ID, links and support; resets incompatible answers',()=>{
  const s=make(),q=s.working.days[0].challenge.questions[0],next=questionWithKind(q,'matching');
- assert.equal(next.id,q.id);assert.equal(next.kind,'matching');assert.deepEqual(next.evidence,q.evidence);assert.deepEqual(next.scriptureLinks,q.scriptureLinks);
+ assert.equal(next.id,q.id);assert.equal(next.kind,'matching');assert.deepEqual(next.evidence,q.evidence);assert.deepEqual(next.checkBible,q.checkBible);
  assert.ok(!Object.hasOwn(next,'choices'));assert.ok(next.pairs.every(p=>p.left===''&&p.right===''));
  const one=questionWithKind(q,'singleWordChoice');assert.deepEqual(one.choices,q.choices);assert.equal(one.correctChoiceId,q.correctChoiceId);
  const fresh=newDailyQuestion(s.working,1);assert.equal(fresh.id,'ot55-d01-q03');assert.equal(fresh.evidence[0].day,1);
  const original=s.working.days[0].challenge.questions,ordered=moveQuestion([...original,fresh],2,-1);assert.deepEqual(ordered.map(q=>q.id),[original[0].id,fresh.id,original[1].id]);assert.equal(s.working.days[0].lookFor.questionId,original[0].id);
 });
-test('Scripture links target exact repeated text, reject overlap and render clickable plain text',()=>{
- const q={prompt:'See verse 4, then verse 4.'};
- const start=q.prompt.lastIndexOf('verse 4'),end=start+7,spans=[{book:'JHN',chapter:10,startVerse:11,endVerse:11}];
- const links=addScriptureLink(q,start,end,spans);
- assert.equal(links[0].start,start);assert.ok(validLinkAnchor(q.prompt,links[0]));assert.ok(!validLinkAnchor('Changed '+q.prompt,links[0]));
- assert.throws(()=>addScriptureLink({...q,scriptureLinks:links},start,end));
- assert.deepEqual(promptParts(q.prompt,links).map(p=>p.text),['See verse 4, then ','verse 4','.']);
- const create=(tag,text='')=>({tag,textContent:text,children:[],attrs:{},append(...nodes){this.children.push(...nodes)},replaceChildren(...nodes){this.children=nodes},setAttribute(k,v){this.attrs[k]=v},addEventListener(k,fn){this[k]=fn}});
- const target=create('div');target.ownerDocument={createDocumentFragment:()=>create('fragment'),createTextNode:t=>create('text',t),createElement:t=>create(t)};
- let clicked=null;renderQuestionPrompt(target,q.prompt,links,l=>{clicked=l});
- const button=target.children[0].children[1];assert.equal(button.tag,'button');assert.equal(button.attrs['aria-haspopup'],'dialog');button.click();assert.deepEqual(clicked.spans,spans);
+
+import {approvalTasks,outstandingBlockers} from '../src/review/review-state.mjs';
+test('legacy links migrate once and preserve outside-book explicit evidence without prompt anchors',()=>{
+ const s=make(),q=s.working.days[0].challenge.questions[1],span={book:'JHN',chapter:10,startVerse:11,endVerse:11};
+ delete q.checkBible;q.scriptureLinks=[{id:'ref-1',start:0,end:4,text:'Read',spans:[span]}];q.evidence=[{kind:'scriptureLink',day:1,linkId:'ref-1'}];
+ const before=structuredClone(s),next=parseSession(JSON.stringify(s)),x=next.working.days[0].challenge.questions[1];
+ assert.deepEqual(x.checkBible,{spans:[span]});assert.deepEqual(x.evidence,[{kind:'scripture',day:1,spans:[span]}]);
+ assert.deepEqual(next.original,before.original);assert.deepEqual(next.legacy.scriptureLinks[q.id],q.scriptureLinks);
+ assert.equal(x.prompt,q.prompt);assert.deepEqual(parseSession(serializeSession(next)),next);
+});
+test('migration respects Day 5 retained portions and never restores omitted text',()=>{
+ const s=make(),d=s.working.days[4],base={book:'1SA',chapter:17,startVerse:46,endVerse:46};
+ const first={...base,excerpt:{from:'This',through:'down,',fromOffset:0,throughOffset:76}},last={...base,excerpt:{from:'Then',through:'Israel.',fromOffset:203,throughOffset:257}},v47={...base,startVerse:47,endVerse:47};
+ d.reading.spans=[{...base,startVerse:41,endVerse:45},first,last,v47];const q=d.challenge.questions[1];delete q.checkBible;
+ const next=parseSession(JSON.stringify(s));
+ assert.deepEqual(next.working.days[4].challenge.questions[1].checkBible.spans,[first,last,v47]);
+ assert.deepEqual(next.working.days[4].challenge.questions[1].evidence,q.evidence);
+ assert.equal(next.working.days[4].challenge.questions[1].prompt,q.prompt);
+ const empty=next.working.days[4].challenge.questions[1];empty.checkBible={spans:[]};
+ assert.deepEqual(parseSession(serializeSession(next)).working.days[4].challenge.questions[1].checkBible,{spans:[]});
+});
+test('completion identifies exact missing sections and notes, with no repeated generic blocker decisions',()=>{
+ let s=make();s.working.editorial.notes=s.working.editorial.notes.map(n=>({...n,acknowledged:n.section!=='overview'}));
+ for(const section of REVIEW_SECTIONS.filter(x=>!['overview','day6'].includes(x)))s=markSection(s,section);
+ assert.equal(reviewedSections(s).length,7);assert.deepEqual(approvalTasks(s).map(t=>[t.section,t.target]),[['overview','notes'],['overview','review'],['day6','review']]);
+ assert.deepEqual(outstandingBlockers(s),[]);
+ s.working.editorial.notes=s.working.editorial.notes.map(n=>({...n,acknowledged:true}));s=markSection(markSection(s,'overview'),'day6');assert.deepEqual(approvalGaps(s),[]);
+});
+test('ordinary edits preserve note acknowledgment but reopen completed section',()=>{
+ const s=allReviewed(),working=changeField(s.working,['days',0,'challenge','questions',0,'prompt'],'Revised question');
+ const next=retainSectionReviews({...s,working});
+ assert.ok(next.working.editorial.notes.every(n=>n.acknowledged));
+ assert.ok(!reviewedSections(next).includes('day1'));assert.ok(reviewedSections(next).includes('overview'));
+});
+test('Word Helps remain available to Check Bible popup rendering',()=>{
+ const s=make(),h={book:'1SA',chapter:17,verse:4,start:92,end:113,text:'six cubits and a span',explanation:'Ancient measurements'};
+ s.working.days[0].reading.wordHelps=[h];assert.deepEqual(lessonWordHelps(s.working),[h]);
 });

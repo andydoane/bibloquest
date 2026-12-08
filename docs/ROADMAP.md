@@ -30,7 +30,8 @@ Use scoped, owner-reviewed PRs and evidence-based phase gates; no date promises.
 - F1g.4: Word Helps, embedded editorial notes/acknowledgments, simplified treasure and trail catalog, legacy session migration (PR #14 merged; owner tested and requested reading refinements).
 - F1g.5: inline partial-verse ellipses, multi-portion verse selection, open reading controls, explicit answer-support review (PR #15 merged; owner smoke test passed).
 - F1h: grouped retained portions and selection ordering; shared preflight, section review tracking, blocker decisions, explicit signoff and approved one-file export (PR #16 merged; owner reports working).
-- F1h.2: eight game-independent question formats, centralized phone-friendly limits, daily question editing, inline Scripture links and answer-support editing (PR #17 candidate).
+- F1h.2: eight game-independent question formats, centralized phone-friendly limits, daily question editing, inline Scripture links and answer-support editing (PR #17 merged; owner tested).
+- F1h.3: question-level Check Bible, automatic source references, persistent note acknowledgments and simplified completion (PR #18 candidate).
 - F1i: owner approves first lesson using Review Studio, before F2 and bulk conversion.
 
 ## First prototype scope (proposed)

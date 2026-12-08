@@ -40,12 +40,29 @@ export function decideBlocker(session,index,decision){
  if(decision){if(!['resolved','release-only'].includes(decision))throw Error('Unknown blocker decision');decisions.push({index,text:value,decision})}
  return {...session,blockerDecisions:decisions};
 }
-export function approvalGaps(session){
- const gaps=[];
- if(!validSectionReviews(session.sectionReviews??[])||!validBlockerDecisions(session.blockerDecisions??[]))return ['Invalid review state'];
- const reviewed=new Set(reviewedSections(session));
- for(const section of REVIEW_SECTIONS)if(!reviewed.has(section))gaps.push('Review '+section);
- if((session.working.editorial?.notes??[]).some(n=>!n.acknowledged))gaps.push('Acknowledge every editorial note');
- for(const [index,value] of (Array.isArray(session.working.editorial?.blockers)?session.working.editorial.blockers:[]).entries())if(!(session.blockerDecisions??[]).some(d=>d.index===index&&d.text===value))gaps.push('Decide blocker '+(index+1));
- return gaps;
+// These exact legacy statements repeat section review/signoff or release gates.
+// Unknown blockers are never waived; keep them as actionable private review work.
+const generic=new Set([
+ 'Owner editorial/theological review of original explanations, proposed wording adaptations, questions and the ten-question finale.',
+ 'Owner age-suitability review of explicit language in assigned 1 Samuel 17:44, 46 and 52 and original explanation; do not silently change the assigned spans.',
+ 'Review Studio signoff and editorial approval pending; no runtime approval.'
+]);
+const release=new Set(['Confirm legacy quotation/other asset rights and treasure uniqueness before distribution; artwork not created.']);
+export function outstandingBlockers(session){
+ return (Array.isArray(session.working.editorial?.blockers)?session.working.editorial.blockers:[]).flatMap((value,index)=>{
+  if(generic.has(value)||release.has(value)||(session.blockerDecisions??[]).some(d=>d.index===index&&d.text===value))return [];
+  return [{index,text:value}];
+ });
 }
+export function approvalTasks(session){
+ if(!validSectionReviews(session.sectionReviews??[])||!validBlockerDecisions(session.blockerDecisions??[]))return [{label:'Invalid review state',section:'overview'}];
+ const reviewed=new Set(reviewedSections(session)),tasks=[];
+ for(const section of REVIEW_SECTIONS){
+  const notes=(Array.isArray(session.working.editorial?.notes)?session.working.editorial.notes:[]).filter(n=>n.section===section&&!n.acknowledged);
+  if(notes.length)tasks.push({section,label:'Acknowledge '+notes.length+' editorial note'+(notes.length===1?'':'s'),target:'notes'});
+  if(!reviewed.has(section))tasks.push({section,label:'Mark section reviewed',target:'review'});
+ }
+ for(const b of outstandingBlockers(session))tasks.push({section:'overview',label:'Resolve blocker: '+b.text,target:'blockers',index:b.index});
+ return tasks;
+}
+export function approvalGaps(session){return approvalTasks(session).map(t=>t.index===undefined?t.section+': '+t.label:'Decide blocker '+(t.index+1))}

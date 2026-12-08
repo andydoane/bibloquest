@@ -84,7 +84,17 @@
                   }
                 ]
               }
-            ]
+            ],
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "1SA",
+                  "chapter": 17,
+                  "startVerse": 11,
+                  "endVerse": 11
+                }
+              ]
+            }
           },
           {
             "id": "ot55-d01-q02",
@@ -110,7 +120,17 @@
                   }
                 ]
               }
-            ]
+            ],
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "1SA",
+                  "chapter": 17,
+                  "startVerse": 8,
+                  "endVerse": 10
+                }
+              ]
+            }
           }
         ]
       },
@@ -143,7 +163,10 @@
           }
         ],
         "correctChoiceId": "a",
-        "feedback": "That's right! Let's continue the story."
+        "feedback": "That's right! Let's continue the story.",
+        "checkBible": {
+          "spans": []
+        }
       },
       "reading": {
         "sourceReference": "1 Samuel 17:12–20",
@@ -207,7 +230,17 @@
                   }
                 ]
               }
-            ]
+            ],
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "1SA",
+                  "chapter": 17,
+                  "startVerse": 17,
+                  "endVerse": 18
+                }
+              ]
+            }
           },
           {
             "id": "ot55-d02-q02",
@@ -244,7 +277,17 @@
                   }
                 ]
               }
-            ]
+            ],
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "1SA",
+                  "chapter": 17,
+                  "startVerse": 17,
+                  "endVerse": 18
+                }
+              ]
+            }
           }
         ]
       },
@@ -277,7 +320,10 @@
           }
         ],
         "correctChoiceId": "a",
-        "feedback": "That's right! Let's continue the story."
+        "feedback": "That's right! Let's continue the story.",
+        "checkBible": {
+          "spans": []
+        }
       },
       "reading": {
         "sourceReference": "1 Samuel 17:22–28",
@@ -341,7 +387,17 @@
                   }
                 ]
               }
-            ]
+            ],
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "1SA",
+                  "chapter": 17,
+                  "startVerse": 28,
+                  "endVerse": 28
+                }
+              ]
+            }
           },
           {
             "id": "ot55-d03-q02",
@@ -380,7 +436,17 @@
                   }
                 ]
               }
-            ]
+            ],
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "1SA",
+                  "chapter": 17,
+                  "startVerse": 22,
+                  "endVerse": 23
+                }
+              ]
+            }
           }
         ]
       },
@@ -413,7 +479,10 @@
           }
         ],
         "correctChoiceId": "a",
-        "feedback": "That's right! Let's continue the story."
+        "feedback": "That's right! Let's continue the story.",
+        "checkBible": {
+          "spans": []
+        }
       },
       "reading": {
         "sourceReference": "1 Samuel 17:31–40",
@@ -477,7 +546,17 @@
                   }
                 ]
               }
-            ]
+            ],
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "1SA",
+                  "chapter": 17,
+                  "startVerse": 37,
+                  "endVerse": 37
+                }
+              ]
+            }
           },
           {
             "id": "ot55-d04-q02",
@@ -503,7 +582,17 @@
                   }
                 ]
               }
-            ]
+            ],
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "1SA",
+                  "chapter": 17,
+                  "startVerse": 38,
+                  "endVerse": 39
+                }
+              ]
+            }
           }
         ]
       },
@@ -536,7 +625,10 @@
           }
         ],
         "correctChoiceId": "a",
-        "feedback": "That's right! Let's continue the story."
+        "feedback": "That's right! Let's continue the story.",
+        "checkBible": {
+          "spans": []
+        }
       },
       "reading": {
         "sourceReference": "1 Samuel 17:41–47",
@@ -600,7 +692,17 @@
                   }
                 ]
               }
-            ]
+            ],
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "1SA",
+                  "chapter": 17,
+                  "startVerse": 47,
+                  "endVerse": 47
+                }
+              ]
+            }
           },
           {
             "id": "ot55-d05-q02",
@@ -640,7 +742,17 @@
                   }
                 ]
               }
-            ]
+            ],
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "1SA",
+                  "chapter": 17,
+                  "startVerse": 45,
+                  "endVerse": 45
+                }
+              ]
+            }
           }
         ]
       },
@@ -673,7 +785,10 @@
           }
         ],
         "correctChoiceId": "a",
-        "feedback": "That's right! Let's continue the story."
+        "feedback": "That's right! Let's continue the story.",
+        "checkBible": {
+          "spans": []
+        }
       },
       "reading": {
         "sourceReference": "1 Samuel 17:48–50, 52–53",
@@ -762,7 +877,17 @@
               }
             ]
           }
-        ]
+        ],
+        "checkBible": {
+          "spans": [
+            {
+              "book": "1SA",
+              "chapter": 17,
+              "startVerse": 11,
+              "endVerse": 11
+            }
+          ]
+        }
       },
       {
         "id": "ot55-fq02",
@@ -806,7 +931,17 @@
               }
             ]
           }
-        ]
+        ],
+        "checkBible": {
+          "spans": [
+            {
+              "book": "1SA",
+              "chapter": 17,
+              "startVerse": 17,
+              "endVerse": 18
+            }
+          ]
+        }
       },
       {
         "id": "ot55-fq03",
@@ -850,7 +985,17 @@
               }
             ]
           }
-        ]
+        ],
+        "checkBible": {
+          "spans": [
+            {
+              "book": "1SA",
+              "chapter": 17,
+              "startVerse": 28,
+              "endVerse": 28
+            }
+          ]
+        }
       },
       {
         "id": "ot55-fq04",
@@ -894,7 +1039,17 @@
               }
             ]
           }
-        ]
+        ],
+        "checkBible": {
+          "spans": [
+            {
+              "book": "1SA",
+              "chapter": 17,
+              "startVerse": 37,
+              "endVerse": 37
+            }
+          ]
+        }
       },
       {
         "id": "ot55-fq05",
@@ -938,7 +1093,17 @@
               }
             ]
           }
-        ]
+        ],
+        "checkBible": {
+          "spans": [
+            {
+              "book": "1SA",
+              "chapter": 17,
+              "startVerse": 47,
+              "endVerse": 47
+            }
+          ]
+        }
       },
       {
         "id": "ot55-fq06",
@@ -982,7 +1147,17 @@
               }
             ]
           }
-        ]
+        ],
+        "checkBible": {
+          "spans": [
+            {
+              "book": "1SA",
+              "chapter": 17,
+              "startVerse": 49,
+              "endVerse": 50
+            }
+          ]
+        }
       },
       {
         "id": "ot55-fq07",
@@ -1026,7 +1201,17 @@
               }
             ]
           }
-        ]
+        ],
+        "checkBible": {
+          "spans": [
+            {
+              "book": "1SA",
+              "chapter": 17,
+              "startVerse": 16,
+              "endVerse": 16
+            }
+          ]
+        }
       },
       {
         "id": "ot55-fq08",
@@ -1070,7 +1255,17 @@
               }
             ]
           }
-        ]
+        ],
+        "checkBible": {
+          "spans": [
+            {
+              "book": "1SA",
+              "chapter": 17,
+              "startVerse": 18,
+              "endVerse": 18
+            }
+          ]
+        }
       },
       {
         "id": "ot55-fq09",
@@ -1114,7 +1309,17 @@
               }
             ]
           }
-        ]
+        ],
+        "checkBible": {
+          "spans": [
+            {
+              "book": "1SA",
+              "chapter": 17,
+              "startVerse": 40,
+              "endVerse": 40
+            }
+          ]
+        }
       },
       {
         "id": "ot55-fq10",
@@ -1158,7 +1363,17 @@
               }
             ]
           }
-        ]
+        ],
+        "checkBible": {
+          "spans": [
+            {
+              "book": "1SA",
+              "chapter": 17,
+              "startVerse": 49,
+              "endVerse": 49
+            }
+          ]
+        }
       }
     ]
   },

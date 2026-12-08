@@ -1,5 +1,4 @@
 import {QUESTION_LIMITS,questionLimitIssues} from './question-limits.mjs';
-import {validLinkAnchor} from './scripture-links.mjs';
 import {approvalDigest} from './approval.mjs';
 import {supportSnapshot,validSupportReviews,answerSummary} from './answer-support.mjs';
 import Ajv2020 from 'ajv/dist/2020.js';
@@ -109,18 +108,14 @@ export function createLessonValidator(schema, scripture) {
     });
     if(lesson.memoryVerse)resolve(lesson.memoryVerse.spans,'/memoryVerse/spans');
     const checkLinks=(q,path)=>{
-      const links=q.scriptureLinks??[];
-      unique(links.map(l=>l.id),path+'/scriptureLinks');
-      let last=0;
-      for(const [i,l] of [...links].entries()){
-        const p=path+'/scriptureLinks/'+i;
-        if(!validLinkAnchor(q.prompt,l))add('scriptureLink.anchor',p,'Linked words no longer match the question. Remove and reselect them.');
-        if(l.start<last)add('scriptureLink.overlap',p,'Scripture links must be ordered and nonoverlapping.');
-        last=Math.max(last,l.end);
-        const count=l.spans.reduce((n,s)=>n+s.endVerse-s.startVerse+1,0);
-        if(count>100)add('scriptureLink.range',p,'Keep a popup to at most 100 selected verses.');
-        resolve(l.spans,p+'/spans',true);
+      const spans=q.checkBible?.spans??[],p=path+'/checkBible/spans';
+      if(spans.reduce((n,s)=>n+s.endVerse-s.startVerse+1,0)>100)add('scriptureHelp.range',p,'Keep Check Bible to at most 100 selected verses.');
+      const map=resolve(spans,p,true);
+      for(const [key,ranges] of map){
+        const selected=assigned.flatMap(day=>day.get(key)??[]);
+        if(selected.length&&ranges.some(range=>!covers(selected,range)))add('scriptureHelp.outside',p,'Check Bible includes an omitted portion of assigned Scripture. Choose only the retained words.');
       }
+      return map;
     };
     const seenIds=new Set();
     const checkQuestion=(q,path,day=null)=>{
@@ -128,7 +123,7 @@ export function createLessonValidator(schema, scripture) {
       if(!q.id.startsWith(prefix)||!/^\d{2,}$/.test(q.id.slice(prefix.length)))add('id.question',path+'/id','Question ID must match lesson and challenge');
       if(seenIds.has(q.id))add('id.duplicate',path+'/id','Duplicate question ID');
       seenIds.add(q.id);
-      checkLinks(q,path);
+      const help=checkLinks(q,path);
       if(day!==null)issues.push(...questionLimitIssues(q,path));
       if(q.choices)checkChoices(q,path);
       if(q.kind==='fillBlank')blank(q.prompt,path+'/prompt');
@@ -149,8 +144,9 @@ export function createLessonValidator(schema, scripture) {
         if(e.kind==='reading'){
           const map=resolve(e.spans,p+'/spans',true);
           for(const [key,ranges] of map)for(const range of ranges)if(!covers(assigned[e.day-1].get(key),range)){if(reviewMode&&!approved)outsideDays.add(e.day);else if(approved&&approval&&approvedSupport.has(q.id))usedSupport.add(q.id);else add('evidence.outside',p+'/spans','Evidence includes unassigned Scripture: '+key);}
-        }else if(e.kind==='scriptureLink'){
-          if(!q.scriptureLinks?.some(l=>l.id===e.linkId))add('evidence.link',p+'/linkId','Answer evidence must identify an existing Scripture link in this question.');
+        }else if(e.kind==='scripture'){
+          const map=resolve(e.spans,p+'/spans',true);
+          for(const [key,ranges] of map)if(ranges.some(range=>!covers(help.get(key),range)))add('evidence.link',p+'/spans','Linked answer evidence must be included in this question’s Check Bible passage.');
         }else{
           const m=/^Day ([1-6]) explanation (paragraph|block) ([1-9]\d*)$/.exec(e.locator);
           const block=m&&lesson.days[e.day-1].explanation[Number(m[3])-1];

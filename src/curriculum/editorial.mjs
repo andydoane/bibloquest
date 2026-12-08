@@ -12,10 +12,4 @@ export function acknowledgeNote(lesson,id,acknowledged){
 export function sectionForPath(path){
  return path[0]==='days'?'day'+(Number(path[1])+1):path[0]==='quiz'?'quiz':['treasure','trail'].includes(path[0])?'treasure':'overview';
 }
-export function invalidateNoteAcknowledgments(lesson,path){
- const section=sectionForPath(path);
- // The overview's new-material note spans the whole lesson. Invalidate it
- // conservatively after any substantive edit.
- if(Array.isArray(lesson.editorial?.notes))lesson.editorial.notes=lesson.editorial.notes.map(n=>n.section===section||n.section==='overview'?{...n,acknowledged:false}:n);
- return lesson;
-}
+// Note acknowledgments are independent of lesson edits; section review snapshots track content changes.
