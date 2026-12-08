@@ -30,6 +30,8 @@ export function answerSummary(q){
  if(q?.choices)return q.choices.find(c=>c.id===q.correctChoiceId)?.text??'Correct answer not set';
  if(q?.kind==='trueFalse')return q.correct?'True':'False';
  if(q?.pairs)return q.pairs.map(p=>p.left+' — '+p.right).join('; ');
+ if(q?.kind==='multipleSelect')return q.items.filter(i=>i.correct).map(i=>i.text).join('; ');
+ if(q?.kind==='categorization')return q.items.map(i=>i.text+' — '+(q.categories.find(c=>c.id===i.categoryId)?.text??'Unassigned')).join('; ');
  if(q?.items)return q.items.map(p=>p.text).join(' → ');
  return 'Review this question in its editor.';
 }

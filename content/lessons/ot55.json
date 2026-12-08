@@ -106,9 +106,21 @@
               }
             ],
             "correctChoiceId": "a",
-            "presentations": [
-              "choose-path",
-              "pop-it"
+            "scriptureLinks": [
+              {
+                "id": "ref-1",
+                "start": 35,
+                "end": 42,
+                "text": "verse 4",
+                "spans": [
+                  {
+                    "book": "1SA",
+                    "chapter": 17,
+                    "startVerse": 4,
+                    "endVerse": 4
+                  }
+                ]
+              }
             ]
           },
           {
@@ -156,10 +168,6 @@
                 "left": "Javelin",
                 "right": "Slung between his shoulders"
               }
-            ],
-            "presentations": [
-              "match-pairs",
-              "connect-dots"
             ]
           }
         ]
@@ -257,11 +265,7 @@
                 "text": "Moses, Aaron and Joshua"
               }
             ],
-            "correctChoiceId": "a",
-            "presentations": [
-              "pop-it",
-              "choose-path"
-            ]
+            "correctChoiceId": "a"
           },
           {
             "id": "ot55-d02-q02",
@@ -298,10 +302,6 @@
                 "left": "Their commander",
                 "right": "Ten portions of cheese"
               }
-            ],
-            "presentations": [
-              "match-pairs",
-              "connect-dots"
             ]
           }
         ]
@@ -399,11 +399,7 @@
                 "text": "A bronze helmet and a seat in the army"
               }
             ],
-            "correctChoiceId": "a",
-            "presentations": [
-              "unlock-door",
-              "choose-path"
-            ]
+            "correctChoiceId": "a"
           },
           {
             "id": "ot55-d03-q02",
@@ -443,11 +439,7 @@
                 "text": "David had refused to visit his brothers"
               }
             ],
-            "correctChoiceId": "a",
-            "presentations": [
-              "pack-it",
-              "pop-it"
-            ]
+            "correctChoiceId": "a"
           }
         ]
       },
@@ -544,11 +536,7 @@
                 "text": "He had a bigger spear than Goliath"
               }
             ],
-            "correctChoiceId": "a",
-            "presentations": [
-              "choose-path",
-              "pack-it"
-            ]
+            "correctChoiceId": "a"
           },
           {
             "id": "ot55-d04-q02",
@@ -574,11 +562,7 @@
               }
             ],
             "kind": "trueFalse",
-            "correct": false,
-            "presentations": [
-              "sort-scrolls",
-              "stamp-it"
-            ]
+            "correct": false
           }
         ]
       },
@@ -675,11 +659,7 @@
                 "text": "Make him the king of Israel"
               }
             ],
-            "correctChoiceId": "a",
-            "presentations": [
-              "pop-it",
-              "choose-path"
-            ]
+            "correctChoiceId": "a"
           },
           {
             "id": "ot55-d05-q02",
@@ -719,11 +699,7 @@
                 "text": "Goliath’s gods are real, and only giants can win"
               }
             ],
-            "correctChoiceId": "a",
-            "presentations": [
-              "unlock-door",
-              "choose-path"
-            ]
+            "correctChoiceId": "a"
           }
         ]
       },

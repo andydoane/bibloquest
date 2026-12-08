@@ -638,6 +638,29 @@
             "locator"
           ],
           "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "scriptureLink"
+            },
+            "day": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 6
+            },
+            "linkId": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+            }
+          },
+          "required": [
+            "kind",
+            "day",
+            "linkId"
+          ],
+          "additionalProperties": false
         }
       ]
     },
@@ -751,6 +774,13 @@
           "type": "string",
           "minLength": 1,
           "pattern": "\\S"
+        },
+        "scriptureLinks": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "$ref": "#/$defs/scriptureLink"
+          }
         }
       },
       "required": [
@@ -820,41 +850,18 @@
           "items": {
             "$ref": "#/$defs/choice"
           },
-          "minItems": 2,
-          "maxItems": 5
+          "minItems": 1
         },
         "correctChoiceId": {
           "type": "string",
           "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
         },
-        "presentations": {
+        "scriptureLinks": {
           "type": "array",
+          "maxItems": 10,
           "items": {
-            "enum": [
-              "pack-it",
-              "pop-it",
-              "choose-path",
-              "excavate",
-              "fishing",
-              "unlock-door",
-              "word-hunt"
-            ]
-          },
-          "minItems": 1,
-          "uniqueItems": true
-        },
-        "wordHunt": {
-          "type": "object",
-          "properties": {
-            "word": {
-              "type": "string",
-              "pattern": "^[A-Za-z]+$"
-            }
-          },
-          "required": [
-            "word"
-          ],
-          "additionalProperties": false
+            "$ref": "#/$defs/scriptureLink"
+          }
         }
       },
       "required": [
@@ -864,8 +871,7 @@
         "evidence",
         "kind",
         "choices",
-        "correctChoiceId",
-        "presentations"
+        "correctChoiceId"
       ],
       "additionalProperties": false
     },
@@ -907,17 +913,12 @@
         "correct": {
           "type": "boolean"
         },
-        "presentations": {
+        "scriptureLinks": {
           "type": "array",
+          "maxItems": 10,
           "items": {
-            "enum": [
-              "sort-scrolls",
-              "stamp-it",
-              "light-torches"
-            ]
-          },
-          "minItems": 1,
-          "uniqueItems": true
+            "$ref": "#/$defs/scriptureLink"
+          }
         }
       },
       "required": [
@@ -926,8 +927,7 @@
         "origin",
         "evidence",
         "kind",
-        "correct",
-        "presentations"
+        "correct"
       ],
       "additionalProperties": false
     },
@@ -993,19 +993,14 @@
             ],
             "additionalProperties": false
           },
-          "minItems": 2,
-          "maxItems": 5
+          "minItems": 1
         },
-        "presentations": {
+        "scriptureLinks": {
           "type": "array",
+          "maxItems": 10,
           "items": {
-            "enum": [
-              "connect-dots",
-              "match-pairs"
-            ]
-          },
-          "minItems": 1,
-          "uniqueItems": true
+            "$ref": "#/$defs/scriptureLink"
+          }
         }
       },
       "required": [
@@ -1014,8 +1009,7 @@
         "origin",
         "evidence",
         "kind",
-        "pairs",
-        "presentations"
+        "pairs"
       ],
       "additionalProperties": false
     },
@@ -1075,19 +1069,14 @@
             ],
             "additionalProperties": false
           },
-          "minItems": 2,
-          "maxItems": 5
+          "minItems": 1
         },
-        "presentations": {
+        "scriptureLinks": {
           "type": "array",
+          "maxItems": 10,
           "items": {
-            "enum": [
-              "build-bridge",
-              "story-scramble"
-            ]
-          },
-          "minItems": 1,
-          "uniqueItems": true
+            "$ref": "#/$defs/scriptureLink"
+          }
         }
       },
       "required": [
@@ -1096,8 +1085,7 @@
         "origin",
         "evidence",
         "kind",
-        "items",
-        "presentations"
+        "items"
       ],
       "additionalProperties": false
     },
@@ -1141,22 +1129,18 @@
           "items": {
             "$ref": "#/$defs/choice"
           },
-          "minItems": 2,
-          "maxItems": 5
+          "minItems": 1
         },
         "correctChoiceId": {
           "type": "string",
           "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
         },
-        "presentations": {
+        "scriptureLinks": {
           "type": "array",
+          "maxItems": 10,
           "items": {
-            "enum": [
-              "repair-scroll"
-            ]
-          },
-          "minItems": 1,
-          "uniqueItems": true
+            "$ref": "#/$defs/scriptureLink"
+          }
         }
       },
       "required": [
@@ -1166,8 +1150,7 @@
         "evidence",
         "kind",
         "choices",
-        "correctChoiceId",
-        "presentations"
+        "correctChoiceId"
       ],
       "additionalProperties": false
     },
@@ -1217,6 +1200,13 @@
         "correctChoiceId": {
           "type": "string",
           "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+        },
+        "scriptureLinks": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "$ref": "#/$defs/scriptureLink"
+          }
         }
       },
       "required": [
@@ -1236,6 +1226,9 @@
           "$ref": "#/$defs/multipleChoice"
         },
         {
+          "$ref": "#/$defs/singleWordChoice"
+        },
+        {
           "$ref": "#/$defs/trueFalse"
         },
         {
@@ -1246,6 +1239,12 @@
         },
         {
           "$ref": "#/$defs/fillBlank"
+        },
+        {
+          "$ref": "#/$defs/multipleSelect"
+        },
+        {
+          "$ref": "#/$defs/categorization"
         }
       ]
     },
@@ -1517,6 +1516,279 @@
         "challenge",
         "nugget",
         "prayer"
+      ],
+      "additionalProperties": false
+    },
+    "singleWordChoice": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "feedback": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "hint": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "origin": {
+          "$ref": "#/$defs/origin"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence"
+          },
+          "minItems": 1
+        },
+        "kind": {
+          "const": "singleWordChoice"
+        },
+        "choices": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/choice"
+          },
+          "minItems": 1
+        },
+        "correctChoiceId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+        },
+        "scriptureLinks": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "$ref": "#/$defs/scriptureLink"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "prompt",
+        "origin",
+        "evidence",
+        "kind",
+        "choices",
+        "correctChoiceId"
+      ],
+      "additionalProperties": false
+    },
+    "multipleSelect": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "feedback": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "hint": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "origin": {
+          "$ref": "#/$defs/origin"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence"
+          },
+          "minItems": 1
+        },
+        "kind": {
+          "const": "multipleSelect"
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "correct": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "text",
+              "correct"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "scriptureLinks": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "$ref": "#/$defs/scriptureLink"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "prompt",
+        "origin",
+        "evidence",
+        "kind",
+        "items"
+      ],
+      "additionalProperties": false
+    },
+    "categorization": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "feedback": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "hint": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "origin": {
+          "$ref": "#/$defs/origin"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence"
+          },
+          "minItems": 1
+        },
+        "kind": {
+          "const": "categorization"
+        },
+        "categories": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "$ref": "#/$defs/choice"
+          }
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "categoryId": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "id",
+              "text",
+              "categoryId"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "scriptureLinks": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "$ref": "#/$defs/scriptureLink"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "prompt",
+        "origin",
+        "evidence",
+        "kind",
+        "categories",
+        "items"
+      ],
+      "additionalProperties": false
+    },
+    "scriptureLink": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "spans": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "$ref": "#/$defs/verseSpan"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "start",
+        "end",
+        "text",
+        "spans"
       ],
       "additionalProperties": false
     }
