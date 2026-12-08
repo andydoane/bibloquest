@@ -5,6 +5,9 @@
 2. Read [living handoff](docs/PROJECT-HANDOFF.md) first, then [design bible](docs/DESIGN-BIBLE.md), [roadmap](docs/ROADMAP.md), and the documents relevant to the requested task.
 3. Summarize the current state, the next authorized task, and any blocking decisions. Verify against current repository evidence; do not treat stale chat context as proof.
 
+## Visual identity
+- For any BibloQuest design, artwork, mockup, or UI work, read the canonical named color palette in [DESIGN-BIBLE.md](docs/DESIGN-BIBLE.md#canonical-color-palette). Unqualified color names in owner instructions refer to those exact hex values (e.g. red is `#e55934`); do not substitute CSS named colors, approximate hues, or BibloZoo's palette. Explicit owner overrides take priority. Use the design bible's palette when implementing future shared design tokens.
+
 ## Authority and workflow
 - Andy Doane owns product, editorial, theological, release and merge decisions. The user's latest explicit decisions take priority; record significant changes in the decision log and applicable canonical document. Clearly distinguish confirmed decisions, recommendations, and open questions.
 - Normal work branches from current stable main; use one focused PR per task or coherent packet. Inspect existing PRs to avoid conflicting work. Do not merge, publish, deploy, release, upload to App Store Connect, change visibility, or alter signing/versioning without owner authorization. Do not push directly to main. Owner reviews/merges and pulls in GitHub Desktop.
