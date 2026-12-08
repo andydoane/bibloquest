@@ -3,6 +3,29 @@
 ## Mission and identity
 BibloQuest is an Eat Your Bible companion to BibloZoo. BibloZoo helps children memorize Scripture; BibloQuest helps children develop daily devotional habits and biblical literacy. The adventure is a treasure hunt through God's Word; collectible biblical objects are reminders of what was learned, not the real spiritual treasure. Psalm 119:162 is a proposed thematic anchor. The existing Bite by Bite devotionals are the curriculum and authoritative source of the author's explanations.
 
+## Canonical color palette
+
+Owner-confirmed December 8, 2026 (D030). This is the authoritative BibloQuest palette for UI, artwork, mockups, and future design conversations. When Andy requests a named color without an explicit override, use the exact sRGB hex value below. Names are case-insensitive; “off-white” and “off white” refer to the same color. Do not substitute standard CSS named colors or colors from BibloZoo's existing theme.
+
+| Color | Hex |
+|---|---|
+| Red | `#e55934` |
+| Orange | `#fa7921` |
+| Yellow | `#ffd42a` |
+| Green | `#62bb47` |
+| Blue | `#3d85c6` |
+| Purple | `#9955ff` |
+| Charcoal | `#333333` |
+| Off white | `#f2f2f2` |
+
+These are base colors, not predetermined screen roles. Preserve the canonical values in future shared design tokens; derived shades, transparency, foreground/background pairings and accessibility adjustments should be deliberate and must not silently redefine the named colors. In particular, choose readable foreground contrast rather than assuming white text works on every saturated background. Per-screen color assignments, dark mode, logo and final artwork remain open.
+
+### BibloZoo family resemblance and story icons
+
+The owner wants the typography and general design language of [BibloZoo ios-prep](https://github.com/andydoane/biblozoo/tree/ios-prep), inspected at commit `1dadb91bec7bf2c740df19e14de6893d30a77da4`: Baloo 2 as primary interface font and Titan One for prominent display titles are the intended starting point, along with rounded cards, pill-shaped raised buttons, generous touch targets and responsive safe-area layouts. Selectively reuse patterns rather than copying the entire app; review exact font/asset notices and rights before bundling. Use BibloQuest's own palette above.
+
+The owner has previously created story icons representing all 123 devotional stories and supplied a screenshot of the first twelve as a visual reference. Their circular, flat pictogram style, simple recognizable shapes, and bright palette already align closely with BibloQuest. Preserve this as a design reference and potential source of story identity artwork; actual icon files, usage locations, dimensions, inventory, and rights/reuse verification are separate future work. The screenshot is not an asset import, and no new treasure artwork, trail artwork or logo is approved by this decision.
+
 ## Confirmed product direction
 - One new devotional section per local calendar day, per child. Wordle-like finite daily experience, no browsing ahead, no standalone arcade or unrelated games. After completion the primary available activity is the Treasure Vault. No catch-up backlog or lost progress for missed days (recommended implementation).
 - Follow a sequential curriculum. Each six-day story is a quest, with a stable visible trail and one unique treasure earned at the end. Revisit completed story quizzes for personal high scores (correct and fast answers).
