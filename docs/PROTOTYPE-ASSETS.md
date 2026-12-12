@@ -1,0 +1,39 @@
+# Initial prototype artwork
+
+Owner-provided ZIP, December 12, 2026. Preserve all supplied bytes; filenames normalized to lowercase kebab-case and stable lesson IDs, not changed artwork. The original upload contained 20 files (14 PNG, 6 SVG), 9,186,772 uncompressed bytes. Local CRC and decoding/XML checks passed; SHA-256 manifest records exact expected files. **Draft PR is incomplete until the actual assets are committed.** The GitHub connector could not transfer binary files from the local attachment. Owner should extract the supplied repo-ready ZIP at the root of the assets/initial-prototype branch, commit the resulting public/assets directory, push and verify. No need to commit the ZIP. Run `node scripts/verify-prototype-assets.mjs` before merge. No runtime app or publishing changes.
+
+| Original filename | Under public/assets/ | Dimensions (PNG) |
+|---|---|---|
+| banner_left.svg | ui/banner-left.svg | vector |
+| banner_right.svg | ui/banner-right.svg | vector |
+| bibloquest_logo_image.png | branding/welcome-illustration.png | 1105 × 968 |
+| bibloquest_logo_wordmark.svg | branding/bibloquest-logo.svg | vector |
+| blob_background_ipad.svg | backgrounds/blob-pattern-ipad.svg | 3:4 vector |
+| blob_background_phone.svg | backgrounds/blob-pattern-phone.svg | 9:16 vector |
+| icon_bible.png | activities/bible.png | 1069 × 1069 |
+| icon_bible_bite.png | activities/bible-bite.png | 1040 × 1040 |
+| icon_challenge.png | activities/challenge.png | 1066 × 1066 |
+| icon_get_ready.png | activities/get-ready.png | 1069 × 1069 |
+| icon_prayer.png | activities/prayer.png | 1047 × 1047 |
+| icon_trail.png | activities/trail.png | 1172 × 1172 |
+| icon_treasure.png | activities/treasure.png | 1064 × 1064 |
+| ot_55_story_image.png | stories/ot55.png | 1251 × 1251 |
+| story_image_background.svg | stories/story-image-background.svg | vector |
+| trail_countryside_ipad.png | trails/countryside-tablet.png | 1086 × 1448 |
+| trail_countryside_phone.png | trails/countryside-phone.png | 941 × 1672 |
+| trail_progress_checkmark.png | trails/progress-checkmark.png | 500 × 500 |
+| trail_progress_numbers.png | trails/progress-number.png | 500 × 500 |
+| treasure_ot_55.png | treasures/ot55.png | 1147 × 1147 |
+
+Missing from archive: icon_think.png (brain). Add later as public/assets/activities/think.png, update manifest then. No need to recreate other art. All non-landscape PNGs include transparency; two landscapes are RGB. No conversion/resizing performed. Named SVG IDs verified from actual XML; no live text nodes or hrefs in provided SVGs.
+
+## Composition contract
+
+- Banner caps each have path id `banner`, fill #7f66c6; keep cap geometry and bridge with stretchable CSS rectangle. Use inline SVG or a safe controlled template for recoloring, since external img documents cannot be directly styled by page CSS.
+- Wordmark IDs `biblo_text` and `quest_text` are independent outlined paths/groups; recolor independently and manage fill opacity deliberately. Default Biblo black with 0.933333 fill-opacity, Quest red #ff5a51. No font dependency for wordmark.
+- Phone and iPad pattern SVGs have `color_background` and `bubble_overlay`; background purple #7f66c6 by default, white bubbles opacity .07. Keep pattern separate from background palette; use aspect-specific layout.
+- Story illustration is transparent square, frame SVG is white at .5 opacity and sized to 1.14 × story image. Center frame behind artwork; no baked shadow needed.
+- Get Ready uses magnifying glass, Bible uses intact Bible, Bible Bite uses bitten Bible. Reuse activity art at header and checklist sizes.
+- Trail images preserve aspect ratio; overlay number/checkmark PNGs and chest independently. Position all overlays relative to displayed image content, not viewport; separate normalized coordinates per variant. Number remains real text centered on circle; account for baked shadow and transparent margins. Coordinates to be calibrated in visual preview. Day 6 chest uses activities/treasure.png. No mandatory landscape rotation support decided.
+- Preserve source PNG/SVG for prototype. Optimize derived build files later if needed; do not silently alter source transparency or color. Rights/distribution review and bundled font license remain release gates.
+
