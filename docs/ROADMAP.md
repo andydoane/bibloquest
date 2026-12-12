@@ -31,14 +31,15 @@ Use scoped, owner-reviewed PRs and evidence-based phase gates; no date promises.
 - F1g.5: inline partial-verse ellipses, multi-portion verse selection, open reading controls, explicit answer-support review (PR #15 merged; owner smoke test passed).
 - F1h: grouped retained portions and selection ordering; shared preflight, section review tracking, blocker decisions, explicit signoff and approved one-file export (PR #16 merged; owner reports working).
 - F1h.2: eight game-independent question formats, centralized phone-friendly limits, daily question editing, inline Scripture links and answer-support editing (PR #17 merged; owner tested).
-- F1h.3: question-level Check Bible, automatic source references, persistent note acknowledgments and simplified completion (PR #18 candidate).
-- F1i: owner approves first lesson using Review Studio, before F2 and bulk conversion.
+- F1h.3: question-level Check Bible, automatic source references, persistent note acknowledgments and simplified completion (PR #18 merged; owner exported and corrected first approved lesson).
+- F1i: owner approved revised OT55; exact export still needs independent full validator check and integration.
+- F2 visual foundation preparation: PR #19 merged prior palette; owner later superseded it (D031), supplied mockups and 20 initial artwork files. Asset import draft PR requires owner binary commit before merge; see PROTOTYPE-ASSETS. Next visual shell and developer preview, then guided flow and games.
 
 ## First prototype scope (proposed)
 David and Goliath: six original readings/explanations, recap/intro, Look For prompts, a few reusable question presentations, nuggets, opening/closing prayer prompts, two simple trail actions, one full quiz and David's Sling. Use official BSB text once the edition is pinned; flag other rights issues and legacy quotations. Do not generate the whole library or final art before prototype acceptance.
 
 ## Initial launch scope
-One daily quest, profiles, offline reading, microgames, trail, prayer prompts/optional records, finale, vault and replay. Launch quantity open (25 quests was a suggestion, not a commitment); no public promise of full curriculum until audited. No cloud accounts, shops, arcade, arbitrary story navigation, avatar system or global rankings.
+One daily quest, profiles, offline reading, microgames, trail, prayer prompts/optional records, finale, vault and replay. Launch quantity open (25 quests was a suggestion, not a commitment); no public promise of full curriculum until audited. No cloud accounts, shops, arcade, avatar system or global rankings.
 
 ## Release holds
 No paid enrollment solely for early local development if not needed. Verify current Apple requirements and permissions at release time. No App Store upload, public deployment or release without owner authorization.

@@ -5,30 +5,30 @@ BibloQuest is an Eat Your Bible companion to BibloZoo. BibloZoo helps children m
 
 ## Canonical color palette
 
-Owner-confirmed December 8, 2026 (D030). This is the authoritative BibloQuest palette for UI, artwork, mockups, and future design conversations. When Andy requests a named color without an explicit override, use the exact sRGB hex value below. Names are case-insensitive; “off-white” and “off white” refer to the same color. Do not substitute standard CSS named colors or colors from BibloZoo's existing theme.
+Owner-confirmed December 12, 2026 (D031; supersedes D030). The palette now intentionally matches BibloZoo. Named colors in owner instructions default to these exact sRGB values; explicit overrides take priority. “Off-white” and “off white” mean the same color.
 
 | Color | Hex |
 |---|---|
-| Red | `#e55934` |
-| Orange | `#fa7921` |
-| Yellow | `#ffd42a` |
-| Green | `#62bb47` |
-| Blue | `#3d85c6` |
-| Purple | `#9955ff` |
+| Red | `#ff5a51` |
+| Orange | `#ffa351` |
+| Yellow | `#ffc751` |
+| Green | `#a7cb6f` |
+| Blue | `#40b9c5` |
+| Purple | `#7f66c6` |
 | Charcoal | `#333333` |
 | Off white | `#f2f2f2` |
 
-These are base colors, not predetermined screen roles. Preserve the canonical values in future shared design tokens; derived shades, transparency, foreground/background pairings and accessibility adjustments should be deliberate and must not silently redefine the named colors. In particular, choose readable foreground contrast rather than assuming white text works on every saturated background. Per-screen color assignments, dark mode, logo and final artwork remain open.
+Use shared design tokens. Maintain contrast for essential text and controls; derived shades and opacity may be deliberate without redefining canonical colors.
 
-### BibloZoo family resemblance and story icons
+### Typography, artwork and layout
 
-The owner wants the typography and general design language of [BibloZoo ios-prep](https://github.com/andydoane/biblozoo/tree/ios-prep), inspected at commit `1dadb91bec7bf2c740df19e14de6893d30a77da4`: Baloo 2 as primary interface font and Titan One for prominent display titles are the intended starting point, along with rounded cards, pill-shaped raised buttons, generous touch targets and responsive safe-area layouts. Selectively reuse patterns rather than copying the entire app; review exact font/asset notices and rights before bundling. Use BibloQuest's own palette above.
+Owner mockups use Nunito: regular/normal (400) for Scripture and explanation, heavy (900) as initial title/button setting; verify exact font files/weights and retain italics. Reuse BibloZoo's rounded controls, patterned backgrounds and guided-flow interaction language, not its entire codebase. Bundle font and license later. The new artwork style uses flat, stylized illustrations, including circular story artwork and separately composited trail overlays. The older pictograms are historical references.
 
-The owner has previously created story icons representing all 123 devotional stories and supplied a screenshot of the first twelve as a visual reference. Their circular, flat pictogram style, simple recognizable shapes, and bright palette already align closely with BibloQuest. Preserve this as a design reference and potential source of story identity artwork; actual icon files, usage locations, dimensions, inventory, and rights/reuse verification are separate future work. The screenshot is not an asset import, and no new treasure artwork, trail artwork or logo is approved by this decision.
+See [prototype assets](PROTOTYPE-ASSETS.md) for the exact owner-provided file inventory, names, SVG recoloring hooks and import verification. The fixed reading header contains colored rounded-bottom area, back/menu or Aa, centered wordmark, square illustration overlapping the header edge, and a title banner. Use three-part banner construction: SVG caps retain proportions; a CSS rectangle stretches; title remains HTML. Reading/explanation text scrolls below the fixed header; lower fade indicates more content and clears at bottom. Welcome screen story selection, story title/day circles, six-row checklist, Bible/Think/Bible Bite, vault, and trail progress follow owner mockups. The trail progress map is a static visual reward *after* the trail interaction, with separate checkpoints and chest.
 
 ## Confirmed product direction
 - One new devotional section per local calendar day, per child. Wordle-like finite daily experience, no browsing ahead, no standalone arcade or unrelated games. After completion the primary available activity is the Treasure Vault. No catch-up backlog or lost progress for missed days (recommended implementation).
-- Follow a sequential curriculum. Each six-day story is a quest, with a stable visible trail and one unique treasure earned at the end. Revisit completed story quizzes for personal high scores (correct and fast answers).
+- Allow selection of any available story initially; future onboarding recommends starting places and explains the benefits of chronological progression. Each six-day story is a quest, with a stable visible trail and one unique treasure earned at the end. Revisit completed story quizzes for personal high scores (correct and fast answers).
 - Web technology plus Capacitor, iOS first with eventual other-platform distribution.
 - Preserve the original reading references and explanations from the current devotionals; use the owner-selected Berean Standard Bible (BSB) for Scripture text. Review translation-specific quotations and wording with the owner; do not silently rewrite original material. See [content guide](CONTENT-GUIDE.md) and [source audit](SOURCE-AUDIT.md).
 
@@ -37,19 +37,19 @@ The owner has previously created story icons representing all 123 devotional sto
 2. **Intro / Last Time.** Day 1: one-sentence introduction to the story. Days 2–6: very short fill-in-the-blank recap of the preceding reading with three choices (e.g. Goliath, Gary, Greg). Gentle correction; no score or penalty.
 3. **Bible Reading.** Existing passage references rendered in verbatim BSB. Include a Look For prompt explicitly connected to a question in the Explorer Challenge (or finale quiz on day 6). Reward purposeful observation, not guessing.
 4. **Explanation.** Existing devotional explanation, preserved faithfully, including original paragraph breaks and inline italic emphasis.
-5. **Explorer Challenge.** WarioWare-inspired playful question interactions rather than conventional daily quiz screens. Eight curriculum formats independent of game presentations: phrase multiple choice, one-word multiple choice, true/false, matching, sequence, fill in the blank, multiple select, categorization into exactly two groups. Future microgames declare compatible formats and narrower constraints; Word Hunt is a game, not a format. Use existing questions as a source; optional standard Check Bible button opens question-level selected BSB passages from anywhere in the Bible, carrying source verse references and applicable Word Helps; provide standard supportive correction/retry in the app and a way back to Scripture. No mandatory custom hints or feedback. Recommended 2–3 short microgames, untimed. Provisional phone-friendly authoring limits live in question-limits.mjs. Scored-finale passage availability remains an open decision; no mid-finale hints by default.
+5. **Explorer Challenge.** WarioWare-inspired playful question interactions rather than conventional daily quiz screens. Eight curriculum formats independent of game presentations: phrase multiple choice, one-word multiple choice, true/false, matching, sequence, fill in the blank, multiple select, categorization into exactly two groups. Future microgames declare compatible formats and narrower constraints; Word Hunt is a game, not a format. Use existing questions as a source; optional standard Check Bible button opens question-level selected BSB passages from anywhere in the Bible, carrying source verse references and applicable Word Helps; provide standard supportive correction/retry in the app and a way back to Scripture. No mandatory custom hints or feedback. Recommended 2–3 short microgames, untimed. Provisional phone-friendly authoring limits live in question-limits.mjs. Check Bible is available during the first finale; replays offer separate with-Bible and without-Bible modes.
 6. **Today's Nugget.** One short truth to meditate on or apply. No graded response.
 7. **Prayer Time.** One prompt grounded in today's reading and one from the Lord's Prayer guide. Optional journal and remembered requests, people prayed for, praises. Rotate the six petitions across quest days (proposed). No scoring prayer, no required written entry, no pressure to record sensitive confessions.
 8. **Move Down the Trail.** Short forgiving tactile interaction to advance a segment, e.g. trace trail, tap footprints, stepping stones, lanterns, flags or clear leaves. Different trail layouts and interactions, stable for a quest; no precision/failure barrier. Offer tap alternative and reduced motion.
 9. **Home / See You Tomorrow.** Daily completion is visible; new quest locked until next local calendar day. Treasure Vault remains primary active destination; profile switching and essential controls accessible.
 
-The checklist is a roadmap; proposed default auto-advances activities and resumes interrupted sessions without repeating completed steps.
+The six visible checklist rows group the journey: Get Ready (opening prayer, intro/Last Time), Bible (Look For, reading), Think (explanation then Today's Bible Bite), Challenge (daily games or day 6 finale), Prayer, Trail (interaction then static progress map). Show checklist interstitials marking the prior activity complete and highlighting the next, with reusable activity title/instruction screens inspired by BibloZoo Learn the Verse. Preserve resume without repeating completed steps. Bible Bite is the child-facing name candidate; keep internal nugget field and no extra checklist row.
 
 ## Scripture reading presentation
 Use small, slightly lighter superscript verse numbers with accessible contrast. Show an intentional forward gap as a separate line of spaced dots (. . . .), with space above and below. Never insert unassigned verses, including when the devotional deliberately avoids age-sensitive material. Preserve the selected spans exactly in the reading model, narration and previews; inline ellipses indicate omitted verse portions and trim only terminal comma/period/semicolon/colon in display, preserve question/exclamation marks. Multiple forward nonoverlapping portions of one verse share its superscript number. Whole-verse gap notation remains separate. See [reading contract](READING-PRESENTATION.md). The classroom Important Idea informs the final takeaway and treasure, but never expands the child's assigned readings.
 
 ## Day 6
-Exactly ten questions with four answers each (one correct, three decoys) from the existing matching Eat Your Bible quiz by default; preserve prompts, answers and distractors, with only justified documented changes subject to owner review. Do not add questions or require coverage of every individual day. If a source bank is missing or invalid, flag it for owner decision. Full story quiz, proposed to replace (not add to) the normal microgames. Include a Look For-linked question. Complete nugget and prayer, travel final segment, open chest and save treasure exactly once. Completion unlocks treasure irrespective of quiz score (recommended, confirm). Quiz can be replayed from vault, recording best accuracy and high score independently. Proposed speed bonus should not punish slower readers; accessible untimed option. No global leaderboard. Standard quiz results/scoring; no mid-quiz hints directing children to earlier days. Custom feedback/hints not mandatory.
+Exactly ten questions with four answers each (one correct, three decoys) from the existing matching Eat Your Bible quiz by default; preserve prompts, answers and distractors, with only justified documented changes subject to owner review. Do not add questions or require coverage of every individual day. If a source bank is missing or invalid, flag it for owner decision. Full story quiz, proposed to replace (not add to) the normal microgames. Include a Look For-linked question. Bible Bite precedes the finale under Think. Complete the quiz, prayer and final trail segment, open chest and save treasure exactly once; quiz completion earns the treasure regardless of score. Quiz can be replayed from vault with separate with-Bible and without-Bible records; exact badge tiers and points remain open. Proposed speed bonus should not punish slower readers; accessible untimed option. No global leaderboard. Standard quiz results/scoring; Check Bible is available in with-Bible mode. Custom feedback/hints not mandatory.
 
 ## Treasure Vault
 Collection of unique biblical artifacts (e.g. David's sling, Noah's ark). Each unlocked item shows story, reference, spiritual takeaway, quiz replay and personal records. Read-only access to completed readings is proposed; no future content browsing. No shops, coins, loot boxes, duplicate collectibles or required account. Overall progress display is optional.
@@ -68,9 +68,12 @@ Recommended local family profiles, no sign-in server or tracking. Each profile h
 These are design principles informed by Bible study methods and general learning science, not proof that this exact sequence is validated.
 
 ## Open design choices
-Target ages, final visual identity, exact microgame count/rotation, trail library, quiz points, untimed mode details, narration, launch library quantity, reminder behavior, prayer journal navigation/privacy, accessibility, and parent settings. No open-world mode, avatar system, social features, or cloud sync in initial scope unless explicitly authorized.
+Exact age range (reading-first audience confirmed), final screen polish, exact microgame count/rotation, trail library, quiz points, untimed mode details, narration quality/production, launch library quantity, reminder behavior, prayer journal navigation/privacy, accessibility, and parent settings. No open-world mode, avatar system, social features, or cloud sync in initial scope unless explicitly authorized.
 
 ### Bible Word Helps and curriculum/asset separation
 Optional tap-to-explain words or phrases in selected Scripture, with short owner-reviewed definitions; accessible keyboard/touch popup, no navigation away or additional verse text. Preserve pinned BSB verbatim. Reusable trail environments come from a shared owner-designed catalog; unassigned is valid for curriculum review. Owner supplies artwork separately; no art or environment briefs in lesson data. Private conversion notes must not appear in child-facing content.
 
 F1h: the owner may intentionally reorder selected Bible verses for educational clarity; display actual verse numbers, distinguish sequence transitions from omissions. Editorial approval of one exact lesson precedes F2; release and artwork readiness remain separate.
+
+## Confirmed interaction refinements (D031)
+Reading-first audience; recurring flow/instruction speech should use quality prerecorded audio, and content narration only if quality is acceptable. Story-focused entry, trail-focused active journey with day progress and story identity. All answer/decoy/item orders randomized on a new question presentation, except True always left and False always right; preserve order while paused or resumed. Food Slice-inspired True/False is a candidate first game, not yet implemented. Start with prayer prompts; optional local prayer journal/reminder later. Exact onboarding, audio workflow, badges, activity title mockup and checkpoint coordinates remain open.
