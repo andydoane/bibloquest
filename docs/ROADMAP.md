@@ -32,8 +32,8 @@ Use scoped, owner-reviewed PRs and evidence-based phase gates; no date promises.
 - F1h: grouped retained portions and selection ordering; shared preflight, section review tracking, blocker decisions, explicit signoff and approved one-file export (PR #16 merged; owner reports working).
 - F1h.2: eight game-independent question formats, centralized phone-friendly limits, daily question editing, inline Scripture links and answer-support editing (PR #17 merged; owner tested).
 - F1h.3: question-level Check Bible, automatic source references, persistent note acknowledgments and simplified completion (PR #18 merged; owner exported and corrected first approved lesson).
-- F1i: owner approved revised OT55; exact export is integrated separately as content/approved/ot55.json in F2a candidate. SHA-256 pin and full validator gate in preview-server and CI; original draft remains intact.
-- F2 visual foundation preparation: PR #19 merged prior palette; owner later superseded it (D031), supplied mockups and initial artwork. PR #20 merged; 21 artwork files present on main including Think and corrected bible-bite filename. Asset manifest updated for 21 artwork files in F2a; see PROTOTYPE-ASSETS. D032 confirms activity instruction and Word Help modal designs. F2a candidate: responsive visual shell and developer preview (PR #22), then guided flow and games. No gameplay or progression implemented in F2a.
+- F1i: owner approved revised OT55; exact export is integrated separately as content/approved/ot55.json in F2a (PR #22 merged). SHA-256 pin and full validator gate in preview-server and CI; original draft remains intact.
+- F2 visual foundation preparation: PR #19 merged prior palette; owner later superseded it (D031), supplied mockups and initial artwork. PR #20 merged; 21 artwork files present on main including Think and corrected bible-bite filename. Asset manifest updated for 21 artwork files in F2a; see PROTOTYPE-ASSETS. D032 confirms activity instruction and Word Help modal designs. F2a: responsive visual shell and developer preview (PR #22 merged; owner reports preview looks great and supplied polish feedback). No gameplay or progression implemented in F2a.
 
 ## First prototype scope (proposed)
 David and Goliath: six original readings/explanations, recap/intro, Look For prompts, a few reusable question presentations, nuggets, opening/closing prayer prompts, two simple trail actions, one full quiz and David's Sling. Use official BSB text once the edition is pinned; flag other rights issues and legacy quotations. Do not generate the whole library or final art before prototype acceptance.
@@ -45,3 +45,13 @@ One daily quest, profiles, offline reading, microgames, trail, prayer prompts/op
 
 ## Release holds
 No paid enrollment solely for early local development if not needed. Verify current Apple requirements and permissions at release time. No App Store upload, public deployment or release without owner authorization.
+
+## F2 next development packets (proposed)
+
+- F2a.2 / PR #23: implement owner feedback on shared banners, theme colors, reading, prayer and trail/vault layout; preserve approved OT55 and preview-only state. Review revised screens on phone/iPad; no requirement to finalize optional artwork first.
+- F2b: connect six-activity daily journey with checklist interstitial, instruction popups, back/resume and day completion. Introduce isolated versioned local prototype progress and developer-only day simulation; enforce one new day per local calendar day without losing missed-day progress. Recap and question/trail activities may use explicit temporary completion adapters until their own packets; no false production completion.
+- F2c: shared question engine, answer validation, stable shuffled presentation and Check Bible, gentle retry, untimed daily activities, playable fallback for eight formats. Owner reviews actual questions via preview. Then first Food Slice-inspired True/False microgame and additional compatible presentations.
+- F2d: forgiving trail interaction and progress map, final quiz (with/without Bible replay modes), exactly-once treasure, Vault detail/replay; settle badge/scoring and treasure layout with owner before implementing them. One playable six-day OT55 accepted before more curriculum.
+- F3: local iOS/Capacitor integration and real-device tests, then audio/profile expansion as authorized. Decide native foundation details and licensing before distributing anything.
+
+Reading Gems, prayer acknowledgement (I002), custom nav/check/lock art, full prayer-prompt rotation, optional journals, and additional lesson artwork remain separately reviewable; do not delay guided flow for cosmetic assets or bulk conversion.
