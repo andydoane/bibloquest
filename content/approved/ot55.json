@@ -1,0 +1,1537 @@
+{
+  "schemaVersion": 1,
+  "id": "ot55",
+  "title": "David and Goliath",
+  "source": {
+    "kind": "manuscript",
+    "locator": "Owner-provided New HTEYB OT 55.odt (printed devotional)",
+    "revision": "sha256:7cf6289a1a39e9f070f361c28eef944e025eca9aaeb16f870277a1303091caf1"
+  },
+  "classroomSource": {
+    "kind": "manuscript",
+    "locator": "Owner-provided OT 55 Lesson (David and Goliath).odt",
+    "revision": "sha256:4208da55fc38d81d4bd8d9f4e7275d56b2dd06633cd8ce75c9ff68f6c8029cde"
+  },
+  "importantIdea": {
+    "text": "The God of Israel is real and he saves his people.",
+    "origin": "classroom",
+    "locator": "OT 55 Lesson (David and Goliath).odt, printed p. 6, IMPORTANT IDEA slide"
+  },
+  "translation": "BSB",
+  "memoryVerse": {
+    "sourceReference": "Psalm 118:6",
+    "spans": [
+      {
+        "book": "PSA",
+        "chapter": 118,
+        "startVerse": 6,
+        "endVerse": 6
+      }
+    ]
+  },
+  "days": [
+    {
+      "day": 1,
+      "sourceLocator": "New HTEYB OT 55.odt, Day 1 (printed page 1)",
+      "intro": {
+        "kind": "intro",
+        "text": "Today we begin the story of a giant Philistine champion who challenged Israel and a young shepherd who trusted the LORD."
+      },
+      "reading": {
+        "sourceReference": "1 Samuel 17:1-11 and 16",
+        "spans": [
+          {
+            "book": "1SA",
+            "chapter": 17,
+            "startVerse": 1,
+            "endVerse": 11
+          },
+          {
+            "book": "1SA",
+            "chapter": 17,
+            "startVerse": 16,
+            "endVerse": 16
+          }
+        ],
+        "wordHelps": [
+          {
+            "book": "1SA",
+            "chapter": 17,
+            "verse": 4,
+            "start": 92,
+            "end": 113,
+            "text": "six cubits and a span",
+            "explanation": "These are old-timey measurements that equal 9 feet, 9 inches."
+          },
+          {
+            "book": "1SA",
+            "chapter": 17,
+            "verse": 7,
+            "start": 76,
+            "end": 96,
+            "text": "six hundred shekels.",
+            "explanation": "Six hundred shekels equals 15 pounds."
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for how tall the champion soldier of the Philistines was.",
+        "questionId": "ot55-d01-q01"
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "After many battles with Israel, the Philistines came up with a new battle plan: each side would choose their best soldier to fight for them. The losing side of this one-on-one battle agreed to become servants to the winner. This seemed like a fair idea until the Israelites got a good look at the champion the Philistines picked to fight for them. His name was Goliath and he was way bigger, way taller, way stronger, and had better weapons than any man in their army! For 40 days in a row, Goliath dared any of the Israelites to face him in battle. And every single time, all the Israelites said, “No way!”"
+        }
+      ],
+      "challenge": {
+        "kind": "microgames",
+        "questions": [
+          {
+            "id": "ot55-d01-q01",
+            "prompt": "How tall was Goliath?",
+            "feedback": "The Bible says Goliath was six cubits and a span tall — a very tall man!",
+            "hint": "Check verse 4 for the two ancient measurements.",
+            "origin": {
+              "kind": "adapted-devotional",
+              "locator": "New HTEYB OT 55.odt, Day 1, question 1"
+            },
+            "evidence": [
+              {
+                "kind": "reading",
+                "day": 1,
+                "spans": [
+                  {
+                    "book": "1SA",
+                    "chapter": 17,
+                    "startVerse": 4,
+                    "endVerse": 4
+                  }
+                ]
+              }
+            ],
+            "kind": "multipleChoice",
+            "choices": [
+              {
+                "id": "a",
+                "text": "Nine feet, nine inches"
+              },
+              {
+                "id": "b",
+                "text": "Four feet, four inches"
+              },
+              {
+                "id": "c",
+                "text": "Six feet, six inches"
+              }
+            ],
+            "correctChoiceId": "a",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "1SA",
+                  "chapter": 17,
+                  "startVerse": 4,
+                  "endVerse": 4
+                }
+              ]
+            }
+          },
+          {
+            "id": "ot55-d01-q02",
+            "kind": "trueFalse",
+            "prompt": "Goliath was an Israelite soldier.",
+            "origin": {
+              "kind": "new",
+              "locator": "Owner revision of ot55-d01-q02 in Review Studio."
+            },
+            "evidence": [
+              {
+                "kind": "reading",
+                "day": 1,
+                "spans": [
+                  {
+                    "book": "1SA",
+                    "chapter": 17,
+                    "startVerse": 5,
+                    "endVerse": 7
+                  }
+                ]
+              }
+            ],
+            "correct": false,
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "1SA",
+                  "chapter": 17,
+                  "startVerse": 4,
+                  "endVerse": 4
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "nugget": {
+        "truth": "Even when something seems frightening, the living God is worthy of our trust."
+      },
+      "prayer": {
+        "readingPrompt": "Tell God about something that makes you afraid, and ask him to help you trust him.",
+        "petition": "praise"
+      }
+    },
+    {
+      "day": 2,
+      "sourceLocator": "New HTEYB OT 55.odt, Day 2 (printed page 2)",
+      "intro": {
+        "kind": "recap",
+        "prompt": "The Israelites were challenged to fight by a giant named ___.",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Goliath"
+          },
+          {
+            "id": "b",
+            "text": "Gary"
+          },
+          {
+            "id": "c",
+            "text": "Greg"
+          }
+        ],
+        "correctChoiceId": "a",
+        "feedback": "Goliath was the Philistines’ champion.",
+        "checkBible": {
+          "spans": []
+        }
+      },
+      "reading": {
+        "sourceReference": "1 Samuel 17:12-20",
+        "spans": [
+          {
+            "book": "1SA",
+            "chapter": 17,
+            "startVerse": 12,
+            "endVerse": 20
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for the three names of David’s older brothers who went to battle.",
+        "questionId": "ot55-d02-q01"
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "Up to this point in the Bible, here’s what we’ve learned about David. First, he was a young man who spent much of his time watching the sheep of his father, Jesse. Second, Samuel had secretly anointed him to be the next king of Israel after God decided to take the kingdom away from Saul. Third, he’d been playing music on his lyre to help King Saul feel better whenever he was bothered by an evil spirit. And now, as this bit of the Bible begins, David’s dad sent him to visit his brothers at the battlefront. He didn’t come to fight, but to bring them food to eat and find out how they were doing."
+        }
+      ],
+      "challenge": {
+        "kind": "microgames",
+        "questions": [
+          {
+            "id": "ot55-d02-q01",
+            "kind": "singleWordChoice",
+            "prompt": "Which of the following was not one of David's brothers?",
+            "origin": {
+              "kind": "new",
+              "locator": "Owner revision of ot55-d02-q01 in Review Studio."
+            },
+            "evidence": [
+              {
+                "kind": "reading",
+                "day": 2,
+                "spans": [
+                  {
+                    "book": "1SA",
+                    "chapter": 17,
+                    "startVerse": 13,
+                    "endVerse": 13
+                  }
+                ]
+              }
+            ],
+            "choices": [
+              {
+                "id": "a",
+                "text": "Saul"
+              },
+              {
+                "id": "b",
+                "text": "Shammah"
+              },
+              {
+                "id": "c",
+                "text": "Abinadab"
+              },
+              {
+                "id": "entry-1",
+                "text": "Eliab"
+              }
+            ],
+            "correctChoiceId": "a",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "1SA",
+                  "chapter": 17,
+                  "startVerse": 13,
+                  "endVerse": 13
+                }
+              ]
+            }
+          },
+          {
+            "id": "ot55-d02-q02",
+            "kind": "multipleSelect",
+            "prompt": "What food did Jesse have David take to the battlefield?",
+            "origin": {
+              "kind": "new",
+              "locator": "Owner revision of ot55-d02-q02 in Review Studio."
+            },
+            "evidence": [
+              {
+                "kind": "reading",
+                "day": 2,
+                "spans": [
+                  {
+                    "book": "1SA",
+                    "chapter": 17,
+                    "startVerse": 17,
+                    "endVerse": 18
+                  }
+                ]
+              }
+            ],
+            "items": [
+              {
+                "id": "entry-1",
+                "text": "Cheese",
+                "correct": true
+              },
+              {
+                "id": "entry-2",
+                "text": "Bread",
+                "correct": true
+              },
+              {
+                "id": "entry-3",
+                "text": "Hamburgers",
+                "correct": false
+              },
+              {
+                "id": "entry-4",
+                "text": "Chicken",
+                "correct": false
+              }
+            ],
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "1SA",
+                  "chapter": 17,
+                  "startVerse": 17,
+                  "endVerse": 18
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "nugget": {
+        "truth": "David obeyed his father and went to visit his brothers. Because he did that, it put him in the right place to be used by God in a great big way."
+      },
+      "prayer": {
+        "readingPrompt": "Ask God to help you obey your parents today.",
+        "petition": "kingdom"
+      }
+    },
+    {
+      "day": 3,
+      "sourceLocator": "New HTEYB OT 55.odt, Day 3 (printed page 2)",
+      "intro": {
+        "kind": "recap",
+        "prompt": "Jesse sent David to the battlefield to bring food and check on his ___.",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Brothers"
+          },
+          {
+            "id": "b",
+            "text": "Sheep"
+          },
+          {
+            "id": "c",
+            "text": "Neighbors"
+          }
+        ],
+        "correctChoiceId": "a",
+        "feedback": "Jesse wanted to know how David’s brothers were doing.",
+        "checkBible": {
+          "spans": []
+        }
+      },
+      "reading": {
+        "sourceReference": "1 Samuel 17:22-28",
+        "spans": [
+          {
+            "book": "1SA",
+            "chapter": 17,
+            "startVerse": 22,
+            "endVerse": 28
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for the three rewards the king promised.",
+        "questionId": "ot55-d03-q01"
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "While at the battlefront with his big bros, David heard Goliath do what he’d done for 40 days in a row: challenge an Israelite to fight him. And the Israelites did what they’d done for 40 days in a row: run and hide! This made young David angry. Who did this big bully think he was, boasting about beating the army of the living God? When David asked what reward King Saul would give to the man who defeated Goliath, his oldest brother Eliab was annoyed. He knew David spent most days babysitting his dad’s sheep. What did a pipsqueak like him know about fighting a monster like Goliath?"
+        }
+      ],
+      "challenge": {
+        "kind": "microgames",
+        "questions": [
+          {
+            "id": "ot55-d03-q01",
+            "kind": "multipleSelect",
+            "prompt": "What did King Saul promise the man who defeated Goliath?",
+            "origin": {
+              "kind": "new",
+              "locator": "Owner revision of ot55-d03-q01 in Review Studio."
+            },
+            "evidence": [
+              {
+                "kind": "reading",
+                "day": 3,
+                "spans": [
+                  {
+                    "book": "1SA",
+                    "chapter": 17,
+                    "startVerse": 25,
+                    "endVerse": 25
+                  }
+                ]
+              }
+            ],
+            "items": [
+              {
+                "id": "entry-1",
+                "text": "Riches",
+                "correct": true
+              },
+              {
+                "id": "entry-2",
+                "text": "Daughter to marry",
+                "correct": true
+              },
+              {
+                "id": "entry-3",
+                "text": "Pay no taxes",
+                "correct": true
+              },
+              {
+                "id": "entry-4",
+                "text": "Golden trophy",
+                "correct": false
+              },
+              {
+                "id": "entry-5",
+                "text": "Big house",
+                "correct": false
+              }
+            ],
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "1SA",
+                  "chapter": 17,
+                  "startVerse": 25,
+                  "endVerse": 25
+                }
+              ]
+            }
+          },
+          {
+            "id": "ot55-d03-q02",
+            "kind": "trueFalse",
+            "prompt": "Eliab suggested that his brother go and fight Goliath.",
+            "origin": {
+              "kind": "new",
+              "locator": "Owner revision of ot55-d03-q02 in Review Studio."
+            },
+            "evidence": [
+              {
+                "kind": "reading",
+                "day": 3,
+                "spans": [
+                  {
+                    "book": "1SA",
+                    "chapter": 17,
+                    "startVerse": 28,
+                    "endVerse": 28
+                  }
+                ]
+              }
+            ],
+            "correct": false,
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "1SA",
+                  "chapter": 17,
+                  "startVerse": 28,
+                  "endVerse": 28
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "nugget": {
+        "truth": "David was young, but was still willing to do what he could to serve God."
+      },
+      "prayer": {
+        "readingPrompt": "Ask God to show you ways you can honor and serve him today.",
+        "petition": "obedience"
+      }
+    },
+    {
+      "day": 4,
+      "sourceLocator": "New HTEYB OT 55.odt, Day 4 (printed page 3)",
+      "intro": {
+        "kind": "recap",
+        "prompt": "David was upset that Goliath dared to defy the armies of the living ___.",
+        "choices": [
+          {
+            "id": "a",
+            "text": "God"
+          },
+          {
+            "id": "b",
+            "text": "Giraffe"
+          },
+          {
+            "id": "c",
+            "text": "Goat"
+          }
+        ],
+        "correctChoiceId": "a",
+        "feedback": "David cared about the honor of the living God.",
+        "checkBible": {
+          "spans": []
+        }
+      },
+      "reading": {
+        "sourceReference": "1 Samuel 17:31-40",
+        "spans": [
+          {
+            "book": "1SA",
+            "chapter": 17,
+            "startVerse": 31,
+            "endVerse": 40
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for why David was confident the LORD would rescue him.",
+        "questionId": "ot55-d04-q01"
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "After 40 days of gigantic Goliath daring the Israelites to fight him, David was the first to accept the big brute’s challenge. But King Saul had big doubts about little Dave’s chances. This kid spent most of his days in the sheep pasture; Goliath had spent his on the battlefield! But this fact didn't worry David one bit. When he fought Goliath, he knew he wouldn't be alone – God would be with him! In the past, God had helped him defeat lions and bears that tried to snack on his sheep. David believed that Goliath was just one more big and hairy monster he would be able to defeat with the help of God!"
+        }
+      ],
+      "challenge": {
+        "kind": "microgames",
+        "questions": [
+          {
+            "id": "ot55-d04-q01",
+            "kind": "multipleSelect",
+            "prompt": "David believed God would rescue him from Goliath because God had helped him defeat...?",
+            "origin": {
+              "kind": "new",
+              "locator": "Owner revision of ot55-d04-q01 in Review Studio."
+            },
+            "evidence": [
+              {
+                "kind": "reading",
+                "day": 4,
+                "spans": [
+                  {
+                    "book": "1SA",
+                    "chapter": 17,
+                    "startVerse": 37,
+                    "endVerse": 37
+                  }
+                ]
+              }
+            ],
+            "items": [
+              {
+                "id": "entry-1",
+                "text": "Lion",
+                "correct": true
+              },
+              {
+                "id": "entry-2",
+                "text": "Bear",
+                "correct": true
+              },
+              {
+                "id": "entry-3",
+                "text": "Alligator",
+                "correct": false
+              },
+              {
+                "id": "entry-4",
+                "text": "Hippo",
+                "correct": false
+              }
+            ],
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "1SA",
+                  "chapter": 17,
+                  "startVerse": 37,
+                  "endVerse": 37
+                }
+              ]
+            }
+          },
+          {
+            "id": "ot55-d04-q02",
+            "prompt": "David decided to wear Saul's armor during the battle with Goliath.",
+            "feedback": "David took them off because he was not accustomed to them.",
+            "hint": "Check verse 39.",
+            "origin": {
+              "kind": "adapted-devotional",
+              "locator": "New HTEYB OT 55.odt, Day 4, question 2"
+            },
+            "evidence": [
+              {
+                "kind": "reading",
+                "day": 4,
+                "spans": [
+                  {
+                    "book": "1SA",
+                    "chapter": 17,
+                    "startVerse": 38,
+                    "endVerse": 39
+                  }
+                ]
+              }
+            ],
+            "kind": "trueFalse",
+            "correct": false,
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "1SA",
+                  "chapter": 17,
+                  "startVerse": 38,
+                  "endVerse": 39
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "nugget": {
+        "truth": "Remembering how God has helped in the past encourages us to trust him today."
+      },
+      "prayer": {
+        "readingPrompt": "Thank God for a time he helped you, and ask him to help you trust him today.",
+        "petition": "needs"
+      }
+    },
+    {
+      "day": 5,
+      "sourceLocator": "New HTEYB OT 55.odt, Day 5 (printed page 3)",
+      "intro": {
+        "kind": "recap",
+        "prompt": "David knew the LORD could rescue him from Goliath just as He had rescued him from a lion and a ___.",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Bear"
+          },
+          {
+            "id": "b",
+            "text": "Bunny"
+          },
+          {
+            "id": "c",
+            "text": "Beetle"
+          }
+        ],
+        "correctChoiceId": "a",
+        "feedback": "David remembered the LORD’s rescue from the lion and the bear.",
+        "checkBible": {
+          "spans": []
+        }
+      },
+      "reading": {
+        "sourceReference": "1 Samuel 17:41-47",
+        "spans": [
+          {
+            "book": "1SA",
+            "chapter": 17,
+            "startVerse": 41,
+            "endVerse": 45
+          },
+          {
+            "book": "1SA",
+            "chapter": 17,
+            "startVerse": 46,
+            "endVerse": 46,
+            "excerpt": {
+              "from": "This",
+              "through": "down,",
+              "fromOffset": 0,
+              "throughOffset": 76
+            }
+          },
+          {
+            "book": "1SA",
+            "chapter": 17,
+            "startVerse": 46,
+            "endVerse": 46,
+            "excerpt": {
+              "from": "Then",
+              "through": "Israel.",
+              "fromOffset": 203,
+              "throughOffset": 257
+            }
+          },
+          {
+            "book": "1SA",
+            "chapter": 17,
+            "startVerse": 47,
+            "endVerse": 47
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for what David said the world would learn from watching his battle with Goliath.",
+        "questionId": "ot55-d05-q02"
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "David vs. Goliath wasn't just a battle between two men or even two armies. It was also a battle between two Gods! Goliath called on the gods of the Philistines to curse David. And he made fun of David for only carrying his shepherd’s staff into the battle: in other words, “Are you going to smack me like a dog with that little stick?” But David stood firm. He knew God was going to use Goliath to teach a lesson to everyone watching. It didn’t matter how big and bad Goliath was. It didn’t matter if he had a sword, a spear, or even a fighter jet! This battle was God’s battle and gigantic Goliath didn’t stand a chance!"
+        }
+      ],
+      "challenge": {
+        "kind": "microgames",
+        "questions": [
+          {
+            "id": "ot55-d05-q01",
+            "kind": "multipleChoice",
+            "prompt": "What did Goliath threaten to do to David?",
+            "origin": {
+              "kind": "new",
+              "locator": "Owner revision of ot55-d05-q01 in Review Studio."
+            },
+            "evidence": [
+              {
+                "kind": "reading",
+                "day": 5,
+                "spans": [
+                  {
+                    "book": "1SA",
+                    "chapter": 17,
+                    "startVerse": 44,
+                    "endVerse": 44
+                  }
+                ]
+              }
+            ],
+            "choices": [
+              {
+                "id": "a",
+                "text": "Give him to birds and beasts"
+              },
+              {
+                "id": "b",
+                "text": "Send him back to his sheep"
+              },
+              {
+                "id": "c",
+                "text": "Punch his father"
+              }
+            ],
+            "correctChoiceId": "a",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "1SA",
+                  "chapter": 17,
+                  "startVerse": 44,
+                  "endVerse": 44
+                }
+              ]
+            }
+          },
+          {
+            "id": "ot55-d05-q02",
+            "kind": "fillBlank",
+            "prompt": "David said, \"Then the whole world will ___ that there is a God in Israel.\"",
+            "origin": {
+              "kind": "new",
+              "locator": "Owner revision of ot55-d05-q02 in Review Studio."
+            },
+            "evidence": [
+              {
+                "kind": "reading",
+                "day": 5,
+                "spans": [
+                  {
+                    "book": "1SA",
+                    "chapter": 17,
+                    "startVerse": 46,
+                    "endVerse": 47
+                  }
+                ]
+              }
+            ],
+            "choices": [
+              {
+                "id": "a",
+                "text": "know"
+              },
+              {
+                "id": "b",
+                "text": "forget"
+              },
+              {
+                "id": "c",
+                "text": "hope"
+              }
+            ],
+            "correctChoiceId": "a",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "1SA",
+                  "chapter": 17,
+                  "startVerse": 46,
+                  "endVerse": 46,
+                  "excerpt": {
+                    "from": "This",
+                    "through": "down,",
+                    "fromOffset": 0,
+                    "throughOffset": 76
+                  }
+                },
+                {
+                  "book": "1SA",
+                  "chapter": 17,
+                  "startVerse": 46,
+                  "endVerse": 46,
+                  "excerpt": {
+                    "from": "Then",
+                    "through": "Israel.",
+                    "fromOffset": 203,
+                    "throughOffset": 257
+                  }
+                },
+                {
+                  "book": "1SA",
+                  "chapter": 17,
+                  "startVerse": 47,
+                  "endVerse": 47
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "nugget": {
+        "truth": "The LORD does not depend on human strength or weapons to save his people."
+      },
+      "prayer": {
+        "readingPrompt": "Praise the LORD for being the real God who is strong when we are weak.",
+        "petition": "forgiveness"
+      }
+    },
+    {
+      "day": 6,
+      "sourceLocator": "New HTEYB OT 55.odt, Day 6 (printed page 4)",
+      "intro": {
+        "kind": "recap",
+        "prompt": "David told Goliath the battle belonged to ___.",
+        "choices": [
+          {
+            "id": "a",
+            "text": "the Lord"
+          },
+          {
+            "id": "b",
+            "text": "the winner"
+          },
+          {
+            "id": "c",
+            "text": "the strong"
+          }
+        ],
+        "correctChoiceId": "a",
+        "feedback": "David knew the LORD would give the victory.",
+        "checkBible": {
+          "spans": []
+        }
+      },
+      "reading": {
+        "sourceReference": "1 Samuel 17:48-50, 52-53",
+        "spans": [
+          {
+            "book": "1SA",
+            "chapter": 17,
+            "startVerse": 48,
+            "endVerse": 50
+          },
+          {
+            "book": "1SA",
+            "chapter": 17,
+            "startVerse": 52,
+            "endVerse": 53
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for what David used to defeat Goliath and where the stone struck him.",
+        "questionId": "ot55-fq09"
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "Goliath may have been waiting 40 days for an Israelite to fight him, but he’d been training his whole life for this battle. He had everything you’d want in a soldier. He was big. He was bad. He had the very best weapons and armor. And he’d probably been a soldier for even longer than David had been alive!"
+        },
+        {
+          "kind": "paragraph",
+          "text": "David, on the other hand, was the youngest of eight brothers. He spent his days not on a battlefield, but in a sheep pasture. In fact, he was only at the battle because his dad sent him to deliver food and check on his big brothers! And now, here he was, standing before a giant of a man with only a sling in his hand."
+        },
+        {
+          "kind": "paragraph",
+          "text": "A sling was a piece of rope with a little pocket in the middle of it. A slinger could place a small stone in that pocket and twirl the rope around as fast as he could. If they let go at just the right moment, they’d send it flying like a bullet right at their enemy. Getting struck by a well-aimed stone from a sling was about as deadly as being shot by a gun!"
+        },
+        {
+          "kind": "paragraph",
+          "text": "It would take an incredibly lucky shot for David to damage Goliath, who was covered in armor and holding a shield. But who needs luck when the Lord God is on your side? David slung a single stone and God guided it to the perfect spot, right smack dab in the middle of Goliath’s forehead! A few seconds after the battle began, it was over. Gigantic Goliath was a goner! With their champion deader than a door nail, the Philistines ran home, leaving all their supplies behind for the Israelites to keep!"
+        },
+        {
+          "kind": "paragraph",
+          "text": "By using a small shepherd like David to slay a super soldier like Goliath, God taught a lesson to anyone paying attention: the God of the Israelites was impossibly strong and the nearby nations better think twice before messing with his people!"
+        },
+        {
+          "kind": "paragraph",
+          "text": "David wasn’t the only savior-shepherd in the Bible. His great-great-great-grandson was one, too. You might have heard of him: a fellow by the name of Jesus! In John 10:11, Jesus said, “I am the good shepherd. The good shepherd lays down His life for the sheep.” Now, by “sheep”, Jesus was talking about his people. When he spoke about laying down his life for the sheep, he was telling his disciples that he planned to die to save us."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Like David the shepherd defeated Israel’s enemy Goliath, Jesus, the Good Shepherd, defeated sin, the greatest enemy of God’s people. But while David the shepherd killed Goliath to rescue Israel, Jesus the Good Shepherd let himself be killed to save us all. He was nailed to a cross to pay the punishment for all of our sins. And unlike Goliath, who laid dead on his face, Jesus rose from the dead after he was laid in a tomb!"
+        }
+      ],
+      "challenge": {
+        "kind": "finale"
+      },
+      "nugget": {
+        "truth": "Jesus, the Good Shepherd, gave his life to save his people from sin and rose again."
+      },
+      "prayer": {
+        "readingPrompt": "Thank God for Jesus, the Good Shepherd, who gave his life to save us from sin and rose again.",
+        "petition": "protection"
+      }
+    }
+  ],
+  "quiz": {
+    "source": {
+      "kind": "adapted-quiz",
+      "locator": "https://github.com/andydoane/eatyourbible/blob/main/pwa/quiz/quiz_data/ot55.json, blob 5a33738b75f4748824ebb6684d00702f517db1a4"
+    },
+    "questions": [
+      {
+        "id": "ot55-fq01",
+        "kind": "multipleChoice",
+        "prompt": "Who was Goliath?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "A giant soldier from the Philistines"
+          },
+          {
+            "id": "b",
+            "text": "The King of the Philistines"
+          },
+          {
+            "id": "c",
+            "text": "A bigfoot-type creature"
+          },
+          {
+            "id": "d",
+            "text": "David's best friend"
+          }
+        ],
+        "correctChoiceId": "a",
+        "feedback": "Goliath was the Philistine champion, a very tall man from Gath.",
+        "hint": "Look back at Day 1, verse 4.",
+        "origin": {
+          "kind": "adapted-quiz",
+          "locator": "https://github.com/andydoane/eatyourbible/blob/main/pwa/quiz/quiz_data/ot55.json, question 1, blob 5a33738b75f4748824ebb6684d00702f517db1a4"
+        },
+        "evidence": [
+          {
+            "kind": "reading",
+            "day": 1,
+            "spans": [
+              {
+                "book": "1SA",
+                "chapter": 17,
+                "startVerse": 4,
+                "endVerse": 4
+              }
+            ]
+          }
+        ],
+        "checkBible": {
+          "spans": [
+            {
+              "book": "1SA",
+              "chapter": 17,
+              "startVerse": 4,
+              "endVerse": 4
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot55-fq02",
+        "kind": "multipleChoice",
+        "prompt": "What challenge did Goliath make?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "One man fights him; the loser’s people serve the winner"
+          },
+          {
+            "id": "b",
+            "text": "A race across the battlefield – the loser dies"
+          },
+          {
+            "id": "c",
+            "text": "Whoever can lift the heaviest rock wins"
+          },
+          {
+            "id": "d",
+            "text": "A dance contest – the winner became king"
+          }
+        ],
+        "correctChoiceId": "a",
+        "feedback": "Each side would send a champion, and the losing side would serve the winner.",
+        "hint": "Look back at Day 1, verses 8–10.",
+        "origin": {
+          "kind": "adapted-quiz",
+          "locator": "https://github.com/andydoane/eatyourbible/blob/main/pwa/quiz/quiz_data/ot55.json, question 2, blob 5a33738b75f4748824ebb6684d00702f517db1a4"
+        },
+        "evidence": [
+          {
+            "kind": "reading",
+            "day": 1,
+            "spans": [
+              {
+                "book": "1SA",
+                "chapter": 17,
+                "startVerse": 8,
+                "endVerse": 10
+              }
+            ]
+          }
+        ],
+        "checkBible": {
+          "spans": [
+            {
+              "book": "1SA",
+              "chapter": 17,
+              "startVerse": 8,
+              "endVerse": 10
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot55-fq03",
+        "kind": "multipleChoice",
+        "prompt": "For how many days did Goliath challenge Israel?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "40 days"
+          },
+          {
+            "id": "b",
+            "text": "7 days"
+          },
+          {
+            "id": "c",
+            "text": "12 days"
+          },
+          {
+            "id": "d",
+            "text": "100 days"
+          }
+        ],
+        "correctChoiceId": "a",
+        "feedback": "Goliath came forward morning and evening for forty days.",
+        "hint": "Look back at Day 1, verse 16.",
+        "origin": {
+          "kind": "adapted-quiz",
+          "locator": "https://github.com/andydoane/eatyourbible/blob/main/pwa/quiz/quiz_data/ot55.json, question 3, blob 5a33738b75f4748824ebb6684d00702f517db1a4"
+        },
+        "evidence": [
+          {
+            "kind": "reading",
+            "day": 1,
+            "spans": [
+              {
+                "book": "1SA",
+                "chapter": 17,
+                "startVerse": 16,
+                "endVerse": 16
+              }
+            ]
+          }
+        ],
+        "checkBible": {
+          "spans": [
+            {
+              "book": "1SA",
+              "chapter": 17,
+              "startVerse": 16,
+              "endVerse": 16
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot55-fq04",
+        "kind": "multipleChoice",
+        "prompt": "Why did David go to the battlefield?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "To bring food and check on his brothers"
+          },
+          {
+            "id": "b",
+            "text": "To join the army"
+          },
+          {
+            "id": "c",
+            "text": "To see the king"
+          },
+          {
+            "id": "d",
+            "text": "To sing for the soldiers"
+          }
+        ],
+        "correctChoiceId": "a",
+        "feedback": "Jesse sent food to the camp and wanted to know how David’s brothers were doing.",
+        "hint": "Look back at Day 2, verses 17–18.",
+        "origin": {
+          "kind": "adapted-quiz",
+          "locator": "https://github.com/andydoane/eatyourbible/blob/main/pwa/quiz/quiz_data/ot55.json, question 4, blob 5a33738b75f4748824ebb6684d00702f517db1a4"
+        },
+        "evidence": [
+          {
+            "kind": "reading",
+            "day": 2,
+            "spans": [
+              {
+                "book": "1SA",
+                "chapter": 17,
+                "startVerse": 17,
+                "endVerse": 18
+              }
+            ]
+          }
+        ],
+        "checkBible": {
+          "spans": [
+            {
+              "book": "1SA",
+              "chapter": 17,
+              "startVerse": 17,
+              "endVerse": 18
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot55-fq05",
+        "kind": "multipleChoice",
+        "prompt": "Why did David believe he could defeat Goliath?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "God had helped him defeat lions and bears"
+          },
+          {
+            "id": "b",
+            "text": "He had better armor"
+          },
+          {
+            "id": "c",
+            "text": "He was stronger than Goliath"
+          },
+          {
+            "id": "d",
+            "text": "Goliath wasn't very smart"
+          }
+        ],
+        "correctChoiceId": "a",
+        "feedback": "David trusted the LORD, who had rescued him from the lion and the bear.",
+        "hint": "Look back at Day 4, verse 37.",
+        "origin": {
+          "kind": "adapted-quiz",
+          "locator": "https://github.com/andydoane/eatyourbible/blob/main/pwa/quiz/quiz_data/ot55.json, question 5, blob 5a33738b75f4748824ebb6684d00702f517db1a4"
+        },
+        "evidence": [
+          {
+            "kind": "reading",
+            "day": 4,
+            "spans": [
+              {
+                "book": "1SA",
+                "chapter": 17,
+                "startVerse": 37,
+                "endVerse": 37
+              }
+            ]
+          }
+        ],
+        "checkBible": {
+          "spans": [
+            {
+              "book": "1SA",
+              "chapter": 17,
+              "startVerse": 37,
+              "endVerse": 37
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot55-fq06",
+        "kind": "multipleChoice",
+        "prompt": "Why didn’t David use Saul’s armor?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "He wasn’t used to it"
+          },
+          {
+            "id": "b",
+            "text": "It smelled bad"
+          },
+          {
+            "id": "c",
+            "text": "It was broken"
+          },
+          {
+            "id": "d",
+            "text": "Saul wouldn’t let him"
+          }
+        ],
+        "correctChoiceId": "a",
+        "feedback": "David took the armor off because he was not accustomed to it.",
+        "hint": "Look back at Day 4, verses 38–39.",
+        "origin": {
+          "kind": "adapted-quiz",
+          "locator": "https://github.com/andydoane/eatyourbible/blob/main/pwa/quiz/quiz_data/ot55.json, question 6, blob 5a33738b75f4748824ebb6684d00702f517db1a4"
+        },
+        "evidence": [
+          {
+            "kind": "reading",
+            "day": 4,
+            "spans": [
+              {
+                "book": "1SA",
+                "chapter": 17,
+                "startVerse": 38,
+                "endVerse": 39
+              }
+            ]
+          }
+        ],
+        "checkBible": {
+          "spans": [
+            {
+              "book": "1SA",
+              "chapter": 17,
+              "startVerse": 38,
+              "endVerse": 39
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot55-fq07",
+        "kind": "multipleChoice",
+        "prompt": "What did Goliath do when he saw David?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "He made fun of David and cursed him by his gods"
+          },
+          {
+            "id": "b",
+            "text": "He ran away in fear"
+          },
+          {
+            "id": "c",
+            "text": "He ate David"
+          },
+          {
+            "id": "d",
+            "text": "He kicked him and sent him flying away"
+          }
+        ],
+        "correctChoiceId": "a",
+        "feedback": "Goliath despised David, mocked him and cursed David by his gods.",
+        "hint": "Look back at Day 5, verses 42–43.",
+        "origin": {
+          "kind": "adapted-quiz",
+          "locator": "https://github.com/andydoane/eatyourbible/blob/main/pwa/quiz/quiz_data/ot55.json, question 7, blob 5a33738b75f4748824ebb6684d00702f517db1a4"
+        },
+        "evidence": [
+          {
+            "kind": "reading",
+            "day": 5,
+            "spans": [
+              {
+                "book": "1SA",
+                "chapter": 17,
+                "startVerse": 42,
+                "endVerse": 43
+              }
+            ]
+          }
+        ],
+        "checkBible": {
+          "spans": [
+            {
+              "book": "1SA",
+              "chapter": 17,
+              "startVerse": 42,
+              "endVerse": 43
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot55-fq08",
+        "kind": "multipleChoice",
+        "prompt": "What lesson did David say God would teach through this battle?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "That God doesn’t need weapons because He is the true God"
+          },
+          {
+            "id": "b",
+            "text": "That Israel is the strongest nation"
+          },
+          {
+            "id": "c",
+            "text": "That bigfoot is real"
+          },
+          {
+            "id": "d",
+            "text": "That slings are better than spears"
+          }
+        ],
+        "correctChoiceId": "a",
+        "feedback": "David said the world would know there is a God in Israel, and those assembled would know the LORD saves without sword or spear.",
+        "hint": "Look back at Day 5, verses 46–47.",
+        "origin": {
+          "kind": "adapted-quiz",
+          "locator": "https://github.com/andydoane/eatyourbible/blob/main/pwa/quiz/quiz_data/ot55.json, question 8, blob 5a33738b75f4748824ebb6684d00702f517db1a4"
+        },
+        "evidence": [
+          {
+            "kind": "reading",
+            "day": 5,
+            "spans": [
+              {
+                "book": "1SA",
+                "chapter": 17,
+                "startVerse": 46,
+                "endVerse": 47
+              }
+            ]
+          }
+        ],
+        "checkBible": {
+          "spans": [
+            {
+              "book": "1SA",
+              "chapter": 17,
+              "startVerse": 46,
+              "endVerse": 46,
+              "excerpt": {
+                "from": "This",
+                "through": "down,",
+                "fromOffset": 0,
+                "throughOffset": 76
+              }
+            },
+            {
+              "book": "1SA",
+              "chapter": 17,
+              "startVerse": 46,
+              "endVerse": 46,
+              "excerpt": {
+                "from": "Then",
+                "through": "Israel.",
+                "fromOffset": 203,
+                "throughOffset": 257
+              }
+            },
+            {
+              "book": "1SA",
+              "chapter": 17,
+              "startVerse": 47,
+              "endVerse": 47
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot55-fq09",
+        "kind": "multipleChoice",
+        "prompt": "What weapon did David use, and where did he strike Goliath?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "A sling; he struck Goliath in the head"
+          },
+          {
+            "id": "b",
+            "text": "A sword; he struck Goliath's arm"
+          },
+          {
+            "id": "c",
+            "text": "A spear; he struck Goliath's leg"
+          },
+          {
+            "id": "d",
+            "text": "A bow and arrow; he pierced Goliath's ear"
+          }
+        ],
+        "correctChoiceId": "a",
+        "feedback": "David struck Goliath on the forehead with a stone from his sling.",
+        "hint": "Look back at Day 6, verses 49–50.",
+        "origin": {
+          "kind": "adapted-quiz",
+          "locator": "https://github.com/andydoane/eatyourbible/blob/main/pwa/quiz/quiz_data/ot55.json, question 9, blob 5a33738b75f4748824ebb6684d00702f517db1a4"
+        },
+        "evidence": [
+          {
+            "kind": "reading",
+            "day": 6,
+            "spans": [
+              {
+                "book": "1SA",
+                "chapter": 17,
+                "startVerse": 49,
+                "endVerse": 50
+              }
+            ]
+          }
+        ],
+        "checkBible": {
+          "spans": [
+            {
+              "book": "1SA",
+              "chapter": 17,
+              "startVerse": 49,
+              "endVerse": 50
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot55-fq10",
+        "kind": "multipleChoice",
+        "prompt": "What did the Philistines do after Goliath was defeated?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "They ran away"
+          },
+          {
+            "id": "b",
+            "text": "They attacked harder"
+          },
+          {
+            "id": "c",
+            "text": "They surrendered peacefully"
+          },
+          {
+            "id": "d",
+            "text": "They worshiped the Lord God"
+          }
+        ],
+        "correctChoiceId": "a",
+        "feedback": "The explanation tells us the Philistines ran away; the assigned reading describes Israel pursuing them.",
+        "hint": "Look back at Day 6, explanation paragraph 4.",
+        "origin": {
+          "kind": "adapted-quiz",
+          "locator": "https://github.com/andydoane/eatyourbible/blob/main/pwa/quiz/quiz_data/ot55.json, question 10, blob 5a33738b75f4748824ebb6684d00702f517db1a4"
+        },
+        "evidence": [
+          {
+            "kind": "explanation",
+            "day": 6,
+            "locator": "Day 6 explanation paragraph 4"
+          }
+        ],
+        "checkBible": {
+          "spans": []
+        }
+      }
+    ]
+  },
+  "treasure": {
+    "id": "ot55-treasure",
+    "name": "David's Sling",
+    "description": "The weapon used by a small shepherd boy to defeat a mighty giant",
+    "reference": "1 Samuel 17:49–50"
+  },
+  "trail": {
+    "theme": "unassigned"
+  },
+  "editorial": {
+    "status": "approved",
+    "blockers": [],
+    "approval": {
+      "reviewer": "Andrew Doane",
+      "approvedAt": "2026-12-08T14:58:44.351Z",
+      "scriptureArchiveSha256": "f7b2cb30d4cc527532252a2b527eb41de57487d37d4d00a737c9226879e2621f",
+      "answerSupportQuestionIds": [
+        "ot55-d05-q02",
+        "ot55-fq08"
+      ],
+      "releaseReady": false,
+      "contentSha256": "f9d73e0c77bba15c4de0446f8ffa580945f192b185d2110362a9ef467b67dc4e"
+    }
+  }
+}

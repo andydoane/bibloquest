@@ -26,3 +26,6 @@ Reference https://github.com/andydoane/biblozoo/tree/ios-prep (owner project). I
 
 ## Security and release
 Private repository, no secrets or production prayer entries, no tracking/ads/accounts as proposed baseline. Check Kids category requirements, parental gates, third-party SDK privacy, required-reason APIs and licenses before distribution. Build only generated artifacts from validated source. Owner controls release.
+
+## F2a child visual preview
+Separate local Node server on 127.0.0.1:4174, allowlisted HTML/CSS/ES modules/fonts/art and read-only JSON projection. Startup requires exact approved OT55 bytes and full shared validation; approved artifact stored separately from draft. Scripture projected with buildReading only for assigned/Check Bible spans. No raw lesson metadata/evidence or draft serving. Local Nunito fonts; owner SVGs recolored by named hooks; no framework or runtime dependency added. Preview state in memory only; separate from Review Studio and future profile state. Developer controls not production UI. Not a native build or public deployment. Later packaging must generate approved-only runtime data and remove developer controls; do not serve entire repository.

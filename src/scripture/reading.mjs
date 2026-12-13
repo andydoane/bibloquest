@@ -55,7 +55,7 @@ export function readWordHelpSelection(container){
 }
 
 /** Render selected verse runs only. Metadata, gaps and omitted verse numbers are separate. */
-export function renderReading(container, blocks, {wordHelps=[]}={}) {
+export function renderReading(container, blocks, {wordHelps=[],onWordHelp=(help,trigger)=>openWordHelp(container,help,trigger)}={}) {
  const doc=container.ownerDocument,fragment=doc.createDocumentFragment();
  let paragraph=null, paragraphId=null;
  const startParagraph=(id=null,marker='p',blank=false)=>{
@@ -101,7 +101,7 @@ export function renderReading(container, blocks, {wordHelps=[]}={}) {
        if(piece.help){
          const button=doc.createElement('button');button.type='button';button.className='scripture-word-help';
          button.setAttribute('aria-label',piece.text+' — Word Help');button.setAttribute('aria-haspopup','dialog');
-         button.append(node);button.addEventListener('click',()=>openWordHelp(container,piece.help,button));node=button;
+         button.append(node);button.addEventListener('click',()=>onWordHelp(piece.help,button));node=button;
        }
        paragraph.append(node);
      }
