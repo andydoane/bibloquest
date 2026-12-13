@@ -6,3 +6,6 @@ content/scripture/usj-candidate/source.zip -text
 
 # Owner prototype art is inventoried by exact file bytes; avoid CRLF conversion.
 public/assets/** -text
+
+# Approved export hash includes exact file bytes, including LF on Windows.
+content/approved/*.json -text

@@ -110,3 +110,6 @@ body{height:100dvh;overflow:hidden}
 .content-header>.banner{position:relative;top:auto}
 .modal{position:fixed;inset:auto;margin:0;transform:translate(-50%,-50%);max-width:92cqw}
 @media(max-width:700px){#stage{height:auto;flex:1;min-height:0}}
+
+/* Keep nav in safe-area on native-shaped windows; no forced orientation yet. */
+.nav{padding-top:max(calc(1.4 * var(--u)),env(safe-area-inset-top));}
