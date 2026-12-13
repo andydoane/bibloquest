@@ -33,10 +33,12 @@ Use scoped, owner-reviewed PRs and evidence-based phase gates; no date promises.
 - F1h.2: eight game-independent question formats, centralized phone-friendly limits, daily question editing, inline Scripture links and answer-support editing (PR #17 merged; owner tested).
 - F1h.3: question-level Check Bible, automatic source references, persistent note acknowledgments and simplified completion (PR #18 merged; owner exported and corrected first approved lesson).
 - F1i: owner approved revised OT55; exact export still needs independent full validator check and integration.
-- F2 visual foundation preparation: PR #19 merged prior palette; owner later superseded it (D031), supplied mockups and 20 initial artwork files. Asset import draft PR requires owner binary commit before merge; see PROTOTYPE-ASSETS. Next visual shell and developer preview, then guided flow and games.
+- F2 visual foundation preparation: PR #19 merged prior palette; owner later superseded it (D031), supplied mockups and initial artwork. PR #20 merged; 21 artwork files present on main including Think and corrected bible-bite filename. Exact byte verification/Think manifest update pending; see PROTOTYPE-ASSETS. D032 confirms activity instruction and Word Help modal designs. Next visual shell and developer preview, then guided flow and games.
 
 ## First prototype scope (proposed)
 David and Goliath: six original readings/explanations, recap/intro, Look For prompts, a few reusable question presentations, nuggets, opening/closing prayer prompts, two simple trail actions, one full quiz and David's Sling. Use official BSB text once the edition is pinned; flag other rights issues and legacy quotations. Do not generate the whole library or final art before prototype acceptance.
+
+Future optional features, including proposed hidden reading gems, are recorded in [IDEAS.md](IDEAS.md), not required for the first prototype.
 
 ## Initial launch scope
 One daily quest, profiles, offline reading, microgames, trail, prayer prompts/optional records, finale, vault and replay. Launch quantity open (25 quests was a suggestion, not a commitment); no public promise of full curriculum until audited. No cloud accounts, shops, arcade, avatar system or global rankings.

@@ -15,6 +15,7 @@
 - Keep the handoff actionable: current phase, verified base/PR status, scoped change, actual tests and limitations, next task, owner acceptance checks, blockers. Never claim CI, device, or owner acceptance without evidence. A candidate PR is not a merged release.
 - Preserve existing user data. No destructive reset, migration, deletion, or reinstall of valuable profiles without explicit authorization and recovery plan. Use isolated fixtures and development-only clock/reset tools.
 - Keep private content, credentials, prayer records, signing keys and personal data out of logs, fixtures and public deployments. Do not add dependencies, external services or tracking casually. Rights/permissions must be verified before redistribution.
+- Preserve future product ideas in [IDEAS.md](docs/IDEAS.md); an idea entry is not authorization to implement. Keep confirmed decisions in the design bible and decision log.
 - No speculative feature expansion. The daily sequence, one-new-day limit, and completed-story vault are the core product. Discuss substantial scope, theological, privacy or architecture changes with the owner.
 
 ## Validation
