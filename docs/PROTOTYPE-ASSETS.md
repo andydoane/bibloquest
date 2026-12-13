@@ -1,6 +1,6 @@
 # Initial prototype artwork
 
-Owner-provided ZIP, December 12, 2026. Preserve all supplied bytes; filenames normalized to lowercase kebab-case and stable lesson IDs, not changed artwork. The original upload contained 20 files (14 PNG, 6 SVG), 9,186,772 uncompressed bytes. Local CRC and decoding/XML checks passed; SHA-256 manifest records exact expected files. **Draft PR is incomplete until the actual assets are committed.** The GitHub connector could not transfer binary files from the local attachment. Owner should extract the supplied repo-ready ZIP at the root of the assets/initial-prototype branch, commit the resulting public/assets directory, push and verify. No need to commit the ZIP. Run `node scripts/verify-prototype-assets.mjs` before merge. No runtime app or publishing changes.
+Owner-provided ZIP, December 12, 2026. Preserve all supplied bytes; filenames normalized to lowercase kebab-case and stable lesson IDs, not changed artwork. The original upload contained 20 files (14 PNG, 6 SVG), 9,186,772 uncompressed bytes. Local CRC and decoding/XML checks passed; SHA-256 manifest records exact expected files. PR #20 merged; owner supplied the actual artwork and corrected the Bible Bite filename. All 21 expected paths are verified present on main. The original 20-file SHA-256 manifest has not yet been extended to include Think; run `node scripts/verify-prototype-assets.mjs` to check the original files and update the manifest with the new Think hash in the visual foundation PR. Exact byte verification of repository copies remains pending. No runtime app or publishing changes.
 
 | Original filename | Under public/assets/ | Dimensions (PNG) |
 |---|---|---|
@@ -14,6 +14,7 @@ Owner-provided ZIP, December 12, 2026. Preserve all supplied bytes; filenames no
 | icon_bible_bite.png | activities/bible-bite.png | 1040 × 1040 |
 | icon_challenge.png | activities/challenge.png | 1066 × 1066 |
 | icon_get_ready.png | activities/get-ready.png | 1069 × 1069 |
+| icon_think.png | activities/think.png | dimensions to verify |
 | icon_prayer.png | activities/prayer.png | 1047 × 1047 |
 | icon_trail.png | activities/trail.png | 1172 × 1172 |
 | icon_treasure.png | activities/treasure.png | 1064 × 1064 |
@@ -25,7 +26,7 @@ Owner-provided ZIP, December 12, 2026. Preserve all supplied bytes; filenames no
 | trail_progress_numbers.png | trails/progress-number.png | 500 × 500 |
 | treasure_ot_55.png | treasures/ot55.png | 1147 × 1147 |
 
-Missing from archive: icon_think.png (brain). Add later as public/assets/activities/think.png, update manifest then. No need to recreate other art. All non-landscape PNGs include transparency; two landscapes are RGB. No conversion/resizing performed. Named SVG IDs verified from actual XML; no live text nodes or hrefs in provided SVGs.
+Think/brain icon was missing from the original archive but is now present in the repository at public/assets/activities/think.png; include it in the manifest after verifying its bytes. No need to recreate other art. All non-landscape PNGs include transparency; two landscapes are RGB. No conversion/resizing performed. Named SVG IDs verified from actual XML; no live text nodes or hrefs in provided SVGs.
 
 ## Composition contract
 
