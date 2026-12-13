@@ -5,6 +5,7 @@ import {createHash} from 'node:crypto';
 import {loadCanonicalBsbLibrary} from '../src/scripture/structured.mjs';
 import {createLessonValidator} from '../src/curriculum/validate.mjs';
 import {buildReading} from '../src/scripture/reading.mjs';
+import {previewPetition} from '../src/curriculum/prayer-preview.mjs';
 import {BOOKS} from '../src/scripture/bsb.mjs';
 
 const root=new URL('../',import.meta.url);
@@ -32,7 +33,7 @@ export async function loadPreview(){
  if(lesson.editorial.status!=='approved'||!result.valid)throw Error('Approved lesson validation failed: '+result.issues.map(i=>i.code+' '+i.path).join('; '));
  const passage=spans=>({reference:reference(spans),blocks:buildReading(bsb,spans)});
  const question=q=>({id:q.id,kind:q.kind,prompt:q.prompt,...(q.choices?{choices:q.choices}:{}),...(q.items?{items:q.items.map(({id,text})=>({id,text}))}:{}),...(q.pairs?{pairs:q.pairs}:{}),...(q.categories?{categories:q.categories}:{}),...(q.checkBible?.spans?.length?{help:passage(q.checkBible.spans)}:{})});
- return {id:lesson.id,title:lesson.title,importantIdea:lesson.importantIdea,treasure:lesson.treasure,days:lesson.days.map(d=>({day:d.day,intro:d.intro.kind==='intro'?{text:d.intro.text}:question(d.intro),lookFor:d.lookFor.prompt,reading:passage(d.reading.spans),wordHelps:d.reading.wordHelps??[],explanation:d.explanation,nugget:d.nugget.truth,prayer:d.prayer.readingPrompt,questions:(d.challenge.questions??lesson.quiz.questions).map(question)}))};
+ return {id:lesson.id,title:lesson.title,importantIdea:lesson.importantIdea,treasure:lesson.treasure,days:lesson.days.map(d=>({day:d.day,intro:d.intro.kind==='intro'?{text:d.intro.text}:question(d.intro),lookFor:d.lookFor.prompt,reading:passage(d.reading.spans),wordHelps:d.reading.wordHelps??[],explanation:d.explanation,nugget:d.nugget.truth,prayer:d.prayer.readingPrompt,lordsPrayer:previewPetition(d.prayer.petition),questions:(d.challenge.questions??lesson.quiz.questions).map(question)}))};
 }
 const files=new Map([
  ['/preview.html','preview.html'],['/src/child/preview.mjs','src/child/preview.mjs'],['/src/child/layout.mjs','src/child/layout.mjs'],['/src/child/preview.css','src/child/preview.css'],

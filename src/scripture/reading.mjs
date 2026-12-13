@@ -55,7 +55,7 @@ export function readWordHelpSelection(container){
 }
 
 /** Render selected verse runs only. Metadata, gaps and omitted verse numbers are separate. */
-export function renderReading(container, blocks, {wordHelps=[],onWordHelp=(help,trigger)=>openWordHelp(container,help,trigger)}={}) {
+export function renderReading(container, blocks, {wordHelps=[],inlineWordHelps=false,onWordHelp=(help,trigger)=>openWordHelp(container,help,trigger)}={}) {
  const doc=container.ownerDocument,fragment=doc.createDocumentFragment();
  let paragraph=null, paragraphId=null;
  const startParagraph=(id=null,marker='p',blank=false)=>{
@@ -99,7 +99,9 @@ export function renderReading(container, blocks, {wordHelps=[],onWordHelp=(help,
          const el=doc.createElement(style==='add'?'em':'span');el.className='scripture-'+style;el.append(node);node=el;
        }
        if(piece.help){
-         const button=doc.createElement('button');button.type='button';button.className='scripture-word-help';
+         const button=doc.createElement(inlineWordHelps?'span':'button');
+         if(inlineWordHelps){button.setAttribute('role','button');button.setAttribute('tabindex','0');button.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();onWordHelp(piece.help,button)}})}else button.type='button';
+         button.className='scripture-word-help'+(inlineWordHelps?' scripture-word-help-inline':'');
          button.setAttribute('aria-label',piece.text+' — Word Help');button.setAttribute('aria-haspopup','dialog');
          button.append(node);button.addEventListener('click',()=>onWordHelp(piece.help,button));node=button;
        }

@@ -27,3 +27,9 @@ Should a missed gem be discoverable on revisiting completed content? Should the 
 
 ### Timing
 Revisit after a complete playable OT55 vertical slice and stable reading renderer, persistence, and preview navigation. Do not delay F1i/F2 for this idea.
+
+## I002 — A moment to pray before reading
+
+**Status:** Owner idea, December 13, 2026; proposed, not implemented.
+
+On Get Ready, initially hide Continue. Show an action beneath the opening prayer prompt that the child can tap to indicate that they have prayed, then reveal Continue at the bottom of the page (or at the end of scrolling content). Revisit during guided-flow implementation, including wording and an accessible, low-pressure acknowledgement. It is a personal invitation, not a test, score, spiritual proof, recording or timed task; do not require written prayer or private information. The current preview retains Continue.
