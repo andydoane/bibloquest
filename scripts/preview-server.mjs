@@ -1,0 +1,62 @@
+import http from 'node:http';
+import {readFile} from 'node:fs/promises';
+import {pathToFileURL} from 'node:url';
+import {createHash} from 'node:crypto';
+import {loadCanonicalBsbLibrary} from '../src/scripture/structured.mjs';
+import {createLessonValidator} from '../src/curriculum/validate.mjs';
+import {buildReading} from '../src/scripture/reading.mjs';
+import {BOOKS} from '../src/scripture/bsb.mjs';
+
+const root=new URL('../',import.meta.url);
+const expected='49ef688099c8b4d4ae4803ab4d2ee7d65b322f9066cbfc29717641e8d15008d8';
+const file=path=>readFile(new URL(path,root));
+const read=async path=>(await file(path)).toString('utf8');
+const names=new Map(BOOKS.map(b=>[b.id,b.name]));
+export function reference(spans){
+ let previous=null;const parts=[];
+ for(const s of spans){
+  if(previous?.excerpt&&s.excerpt&&s.book===previous.book&&s.chapter===previous.chapter&&s.startVerse===previous.startVerse&&s.endVerse===previous.endVerse)continue;
+  const range=s.startVerse+(s.endVerse===s.startVerse?'':'–'+s.endVerse)+(s.excerpt?' (partial)':'');
+  parts.push(previous?.book===s.book&&previous.chapter===s.chapter?', '+range:(previous?'; ':'')+names.get(s.book)+' '+s.chapter+':'+range);
+  previous=s;
+ }
+ return parts.join('');
+}
+export async function loadPreview(){
+ const bytes=await file('content/approved/ot55.json');
+ if(createHash('sha256').update(bytes).digest('hex')!==expected)throw Error('Approved OT55 does not match the supplied export');
+ const lesson=JSON.parse(bytes);
+ const bsb=await loadCanonicalBsbLibrary(p=>read('content/scripture/'+p));
+ const validate=createLessonValidator(JSON.parse(await read('schemas/lesson-v1.schema.json')),bsb);
+ const result=validate(lesson,{fileName:'ot55.json'});
+ if(lesson.editorial.status!=='approved'||!result.valid)throw Error('Approved lesson validation failed: '+result.issues.map(i=>i.code+' '+i.path).join('; '));
+ const passage=spans=>({reference:reference(spans),blocks:buildReading(bsb,spans)});
+ const question=q=>({id:q.id,kind:q.kind,prompt:q.prompt,...(q.choices?{choices:q.choices}:{}),...(q.items?{items:q.items.map(({id,text})=>({id,text}))}:{}),...(q.pairs?{pairs:q.pairs}:{}),...(q.categories?{categories:q.categories}:{}),...(q.checkBible?.spans?.length?{help:passage(q.checkBible.spans)}:{})});
+ return {id:lesson.id,title:lesson.title,importantIdea:lesson.importantIdea,treasure:lesson.treasure,days:lesson.days.map(d=>({day:d.day,intro:d.intro.kind==='intro'?{text:d.intro.text}:question(d.intro),lookFor:d.lookFor.prompt,reading:passage(d.reading.spans),wordHelps:d.reading.wordHelps??[],explanation:d.explanation,nugget:d.nugget.truth,prayer:d.prayer.readingPrompt,questions:(d.challenge.questions??lesson.quiz.questions).map(question)}))};
+}
+const files=new Map([
+ ['/preview.html','preview.html'],['/src/child/preview.mjs','src/child/preview.mjs'],['/src/child/layout.mjs','src/child/layout.mjs'],['/src/child/preview.css','src/child/preview.css'],
+ ...['reading.mjs','bsb.mjs','word-helps.mjs','reading.css'].map(n=>['/src/scripture/'+n,'src/scripture/'+n]),
+ ['/src/curriculum/explanation.mjs','src/curriculum/explanation.mjs']
+]);
+const types={html:'text/html; charset=utf-8',mjs:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',svg:'image/svg+xml',png:'image/png',ttf:'font/ttf'};
+export async function createPreviewServer(data){
+ const manifest=await read('docs/prototype-assets.sha256');
+ for(const line of manifest.trim().split(/\r?\n/)){const path=line.split('  ')[1];if(/^public\/assets\/[a-z0-9-]+\/[a-z0-9-]+\.(svg|png)$/.test(path))files.set('/'+path,path)}
+ for(const n of ['nunito.ttf','nunito-italic.ttf'])files.set('/public/assets/fonts/'+n,'public/assets/fonts/'+n);
+ return http.createServer(async(req,res)=>{
+  const host='127.0.0.1:'+req.socket.localPort;
+  const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"};
+  function reply(status,body,type='text/plain; charset=utf-8'){res.writeHead(status,{...headers,'Content-Type':type});res.end(body)}
+  if(req.headers.host!==host||(req.headers.origin&&req.headers.origin!=='http://'+host)){reply(403,'Local preview only');return}
+  if(req.method!=='GET'){reply(405,'Read-only preview');return}
+  if(req.url==='/'){res.writeHead(302,{...headers,Location:'/preview.html'});res.end();return}
+  if(req.url==='/api/preview'){reply(200,JSON.stringify(data),'application/json; charset=utf-8');return}
+  const path=files.get(req.url);if(!path){reply(404,'Not found');return}
+  try{reply(200,await file(path),types[path.split('.').at(-1)])}catch{reply(500,'Preview asset missing')}
+ });
+}
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
+ const data=await loadPreview();const server=await createPreviewServer(data);
+ server.listen(4174,'127.0.0.1',()=>console.log('BibloQuest visual preview: http://127.0.0.1:4174/preview.html'));
+}

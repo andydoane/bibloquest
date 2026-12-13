@@ -1,6 +1,6 @@
 # Initial prototype artwork
 
-Owner-provided ZIP, December 12, 2026. Preserve all supplied bytes; filenames normalized to lowercase kebab-case and stable lesson IDs, not changed artwork. The original upload contained 20 files (14 PNG, 6 SVG), 9,186,772 uncompressed bytes. Local CRC and decoding/XML checks passed; SHA-256 manifest records exact expected files. PR #20 merged; owner supplied the actual artwork and corrected the Bible Bite filename. All 21 expected paths are verified present on main. The original 20-file SHA-256 manifest has not yet been extended to include Think; run `node scripts/verify-prototype-assets.mjs` to check the original files and update the manifest with the new Think hash in the visual foundation PR. Exact byte verification of repository copies remains pending. No runtime app or publishing changes.
+Owner-provided ZIP, December 12, 2026. Preserve all supplied bytes; filenames normalized to lowercase kebab-case and stable lesson IDs, not changed artwork. The original upload contained 20 files (14 PNG, 6 SVG), 9,186,772 uncompressed bytes. Local CRC and decoding/XML checks passed; SHA-256 manifest records exact expected files. PR #20 merged; owner supplied the actual artwork and corrected the Bible Bite filename. All 21 expected paths are verified present on main. F2a extends the manifest to 21 files. Eighteen original archive file Git blob IDs match main; Think matches the originally misnamed Bible Bite bytes, and corrected Bible Bite and Challenge have new repository hashes. All three current files fetched in base64 and hashed; CI runs complete manifest verification. No runtime app or publishing changes.
 
 | Original filename | Under public/assets/ | Dimensions (PNG) |
 |---|---|---|
@@ -11,10 +11,10 @@ Owner-provided ZIP, December 12, 2026. Preserve all supplied bytes; filenames no
 | blob_background_ipad.svg | backgrounds/blob-pattern-ipad.svg | 3:4 vector |
 | blob_background_phone.svg | backgrounds/blob-pattern-phone.svg | 9:16 vector |
 | icon_bible.png | activities/bible.png | 1069 × 1069 |
-| icon_bible_bite.png | activities/bible-bite.png | 1040 × 1040 |
-| icon_challenge.png | activities/challenge.png | 1066 × 1066 |
+| icon_bible_bite.png | activities/bible-bite.png | 1084 × 1084 |
+| icon_challenge.png | activities/challenge.png | 1000 × 1000 |
 | icon_get_ready.png | activities/get-ready.png | 1069 × 1069 |
-| icon_think.png | activities/think.png | dimensions to verify |
+| icon_think.png | activities/think.png | 1040 × 1040 |
 | icon_prayer.png | activities/prayer.png | 1047 × 1047 |
 | icon_trail.png | activities/trail.png | 1172 × 1172 |
 | icon_treasure.png | activities/treasure.png | 1064 × 1064 |
@@ -26,7 +26,7 @@ Owner-provided ZIP, December 12, 2026. Preserve all supplied bytes; filenames no
 | trail_progress_numbers.png | trails/progress-number.png | 500 × 500 |
 | treasure_ot_55.png | treasures/ot55.png | 1147 × 1147 |
 
-Think/brain icon was missing from the original archive but is now present in the repository at public/assets/activities/think.png; include it in the manifest after verifying its bytes. No need to recreate other art. All non-landscape PNGs include transparency; two landscapes are RGB. No conversion/resizing performed. Named SVG IDs verified from actual XML; no live text nodes or hrefs in provided SVGs.
+Think/brain icon was missing from the original archive but is now present in the repository at public/assets/activities/think.png; included in the revised manifest after verification. No need to recreate other art. All non-landscape PNGs include transparency; two landscapes are RGB. No conversion/resizing performed. Named SVG IDs verified from actual XML; no live text nodes or hrefs in provided SVGs.
 
 ## Composition contract
 
@@ -35,6 +35,9 @@ Think/brain icon was missing from the original archive but is now present in the
 - Phone and iPad pattern SVGs have `color_background` and `bubble_overlay`; background purple #7f66c6 by default, white bubbles opacity .07. Keep pattern separate from background palette; use aspect-specific layout.
 - Story illustration is transparent square, frame SVG is white at .5 opacity and sized to 1.14 × story image. Center frame behind artwork; no baked shadow needed.
 - Get Ready uses magnifying glass, Bible uses intact Bible, Bible Bite uses bitten Bible. Reuse activity art at header and checklist sizes.
-- Trail images preserve aspect ratio; overlay number/checkmark PNGs and chest independently. Position all overlays relative to displayed image content, not viewport; separate normalized coordinates per variant. Number remains real text centered on circle; account for baked shadow and transparent margins. Coordinates to be calibrated in visual preview. Day 6 chest uses activities/treasure.png. No mandatory landscape rotation support decided.
+- Trail images preserve aspect ratio; overlay number/checkmark PNGs and chest independently. Position all overlays relative to displayed image content, not viewport; separate normalized coordinates per variant. Number remains real text centered on circle; account for baked shadow and transparent margins. Initial coordinates in src/child/layout.mjs based on owner mockups; calibrate in visual preview. Day 6 chest uses activities/treasure.png. No mandatory landscape rotation support decided.
 - Preserve source PNG/SVG for prototype. Optimize derived build files later if needed; do not silently alter source transparency or color. Rights/distribution review and bundled font license remain release gates.
 
+
+## Fonts
+Nunito normal and italic variable TrueType files copied byte-for-byte from Google Fonts `ofl/nunito/Nunito[wght].ttf` and `Nunito-Italic[wght].ttf`; OFL.txt retained in public/assets/fonts. Git blobs 2ec1f4b0676c83ef33049db87b311171699e9192 and e63b7a6b390495bfe2ec827b723b51679022b61e. No network font requests at runtime. Font files are not included in the artwork-only manifest.

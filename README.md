@@ -40,3 +40,7 @@ npm run review
 Open http://127.0.0.1:4173/review.html in your browser. Import `content/lessons/ot55.json` with embedded notes. For older sessions, use Older sessions and optional files → Bring editorial notes from updated lesson JSON to keep edits. Stop the server with Ctrl+C. Use the same address to resume your saved workspace. No public server or direct repository writes. See [Review Studio](docs/REVIEW-STUDIO.md) for backup and acceptance steps.
 
 The Studio remains local-only; GitHub Pages is not a supported launch method for this version. Do not publish the private repository root. See [Review Studio](docs/REVIEW-STUDIO.md).
+
+## Child visual foundation (local preview)
+
+After `npm ci`, run `npm run preview` and open `http://127.0.0.1:4174/preview.html`. Select phone/iPad/window and screen/day/progress in developer controls. This is a read-only visual preview of the exact approved OT55 with local art and Nunito, not the completed child app. `npm run test:preview` runs full approved validation and preview regressions; `node scripts/verify-prototype-assets.mjs` checks artwork. Review Studio remains `npm run review` on port 4173. No public hosting or native package yet.
