@@ -1,20 +1,27 @@
-# Public work-in-progress device preview
+# Public development workspace
 
-Owner requested a public page to test on real phones/tablets, not public source repository visibility or app release. Keep bibloquest private. **Anyone can download the published preview's projected approved OT55 content and assets.** Review rights and content before publishing; noindex is not access control. Never publish the main branch or the full repository. No private notes, source drafts, Review Studio, raw approved export, full Bible corpus, or development documentation in the build.
+The owner changed the BibloQuest repository to public and enabled Pages, then explicitly authorized the automated Pages workspace (D036). Source and work-in-progress materials are public; this is not a production release. Do not commit secrets, personal profile/prayer data, private manuscripts or working session backups. Review remaining content/asset rights before release.
 
-## Build the static files
-From the private repository after merging the PR:
-```
-npm ci
-npm run build:preview
-```
-The command validates the exact approved lesson and all art hashes, then prints a new folder under dist/bibloquest-preview-XXXXXX. It contains index.html, api/preview.json (child-facing projection only), src (browser modules and styles only), public (preview assets/fonts and OFL), .nojekyll. No server required. It uses relative URLs for GitHub project pages and defaults to actual Window dimensions. No publishing happens automatically.
+## One-time GitHub setup
+1. After reviewing PR #25, open Settings > Pages in andydoane/bibloquest.
+2. Under Build and deployment, select **GitHub Actions** as the source instead of Deploy from a branch.
+3. Merge the PR into main. The Publish development workspace workflow runs on pushes to main and supports manual workflow_dispatch from main. If the setting was changed after merge, open Actions > Publish development workspace > Run workflow > main.
+4. Check that both build and deploy jobs succeed. Open the site URL reported by deployment.
 
-## Publish manually with GitHub Desktop
-1. Create a **separate public repository** named bibloquest-preview on your GitHub account (initialize with a README if desired). Clone it with GitHub Desktop.
-2. Copy the **contents** of the newly generated dist/bibloquest-preview-XXXXXX folder into that repository's root. Include .nojekyll, index.html, api, src, public; do not copy the private repository or dist parent. Check the GitHub Desktop change list before committing. No raw curriculum or private files should be there.
-3. Commit and push. On that public repository's GitHub Settings > Pages, select Deploy from a branch, main, /(root), Save. Once Pages reports deployment, the intended address is https://andydoane.github.io/bibloquest-preview/ (assuming repository name and account as above).
-4. Open the published URL in Safari on iPhone/iPad. Choose Window and hide tools to use the real display size. Tools remain available for jumping between screens/days. To update, regenerate static files and copy them into the public preview repository, removing obsolete generated files only after checking the change list; commit and push.
-5. To stop hosting, disable Pages in its settings. This does not erase copies or public repository history; do not publish sensitive files in the first place.
+Intended links:
+- https://andydoane.github.io/bibloquest/ — development landing page
+- https://andydoane.github.io/bibloquest/preview.html — app preview
+- https://andydoane.github.io/bibloquest/review.html — Review Studio
 
-GitHub Pages is free for public repositories; a private source repository can also use Pages on eligible paid GitHub plans via a restricted build workflow, but this manual separate-repo approach needs no paid plan or production deployment workflow. See https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site . The local loopback preview and Review Studio remain private and unchanged in access policy. No new hosting, repo or publication has been created by this PR.
+Every subsequent main merge builds and publishes after validation. No second repository, copying, or local server needed. PRs test the site build but never deploy. Pages settings and first publication remain owner actions. If Pages asks for approval for the github-pages environment, review the deployment and approve it.
+
+## What is built
+`npm ci` then `npm run build:site` generates a fresh directory under dist, printed by the command. The workflow uploads only that directory, not the repository root. Existing `npm run build:preview` remains a child-only export; separate-repository manual instructions are superseded. `npm run preview` (4174) and `npm run review` (4173) still work locally.
+
+The preview uses the same validated approved OT55 projection and local assets. Review Studio compiles the same pinned Ajv structural schema at build time and runs the shared semantic validator, canonical Bible loader, selected-span renderer and approval logic in the browser. All 66 derived canonical book files and required manifests are included for arbitrary passage selection; no source archive, historical TSV, raw draft or approved lesson files, review backups, or editorial documents are copied into the site. Those committed materials may still be publicly accessible via the public repository. No lesson edits are uploaded to a server or GitHub. Public browser tools are not an authenticated owner approval system: the downloaded approval fingerprint is an integrity check, not proof of identity or release permission.
+
+## Moving existing sessions
+The localhost Review Studio and GitHub Pages are different browser origins; saved working sessions do not transfer automatically. Download a working session from your local Studio, then restore it using the hosted Studio's file chooser. Keep the backup. Browser storage on each device is separate; no cloud sync. Do not commit private backups to the public repository. The first hosted validation/reading request loads the canonical books; subsequent requests reuse the loaded library. No offline guarantee or service worker yet.
+
+## Testing
+Run `npm run test:site`; tests compare generated browser modules against local Node validation, readings and approval, check SHA-256 compatibility, and check the export file boundaries. This is not a real Safari browser test. After the deployment succeeds, check both pages on desktop and iPhone/iPad. Import a disposable copy of a draft, preview passages, validate, export and restore a session; compare to the local Studio. Confirm no data is sent to external services. Inspect deployment status and reload if the browser is displaying old files.

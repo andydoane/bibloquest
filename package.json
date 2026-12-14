@@ -9,7 +9,9 @@
     "test:review": "node --test tests/review.test.mjs",
     "preview": "node scripts/preview-server.mjs",
     "test:preview": "node --test tests/preview.test.mjs",
-    "build:preview": "node scripts/build-preview.mjs"
+    "build:preview": "node scripts/build-preview.mjs",
+    "build:site": "node scripts/build-site.mjs",
+    "test:site": "node --test tests/site.test.mjs"
   },
   "devDependencies": {
     "ajv": "8.20.0"

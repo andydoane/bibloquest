@@ -40,3 +40,6 @@ jobs:
         run: node --check src/child/preview.mjs
       - name: Validate approved export and preview regressions
         run: npm run test:preview
+
+      - name: Verify static workspace and browser validation parity
+        run: npm run test:site
