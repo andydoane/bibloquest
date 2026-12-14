@@ -1,4 +1,6 @@
 import {STORAGE_KEY,STEPS,localDate,validDate,freshProgress,readProgress,status,resumeScreen,startDay,dismissInstruction,shouldInstruct,instructionPreference,finishScreen,checkActivity,canReview,reviewScreen} from './journey.mjs';
+import {newPresentation,filledPrompt,validateQuestionSessions,nextQuestion,recapKey} from './question-engine.mjs';
+import {questionView} from './question-view.mjs';
 import {el,button,img,icon,createShell,loadShellAssets} from './ui-shell.mjs';
 import {COLORS,ACTIVITIES,SCREENS,TRAILS,tabletLayout,wordmarkColors,completedCircleColor,contrastingText} from './layout.mjs';
 import {renderReading} from '../scripture/reading.mjs';
@@ -15,6 +17,9 @@ let mode='visual',saved=null,sandbox=null,visualSnapshot=null,storageWarning='',
 const guided=()=>mode!=='visual';
 const progress=()=>mode==='test'?sandbox:saved;
 const today=()=>mode==='test'?$('test-date').value:localDate();
+function session(q,key=q.id){const p=progress();if(p.questionSessions[key])return p.questionSessions[key];const s=newPresentation(q);saveQuestion(key,s);return s}
+function saveQuestion(key,s){const p=progress();persist({...p,questionSessions:{...p.questionSessions,[key]:s}})}
+function questionsComplete(day,screen,p){if(screen==='ready'&&day.intro.kind==='recap')return p.questionSessions[recapKey]?.result==='correct';if(screen==='challenge'&&day.day<6)return !nextQuestion(day.questions,p.questionSessions);return true}
 function persist(p){
  if(mode==='test'){sandbox=p;return}
  saved=p;
@@ -56,6 +61,7 @@ function advance(target){
  // Returning from a sub-screen to its predecessor never rolls back progress.
  if(active==='think'&&p.screen==='bite'){go('bite');return}
  if(active==='trail-task'&&p.screen==='trail'){go('trail');return}
+ if(!questionsComplete(data.days[state.day-1],active,p))return;
  const next=finishScreen(p,active);
  if(next===p)return;
  persist(next);go(resumeScreen(next));
@@ -79,7 +85,7 @@ function changeMode(value){
  if(mode==='visual')visualSnapshot={...state,active};
  cancelCelebration();mode=value;reviewDay=null;revisiting=false;
  if(mode==='guided'&&!saved){
-  try{saved=readProgress(localStorage.getItem(STORAGE_KEY),data.id)}catch{saved=freshProgress(data.id);storageWarning='Saved progress could not be loaded. Original storage has been left untouched; this session is temporary.'}
+  try{saved=readProgress(localStorage.getItem(STORAGE_KEY),data.id);if(!validateQuestionSessions(data.days[Math.min(5,saved.completedDates.length)],saved.questionSessions))throw Error('Invalid saved question state')}catch{saved=freshProgress(data.id);storageWarning='Saved progress could not be loaded. Original storage has been left untouched; this session is temporary.'}
  }
  if(mode==='test'&&!sandbox)sandbox=freshProgress(data.id);
  if(mode==='visual'&&visualSnapshot){const {active:screen,...rest}=visualSnapshot;Object.assign(state,rest);active=screen;updateQuestions();state.question=rest.question;$('question').value=String(state.question)}
@@ -129,15 +135,13 @@ function checklist(){
   if(ready){check.setAttribute('aria-label','Check off '+label);check.title='Tap to check off'}
   if(celebration?.index===i){check.classList.add('check-celebrate');for(let k=0;k<8;k++){const spark=el('span','check-spark');spark.style.setProperty('--angle',k*45+'deg');check.append(spark)}}
   const mapReview=guided()&&!celebration&&i===5&&state.day<=p.completedDates.length;
-  const name=reviewable?button(label+' ↻',()=>visit(state.day,i),'check-review'):mapReview?button(label+' ↻',()=>{revisiting=true;go('trail')},'check-review'):el('strong','',label);
+  const name=reviewable?button(label,()=>visit(state.day,i),'check-review'):mapReview?button(label,()=>{revisiting=true;go('trail')},'check-review'):el('strong','',label);
   if(reviewable||mapReview)name.setAttribute('aria-label',mapReview?'View completed trail map':'Revisit '+label);
   row.append(icon(art),name,check);row.setAttribute('aria-label',label+(done?' complete':ready?' ready to check off':i===state.steps?' next':' pending'));card.append(row);
  });
  app.append(card);
  if(!guided())app.append(footer('Continue',()=>go(nextScreens[Math.min(state.steps,5)])));
- else if(pending)app.append(el('p','check-status','Tap the wiggling box to check off '+ACTIVITIES[p.step][0]+'.'));
- else if(celebration)app.append(el('p','check-status','Great job!'));
- else app.append(footer(reviewDay!==null?'Back to Story':'Continue',()=>reviewDay!==null?openStory():resume()));
+ else if(!pending&&!celebration)app.append(footer(reviewDay!==null?'Back to Story':'Continue',()=>reviewDay!==null?openStory():resume()));
 }
 function bible(day){
  surface(theme('green'));contentHeader(day.reading.reference,'bible',theme('green'));
@@ -152,19 +156,37 @@ function bite(day){
 }
 function plainContent(day,screen){
  const ready=screen==='ready';surface(theme('green'));contentHeader(ready?'Get Ready':'Prayer Time',ready?'get-ready':'prayer',theme('green'));
- const body=el('article','reading-body');
+ const body=el('article','reading-body');let canContinue=true;
  body.classList.add('prompt-body');
  if(ready){
-  body.append(icon('prayer','prompt-art'),el('p','prompt-copy','Ask God to help you understand and apply his Word.'),banner(day.day===1?'Story Intro':'Last Time',COLORS.charcoal,COLORS.offWhite,{level:2}),el('p','intro-copy',day.intro.text??day.intro.prompt));
-  if(day.intro.choices)for(const choice of day.intro.choices)body.append(el('p','preview-choice',choice.text));
+  body.append(icon('prayer','prompt-art'),el('p','prompt-copy','Ask God to help you understand and apply his Word.'),banner(day.day===1?'Story Intro':'Last Time',COLORS.charcoal,COLORS.offWhite,{level:2}));
+  const prompt=el('p','intro-copy',day.intro.text??day.intro.prompt);body.append(prompt);
+  if(day.intro.choices){
+   if(guided()&&revisiting){prompt.textContent=filledPrompt(day.intro,{result:'correct'})}
+   else if(guided()){
+    const s=session(day.intro,recapKey);canContinue=s.result==='correct';
+    body.append(questionView(day.intro,s,next=>saveQuestion(recapKey,next),{promptNode:prompt,onSolved:solved=>{const b=body.querySelector('.reading-action button');if(b)b.disabled=!solved;updateFade()}}));
+   }else for(const choice of day.intro.choices)body.append(el('p','preview-choice',choice.text));
+  }
   body.append(banner('Look For',COLORS.charcoal,COLORS.offWhite,{level:2}),el('p','prompt-copy',day.lookFor));
  }else{
   body.append(el('p','prompt-copy',day.prayer),banner("Lord’s Prayer",COLORS.charcoal,COLORS.offWhite,{level:2}),el('p','prompt-category',day.lordsPrayer.label),el('p','prompt-copy',day.lordsPrayer.prompt));
  }
- readPanel(app,body,{continueTo:'checklist'});
+ readPanel(app,body,{continueTo:'checklist',canContinue});
 }
 function challenge(day){
  surface(theme('charcoal'),'challenge');app.append(nav());
+ if(guided()&&day.day<6){
+  const p=progress(),q=nextQuestion(day.questions,p.questionSessions);
+  if(!q){app.append(el('div','question-card','Great work!'),footer('Continue',()=>advance('checklist'),true));return}
+  const s=session(q),question=el('div','question-card',q.prompt);
+  app.append(el('p','challenge-count','Question '+(day.questions.indexOf(q)+1)+' of '+day.questions.length),question);
+  const area=el('div','game-preview playable-questions');
+  const next=footer('Continue',()=>{const current=progress().questionSessions[q.id];if(current?.result==='correct'){saveQuestion(q.id,{...current,acknowledged:true});render()}},true);next.disabled=s.result!=='correct';
+  area.append(questionView(q,s,value=>saveQuestion(q.id,value),{promptNode:question,onSolved:solved=>{next.disabled=!solved}}));app.append(area);
+  if(q.help)app.append(button('Check Bible',()=>openQuestionHelp(q),'pill bible-help'+(currentColor()===COLORS.charcoal?' light':'')));
+  app.append(next);return;
+ }
  const q=day.questions[Math.min(state.question,day.questions.length-1)];
  const question=el('div','question-card',q.prompt);app.append(question);
  const area=el('div','game-preview');if(q.kind==='trueFalse'){area.append(el('span','true-preview','TRUE'),el('span','false-preview','FALSE'))}
@@ -172,9 +194,10 @@ function challenge(day){
  else if(q.items){for(const c of q.items)area.append(el('span','preview-choice',c.text))}
  else if(q.pairs){for(const c of q.pairs)area.append(el('span','preview-choice',c.left+' / '+c.right))}
  app.append(area);
- if(q.help)app.append(button('Check Bible',()=>{const body=el('div','help-reading');dialog(q.help.reference,body,{color:currentColor()});renderReading(body,q.help.blocks,{wordHelps:data.days.flatMap(x=>x.wordHelps),onWordHelp:wordHelp,inlineWordHelps:true})},'pill bible-help'+(currentColor()===COLORS.charcoal?' light':'')));
- app.append(el('p','preview-note',guided()?'Prototype only · questions are not scored yet':'Visual preview only · game interaction comes later'));if(guided())app.append(footer('Test: finish challenge',()=>advance('checklist')));
+ if(q.help)app.append(button('Check Bible',()=>openQuestionHelp(q),'pill bible-help'+(currentColor()===COLORS.charcoal?' light':'')));
+ app.append(el('p','preview-note',guided()?'Prototype only · finale quiz comes later':'Visual preview only · inspect question layout'));if(guided())app.append(footer('Test: finish finale',()=>advance('checklist')));
 }
+function openQuestionHelp(q){const body=el('div','help-reading');dialog(q.help.reference,body,{color:currentColor()});renderReading(body,q.help.blocks,{wordHelps:data.days.flatMap(x=>x.wordHelps),onWordHelp:wordHelp,inlineWordHelps:true})}
 function trail(){
  surface(theme('purple'),'trail');app.append(nav());
  const t=tablet?TRAILS.tablet:TRAILS.phone,scene=el('div','trail-scene');scene.style.setProperty('--ratio',t.ratio);scene.style.setProperty('--marker-width',t.markerWidth+'%');scene.style.setProperty('--chest-width',t.chestWidth+'%');
@@ -213,7 +236,7 @@ function render(){
  if(!data)return;sync();ui.clear();const day=data.days[state.day-1];
  ({welcome,story,checklist,ready:()=>plainContent(day,'ready'),bible:()=>bible(day),think:()=>think(day),bite:()=>bite(day),challenge:()=>challenge(day),prayer:()=>plainContent(day,'prayer'),trail,'trail-task':trailTask,tomorrow,vault,treasure})[active]();ui.fit();
  if(guided()&&!revisiting&&reviewDay===null&&!celebration&&active===progress().screen&&shouldInstruct(progress()))instructions(true);
- if(guided()&&active==='checklist'&&!celebration)app.querySelector('.check-pending')?.focus({preventScroll:true});
+ // Pending checkbox is keyboard reachable without forcing a touch focus ring.
 }
 function updateQuestions(){choices($('question'),data.days[state.day-1].questions.map((q,i)=>[String(i),(i+1)+': '+q.kind]));state.question=0;$('question').value='0'}
 async function init(){

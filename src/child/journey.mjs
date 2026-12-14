@@ -9,7 +9,7 @@ export function validDate(value){
  const d=new Date(value+'T12:00:00Z');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===value;
 }
 export function freshProgress(storyId='ot55'){
- return {version:1,storyId,completedDates:[],started:false,step:0,screen:'ready',pending:false,instructed:false,showInstructions:true};
+ return {version:1,storyId,completedDates:[],started:false,step:0,screen:'ready',pending:false,instructed:false,showInstructions:true,questionSessions:{}};
 }
 function screens(step){return step===2?['think','bite']:step===5?['trail-task','trail']:[STEPS[step]]}
 export function readProgress(raw,storyId='ot55'){
@@ -19,7 +19,8 @@ export function readProgress(raw,storyId='ot55'){
  !p.completedDates.every((d,i)=>validDate(d)&&(!i||d>p.completedDates[i-1]))||
  !Number.isInteger(p.step)||p.step<0||p.step>5||!screens(p.step).includes(p.screen)||
  !['started','pending','instructed','showInstructions'].every(k=>typeof p[k]==='boolean')||
- (!p.started&&(p.step!==0||p.screen!=='ready'||p.pending||p.instructed))||
+ (p.questionSessions!==undefined&&(!p.questionSessions||typeof p.questionSessions!=='object'||Array.isArray(p.questionSessions)))||
+ (!p.started&&(p.step!==0||p.screen!=='ready'||p.pending||p.instructed||Object.keys(p.questionSessions??{}).length))||
  (p.started&&p.completedDates.length===6)||
  (p.pending&&p.screen!==screens(p.step).at(-1)))throw Error('Unsupported or invalid prototype progress');
  return {...freshProgress(storyId),...p};

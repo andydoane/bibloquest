@@ -13,7 +13,7 @@ export async function buildPreview(parent=join(root,'dist')){
   return {hash:m[1],path:m[2]};
  });
  for(const {hash,path} of entries)if(createHash('sha256').update(await readFile(join(root,path))).digest('hex')!==hash)throw Error('Artwork hash mismatch: '+path);
- const paths=['src/child/preview.mjs','src/child/journey.mjs','src/child/ui-shell.mjs','src/child/layout.mjs','src/child/preview.css','src/scripture/reading.mjs','src/scripture/bsb.mjs','src/scripture/word-helps.mjs','src/scripture/reading.css','src/curriculum/explanation.mjs','public/assets/fonts/nunito.ttf','public/assets/fonts/nunito-italic.ttf','public/assets/fonts/OFL.txt',...entries.map(e=>e.path)];
+ const paths=['src/child/preview.mjs','src/child/journey.mjs','src/child/question-engine.mjs','src/child/question-view.mjs','src/child/ui-shell.mjs','src/child/layout.mjs','src/child/preview.css','src/scripture/reading.mjs','src/scripture/bsb.mjs','src/scripture/word-helps.mjs','src/scripture/reading.css','src/curriculum/explanation.mjs','public/assets/fonts/nunito.ttf','public/assets/fonts/nunito-italic.ttf','public/assets/fonts/OFL.txt',...entries.map(e=>e.path)];
  await mkdir(parent,{recursive:true});const out=await mkdtemp(join(parent,'bibloquest-preview-'));
  for(const path of paths){const dest=join(out,path);await mkdir(dirname(dest),{recursive:true});await copyFile(join(root,path),dest)}
  let html=await readFile(join(root,'preview.html'),'utf8');
