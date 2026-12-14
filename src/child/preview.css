@@ -156,7 +156,7 @@ body{height:100dvh;overflow:hidden}
 #tools input[type=date]{font:inherit;max-width:100%;min-height:32px}
 #progress-warning{font-size:12px;color:#86241f}
 button.day-circle{padding:0;border:0;font:inherit;cursor:pointer}
-.check-pending{width:100%;min-width:44px;min-height:44px;padding:0;background:none;cursor:pointer;animation:check-wiggle 1.5s ease-in-out infinite}
+ .check-pending{width:100%;min-width:0;min-height:44px;padding:0;background:none;cursor:pointer;animation:check-wiggle 1.5s ease-in-out infinite}
 .check-pending:focus-visible{outline-offset:4px}
 .check-review{border:0;padding:.2em 0;text-align:left;background:transparent;font:inherit;font-weight:900;text-decoration:none}
 .check-celebrate{animation:check-pop .45s ease-out}
@@ -192,3 +192,25 @@ button.day-circle{padding:0;border:0;font:inherit;cursor:pointer}
 .question-select{min-width:0;min-height:44px;width:100%;background:var(--off-white);color:var(--charcoal);border-radius:12px;padding:6px}
 .playable-questions{justify-content:flex-start;padding:6px;margin:calc(1 * var(--u)) 0}
 .challenge .question-feedback{color:var(--theme-ink)}
+
+/* D039: modality-aware focus, stable checklist geometry, presentation typography. */
+#app[data-input=pointer] .scripture-word-help:focus-visible,
+#app[data-input=pointer] .scripture-word-help-inline:focus-visible{outline:none}
+.check-row{grid-template-columns:calc(6 * var(--u)) minmax(0,1fr) max(44px,calc(4.5 * var(--u)))}
+.check-row.upcoming{opacity:.48}
+.check-box,.check-pending{width:100%;min-width:0;min-height:44px;aspect-ratio:1;align-self:center;justify-self:center;padding:0}
+.check-art{inset:auto;left:50%;top:50%;width:calc(4.5 * var(--u));height:calc(4.5 * var(--u));transform:translate(-50%,-50%)}
+.check-pending:focus-visible{outline-offset:2px}
+.bite-card{flex:1 1 0;max-height:none;min-height:0;display:flex;flex-direction:column;overflow:auto}
+.bite-poster-text{flex:none;width:100%;margin:auto 0;font-size:clamp(22px,calc(5 * var(--u)),64px);line-height:1.16;text-wrap:balance;overflow-wrap:anywhere}
+.ready-prompt{font-size:clamp(20px,calc(3.35 * var(--u)),42px);line-height:1.35}
+.prayer-prompt{font-size:clamp(22px,calc(3.75 * var(--u)),48px);line-height:1.35}
+.help-copy{font-size:clamp(18px,calc(3.3 * var(--u)),36px)}
+.recap-options{display:grid;grid-template-columns:minmax(0,1fr);align-self:center;width:max-content;max-width:100%}
+.recap-options .question-choice,.recap-options .preview-choice{width:auto;min-width:0;max-width:100%;margin:0;padding-inline:calc(3 * var(--u))}
+.recap-options .question-choice{border:0}
+.recap-options .question-choice.selected{border:0}
+.challenge-action-slot{flex:none;display:flex;align-items:center;justify-content:center;width:min(90%,max(220px,calc(34 * var(--u))));margin:0 0 max(calc(2 * var(--u)),env(safe-area-inset-bottom))}
+.challenge-action-slot .pill{width:100%;min-width:0;overflow-wrap:anywhere}
+.challenge-action-slot .action-hidden{visibility:hidden}
+.challenge-instructing>:not(.nav):not(.pattern):not(dialog){visibility:hidden;pointer-events:none}

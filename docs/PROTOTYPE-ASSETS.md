@@ -34,7 +34,7 @@ Think/brain icon was missing from the original archive but is now present in the
 - Wordmark IDs `biblo_text` and `quest_text` are independent outlined paths/groups; recolor independently and manage fill opacity deliberately. Default Biblo black with 0.933333 fill-opacity, Quest red #ff5a51. No font dependency for wordmark.
 - Phone and iPad pattern SVGs have `color_background` and `bubble_overlay`; background purple #7f66c6 by default, white bubbles opacity .07. Keep pattern separate from background palette; use aspect-specific layout.
 - Story illustration is transparent square, frame SVG is white at .5 opacity and sized to 1.14 × story image. Center frame behind artwork; no baked shadow needed.
-- Get Ready uses magnifying glass, Bible uses intact Bible, Bible Bite uses bitten Bible. Reuse activity art at header and checklist sizes.
+- Get Ready uses the owner’s new person artwork; Look For uses the original magnifying glass, Bible uses intact Bible, Bible Bite uses bitten Bible. Reuse activity art at header and checklist sizes.
 - Trail images preserve aspect ratio; overlay number/checkmark PNGs and chest independently. Position all overlays relative to displayed image content, not viewport; separate normalized coordinates per variant. Number remains real text centered on circle; account for baked shadow and transparent margins. Initial coordinates in src/child/layout.mjs based on owner mockups; calibrate in visual preview. Day 6 chest uses activities/treasure.png. No mandatory landscape rotation support decided.
 - Preserve source PNG/SVG for prototype. Optimize derived build files later if needed; do not silently alter source transparency or color. Rights/distribution review and bundled font license remain release gates.
 
@@ -44,3 +44,6 @@ Nunito normal and italic variable TrueType files copied byte-for-byte from Googl
 
 ## Follow-up UI artwork (D035)
 Seven owner SVGs now included in artwork checksum manifest (28 files total): ui/back.svg, settings.svg, menu.svg, checkmark.svg, checklist-checkbox.svg, checklist-checkmark.svg, lock.svg. Navigation SVGs fill control bounds; checkmark.svg has circle and checkmark IDs, recolor circle to #8aa560 over green or canonical green otherwise; checklist-checkbox.svg fill hook path511-3 matches theme; overlay checklist-checkmark.svg at identical dimensions. Lock SVG replaces emoji. Preserve source bytes. No font changes.
+
+## D039 Get Ready and Look For artwork
+Owner commit cca82437ea179829344a7ff3666bac8af4d4fdd4 replaced get-ready.png (1153 × 1153, blob 5e7dba7aa5dbcf56fb24bd13395926b069c1804b) and added look-for.png (1069 × 1069, blob d5ae1e2a8746b90f1b49b1b2bd3ec1252705f8a1; same bytes as prior Get Ready). Exact fetched PNG bytes SHA-256 verified; updated artwork manifest now 29 files. No image conversion or replacement by agent. Look For is included in both local/static allowlists via manifest.

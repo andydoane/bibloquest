@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {once} from 'node:events';
-import {loadPreview,createPreviewServer} from '../scripts/preview-server.mjs';
-import {COLORS,ACTIVITIES,TRAILS,tabletLayout,readingSize,wordmarkColors,completedCircleColor,contrastingText} from '../src/child/layout.mjs';
+import {loadPreview,createPreviewServer,reference} from '../scripts/preview-server.mjs';
+import {COLORS,ACTIVITIES,TRAILS,tabletLayout,readingSize,wordmarkColors,completedCircleColor,contrastingText,challengeActionColors,largestFittingSize,checklistRowState} from '../src/child/layout.mjs';
 const data=await loadPreview();
 test('exact approved export validates with all six days and selected canonical reading',()=>{
  assert.equal(data.title,'David and Goliath');assert.equal(data.days.length,6);
@@ -22,7 +22,7 @@ test('layout tokens and trail overlays are bounded',()=>{
 test('loopback preview only exposes allowlisted assets and projected lesson',async t=>{
  const server=await createPreviewServer(data);server.listen(0,'127.0.0.1');await once(server,'listening');t.after(()=>new Promise(resolve=>server.close(resolve)));
  const base='http://127.0.0.1:'+server.address().port;
- for(const path of ['/preview.html','/src/child/preview.mjs','/src/child/journey.mjs','/src/child/question-engine.mjs','/src/child/question-view.mjs','/src/child/ui-shell.mjs','/public/assets/activities/think.png','/public/assets/fonts/nunito.ttf','/api/preview','/api/preview.json','/public/assets/ui/checkmark.svg','/public/assets/ui/lock.svg'])assert.equal((await fetch(base+path)).status,200,path);
+ for(const path of ['/preview.html','/src/child/preview.mjs','/src/child/journey.mjs','/src/child/question-engine.mjs','/src/child/question-view.mjs','/src/child/ui-shell.mjs','/public/assets/activities/think.png','/public/assets/activities/get-ready.png','/public/assets/activities/look-for.png','/public/assets/fonts/nunito.ttf','/api/preview','/api/preview.json','/public/assets/ui/checkmark.svg','/public/assets/ui/lock.svg'])assert.equal((await fetch(base+path)).status,200,path);
  for(const path of ['/content/approved/ot55.json','/content/lessons/ot55.json','/review.html','/AGENTS.md'])assert.equal((await fetch(base+path)).status,404,path);
  assert.equal((await fetch(base+'/api/preview',{method:'POST'})).status,405);
  assert.equal((await fetch(base+'/api/preview',{headers:{Origin:'https://example.org'}})).status,403);
@@ -58,6 +58,7 @@ test('static preview exports only child-facing files and works below a path pref
  const script=await readFile(join(out,'src','child','preview.mjs'),'utf8');assert.match(script,/new URL\('\.\.\/\.\.\/api\/preview\.json',import.meta.url\)/);
  assert.ok(!JSON.stringify(projection).includes('contentSha256'));
  assert.equal((await readdir(join(out,'public','assets','ui'))).length,9);
+ assert.ok((await readdir(join(out,'public','assets','activities'))).includes('look-for.png'));
 });
 
 import './journey.test.mjs';
@@ -65,4 +66,24 @@ import './question-engine.test.mjs';
 
 test('approved projection includes answer keys without editorial evidence',()=>{
  for(const day of data.days){if(day.intro.kind==='recap')assert.ok(day.intro.choices.some(c=>c.id===day.intro.correctChoiceId));for(const q of day.questions){if(q.choices)assert.ok(q.choices.some(c=>c.id===q.correctChoiceId));if(q.kind==='trueFalse')assert.equal(typeof q.correct,'boolean');if(q.kind==='multipleSelect')assert.ok(q.items.every(i=>typeof i.correct==='boolean'));assert.ok(!('evidence' in q)&&!('origin' in q))}}
+});
+
+test('child references coalesce consecutive selected verses, not omitted verses or reordered ranges',()=>{
+ const s=(a,b=a,excerpt=false)=>({book:'1SA',chapter:17,startVerse:a,endVerse:b,...(excerpt?{excerpt:{from:'a',through:'b'}}:{})});
+ assert.equal(reference([s(41,45),s(46,46,true),s(46,46,true),s(47)]),'1 Samuel 17:41–47');
+ assert.equal(reference([s(41,45),s(47)]),'1 Samuel 17:41–45, 47');
+ assert.equal(reference([s(46,46,true)]),'1 Samuel 17:46');
+ assert.equal(reference([s(47),s(46,46,true)]),'1 Samuel 17:47, 46');
+ assert.equal(data.days[0].reading.reference,'1 Samuel 17:1–11, 16');
+ assert.equal(data.days[4].reading.reference,'1 Samuel 17:41–47');
+ assert.equal(data.days[5].reading.reference,'1 Samuel 17:48–50, 52–53');
+});
+test('shared action palette, checklist states and bounded poster fitting',()=>{
+ assert.deepEqual(challengeActionColors(COLORS.charcoal,true),{background:COLORS.yellow,color:COLORS.charcoal});
+ assert.deepEqual(challengeActionColors(COLORS.charcoal),{background:COLORS.offWhite,color:COLORS.charcoal});
+ for(const bg of Object.values(COLORS).filter(c=>c!==COLORS.charcoal))assert.deepEqual(challengeActionColors(bg,true),{background:COLORS.charcoal,color:COLORS.offWhite});
+ assert.deepEqual([0,1,2,3].map(i=>checklistRowState(i,1)),['completed','current','upcoming','upcoming']);
+ assert.equal(largestFittingSize(22,96,n=>n<=47),47);
+ assert.equal(largestFittingSize(22,96,()=>false),22);
+ assert.equal(largestFittingSize(22,96,()=>true),96);
 });
