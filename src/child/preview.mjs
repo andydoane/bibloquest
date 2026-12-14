@@ -14,6 +14,7 @@ const app=$('app'),stage=$('stage');
 let gameHost=null,questionFit=null,playEffects=null;
 const seenGameInstructions=new Set();
 let playgroundSession=null;
+const gamePreferences=new Map();
 const challengeFeedback=(result,anchor,done)=>answerFeedback(result,anchor,done,{preset:'challenge'});
 function destroyPresentation(){gameHost?.destroy();gameHost=null;questionFit?.disconnect();questionFit=null;playEffects?.destroy();playEffects=null}
 function modalChanged(open){gameHost?.setPaused('modal',open)}
@@ -94,7 +95,7 @@ function visit(day,step){
 function changeMode(value){
  if(value===mode)return;
  if(mode==='visual')visualSnapshot={...state,active};
- cancelCelebration();seenGameInstructions.clear();playgroundSession=null;mode=value;reviewDay=null;revisiting=false;
+ cancelCelebration();seenGameInstructions.clear();gamePreferences.clear();playgroundSession=null;mode=value;reviewDay=null;revisiting=false;
  if(mode==='guided'&&!saved){
   try{saved=readProgress(localStorage.getItem(STORAGE_KEY),data.id);if(!validateQuestionSessions(data.days[Math.min(5,saved.completedDates.length)],saved.questionSessions))throw Error('Invalid saved question state')}catch{saved=freshProgress(data.id);storageWarning='Saved progress could not be loaded. Original storage has been left untouched; this session is temporary.'}
  }
@@ -190,8 +191,9 @@ function plainContent(day,screen){
  readPanel(app,body,{continueTo:'checklist',canContinue});
 }
 // Shared challenge layout with independent play renderer and one action slot.
-function makeQuestion(prompt){
- const area=questionArea(prompt,$('question-preset')?.value==='compact'&&active==='playground'?'compact':$('question-preset')?.value==='expanded'&&active==='playground'?'expanded':'standard');
+function makeQuestion(prompt,preset='standard'){
+ const override=active==='playground'?$('question-preset')?.value:null;
+ const area=questionArea(prompt,['compact','standard','expanded'].includes(override)?override:preset);
  app.append(area.node);
  const resize=new ResizeObserver(area.fit);resize.observe(area.node);
  const mutation=new MutationObserver(area.fit);mutation.observe(area.text,{childList:true,characterData:true,subtree:true});
@@ -200,16 +202,19 @@ function makeQuestion(prompt){
  return area.text;
 }
 function presentQuestion(q,s,{onUpdate,onNext,counter,game,showIntro=false,introKey=''}){
- app.append(el('p','challenge-count',counter));const question=makeQuestion(q.prompt);
- const area=el('div','game-preview playable-questions'),slot=actionSlot();
+ app.append(el('p','challenge-count',counter));const question=makeQuestion(q.prompt,game?.questionPreset??'standard');
+ const floating=game?.playLayout==='edge-to-edge';
+ const area=el('div','game-preview playable-questions'),slot=actionSlot({floating,onInfo:game?()=>openGameInfo(game):null});
  const updateAction=solved=>solved?slot.update('Continue',onNext):q.help?slot.update('Check Bible',()=>openQuestionHelp(q),{help:true}):slot.update(null,null);
  updateAction(s.result==='correct');app.append(area,slot.node);
+ if(floating){const updateClearance=()=>area.style.setProperty('--game-control-clearance',Math.max(44,area.getBoundingClientRect().bottom-slot.node.getBoundingClientRect().top+12)+'px');const controlObserver=new ResizeObserver(updateClearance);controlObserver.observe(area);controlObserver.observe(slot.node);const priorFit=questionFit;questionFit={disconnect(){priorFit?.disconnect();controlObserver.disconnect()}};updateClearance()}
  if(!game){
   area.append(questionView(q,s,onUpdate,{promptNode:question,onFeedback:(result,anchor,done)=>{slot.setBusy(true);challengeFeedback(result,anchor,()=>{slot.setBusy(false);done()})},onSolved:updateAction}));return;
  }
- area.classList.add('microgame-play');
+ area.classList.add('microgame-play');if(floating)area.classList.add('edge-to-edge-play');
  const live=el('p','question-feedback');live.setAttribute('role','status');live.setAttribute('aria-live','polite');area.append(live);
- gameHost=createMicrogameHost({question:q,initial:s,makeGame:({options,answer})=>game.create({root:area,options,answer}),
+ if(!gamePreferences.has(game.id))gamePreferences.set(game.id,{});
+ gameHost=createMicrogameHost({question:q,initial:s,makeGame:({options,answer})=>game.create({root:area,options,answer,preferences:gamePreferences.get(game.id)}),
   onUpdate,onBusy:value=>slot.setBusy(value),onAnnounce:result=>{live.textContent=result==='correct'?'That’s right!':'Try again!'},
   onFeedback:(result,done)=>challengeFeedback(result,question,done),onSolved:updateAction});
  const host=gameHost;host.setPaused('hidden',document.hidden);
@@ -220,6 +225,20 @@ function presentQuestion(q,s,{onUpdate,onNext,counter,game,showIntro=false,intro
   }});
  }
  host.start();
+}
+function openGameInfo(game){
+ const host=gameHost;if(!host)return;
+ const body=el('div','game-info-content');body.append(el('h3','','How to Play'),el('p','help-copy',game.instructions));
+ const settings=host.settings();
+ if(settings.length)body.append(el('h3','','Settings'));
+ for(const setting of settings){
+  if(setting.type!=='toggle')continue;
+  const label=el('label','game-setting');const input=el('input');input.type='checkbox';input.checked=setting.value;input.disabled=setting.disabled;
+  input.addEventListener('change',()=>{if(gameHost===host)setting.setValue(input.checked)});
+  const copy=el('span','',setting.label);label.append(input,copy);body.append(label);
+  if(setting.description)body.append(el('p','game-setting-description',setting.description));
+ }
+ dialog(game.name,body,{color:COLORS.red,action:'Close'});
 }
 function challenge(day,awaitingInstruction=false){
  surface(theme('charcoal'),'challenge');app.append(nav());
@@ -294,12 +313,12 @@ function render(){
 }
 // Developer-only playground, never calls persist or changes guided/test state.
 function playgroundQuestions(){
- return [...data.days.slice(0,5).flatMap(day=>day.questions.filter(q=>q.kind==='trueFalse').map(q=>({q,label:'Day '+day.day+' · '+q.prompt}))),
+ return [...data.days.slice(0,5).flatMap(day=>day.questions.filter(q=>q.kind==='trueFalse').map(q=>({q,label:'Day '+day.day+' · '+q.prompt,counter:'Question '+(day.questions.indexOf(q)+1)+' of '+day.questions.length}))),
   {q:{id:'fixture-true',kind:'trueFalse',prompt:'A triangle has three sides.',correct:true},label:'Fixture · True is correct'},
   {q:{id:'fixture-long',kind:'trueFalse',prompt:'This intentionally long developer test statement checks how a question card behaves when a child needs to read several lines of text on a smaller phone screen. It is not part of the approved devotional curriculum.',correct:true},label:'Fixture · Long question'}];
 }
 function playground(){
- surface(COLORS.charcoal,'challenge');app.append(nav());
+ surface(COLORS.charcoal,'challenge');app.append(nav({center:el('span','playground-wordmark','Dev Playground')}));
  const section=$('playground-section').value;
  if(section==='effects'){
   makeQuestion('Visual Effects Playground');const field=el('div','game-preview playground-effects');app.append(field);
@@ -310,12 +329,12 @@ function playground(){
  const entry=playgroundQuestions()[Number($('playground-question').value)]??playgroundQuestions()[0];
  const q=entry.q;
  if(section==='question'){
-  makeQuestion($('question-length').value==='short'?'God is good.':$('question-length').value==='long'?'This is a long example question for the developer playground. It intentionally contains many words to test text fitting and the readable minimum at different device sizes and card presets. No approved curriculum is modified.':q.prompt);
+  app.append(el('p','challenge-count','Question 1 of 1'));makeQuestion($('question-length').value==='short'?'God is good.':$('question-length').value==='long'?'This is a long example question for the developer playground. It intentionally contains many words to test text fitting and the readable minimum at different device sizes and card presets. No approved curriculum is modified.':q.prompt);
   const area=el('div','game-preview');area.append(el('p','preview-note','Reserved gameplay space'));app.append(area,footer('Restart',()=>render(),true));return;
  }
  if(!playgroundSession||playgroundSession.id!==q.id)playgroundSession={id:q.id,state:newPresentation(q)};
  const game=$('playground-game').value==='standard'?null:MICROGAMES.find(g=>g.id===$('playground-game').value&&g.formats.includes(q.kind))??null;
- presentQuestion(q,playgroundSession.state,{onUpdate:s=>{playgroundSession.state=s},onNext:()=>{playgroundSession=null;render()},counter:'Developer playground · '+(game?.name??'Standard'),game});
+ presentQuestion(q,playgroundSession.state,{onUpdate:s=>{playgroundSession.state=s},onNext:()=>{playgroundSession=null;render()},counter:entry.counter??'Question 1 of 1',game});
 }
 function updateQuestions(){choices($('question'),data.days[state.day-1].questions.map((q,i)=>[String(i),(i+1)+': '+q.kind]));state.question=0;$('question').value='0'}
 async function init(){

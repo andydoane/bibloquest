@@ -1,7 +1,14 @@
-// Normalized arc motion; no DOM or global timers. True stays in the left lane.
-export const FLIGHT_MS=2600;
-export function flightPosition(elapsed,lane){
+// Normalized arcs and gravity. No DOM, clock or global state.
+export const FLIGHT_MS=2400;
+export const laneForFlight=round=>round%2===0?0:1;
+export function flightPosition(elapsed,lane,margin=.18){
  const t=Math.max(0,Math.min(1,elapsed/FLIGHT_MS));
  const arc=4*t*(1-t),direction=lane===0?1:-1;
- return {x:(lane===0?.25:.75)+direction*.045*Math.sin(t*Math.PI*2),y:1.16-.89*arc,rotation:direction*(t-.5)*30};
+ const start=1+margin,peak=.23;
+ return {x:(lane===0?.28:.72)+direction*.035*Math.sin(t*Math.PI*2),y:start-(start-peak)*arc,rotation:direction*(t-.5)*18};
+}
+export function splitPosition(origin,side,t){
+ const sign=side==='left'?-1:1;
+ return {x:Math.max(.10,Math.min(.90,origin.x+sign*(.025+.19*t))),
+  y:origin.y-.23*t+1.95*t*t,rotation:origin.rotation+sign*(9+105*t)};
 }

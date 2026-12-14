@@ -12,6 +12,8 @@
 
 - Each microgame lives in its own module folder, with root-scoped CSS, private instance state and explicit start/resume/pause/destroy through the host. No game writes journey storage, imports another game, or installs unmanaged global handlers. Declare supported question formats in the registry; route answers through the shared engine. Use the shared Question Area, action slot, Challenge feedback preset and named effects before creating new equivalents. Tests must cover teardown/stale callbacks and independent playground use; update both asset/module allowlists.
 
+- Microgames declare question preset and play layout in the registry; edge-to-edge play may extend behind the shared floating action/info controls, while stationary or reserved layouts protect touch targets. Supply settings through the host and shared info dialog, not separate game menus. Optional game reaction must finish before shared feedback; preserve save-before-animation and cancel stale reactions on teardown.
+
 ## Authority and workflow
 - Andy Doane owns product, editorial, theological, release and merge decisions. The user's latest explicit decisions take priority; record significant changes in the decision log and applicable canonical document. Clearly distinguish confirmed decisions, recommendations, and open questions.
 - Normal work branches from current stable main; use one focused PR per task or coherent packet. Inspect existing PRs to avoid conflicting work. Do not merge, publish, deploy, release, upload to App Store Connect, change visibility, or alter signing/versioning without owner authorization. Do not push directly to main. Owner reviews/merges and pulls in GitHub Desktop.

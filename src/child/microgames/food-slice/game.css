@@ -1,16 +1,11 @@
-/* Food Slice owns only its play field; no global element or shared-shell overrides. */
-.food-slice{width:100%;height:100%;min-height:0;display:flex;flex-direction:column;align-items:center;gap:4px}
-.food-slice-field{position:relative;flex:1;min-height:0;width:100%;overflow:hidden;isolation:isolate;container-type:size}
-.food-slice-target{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:transparent;border:0;min-width:44px;min-height:44px;width:44%;max-width:calc(22 * var(--u));padding:0;color:var(--charcoal);font:inherit;touch-action:manipulation}
+/* Word-pill slice: scoped only to this independent play field. */
+.food-slice{width:100%;height:100%;min-height:0;position:relative}
+.food-slice-field{position:absolute;inset:0;overflow:hidden;isolation:isolate;container-type:size}
+.food-slice-target,.food-slice-half{position:absolute;display:grid;place-items:center;border:0;border-radius:999px;box-sizing:border-box;background:var(--green);color:var(--charcoal);font-family:inherit;font-weight:900;font-size:clamp(22px,min(9.5cqw,12cqh),66px);line-height:1.05;white-space:nowrap;min-width:44px;min-height:44px;padding:.28em .6em;box-shadow:0 5px 0 #0004;touch-action:manipulation;transform-origin:center center}
+.food-slice-target[data-answer=false],.food-slice-half[data-answer=false]{background:var(--red)}
+.food-slice-target{width:max-content;max-width:44%;cursor:pointer}
 .food-slice-target[hidden]{display:none}
 .food-slice-target:disabled{opacity:1;cursor:default}
-.food-slice-fruit,.food-slice-half{display:block;font-size:clamp(32px,min(calc(11 * var(--u)),38cqh),115px);line-height:1.1;filter:drop-shadow(0 5px 3px #0004)}
-.food-slice-label{background:var(--off-white);border-radius:999px;padding:.25em .8em;font-size:clamp(16px,min(calc(3.4 * var(--u)),15cqh),42px);font-weight:900}
-.food-slice-correct .food-slice-label{background:var(--green)}
-.food-slice-retry .food-slice-label{background:var(--red)}
-.food-slice-toggle{min-width:0;font-size:clamp(14px,calc(2.1 * var(--u)),24px);min-height:44px;padding:5px 18px;background:var(--off-white);color:var(--charcoal)}
-.food-slice-solved .food-slice-toggle{visibility:hidden}
-.food-slice-half{position:absolute;pointer-events:none;transform:translate(-50%,-50%);animation:food-slice-split .42s ease-out both}
-.food-slice-half.left{clip-path:inset(0 50% 0 0);--split-x:-65%;--split-rotation:-30deg}
-.food-slice-half.right{clip-path:inset(0 0 0 50%);--split-x:65%;--split-rotation:30deg}
-@keyframes food-slice-split{from{opacity:1;transform:translate(-50%,-50%)}to{opacity:0;transform:translate(calc(-50% + var(--split-x)),25%) rotate(var(--split-rotation))}}
+.food-slice-half{pointer-events:none;padding:0;opacity:1;will-change:transform;box-shadow:none}
+.food-slice-half.left{clip-path:inset(0 50% 0 0)}
+.food-slice-half.right{clip-path:inset(0 0 0 50%)}

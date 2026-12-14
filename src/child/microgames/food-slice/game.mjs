@@ -1,62 +1,84 @@
-import {flightPosition,FLIGHT_MS} from './physics.mjs';
+import {flightPosition,FLIGHT_MS,laneForFlight,splitPosition} from './physics.mjs';
 import {createEffects} from '../../effects/effects.mjs';
-// Instance-local DOM and RAF. No journey, menu, storage, or other game imports.
-export function createFoodSlice({root,options,answer}){
+// Game owns targets and reaction; host owns answer state.
+export function createFoodSlice({root,options,answer,preferences={}}){
  const field=document.createElement('div');field.className='food-slice';root.append(field);
  const stage=document.createElement('div');stage.className='food-slice-field';field.append(stage);
  const effects=createEffects(stage),media=matchMedia('(prefers-reduced-motion: reduce)');
- const toggle=document.createElement('button');toggle.type='button';toggle.className='pill food-slice-toggle';field.append(toggle);
- const fruits=['🍉','🍊','🍎','🍐','🍋','🍓','🍑','🥝'];
- let staticMode=media.matches,elapsed=FLIGHT_MS*.48,last=null,raf=null,disposed=false,running=false,settled=false,round=0,blocked=false;
+ let staticMode=media.matches||preferences.still===true,round=0,elapsed=0,last=null,raf=null;
+ let disposed=false,running=false,settled=false,blocked=false,reaction=null,awaitingFeedback=false;
  const targets=options.map((option,i)=>{
-  const b=document.createElement('button');b.type='button';b.className='food-slice-target';b.setAttribute('aria-label','Slice '+option.label);
-  const art=document.createElement('span');art.className='food-slice-fruit';art.setAttribute('aria-hidden','true');
-  const label=document.createElement('span');label.className='food-slice-label';label.textContent=option.label;b.append(art,label);stage.append(b);
-  b.addEventListener('click',()=>{if(running&&!disposed&&!settled)answer(option.id)});
-  // Focused targets stop moving; keyboard users can always choose either answer.
-  b.addEventListener('focus',()=>{if(b.matches(':focus-visible')&&!staticMode){staticMode=true;syncMode();draw();syncLoop()}});
-  return {b,art,option,lane:i};
+  const b=document.createElement('button');b.type='button';b.className='food-slice-target';
+  b.dataset.answer=option.id;b.textContent=option.label.toUpperCase();b.setAttribute('aria-label','Slice '+option.label);stage.append(b);
+  b.addEventListener('click',()=>{if(running&&!blocked&&!disposed&&!settled&&!b.hidden)answer(option.id)});
+  b.addEventListener('focus',()=>{if(b.matches(':focus-visible')&&!staticMode)setStill(true)});
+  return {b,option,lane:i};
  });
- function refreshFruit(){targets.forEach((t,i)=>t.art.textContent=fruits[(round*2+i)%fruits.length])}
- function syncMode(){toggle.textContent=staticMode?'Moving food':'Still food';toggle.setAttribute('aria-pressed',String(staticMode));toggle.disabled=media.matches||settled||!running}
+ function margin(t){return Math.max(.18,(t.b.offsetHeight+t.b.offsetWidth*.18)/Math.max(1,stage.clientHeight)/2+.05)}
+ function position(t){
+  if(staticMode){
+   const safe=Math.max(44,parseFloat(getComputedStyle(field).getPropertyValue('--game-control-clearance'))||90);
+   return {x:t.lane===0?.28:.72,y:Math.max(.15,Math.min(.48,(stage.clientHeight-safe)/Math.max(1,stage.clientHeight)*.5)),rotation:0};
+  }
+  return flightPosition(elapsed,t.lane,margin(t));
+ }
+ function place(node,p){node.style.left=p.x*100+'%';node.style.top=p.y*100+'%';node.style.transform='translate(-50%,-50%) rotate('+p.rotation+'deg)'}
  function draw(){
-  for(const t of targets){const p=staticMode?{x:t.lane===0?.25:.75,y:.48,rotation:0}:flightPosition(elapsed,t.lane);
-   // Keep the accessible label upright and targets inside separate lanes.
-   t.b.style.left=p.x*100+'%';t.b.style.top=p.y*100+'%';t.art.style.transform='rotate('+p.rotation+'deg)';
+  for(const t of targets){
+   t.b.hidden=settled||awaitingFeedback||!!reaction||(!staticMode&&t.lane!==laneForFlight(round));
+   t.b.disabled=!running||blocked||t.b.hidden;
+   if(!t.b.hidden)place(t.b,position(t));
   }
  }
  function stop(){if(raf!==null)cancelAnimationFrame(raf);raf=null;last=null}
- function frame(ts){
-  raf=null;if(disposed||!running||staticMode)return;
-  if(last!==null&&!staticMode){elapsed+=Math.min(40,Math.max(0,ts-last));if(elapsed>=FLIGHT_MS){elapsed%=FLIGHT_MS;round++;refreshFruit()}}
-  last=ts;draw();raf=requestAnimationFrame(frame);
+ function syncLoop(){stop();if(!disposed&&!blocked&&(reaction||(running&&!staticMode)))raf=requestAnimationFrame(frame)}
+ function finishReaction(){
+  if(!reaction)return;const done=reaction.done;
+  for(const p of reaction.parts)p.node.remove();reaction=null;effects.clear();done();
  }
- function syncLoop(){stop();if(running&&!staticMode)raf=requestAnimationFrame(frame)}
- function toggleMode(){if(!running||media.matches||settled)return;staticMode=!staticMode;elapsed=FLIGHT_MS*.48;syncMode();draw();syncLoop()}
- function motionChange(){if(media.matches)staticMode=true;syncMode();draw();syncLoop()}
- toggle.addEventListener('click',toggleMode);media.addEventListener?.('change',motionChange);
- refreshFruit();syncMode();draw();
+ function frame(ts){
+  raf=null;if(disposed||blocked||(!reaction&&(!running||staticMode)))return;
+  const dt=last===null?0:Math.min(40,Math.max(0,ts-last));last=ts;
+  if(reaction){
+   reaction.age+=dt/1000;
+   for(const p of reaction.parts)place(p.node,splitPosition(reaction.origin,p.side,reaction.age));
+   const bottom=stage.getBoundingClientRect().bottom;
+   if(reaction.parts.every(p=>p.node.getBoundingClientRect().top>=bottom)){finishReaction();return}
+  }else{
+   elapsed+=dt;if(elapsed>=FLIGHT_MS){elapsed%=FLIGHT_MS;round++}draw();
+  }
+  raf=requestAnimationFrame(frame);
+ }
+ function setStill(value){
+  preferences.still=!!value;staticMode=media.matches||preferences.still;
+  if(staticMode&&reaction){finishReaction();return}
+  draw();syncLoop();
+ }
+ function motionChange(){staticMode=media.matches||preferences.still===true;if(staticMode&&reaction)finishReaction();draw();syncLoop()}
+ media.addEventListener?.('change',motionChange);
+ const resize=new ResizeObserver(()=>{if(!disposed&&!reaction)draw()});resize.observe(stage);
+ const layoutChange=new MutationObserver(()=>{if(!disposed&&!reaction)draw()});layoutChange.observe(root,{attributes:true,attributeFilter:['style']});
+ draw();
  return {
-  start(){field.dataset.gamePaused='true';targets.forEach(t=>t.b.disabled=true);syncMode()},
-  setBlocked(value){blocked=value;field.dataset.gamePaused=String(value||!running);},
-  resume(){if(disposed||settled||running)return;running=true;field.dataset.gamePaused='false';targets.forEach(t=>t.b.disabled=false);syncMode();syncLoop()},
-  pause(){running=false;stop();field.dataset.gamePaused='true';targets.forEach(t=>t.b.disabled=true);syncMode()},
-  accept(id,result){
-   // Host already froze input/physics; local slice effects play during feedback.
-   field.dataset.gamePaused=String(blocked);const t=targets.find(x=>x.option.id===id);if(!t)return;
-   const pos=staticMode?{x:t.lane===0?.25:.75,y:.48}:flightPosition(elapsed,t.lane);
-   if(!media.matches){effects.play('slash',pos);for(const side of ['left','right']){
-    const half=document.createElement('span');half.className='food-slice-half '+side;half.textContent=t.art.textContent;half.style.left=pos.x*100+'%';half.style.top=pos.y*100+'%';half.setAttribute('aria-hidden','true');stage.append(half);half.addEventListener('animationend',()=>half.remove(),{once:true});
-   }}
-   t.b.classList.add(result==='correct'?'food-slice-correct':'food-slice-retry');t.art.style.visibility='hidden';
+  start(){field.dataset.gamePaused='true';draw()},
+  setBlocked(value){blocked=value;field.dataset.gamePaused=String(value||(!running&&!reaction));draw();syncLoop()},
+  resume(){if(disposed||settled||running)return;running=true;field.dataset.gamePaused=String(blocked);draw();syncLoop()},
+  pause(){running=false;stop();field.dataset.gamePaused='true';draw()},
+  settings(){return [{type:'toggle',label:'Stationary answers',value:staticMode,disabled:media.matches,setValue:setStill,description:media.matches?'Enabled by your device’s reduced-motion setting.':'Show both answers without movement.'}]},
+  react(id,result,done){
+   const t=targets.find(x=>x.option.id===id);
+   if(!t||staticMode||media.matches){awaitingFeedback=true;draw();done();return}
+   const origin=position(t),w=t.b.offsetWidth,h=t.b.offsetHeight,style=getComputedStyle(t.b);
+   const parts=['left','right'].map(side=>{
+    const node=document.createElement('span');node.className='food-slice-half '+side;node.dataset.answer=id;node.textContent=t.b.textContent;
+    node.style.width=w+'px';node.style.height=h+'px';node.style.fontSize=style.fontSize;node.setAttribute('aria-hidden','true');stage.append(node);
+    place(node,splitPosition(origin,side,0));return {node,side};
+   });
+   awaitingFeedback=true;reaction={origin,parts,age:0,done};draw();field.dataset.gamePaused=String(blocked);
+   effects.play('slash',{x:origin.x,y:origin.y,angle:-90});syncLoop();
   },
-  settle(result){
-   settled=result==='correct';field.dataset.gamePaused=String(blocked||!running);effects.clear();stage.querySelectorAll('.food-slice-half').forEach(n=>n.remove());
-   targets.forEach(t=>{t.art.style.visibility='';t.b.classList.remove('food-slice-correct','food-slice-retry');t.b.disabled=true});
-   if(settled){field.classList.add('food-slice-solved');targets.forEach(t=>t.b.hidden=true)}
-   else{round++;refreshFruit();elapsed=FLIGHT_MS*.48;draw()}
-   syncMode();
-  },
-  destroy(){disposed=true;running=false;stop();media.removeEventListener?.('change',motionChange);effects.destroy();field.remove()}
+  settle(result){settled=result==='correct';awaitingFeedback=false;effects.clear();if(reaction){reaction.parts.forEach(p=>p.node.remove());reaction=null}
+   if(!settled){round=0;elapsed=0}draw();field.dataset.gamePaused=String(blocked||!running);},
+  destroy(){disposed=true;running=false;stop();resize.disconnect();layoutChange.disconnect();media.removeEventListener?.('change',motionChange);effects.destroy();field.remove();reaction=null}
  };
 }
