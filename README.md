@@ -2,7 +2,7 @@
 
 A daily Bible devotional adventure for children. Explore Scripture, develop lifelong devotional habits, and discover biblical treasures. An Eat Your Bible app.
 
-**Status:** project foundation, Scripture lookup infrastructure and first draft curriculum. Local Review Studio with draft editing, embedded editorial notes and optional Bible Word Helps available; no runnable child-facing app yet.
+**Status:** approved OT55, local/hosted Review Studio, visual preview and guided daily journey. F2c candidate adds interactive recap and basic daily challenge presentations; native app, finale, trail and treasure remain future work.
 
 One new devotional per day, six days per quest, interactive Bible review, prayer, and a collectible biblical treasure after a cumulative quiz. Companion to [BibloZoo](https://github.com/andydoane/biblozoo). Planned web + Capacitor architecture, iOS first.
 
@@ -24,7 +24,7 @@ One new devotional per day, six days per quest, interactive Bible review, prayer
 - [Testing](docs/TESTING.md): verification policy and first GitHub Actions workflow.
 
 ## Development and rights
-Private development repository. Use focused branches and owner-reviewed PRs against main; update the handoff in every PR. No open-source license is granted by this repository. Original project and devotional materials remain subject to their rights holders' permissions. Third-party Scripture, artwork, audio and dependencies retain their own terms; verify distribution rights before bundling or publishing. No public deployment or release without owner authorization.
+Public development repository (owner-authorized work-in-progress workspace). Use focused branches and owner-reviewed PRs against main; update the handoff in every PR. No open-source license is granted by this repository. Original project and devotional materials remain subject to their rights holders' permissions. Third-party Scripture, artwork, audio and dependencies retain their own terms; verify distribution rights before bundling or publishing. No public deployment or release without owner authorization.
 
 Curriculum checks (Node 22): `npm ci --ignore-scripts`, `npm run validate:curriculum`, `npm run test:curriculum`. See [testing](docs/TESTING.md).
 
@@ -39,12 +39,12 @@ npm run review
 
 Open http://127.0.0.1:4173/review.html in your browser. Import `content/lessons/ot55.json` with embedded notes. For older sessions, use Older sessions and optional files → Bring editorial notes from updated lesson JSON to keep edits. Stop the server with Ctrl+C. Use the same address to resume your saved workspace. No public server or direct repository writes. See [Review Studio](docs/REVIEW-STUDIO.md) for backup and acceptance steps.
 
-The Studio remains local-only; GitHub Pages is not a supported launch method for this version. Do not publish the private repository root. See [Review Studio](docs/REVIEW-STUDIO.md).
+The Studio is also available in the owner-authorized Pages workspace; local and hosted sessions are separate. Do not publish private session backups. See [Review Studio](docs/REVIEW-STUDIO.md).
 
 ## Child visual foundation (local preview)
 
-After `npm ci`, run `npm run preview` and open `http://127.0.0.1:4174/preview.html`. Select phone/iPad/window and screen/day/progress in developer controls. This is a read-only visual preview of the exact approved OT55 with local art and Nunito, not the completed child app. `npm run test:preview` runs full approved validation and preview regressions; `node scripts/verify-prototype-assets.mjs` checks artwork. Review Studio remains `npm run review` on port 4173. No public hosting or native package yet.
+After `npm ci`, run `npm run preview` and open `http://127.0.0.1:4174/preview.html`. Select phone/iPad/window and screen/day/progress in developer controls. This is a read-only visual preview of the exact approved OT55 with local art and Nunito, not the completed child app. `npm run test:preview` runs full approved validation and preview regressions; `node scripts/verify-prototype-assets.mjs` checks artwork. Review Studio remains `npm run review` on port 4173. No native package yet.
 
 The owner-authorized public development workspace uses GitHub Actions Pages publishing on main. `npm run build:site` exports the landing page, app preview and browser Review Studio. See [PUBLIC-PREVIEW.md](docs/PUBLIC-PREVIEW.md) for one-time settings and session migration. Local preview and Studio remain supported.
 
-The development workspace now offers Guided Journey (prototype progress saved per browser), Visual Preview (independent screen inspection) and Review Studio. Guided journey test clock mode is temporary and cannot alter saved progress. Challenge/trail completion buttons are development placeholders, not scored gameplay. See TESTING.md for acceptance.
+The development workspace now offers Guided Journey (prototype progress saved per browser), Visual Preview (independent screen inspection) and Review Studio. Guided journey test clock mode is temporary and cannot alter saved progress. Daily challenges are playable basic presentations in guided mode; day-six finale and trail remain development placeholders. See TESTING.md for acceptance.

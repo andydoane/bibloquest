@@ -32,11 +32,11 @@ export async function loadPreview(){
  const result=validate(lesson,{fileName:'ot55.json'});
  if(lesson.editorial.status!=='approved'||!result.valid)throw Error('Approved lesson validation failed: '+result.issues.map(i=>i.code+' '+i.path).join('; '));
  const passage=spans=>({reference:reference(spans),blocks:buildReading(bsb,spans)});
- const question=q=>({id:q.id,kind:q.kind,prompt:q.prompt,...(q.choices?{choices:q.choices}:{}),...(q.items?{items:q.items.map(({id,text})=>({id,text}))}:{}),...(q.pairs?{pairs:q.pairs}:{}),...(q.categories?{categories:q.categories}:{}),...(q.checkBible?.spans?.length?{help:passage(q.checkBible.spans)}:{})});
+ const question=q=>({id:q.id,kind:q.kind,prompt:q.prompt,...(q.choices?{choices:q.choices}:{}),...(q.items?{items:q.items.map(({id,text,correct,categoryId})=>({id,text,...(typeof correct==='boolean'?{correct}:{}),...(categoryId?{categoryId}:{})}))}:{}),...(q.correctChoiceId?{correctChoiceId:q.correctChoiceId}:{}),...(typeof q.correct==='boolean'?{correct:q.correct}:{}),...(q.pairs?{pairs:q.pairs}:{}),...(q.categories?{categories:q.categories}:{}),...(q.checkBible?.spans?.length?{help:passage(q.checkBible.spans)}:{})});
  return {id:lesson.id,title:lesson.title,importantIdea:lesson.importantIdea,treasure:lesson.treasure,days:lesson.days.map(d=>({day:d.day,intro:d.intro.kind==='intro'?{text:d.intro.text}:question(d.intro),lookFor:d.lookFor.prompt,reading:passage(d.reading.spans),wordHelps:d.reading.wordHelps??[],explanation:d.explanation,nugget:d.nugget.truth,prayer:d.prayer.readingPrompt,lordsPrayer:previewPetition(d.prayer.petition),questions:(d.challenge.questions??lesson.quiz.questions).map(question)}))};
 }
 const files=new Map([
- ['/preview.html','preview.html'],['/src/child/journey.mjs','src/child/journey.mjs'],['/src/child/ui-shell.mjs','src/child/ui-shell.mjs'],['/src/child/preview.mjs','src/child/preview.mjs'],['/src/child/layout.mjs','src/child/layout.mjs'],['/src/child/preview.css','src/child/preview.css'],
+ ['/preview.html','preview.html'],['/src/child/journey.mjs','src/child/journey.mjs'],['/src/child/question-engine.mjs','src/child/question-engine.mjs'],['/src/child/question-view.mjs','src/child/question-view.mjs'],['/src/child/ui-shell.mjs','src/child/ui-shell.mjs'],['/src/child/preview.mjs','src/child/preview.mjs'],['/src/child/layout.mjs','src/child/layout.mjs'],['/src/child/preview.css','src/child/preview.css'],
  ...['reading.mjs','bsb.mjs','word-helps.mjs','reading.css'].map(n=>['/src/scripture/'+n,'src/scripture/'+n]),
  ['/src/curriculum/explanation.mjs','src/curriculum/explanation.mjs']
 ]);

@@ -58,11 +58,11 @@ function dialog(title,body,{color=COLORS.green,art=null,action='Close',instructi
  const card=el('section','modal-card');if(art)card.append(icon(art,'modal-icon'));
  d.style.setProperty('--accent-ink',contrastingText(color));const h=el('h2','modal-heading',title);card.append(h,body);d.setAttribute('aria-label',title);
  const close=button(action,()=>d.close(),'pill modal-action');d.append(card,close);
- const focus=document.activeElement;const rect=app.getBoundingClientRect();d.style.left=(rect.left+rect.width/2)+'px';d.style.top=(rect.top+rect.height/2)+'px';d.style.maxHeight=rect.height*.92+'px';app.append(d);d.addEventListener('close',()=>{d.remove();if(focus?.isConnected)focus.focus();onDismiss?.()},{once:true});d.showModal();close.focus();return d;
+ const focus=document.activeElement;const rect=app.getBoundingClientRect();d.style.left=(rect.left+rect.width/2)+'px';d.style.top=(rect.top+rect.height/2)+'px';d.style.maxHeight=rect.height*.92+'px';app.append(d);d.addEventListener('close',()=>{d.remove();if(focus?.isConnected)focus.focus();onDismiss?.()},{once:true});h.tabIndex=-1;h.setAttribute('autofocus','');d.showModal();h.focus({preventScroll:true});return d;
 }
 
-function readPanel(parent,body,{continueTo=null}={}){
- const wrap=el('div','reading-wrap'),scroll=el('div','reading-scroll');scroll.tabIndex=0;scroll.setAttribute('aria-label','Reading content');if(continueTo){const action=el('div','reading-action');action.append(button('Continue',()=>onContinue(continueTo)));body.append(action);body.classList.add('with-action')}
+function readPanel(parent,body,{continueTo=null,canContinue=true}={}){
+ const wrap=el('div','reading-wrap'),scroll=el('div','reading-scroll');scroll.tabIndex=0;scroll.setAttribute('aria-label','Reading content');if(continueTo){const action=el('div','reading-action');const next=button('Continue',()=>onContinue(continueTo));next.disabled=!canContinue;action.append(next);body.append(action);body.classList.add('with-action')}
  scroll.append(body);wrap.append(scroll,el('div','reading-fade'),el('div','reading-fade-top'));parent.append(wrap);
  const fade=()=>{wrap.classList.toggle('more',scroll.scrollHeight-scroll.clientHeight-scroll.scrollTop>3);wrap.classList.toggle('scrolled',scroll.scrollTop>3)};scroll.addEventListener('scroll',fade,{passive:true});
  fadeObserver=new ResizeObserver(fade);fadeObserver.observe(scroll);fadeObserver.observe(body);requestAnimationFrame(fade);
