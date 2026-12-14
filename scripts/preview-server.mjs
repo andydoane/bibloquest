@@ -52,7 +52,7 @@ export async function createPreviewServer(data){
   if(req.headers.host!==host||(req.headers.origin&&req.headers.origin!=='http://'+host)){reply(403,'Local preview only');return}
   if(req.method!=='GET'){reply(405,'Read-only preview');return}
   if(req.url==='/'){res.writeHead(302,{...headers,Location:'/preview.html'});res.end();return}
-  if(req.url==='/api/preview'){reply(200,JSON.stringify(data),'application/json; charset=utf-8');return}
+  if((req.url==='/api/preview'||req.url==='/api/preview.json')){reply(200,JSON.stringify(data),'application/json; charset=utf-8');return}
   const path=files.get(req.url);if(!path){reply(404,'Not found');return}
   try{reply(200,await file(path),types[path.split('.').at(-1)])}catch{reply(500,'Preview asset missing')}
  });

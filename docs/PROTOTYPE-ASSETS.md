@@ -41,3 +41,6 @@ Think/brain icon was missing from the original archive but is now present in the
 
 ## Fonts
 Nunito normal and italic variable TrueType files copied byte-for-byte from Google Fonts `ofl/nunito/Nunito[wght].ttf` and `Nunito-Italic[wght].ttf`; OFL.txt retained in public/assets/fonts. Git blobs 2ec1f4b0676c83ef33049db87b311171699e9192 and e63b7a6b390495bfe2ec827b723b51679022b61e. No network font requests at runtime. Font files are not included in the artwork-only manifest.
+
+## Follow-up UI artwork (D035)
+Seven owner SVGs now included in artwork checksum manifest (28 files total): ui/back.svg, settings.svg, menu.svg, checkmark.svg, checklist-checkbox.svg, checklist-checkmark.svg, lock.svg. Navigation SVGs fill control bounds; checkmark.svg has circle and checkmark IDs, recolor circle to #8aa560 over green or canonical green otherwise; checklist-checkbox.svg fill hook path511-3 matches theme; overlay checklist-checkmark.svg at identical dimensions. Lock SVG replaces emoji. Preserve source bytes. No font changes.

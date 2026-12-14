@@ -44,3 +44,5 @@ The Studio remains local-only; GitHub Pages is not a supported launch method for
 ## Child visual foundation (local preview)
 
 After `npm ci`, run `npm run preview` and open `http://127.0.0.1:4174/preview.html`. Select phone/iPad/window and screen/day/progress in developer controls. This is a read-only visual preview of the exact approved OT55 with local art and Nunito, not the completed child app. `npm run test:preview` runs full approved validation and preview regressions; `node scripts/verify-prototype-assets.mjs` checks artwork. Review Studio remains `npm run review` on port 4173. No public hosting or native package yet.
+
+For owner-operated device testing, `npm run build:preview` exports only a static visual preview. See [PUBLIC-PREVIEW.md](docs/PUBLIC-PREVIEW.md) before publishing; keep the source repository private.

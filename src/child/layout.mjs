@@ -13,5 +13,5 @@ export const readingSize=(base,level)=>base*[.82,1,1.18,1.36][clamp(level,0,3)];
 export function wordmarkColors(background){
  return {biblo_text:background===COLORS.yellow?COLORS.red:COLORS.offWhite,quest_text:background===COLORS.charcoal?COLORS.yellow:COLORS.charcoal};
 }
-export const completedCircleColor=background=>background===COLORS.green?'#617d3b':COLORS.green;
+export const completedCircleColor=background=>background===COLORS.green?'#8aa560':COLORS.green;
 export const contrastingText=background=>background===COLORS.charcoal?COLORS.offWhite:COLORS.charcoal;
