@@ -47,3 +47,6 @@ Seven owner SVGs now included in artwork checksum manifest (28 files total): ui/
 
 ## D039 Get Ready and Look For artwork
 Owner commit cca82437ea179829344a7ff3666bac8af4d4fdd4 replaced get-ready.png (1153 × 1153, blob 5e7dba7aa5dbcf56fb24bd13395926b069c1804b) and added look-for.png (1069 × 1069, blob d5ae1e2a8746b90f1b49b1b2bd3ec1252705f8a1; same bytes as prior Get Ready). Exact fetched PNG bytes SHA-256 verified; updated artwork manifest now 29 files. No image conversion or replacement by agent. Look For is included in both local/static allowlists via manifest.
+
+## D040 answer feedback artwork
+Owner commit 49418b8ea95f64c67c158e12220a0209e40bd5b6 added ui/correct-answer.png and ui/incorrect-answer.png (1254 × 1254 each). Exact fetched PNG bytes verified, blobs 318f06c6575d3c8f6dd7c1aa3cffb4e1a93c5cbc and d4207610851040ca0b2851e051db14b75a6e5f35. Both included in the 31-entry manifest and therefore local/static allowlists. No changes to source artwork.

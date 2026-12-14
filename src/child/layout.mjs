@@ -27,3 +27,12 @@ export function largestFittingSize(min,max,fits){
  return best;
 }
 export const checklistRowState=(index,current)=>index<current?'completed':index===current?'current':'upcoming';
+
+// Shared feedback policy; timers and DOM animation live in the UI shell.
+export function answerFeedbackSpec(result,reducedMotion=false){
+ if(result!=='correct'&&result!=='retry')return null;
+ const correct=result==='correct';
+ return {asset:correct?'ui/correct-answer.png':'ui/incorrect-answer.png',
+  duration:reducedMotion?450:950,particles:reducedMotion?0:correct?8:5,
+  announcement:correct?'That’s right!':'Try again!'};
+}
