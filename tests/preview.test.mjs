@@ -22,7 +22,7 @@ test('layout tokens and trail overlays are bounded',()=>{
 test('loopback preview only exposes allowlisted assets and projected lesson',async t=>{
  const server=await createPreviewServer(data);server.listen(0,'127.0.0.1');await once(server,'listening');t.after(()=>new Promise(resolve=>server.close(resolve)));
  const base='http://127.0.0.1:'+server.address().port;
- for(const path of ['/preview.html','/src/child/preview.mjs','/public/assets/activities/think.png','/public/assets/fonts/nunito.ttf','/api/preview','/api/preview.json','/public/assets/ui/checkmark.svg','/public/assets/ui/lock.svg'])assert.equal((await fetch(base+path)).status,200,path);
+ for(const path of ['/preview.html','/src/child/preview.mjs','/src/child/journey.mjs','/src/child/ui-shell.mjs','/public/assets/activities/think.png','/public/assets/fonts/nunito.ttf','/api/preview','/api/preview.json','/public/assets/ui/checkmark.svg','/public/assets/ui/lock.svg'])assert.equal((await fetch(base+path)).status,200,path);
  for(const path of ['/content/approved/ot55.json','/content/lessons/ot55.json','/review.html','/AGENTS.md'])assert.equal((await fetch(base+path)).status,404,path);
  assert.equal((await fetch(base+'/api/preview',{method:'POST'})).status,405);
  assert.equal((await fetch(base+'/api/preview',{headers:{Origin:'https://example.org'}})).status,403);
@@ -59,3 +59,5 @@ test('static preview exports only child-facing files and works below a path pref
  assert.ok(!JSON.stringify(projection).includes('contentSha256'));
  assert.equal((await readdir(join(out,'public','assets','ui'))).length,9);
 });
+
+import './journey.test.mjs';

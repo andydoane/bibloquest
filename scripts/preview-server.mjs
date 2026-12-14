@@ -36,7 +36,7 @@ export async function loadPreview(){
  return {id:lesson.id,title:lesson.title,importantIdea:lesson.importantIdea,treasure:lesson.treasure,days:lesson.days.map(d=>({day:d.day,intro:d.intro.kind==='intro'?{text:d.intro.text}:question(d.intro),lookFor:d.lookFor.prompt,reading:passage(d.reading.spans),wordHelps:d.reading.wordHelps??[],explanation:d.explanation,nugget:d.nugget.truth,prayer:d.prayer.readingPrompt,lordsPrayer:previewPetition(d.prayer.petition),questions:(d.challenge.questions??lesson.quiz.questions).map(question)}))};
 }
 const files=new Map([
- ['/preview.html','preview.html'],['/src/child/preview.mjs','src/child/preview.mjs'],['/src/child/layout.mjs','src/child/layout.mjs'],['/src/child/preview.css','src/child/preview.css'],
+ ['/preview.html','preview.html'],['/src/child/journey.mjs','src/child/journey.mjs'],['/src/child/ui-shell.mjs','src/child/ui-shell.mjs'],['/src/child/preview.mjs','src/child/preview.mjs'],['/src/child/layout.mjs','src/child/layout.mjs'],['/src/child/preview.css','src/child/preview.css'],
  ...['reading.mjs','bsb.mjs','word-helps.mjs','reading.css'].map(n=>['/src/scripture/'+n,'src/scripture/'+n]),
  ['/src/curriculum/explanation.mjs','src/curriculum/explanation.mjs']
 ]);
