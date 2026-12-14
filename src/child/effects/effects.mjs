@@ -11,10 +11,11 @@ export function emitBurst(target,{count=8,gentle=false}={}){
 export function createEffects(root,{reducedMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches}={}){
  const live=new Set(),cleanups=new Set(),activeMotion=new WeakMap();let disposed=false;
  function remove(node){live.delete(node);node.remove()}
- function play(name,{x=.5,y=.5,intensity='normal'}={}){
+ function play(name,{x=.5,y=.5,intensity='normal',angle=-35}={}){
   if(disposed||reducedMotion()||!['burst','slash','poof','firework','sparkle'].includes(name))return null;
   const node=document.createElement('span');node.className='effect-instance effect-'+name;node.setAttribute('aria-hidden','true');
   node.style.left=Math.max(0,Math.min(1,x))*100+'%';node.style.top=Math.max(0,Math.min(1,y))*100+'%';
+  if(name==='slash')node.style.setProperty('--slash-angle',Number.isFinite(angle)?angle+'deg':'-35deg');
   root.append(node);live.add(node);
   if(name==='burst'||name==='firework')emitBurst(node,{count:intensity==='small'?5:name==='firework'?12:8,gentle:intensity==='small'});
   node.addEventListener('animationend',e=>{if(e.target===node)remove(node)});return node;
