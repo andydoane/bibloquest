@@ -2,13 +2,13 @@ import {STORAGE_KEY,STEPS,localDate,validDate,freshProgress,readProgress,status,
 import {newPresentation,filledPrompt,validateQuestionSessions,nextQuestion,recapKey} from './question-engine.mjs';
 import {questionView} from './question-view.mjs';
 import {el,button,img,icon,createShell,loadShellAssets} from './ui-shell.mjs';
-import {COLORS,ACTIVITIES,SCREENS,TRAILS,tabletLayout,wordmarkColors,completedCircleColor,contrastingText} from './layout.mjs';
+import {COLORS,ACTIVITIES,SCREENS,TRAILS,tabletLayout,wordmarkColors,completedCircleColor,contrastingText,checklistRowState} from './layout.mjs';
 import {renderReading} from '../scripture/reading.mjs';
 import {renderExplanation} from '../curriculum/explanation.mjs';
 const $=id=>document.getElementById(id);
 const app=$('app'),stage=$('stage');
 const ui=createShell({app,getTablet:()=>tablet,getSize:()=>size,onBack:()=>back(),onMenu:()=>menu(),onTextSize:()=>textSize(),onContinue:target=>advance(target)});
-const {svg,currentColor,mark,banner,nav,surface,footer,dialog,readPanel,updateFade,contentHeader}=ui;
+const {svg,currentColor,mark,banner,nav,surface,footer,actionSlot,dialog,readPanel,updateFade,contentHeader}=ui;
 const choices=(node,entries)=>{node.replaceChildren(...entries.map(([value,label])=>{const o=el('option','',label);o.value=value;return o}))};
 const fillRange=(id,n,start=0)=>choices($(id),Array.from({length:n},(_,i)=>[String(i+start),String(i+start)]));
 let data,active='welcome',tablet=false,size=1;
@@ -102,14 +102,15 @@ function menu(){const list=el('div','modal-menu');const d=dialog(guided()?'Quest
   if(progress().started)list.append(button("Today's Quest",()=>{d.close();reviewDay=null;openChecklist()}));
   if(!progress().showInstructions)list.append(button('Show Activity Instructions',()=>{persist(instructionPreference(progress(),true));d.close()}));
   else if(progress().completedDates.length===6)list.append(button('Hide Activity Instructions',()=>{persist(instructionPreference(progress(),false));d.close()}));
-  if(['ready','bible','think','challenge','prayer'].includes(active))list.append(button('Activity Instructions',()=>{d.close();instructions(false)}));
-  list.append(button('Text size',()=>{d.close();textSize()}));return;
+  if(['ready','bible','think','challenge','prayer'].includes(active))list.append(button(active==='bible'?'Look For':'Activity Instructions',()=>{d.close();instructions(false)}));
+  list.append(button('Reading text size',()=>{d.close();textSize()}));return;
  }
  for(const [target,label] of [['welcome','Welcome'],['story','Story'],['checklist','Today’s Quest'],['vault','Treasure Vault']])list.append(button(label,()=>{d.close();go(target)}));
- list.append(button('Text size',()=>{d.close();textSize()}));
+ list.append(button('Reading text size',()=>{d.close();textSize()}));
 }
-function textSize(){const list=el('div','modal-menu');const d=dialog('Text size',list);
+function textSize(){const list=el('div','modal-menu');const d=dialog('Reading text size',list);
  ['Small','Normal','Large','Extra large'].forEach((label,i)=>{const b=button(label+(size===i?' ✓':''),()=>{size=i;app.style.setProperty('--reading-factor',[.82,1,1.18,1.36][size]);d.close();updateFade()});list.append(b)});
+ if(active==='bible')list.append(button('Look For',()=>{d.close();instructions(false)}));
 }
 function wordHelp(h){dialog('Verse '+h.verse,el('p','help-copy',h.explanation),{color:active==='challenge'?currentColor():COLORS.green})}
 function welcome(){
@@ -129,7 +130,8 @@ function checklist(){
  const p=guided()?progress():null,pending=!!(p?.pending&&reviewDay===null&&!celebration);
  ACTIVITIES.forEach(([label,art],i)=>{
   const ready=pending&&i===p.step,done=i<state.steps,reviewable=guided()&&!celebration&&canReview(p,state.day,i);
-  const row=el('div','check-row'+(ready||i===state.steps?' next':''));
+  const rowState=checklistRowState(i,celebration?.index??state.steps);
+  const row=el('div','check-row'+(rowState==='current'?' next':rowState==='upcoming'?' upcoming':''));
   const check=ready?button('',acknowledge,'check-box check-pending'):el('span','check-box');
   check.append(svg('ui/checklist-checkbox.svg',{'path511-3':currentColor()},'check-art'));if(done)check.append(img('ui/checklist-checkmark.svg','check-art'));
   if(ready){check.setAttribute('aria-label','Check off '+label);check.title='Tap to check off'}
@@ -152,12 +154,14 @@ function think(day){
  const body=el('article','reading-body');renderExplanation(body,day.explanation);readPanel(app,body,{continueTo:'bite'});
 }
 function bite(day){
- surface(theme('green'),'bite');app.append(nav({right:'size'}),icon('bible-bite','bite-icon'),banner("Today's Bible Bite",COLORS.offWhite,COLORS.charcoal,{short:'Bible Bite'}),el('div','bite-card',day.nugget),footer('Continue',()=>advance('checklist'),true));
+ surface(theme('green'),'bite');
+ const card=el('div','bite-card');card.dataset.fitPoster='';card.append(el('div','bite-poster-text',day.nugget));
+ app.append(nav({right:'menu'}),icon('bible-bite','bite-icon'),banner("Today's Bible Bite",COLORS.offWhite,COLORS.charcoal,{short:'Bible Bite'}),card,footer('Continue',()=>advance('checklist'),true));
 }
 function plainContent(day,screen){
- const ready=screen==='ready';surface(theme('green'));contentHeader(ready?'Get Ready':'Prayer Time',ready?'get-ready':'prayer',theme('green'));
+ const ready=screen==='ready';surface(theme('green'));contentHeader(ready?'Get Ready':'Prayer Time',ready?'get-ready':'prayer',theme('green'),{right:'menu'});
  const body=el('article','reading-body');let canContinue=true;
- body.classList.add('prompt-body');
+ body.classList.add('prompt-body',ready?'ready-prompt':'prayer-prompt');
  if(ready){
   body.append(icon('prayer','prompt-art'),el('p','prompt-copy','Ask God to help you understand and apply his Word.'),banner(day.day===1?'Story Intro':'Last Time',COLORS.charcoal,COLORS.offWhite,{level:2}));
   const prompt=el('p','intro-copy',day.intro.text??day.intro.prompt);body.append(prompt);
@@ -166,26 +170,31 @@ function plainContent(day,screen){
    else if(guided()){
     const s=session(day.intro,recapKey);canContinue=s.result==='correct';
     body.append(questionView(day.intro,s,next=>saveQuestion(recapKey,next),{promptNode:prompt,onSolved:solved=>{const b=body.querySelector('.reading-action button');if(b)b.disabled=!solved;updateFade()}}));
-   }else for(const choice of day.intro.choices)body.append(el('p','preview-choice',choice.text));
+   }else{const group=el('div','question-options recap-options');for(const choice of day.intro.choices)group.append(el('p','preview-choice',choice.text));body.append(group)}
   }
-  body.append(banner('Look For',COLORS.charcoal,COLORS.offWhite,{level:2}),el('p','prompt-copy',day.lookFor));
  }else{
   body.append(el('p','prompt-copy',day.prayer),banner("Lord’s Prayer",COLORS.charcoal,COLORS.offWhite,{level:2}),el('p','prompt-category',day.lordsPrayer.label),el('p','prompt-copy',day.lordsPrayer.prompt));
  }
  readPanel(app,body,{continueTo:'checklist',canContinue});
 }
-function challenge(day){
+function challenge(day,awaitingInstruction=false){
  surface(theme('charcoal'),'challenge');app.append(nav());
+ if(awaitingInstruction)return;
  if(guided()&&day.day<6){
   const p=progress(),q=nextQuestion(day.questions,p.questionSessions);
-  if(!q){app.append(el('div','question-card','Great work!'),footer('Continue',()=>advance('checklist'),true));return}
+  if(!q){advance('checklist');return}
   const s=session(q),question=el('div','question-card',q.prompt);
   app.append(el('p','challenge-count','Question '+(day.questions.indexOf(q)+1)+' of '+day.questions.length),question);
   const area=el('div','game-preview playable-questions');
-  const next=footer('Continue',()=>{const current=progress().questionSessions[q.id];if(current?.result==='correct'){saveQuestion(q.id,{...current,acknowledged:true});render()}},true);next.disabled=s.result!=='correct';
-  area.append(questionView(q,s,value=>saveQuestion(q.id,value),{promptNode:question,onSolved:solved=>{next.disabled=!solved}}));app.append(area);
-  if(q.help)app.append(button('Check Bible',()=>openQuestionHelp(q),'pill bible-help'+(currentColor()===COLORS.charcoal?' light':'')));
-  app.append(next);return;
+  const slot=actionSlot();
+  function advanceQuestion(){
+   const current=progress().questionSessions[q.id];if(current?.result!=='correct'||current.acknowledged)return;
+   saveQuestion(q.id,{...current,acknowledged:true});
+   if(nextQuestion(day.questions,progress().questionSessions))render();else advance('checklist');
+  }
+  const updateAction=solved=>solved?slot.update('Continue',advanceQuestion):q.help?slot.update('Check Bible',()=>openQuestionHelp(q),{help:true}):slot.update(null,null);
+  updateAction(s.result==='correct');
+  area.append(questionView(q,s,value=>saveQuestion(q.id,value),{promptNode:question,onSolved:updateAction}));app.append(area,slot.node);return;
  }
  const q=day.questions[Math.min(state.question,day.questions.length-1)];
  const question=el('div','question-card',q.prompt);app.append(question);
@@ -194,8 +203,8 @@ function challenge(day){
  else if(q.items){for(const c of q.items)area.append(el('span','preview-choice',c.text))}
  else if(q.pairs){for(const c of q.pairs)area.append(el('span','preview-choice',c.left+' / '+c.right))}
  app.append(area);
- if(q.help)app.append(button('Check Bible',()=>openQuestionHelp(q),'pill bible-help'+(currentColor()===COLORS.charcoal?' light':'')));
- app.append(el('p','preview-note',guided()?'Prototype only · finale quiz comes later':'Visual preview only · inspect question layout'));if(guided())app.append(footer('Test: finish finale',()=>advance('checklist')));
+ app.append(el('p','preview-note',guided()?'Prototype only · finale quiz comes later':'Visual preview only · inspect question layout'));
+ const slot=actionSlot();if(guided())slot.update('Test: finish finale',()=>advance('checklist'));else if(q.help)slot.update('Check Bible',()=>openQuestionHelp(q),{help:true});else slot.update(null,null);app.append(slot.node);
 }
 function openQuestionHelp(q){const body=el('div','help-reading');dialog(q.help.reference,body,{color:currentColor()});renderReading(body,q.help.blocks,{wordHelps:data.days.flatMap(x=>x.wordHelps),onWordHelp:wordHelp,inlineWordHelps:true})}
 function trail(){
@@ -218,15 +227,17 @@ function treasure(){
  const body=el('article','vault-list');body.append(treasureArt('treasure-detail'),el('p','',data.treasure.description),el('p','',data.treasure.reference),el('h2','','Important Idea'),el('p','',data.importantIdea),button('Back to Vault',()=>go('vault')));readPanel(app,body);
 }
 function instructions(auto=false){
- const info={ready:['Get Ready','get-ready','Prepare your heart to read God’s Word.','green'],bible:['Bible Reading','bible',data.days[state.day-1].lookFor,'green'],think:['Think About It','think','Think about what today’s reading means.','green'],bite:['Today’s Bible Bite','bible-bite','Remember this truth from today’s reading.','green'],challenge:['Story Challenge','challenge','Tap to slice the correct answer.','red'],prayer:['Prayer Time','prayer','Talk to God.','green'],trail:['Trail','trail','See how far you have traveled.','purple']};
+ const info={ready:['Get Ready','get-ready','Prepare your heart to read God’s Word.','green'],bible:['Bible Reading','look-for',data.days[state.day-1].lookFor,'green'],think:['Think About It','think','Think about what today’s reading means.','green'],bite:['Today’s Bible Bite','bible-bite','Remember this truth from today’s reading.','green'],challenge:['Story Challenge','challenge','Tap to slice the correct answer.','red'],prayer:['Prayer Time','prayer','Talk to God.','green'],trail:['Trail','trail','See how far you have traveled.','purple']};
  if(!info[active]){if(guided())return;go('challenge')}
  const [title,art,text,color]=info[active]??info.challenge;
  const body=el('div','instruction-copy');body.append(el('p','help-copy',guided()&&active==='challenge'?'Answer questions about today’s reading. You can check the Bible for help.':text));
  let opt=null;
- if(guided()&&progress().completedDates.length===6){const label=el('label','instruction-opt');opt=el('input');opt.type='checkbox';label.append(opt,document.createTextNode(' Don’t show activity instructions again'));body.append(label)}
+ if(guided()&&active!=='bible'&&progress().completedDates.length===6){const label=el('label','instruction-opt');opt=el('input');opt.type='checkbox';label.append(opt,document.createTextNode(' Don’t show activity instructions again'));body.append(label)}
  const original=guided()?progress():null,shown=active;
+ if(shown==='challenge')app.classList.add('challenge-instructing');
  dialog(title,body,{color:COLORS[color],art,action:"Let's Go!",instruction:true,onDismiss:()=>{
   if(guided()&&progress()===original&&active===shown){let next=auto?dismissInstruction(original):original;if(opt?.checked)next=instructionPreference(next,false);if(next!==original)persist(next)}
+  if(active===shown&&shown==='challenge'){app.classList.remove('challenge-instructing');if(auto)render()}
  }});
 
 }
@@ -234,8 +245,11 @@ function trailTask(){surface(theme('purple'),'story');app.append(nav());const ce
 function tomorrow(){surface(COLORS.blue,'story');app.append(nav());const center=el('div','story-center');const finished=guided()&&progress().completedDates.length===6;center.append(icon(finished?'treasure':'trail','header-art-placeholder'),el('h1','story-title',finished?'Quest Complete!':'See You Tomorrow!'),el('p','prototype-copy',finished?'All six prototype days are complete. Treasure discovery is coming later.':'Great work on today’s quest. Your next day unlocks on the following calendar day.'),button('Back to Story',openStory));app.append(center)}
 function render(){
  if(!data)return;sync();ui.clear();const day=data.days[state.day-1];
- ({welcome,story,checklist,ready:()=>plainContent(day,'ready'),bible:()=>bible(day),think:()=>think(day),bite:()=>bite(day),challenge:()=>challenge(day),prayer:()=>plainContent(day,'prayer'),trail,'trail-task':trailTask,tomorrow,vault,treasure})[active]();ui.fit();
- if(guided()&&!revisiting&&reviewDay===null&&!celebration&&active===progress().screen&&shouldInstruct(progress()))instructions(true);
+ const auto=guided()&&!revisiting&&reviewDay===null&&!celebration&&active===progress().screen&&shouldInstruct(progress());
+ // Recover older saved states where the last answer was acknowledged on the now-removed completion screen.
+ if(guided()&&active==='challenge'&&day.day<6&&!progress().pending&&!nextQuestion(day.questions,progress().questionSessions)){advance('checklist');return}
+ ({welcome,story,checklist,ready:()=>plainContent(day,'ready'),bible:()=>bible(day),think:()=>think(day),bite:()=>bite(day),challenge:()=>challenge(day,auto),prayer:()=>plainContent(day,'prayer'),trail,'trail-task':trailTask,tomorrow,vault,treasure})[active]();ui.fit();
+ if(auto)instructions(true);
  // Pending checkbox is keyboard reachable without forcing a touch focus ring.
 }
 function updateQuestions(){choices($('question'),data.days[state.day-1].questions.map((q,i)=>[String(i),(i+1)+': '+q.kind]));state.question=0;$('question').value='0'}

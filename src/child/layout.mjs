@@ -15,3 +15,15 @@ export function wordmarkColors(background){
 }
 export const completedCircleColor=background=>background===COLORS.green?'#8aa560':COLORS.green;
 export const contrastingText=background=>background===COLORS.charcoal?COLORS.offWhite:COLORS.charcoal;
+
+// Presentation choices are independent of curriculum and the adjustable reading size.
+export function challengeActionColors(background,help=false){
+ return {background:background===COLORS.charcoal?(help?COLORS.yellow:COLORS.offWhite):COLORS.charcoal,
+  color:background===COLORS.charcoal?COLORS.charcoal:COLORS.offWhite};
+}
+export function largestFittingSize(min,max,fits){
+ let lo=Math.ceil(min),hi=Math.max(lo,Math.floor(max)),best=lo;
+ while(lo<=hi){const mid=Math.floor((lo+hi)/2);if(fits(mid)){best=mid;lo=mid+1}else hi=mid-1}
+ return best;
+}
+export const checklistRowState=(index,current)=>index<current?'completed':index===current?'current':'upcoming';

@@ -19,7 +19,7 @@ export function questionView(q,initial,onUpdate,{onSolved=()=>{},promptNode=null
    return b;
   };
   if(immediate){
-   const group=el('div','question-options'+(q.kind==='trueFalse'?' question-binary':''));
+   const group=el('div','question-options'+(q.kind==='trueFalse'?' question-binary':q.kind==='recap'?' recap-options':''));
    for(const id of s.order){const label=q.kind==='trueFalse'?(id==='true'?'True':'False'):q.choices.find(c=>c.id===id).text;
     group.append(make(label,id,()=>apply(submit(q,choose(q,s,[id])),id),s.answer.includes(id)))}
    controls.append(group);
@@ -42,7 +42,7 @@ export function questionView(q,initial,onUpdate,{onSolved=()=>{},promptNode=null
   }
   if(!immediate&&!locked){const check=button('Check Answer',()=>apply(submit(q,s),'submit'),'pill question-submit');check.dataset.key='submit';check.disabled=!completeAnswer(q,s);controls.append(check)}
   feedback.textContent=locked?'That’s right!':s.result==='retry'?'Try again!':'';
-  if(focusKey){const target=[...controls.querySelectorAll('[data-key]')].find(x=>x.dataset.key===focusKey);if(target&&!target.disabled)target.focus({preventScroll:true});else if(locked){feedback.tabIndex=-1;feedback.focus({preventScroll:true})}}
+  if(focusKey&&root.closest('#app')?.dataset.input!=='pointer'){const target=[...controls.querySelectorAll('[data-key]')].find(x=>x.dataset.key===focusKey);if(target&&!target.disabled)target.focus({preventScroll:true});else if(locked){feedback.tabIndex=-1;feedback.focus({preventScroll:true})}}
  }
  draw();return root;
 }

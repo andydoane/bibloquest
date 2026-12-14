@@ -13,15 +13,19 @@ const expected='49ef688099c8b4d4ae4803ab4d2ee7d65b322f9066cbfc29717641e8d15008d8
 const file=path=>readFile(new URL(path,root));
 const read=async path=>(await file(path)).toString('utf8');
 const names=new Map(BOOKS.map(b=>[b.id,b.name]));
+// Child-facing reference only. Preserve authored span order and whole-verse gaps;
+// partial selection and omitted-text notation stay in the reading projection.
 export function reference(spans){
- let previous=null;const parts=[];
+ const groups=[];
  for(const s of spans){
-  if(previous?.excerpt&&s.excerpt&&s.book===previous.book&&s.chapter===previous.chapter&&s.startVerse===previous.startVerse&&s.endVerse===previous.endVerse)continue;
-  const range=s.startVerse+(s.endVerse===s.startVerse?'':'–'+s.endVerse)+(s.excerpt?' (partial)':'');
-  parts.push(previous?.book===s.book&&previous.chapter===s.chapter?', '+range:(previous?'; ':'')+names.get(s.book)+' '+s.chapter+':'+range);
-  previous=s;
+  const prev=groups.at(-1),same=prev&&prev.book===s.book&&prev.chapter===s.chapter;
+  if(same&&s.startVerse===prev.end+1){prev.end=s.endVerse;prev.lastExcerpt=!!s.excerpt;continue}
+  if(same&&s.excerpt&&prev.lastExcerpt&&s.startVerse===s.endVerse&&s.startVerse===prev.end){continue}
+  groups.push({book:s.book,chapter:s.chapter,start:s.startVerse,end:s.endVerse,lastExcerpt:!!s.excerpt});
  }
- return parts.join('');
+ return groups.map((g,i)=>{const prev=groups[i-1],range=g.start+(g.end===g.start?'':'–'+g.end);
+  return prev?.book===g.book&&prev.chapter===g.chapter?', '+range:(i?'; ':'')+names.get(g.book)+' '+g.chapter+':'+range;
+ }).join('');
 }
 export async function loadPreview(){
  const bytes=await file('content/approved/ot55.json');

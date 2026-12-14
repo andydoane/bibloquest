@@ -45,3 +45,11 @@ test('invalid persisted data rejected, dates are local calendar strings',()=>{
  for(const p of [{...freshProgress(),version:2},{...freshProgress(),step:9},{...freshProgress(),completedDates:[second,first]},{...freshProgress(),pending:true}])assert.throws(()=>readProgress(JSON.stringify(p)));
  assert.throws(()=>readProgress('bad JSON'));
 });
+
+test('daily Bible Look For cannot be hidden with optional instructions',()=>{
+ let p={...startDay(freshProgress(),first),showInstructions:false};
+ assert.equal(shouldInstruct(p),false);
+ p=checkActivity(finishScreen(p,'ready'),first);assert.equal(p.screen,'bible');assert.equal(shouldInstruct(p),true);
+ p=dismissInstruction(p);assert.equal(shouldInstruct(readProgress(JSON.stringify(p))),false);
+ p=checkActivity(finishScreen(p,'bible'),first);assert.equal(shouldInstruct(p),false);
+});

@@ -41,7 +41,7 @@ export function dismissInstruction(p){
  return {...p,instructed:true};
 }
 export function shouldInstruct(p){
- return p.started&&!p.pending&&!p.instructed&&p.showInstructions&&p.step<5&&p.screen===STEPS[p.step];
+ return p.started&&!p.pending&&!p.instructed&&(p.showInstructions||p.screen==='bible')&&p.step<5&&p.screen===STEPS[p.step];
 }
 export function instructionPreference(p,show){
  // Opt-out only after the first complete story. Re-enable anytime.
