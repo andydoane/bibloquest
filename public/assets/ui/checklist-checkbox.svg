@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="100"
+   height="100"
+   viewBox="0 0 26.458333 26.458333"
+   version="1.1"
+   id="svg1"
+   inkscape:version="1.4.2 (f4327f4, 2025-05-13)"
+   sodipodi:docname="checklist-checkbox.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="false"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:document-units="px"
+     borderlayer="false"
+     inkscape:zoom="3.4030584"
+     inkscape:cx="63.178464"
+     inkscape:cy="116.8067"
+     inkscape:window-width="2048"
+     inkscape:window-height="1209"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="layer1" />
+  <defs
+     id="defs1">
+    <inkscape:path-effect
+       effect="fillet_chamfer"
+       id="path-effect1"
+       is_visible="true"
+       lpeversion="1"
+       nodesatellites_param="F,0,1,1,0,0.86299187,0,1 @ F,0,1,1,0,0.86299187,0,1 @ F,0,1,1,0,0.86299187,0,1 @ F,0,1,1,0,0.86299187,0,1 | F,0,1,1,0,0.86299187,0,1 @ F,0,1,1,0,0.86299187,0,1 @ F,0,1,1,0,0.86299187,0,1 @ F,0,0,1,0,0.86299187,0,1 | F,0,1,1,0,0.86299187,0,1 @ F,0,1,1,0,0.86299187,0,1 @ F,0,1,1,0,0.86299187,0,1 @ F,0,1,1,0,0.86299187,0,1"
+       radius="0"
+       unit="px"
+       method="auto"
+       mode="F"
+       chamfer_steps="1"
+       flexible="false"
+       use_knot_distance="true"
+       apply_no_radius="true"
+       apply_with_radius="true"
+       only_selected="false"
+       hide_knots="false" />
+  </defs>
+  <g
+     inkscape:label="Layer 1"
+     inkscape:groupmode="layer"
+     id="layer1">
+    <path
+       style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;fill:#a7cb6f;fill-rule:evenodd;stroke-width:1.58209;enable-background:accumulate;stop-color:#000000"
+       d="M 13.227584,0 C 8.599124,0 5.167606,0.511522 2.839534,2.839873 0.511619,5.168224 0,8.600153 0,13.229166 c 0,4.629172 0.511619,8.060943 2.839534,10.389294 2.328072,2.328351 5.75959,2.839873 10.38805,2.839873 4.628619,0 8.060137,-0.511522 10.388051,-2.839873 2.328073,-2.328351 2.842698,-5.760122 2.842698,-10.389294 0,-4.629013 -0.514625,-8.060942 -2.842698,-10.389293 C 21.287721,0.511522 17.856203,0 13.227584,0 Z m 0,4.184102 c 4.279788,0 6.415489,0.603447 7.427969,1.616207 1.012639,1.01276 1.616014,3.148717 1.616014,7.428857 0,4.2803 -0.603533,6.416098 -1.616014,7.428858 -1.01248,1.01276 -3.148181,1.616207 -7.427969,1.616207 -4.279628,0 -6.41533,-0.603447 -7.427968,-1.616207 -1.012639,-1.01276 -1.61285,-3.148558 -1.61285,-7.428858 0,-4.28014 0.600211,-6.416097 1.61285,-7.428857 1.012638,-1.01276 3.14834,-1.616207 7.427968,-1.616207 z"
+       id="path511-3" />
+  </g>
+</svg>

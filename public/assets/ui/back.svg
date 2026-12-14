@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="100"
+   height="100"
+   viewBox="0 0 26.458333 26.458333"
+   version="1.1"
+   id="svg1"
+   inkscape:version="1.4.2 (f4327f4, 2025-05-13)"
+   sodipodi:docname="back.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="false"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:document-units="px"
+     borderlayer="false"
+     inkscape:zoom="3.4030584"
+     inkscape:cx="79.046543"
+     inkscape:cy="115.63128"
+     inkscape:window-width="2048"
+     inkscape:window-height="1209"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="layer1" />
+  <defs
+     id="defs1" />
+  <g
+     inkscape:label="Layer 1"
+     inkscape:groupmode="layer"
+     id="layer1">
+    <g
+       id="g1"
+       transform="matrix(1.2444483,0,0,1.2444483,6.5852176,-10.865594)"
+       style="fill:#ffffff">
+      <g
+         id="g619"
+         transform="matrix(0.9025,0,0,0.9025,-2890.571,-1278.7007)"
+         style="fill:#ffffff">
+        <path
+           sodipodi:type="star"
+           style="opacity:1;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1.32292;stroke-linecap:round;stroke-linejoin:round"
+           id="path619"
+           inkscape:flatsided="true"
+           sodipodi:sides="3"
+           sodipodi:cx="2685.47"
+           sodipodi:cy="1379.3027"
+           sodipodi:r1="15.059427"
+           sodipodi:r2="13.425171"
+           sodipodi:arg1="0.52359878"
+           sodipodi:arg2="1.5707963"
+           inkscape:rounded="0.08"
+           inkscape:randomized="0"
+           d="m 2698.5118,1386.8324 c -1.0433,1.8072 -25.0403,1.8072 -26.0837,0 -1.0433,-1.8071 10.9552,-22.5891 13.0419,-22.5891 2.0867,0 14.0852,20.782 13.0418,22.5891 z"
+           inkscape:transform-center-x="-0.22237895"
+           inkscape:transform-center-y="0.1285189"
+           transform="matrix(0,-0.32218237,0.38268285,0,2680.9236,2303.6217)" />
+      </g>
+    </g>
+  </g>
+</svg>
