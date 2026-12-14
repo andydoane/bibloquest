@@ -61,15 +61,16 @@ function surface(color,cls=''){
 }
 
 function footer(text,fn,light=false){return button(text,fn,'pill footer'+(light?' light':''))}
-function actionSlot(){
- const node=el('div','challenge-action-slot');let handler=null;
+function actionSlot({onInfo=null,floating=false}={}){
+ const node=el('div','challenge-action-slot'+(floating?' floating-action-slot':'')+(onInfo?' with-game-info':''));let handler=null;
  const action=button('Continue',()=>handler?.());node.append(action);
+ const info=onInfo?button('i',onInfo,'game-info-button'):null;if(info){info.setAttribute('aria-label','Game information and settings');node.append(info)}
  function update(label,fn,{help=false}={}){
   handler=fn;action.textContent=label||'Continue';action.disabled=!label;
   action.classList.toggle('action-hidden',!label);action.setAttribute('aria-hidden',String(!label));
   const colors=challengeActionColors(currentColor(),help);action.style.background=colors.background;action.style.color=colors.color;
  }
- return {node,update,setBusy(value){action.disabled=value||action.classList.contains('action-hidden')}};
+ return {node,update,setBusy(value){action.disabled=value||action.classList.contains('action-hidden');if(info)info.disabled=value}};
 }
 // Shared particle emitter: checklist, answer feedback and future trail/game rewards.
 function particles(target,options){return emitBurst(target,options)}

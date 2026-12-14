@@ -1,7 +1,7 @@
 /* Word-pill slice: scoped only to this independent play field. */
 .food-slice{width:100%;height:100%;min-height:0;position:relative}
 .food-slice-field{position:absolute;inset:0;overflow:hidden;isolation:isolate;container-type:size}
-.food-slice-target,.food-slice-half{position:absolute;display:grid;place-items:center;border:0;border-radius:999px;box-sizing:border-box;background:var(--green);color:var(--charcoal);font-family:inherit;font-weight:900;font-size:clamp(20px,min(calc(5.6 * var(--u)),10cqh),66px);line-height:1.05;white-space:nowrap;min-width:44px;min-height:44px;padding:.28em .72em;box-shadow:0 5px 0 #0004;touch-action:manipulation;transform-origin:center center}
+.food-slice-target,.food-slice-half{position:absolute;display:grid;place-items:center;border:0;border-radius:999px;box-sizing:border-box;background:var(--green);color:var(--charcoal);font-family:inherit;font-weight:900;font-size:clamp(22px,min(9.5cqw,12cqh),66px);line-height:1.05;white-space:nowrap;min-width:44px;min-height:44px;padding:.28em .6em;box-shadow:0 5px 0 #0004;touch-action:manipulation;transform-origin:center center}
 .food-slice-target[data-answer=false],.food-slice-half[data-answer=false]{background:var(--red)}
 .food-slice-target{width:max-content;max-width:44%;cursor:pointer}
 .food-slice-target[hidden]{display:none}

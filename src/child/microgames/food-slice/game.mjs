@@ -57,6 +57,7 @@ export function createFoodSlice({root,options,answer,preferences={}}){
  function motionChange(){staticMode=media.matches||preferences.still===true;if(staticMode&&reaction)finishReaction();draw();syncLoop()}
  media.addEventListener?.('change',motionChange);
  const resize=new ResizeObserver(()=>{if(!disposed&&!reaction)draw()});resize.observe(stage);
+ const layoutChange=new MutationObserver(()=>{if(!disposed&&!reaction)draw()});layoutChange.observe(root,{attributes:true,attributeFilter:['style']});
  draw();
  return {
   start(){field.dataset.gamePaused='true';draw()},
@@ -78,6 +79,6 @@ export function createFoodSlice({root,options,answer,preferences={}}){
   },
   settle(result){settled=result==='correct';awaitingFeedback=false;effects.clear();if(reaction){reaction.parts.forEach(p=>p.node.remove());reaction=null}
    if(!settled){round=0;elapsed=0}draw();field.dataset.gamePaused=String(blocked||!running);},
-  destroy(){disposed=true;running=false;stop();resize.disconnect();media.removeEventListener?.('change',motionChange);effects.destroy();field.remove();reaction=null}
+  destroy(){disposed=true;running=false;stop();resize.disconnect();layoutChange.disconnect();media.removeEventListener?.('change',motionChange);effects.destroy();field.remove();reaction=null}
  };
 }
