@@ -1,0 +1,18 @@
+/* Shared named effect primitives. All effect instances live within their owning scope. */
+.effect-instance{position:absolute;z-index:4;pointer-events:none;width:1px;height:1px;animation:effect-life .9s linear both}
+.effect-instance.effect-firework{--spark-distance:calc(16 * var(--u))}
+.effect-instance.effect-burst{--spark-distance:calc(9 * var(--u))}
+.effect-slash::before{content:'';position:absolute;width:calc(18 * var(--u));height:calc(.8 * var(--u));border-radius:999px;background:var(--off-white);box-shadow:0 0 8px var(--yellow);transform:translate(-50%,-50%) rotate(-35deg);animation:effect-slash .32s ease-out both}
+.effect-poof::before,.effect-sparkle::before{content:'';position:absolute;width:calc(6 * var(--u));height:calc(6 * var(--u));border-radius:50%;background:var(--yellow);animation:effect-poof .55s ease-out both}
+.effect-sparkle::before{border-radius:0;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+.effect-motion-pop{animation:check-pop .45s ease-out}
+.effect-motion-shake{animation:effect-shake .35s ease-out}
+.effect-motion-wiggle{animation:check-wiggle .8s ease-out}
+.effect-motion-pulse{animation:effect-pulse .65s ease-out}
+@keyframes effect-life{from{opacity:1}80%{opacity:1}to{opacity:0}}
+@keyframes effect-slash{from{opacity:1;transform:translate(-50%,-50%) rotate(-35deg) scaleX(.2)}to{opacity:0;transform:translate(-50%,-50%) rotate(-35deg) scaleX(1.3)}}
+@keyframes effect-poof{from{opacity:.85;transform:translate(-50%,-50%) scale(.2)}to{opacity:0;transform:translate(-50%,-50%) scale(2)}}
+@keyframes effect-shake{0%,100%{transform:rotate(0)}25%,75%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+@keyframes effect-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+[data-game-paused=true] *,[data-game-paused=true] *::before,[data-game-paused=true] *::after{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){.effect-instance{display:none}}
