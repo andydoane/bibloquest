@@ -54,7 +54,7 @@ test('static preview exports only child-facing files and works below a path pref
  const out=await buildPreview(parent);
  const top=(await readdir(out)).sort();assert.deepEqual(top,['.nojekyll','api','index.html','public','src']);
  const html=await readFile(join(out,'index.html'),'utf8');assert.match(html,/src="\.\/src\/child\/preview.mjs"/);assert.match(html,/data-device="auto"/);
- const projection=JSON.parse(await readFile(join(out,'api','preview.json'),'utf8'));assert.deepEqual(projection,data);
+ const projection=JSON.parse(await readFile(join(out,'api','preview.json'),'utf8'));assert.deepEqual(projection,JSON.parse(JSON.stringify(data)));
  const script=await readFile(join(out,'src','child','preview.mjs'),'utf8');assert.match(script,/new URL\('\.\.\/\.\.\/api\/preview\.json',import.meta.url\)/);
  assert.ok(!JSON.stringify(projection).includes('contentSha256'));
  assert.equal((await readdir(join(out,'public','assets','ui'))).length,9);
