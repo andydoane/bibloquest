@@ -1,12 +1,12 @@
-// Server-only integrity record. This is not a signature or release authorization.
-import {createHash} from 'node:crypto';
+// Shared integrity record (Node and browser). This is not a signature or release authorization.
+import {sha256Text} from './sha256.mjs';
 import {USJ_ARCHIVE_SHA256} from '../scripture/structured.mjs';
 import {approvalGaps} from '../review/review-state.mjs';
 import {supportQuestion} from './answer-support.mjs';
 export const canonicalJson=value=>JSON.stringify(value,(_k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
 export function approvalDigest(lesson){
  const copy=structuredClone(lesson);delete copy.editorial.approval.contentSha256;
- return createHash('sha256').update(canonicalJson(copy)).digest('hex');
+ return sha256Text(canonicalJson(copy));
 }
 export function approveLesson(validate,session,reviewer,confirmed,now=new Date()){
  if(confirmed!==true||typeof reviewer!=='string'||!reviewer.trim()||reviewer.trim().length>100)throw Error('Explicit owner signoff and reviewer name required.');

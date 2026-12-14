@@ -1,3 +1,4 @@
+import {requestReview} from './transport.mjs';
 import {REVIEW_SECTIONS,reviewedSections,retainSectionReviews,markSection,decideBlocker,approvalGaps,approvalTasks,outstandingBlockers} from './review-state.mjs';
 import {reviewSupport,retainCurrentReviews} from '../curriculum/answer-support.mjs';
 import {acknowledgeNote} from '../curriculum/editorial.mjs';
@@ -156,8 +157,8 @@ function edit(path,value,redraw=false,view={}){
  }catch(e){status('Edit not saved: '+e.message);return false}
 }
 async function loadReading(spans){
- const response=await fetch('/api/reading',{method:'POST',headers:{'Content-Type':'application/json','X-Bibloquest-Review':'1'},body:JSON.stringify({spans})});
- if(!response.ok){let message='Reading preview unavailable. Check that the local Studio server is running.';if(response.status===422){try{const data=await response.json();message=typeof data.error==='string'?data.error:'Check reading selection.'}catch{message='Check reading selection.'}}throw Error(message);}
+ const response=await requestReview('reading',{spans});
+ if(!response.ok){let message='Reading preview unavailable. Check the Studio connection and reload if needed.';if(response.status===422){try{const data=await response.json();message=typeof data.error==='string'?data.error:'Check reading selection.'}catch{message='Check reading selection.'}}throw Error(message);}
  return (await response.json()).blocks;
 }
 const previewRequests=new WeakMap();
@@ -235,7 +236,7 @@ $('approve-lesson').addEventListener('click',async()=>{
  const token=revision;
  approvalBusy=true;$('approve-lesson').disabled=true;$('approval-status').textContent='Checking final approval…';
  try{
-  const response=await fetch('/api/approve',{method:'POST',headers:{'Content-Type':'application/json','X-Bibloquest-Review':'1'},body:JSON.stringify({...validationRequest(session),sectionReviews:session.sectionReviews??[],blockerDecisions:session.blockerDecisions??[],reviewer,confirmed:true})});
+  const response=await requestReview('approve',{...validationRequest(session),sectionReviews:session.sectionReviews??[],blockerDecisions:session.blockerDecisions??[],reviewer,confirmed:true});
   const result=await response.json();if(token!==revision)return;
   if(!response.ok)throw Error(result.error??'Approval failed');
   download(result.lesson.id+'.json',JSON.stringify(result.lesson,null,2)+'\n');
@@ -246,9 +247,9 @@ $('approve-lesson').addEventListener('click',async()=>{
 $('validate').addEventListener('click',async()=>{
   if(!session)return;
   const token=++revision;
-  $('validate').disabled=true;$('issues').replaceChildren();$('validation-status').textContent='Checking with the local validator…';
+  $('validate').disabled=true;$('issues').replaceChildren();$('validation-status').textContent='Checking with the curriculum validator…';
   try{
-    const response=await fetch('/api/validate',{method:'POST',headers:{'Content-Type':'application/json','X-Bibloquest-Review':'1'},body:JSON.stringify(validationRequest(session))});
+    const response=await requestReview('validate',validationRequest(session));
     if(!response.ok)throw Error('Validation request failed.');
     const result=await response.json();if(token!==revision)return;
     const errors=result.issues.filter(i=>i.severity==='error').length,warnings=result.issues.filter(i=>i.severity==='warning'&&i.code!=='evidence.reviewPending').length,pending=result.issues.filter(i=>i.code==='evidence.reviewPending').length;
@@ -283,7 +284,7 @@ $('validate').addEventListener('click',async()=>{
       const jump=el('button','Open affected section','secondary');jump.type='button';jump.addEventListener('click',()=>navigateIssue(issue.path));li.append(jump);
       const details=el('details');details.append(el('summary','Technical details'),el('code',issue.code+' '+(issue.path||'/')));li.append(details);$('issues').append(li);
     }
-  }catch{if(token===revision)$('validation-status').textContent='Validation unavailable. Check that the local Studio server is still running, then retry. No approval inferred.'}
+  }catch{if(token===revision)$('validation-status').textContent='Validation unavailable. Reload the Studio or check its connection, then retry. No approval inferred.'}
   finally{if(token===revision)$('validate').disabled=!session}
 });
 window.addEventListener('storage',e=>{if(e.key===STORAGE_KEY)status('Saved workspace changed in another tab. Download your current copy before reloading; it will not automatically overwrite the other tab.')});

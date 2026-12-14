@@ -3,13 +3,14 @@ import {readFile} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
 import {loadCanonicalBsbLibrary} from '../src/scripture/structured.mjs';
 import {createLessonValidator} from '../src/curriculum/validate.mjs';
-import {buildReading} from '../src/scripture/reading.mjs';
-import {resolveSpans} from '../src/scripture/bsb.mjs';
+import {previewReading} from '../src/review/reading-service.mjs';
+export {previewReading};
 import {approveLesson} from '../src/curriculum/approval.mjs';
 import {MAX_SESSION_BYTES} from '../src/review/session.mjs';
 
 const root=new URL('../',import.meta.url);
 const assets=new Map([
+  ['/src/review/transport.mjs',['src/review/transport.mjs','text/javascript; charset=utf-8']],
   ['/review.html',['review.html','text/html; charset=utf-8']],
   ['/src/review/studio.mjs',['src/review/studio.mjs','text/javascript; charset=utf-8']],
   ['/src/review/review-state.mjs',['src/review/review-state.mjs','text/javascript; charset=utf-8']],
@@ -41,17 +42,6 @@ export async function loadReviewServices(){
   return {validate:createLessonValidator(schema,bsb),preview:spans=>previewReading(bsb,spans)};
 }
 export async function loadReviewValidator(){return (await loadReviewServices()).validate}
-export function previewReading(bsb,spans){
-  if(!Array.isArray(spans)||!spans.length||spans.length>100)throw Error('Select one or more verse spans');
-  let total=0;
-  for(const [i,s] of spans.entries()){
-    if(!s||typeof s!=='object'||!['chapter','startVerse','endVerse'].every(k=>Number.isSafeInteger(s[k])&&s[k]>0)||s.endVerse<s.startVerse||s.endVerse-s.startVerse>=200)throw Error('Reading span '+(i+1)+': enter a valid chapter and verse range (start must not exceed end).');
-    total+=s.endVerse-s.startVerse+1;
-    if(total>2000)throw Error('Reading is too large');
-    try{resolveSpans(bsb,[s])}catch{throw Error('Reading span '+(i+1)+': verse or partial-verse selection could not be found. Check its book, chapter, range and selected words.');}
-  }
-  return buildReading(bsb,spans);
-}
 export function createReviewServer(validate,preview){
   return http.createServer(async(req,res)=>{
     // Loopback-only listener plus exact Host/Origin checks mitigate cross-site
