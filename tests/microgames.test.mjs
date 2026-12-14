@@ -30,3 +30,10 @@ test('destroy during feedback suppresses stale completion',()=>{
  const host=createMicrogameHost({question:q,initial:newPresentation(q),makeGame:o=>{answer=o.answer;return {start(){},resume(){},pause(){},accept(){},settle(){},destroy(){}}},onUpdate(){},onFeedback:(r,fn)=>done=fn,onSolved:()=>solved++});
  host.start();answer('false');host.destroy();done();assert.equal(solved,0);
 });
+
+test('old feedback callback cannot settle a later attempt',()=>{
+ const q={kind:'trueFalse',correct:true};let answer,callbacks=[],solved=[];
+ const host=createMicrogameHost({question:q,initial:newPresentation(q),makeGame:o=>{answer=o.answer;return {start(){},resume(){},pause(){},accept(){},settle(){},destroy(){}}},onUpdate(){},onFeedback:(r,fn)=>callbacks.push(fn),onSolved:value=>solved.push(value)});
+ host.start();assert.equal(answer('false'),true);callbacks[0]();assert.equal(answer('true'),true);callbacks[0]();
+ assert.deepEqual(solved,[false]);callbacks[1]();assert.deepEqual(solved,[false,true]);host.destroy();
+});

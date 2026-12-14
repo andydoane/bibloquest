@@ -13,6 +13,7 @@ export function questionArea(prompt,preset='standard'){
   const cap=Math.max(min,Math.min(62,Math.floor(unit*5.2)));
   text.style.fontSize=largestFittingSize(min,cap,n=>{text.style.fontSize=n+'px';return text.scrollHeight<=room+1&&text.scrollWidth<=text.clientWidth+1})+'px';
   card.tabIndex=text.scrollHeight>room+1?0:-1;
+  if(card.tabIndex===0)card.setAttribute('aria-label','Question, scroll to read');else card.removeAttribute('aria-label');
  }
  return {node:card,text,fit};
 }

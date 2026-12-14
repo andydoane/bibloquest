@@ -9,7 +9,7 @@ export function emitBurst(target,{count=8,gentle=false}={}){
  }return nodes;
 }
 export function createEffects(root,{reducedMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches}={}){
- const live=new Set(),cleanups=new Set();let disposed=false;
+ const live=new Set(),cleanups=new Set(),activeMotion=new WeakMap();let disposed=false;
  function remove(node){live.delete(node);node.remove()}
  function play(name,{x=.5,y=.5,intensity='normal'}={}){
   if(disposed||reducedMotion()||!['burst','slash','poof','firework','sparkle'].includes(name))return null;
@@ -21,9 +21,10 @@ export function createEffects(root,{reducedMotion=()=>matchMedia('(prefers-reduc
  }
  function animate(target,name){
   if(disposed||reducedMotion()||!['pop','shake','wiggle','pulse'].includes(name)||!root.contains(target))return;
-  const cls='effect-motion-'+name;target.classList.remove(cls);void target.offsetWidth;target.classList.add(cls);
-  const done=e=>{if(e&&e.target!==target)return;target.classList.remove(cls);target.removeEventListener('animationend',done);cleanups.delete(done)};
-  cleanups.add(done);target.addEventListener('animationend',done);
+  activeMotion.get(target)?.();const cls='effect-motion-'+name;target.classList.remove(cls);void target.offsetWidth;target.classList.add(cls);
+  const done=e=>{if(e&&e.target!==target)return;target.classList.remove(cls);target.removeEventListener('animationend',done);cleanups.delete(done);activeMotion.delete(target)};
+  activeMotion.set(target,done);cleanups.add(done);target.addEventListener('animationend',done);
  }
- return {play,animate,clear(){for(const n of live)n.remove();live.clear();for(const done of [...cleanups])done()},destroy(){disposed=true;this.clear()}};
+ function clear(){for(const n of live)n.remove();live.clear();for(const done of [...cleanups])done()}
+ return {play,animate,clear,destroy(){disposed=true;clear()}};
 }

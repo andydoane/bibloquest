@@ -199,7 +199,7 @@ function makeQuestion(prompt){
  requestAnimationFrame(area.fit);document.fonts.ready.then(()=>{if(area.node.isConnected)area.fit()});
  return area.text;
 }
-function presentQuestion(q,s,{onUpdate,onNext,counter,game,showIntro=false,introKey='',onRestart=onNext}){
+function presentQuestion(q,s,{onUpdate,onNext,counter,game,showIntro=false,introKey=''}){
  app.append(el('p','challenge-count',counter));const question=makeQuestion(q.prompt);
  const area=el('div','game-preview playable-questions'),slot=actionSlot();
  const updateAction=solved=>solved?slot.update('Continue',onNext):q.help?slot.update('Check Bible',()=>openQuestionHelp(q),{help:true}):slot.update(null,null);
@@ -330,7 +330,7 @@ async function init(){
  for(const key of Object.keys(COLORS)){const o=el('option','',key);o.value=key;$('theme').append(o)}
  $('screen').addEventListener('change',()=>{if(!guided())go($('screen').value)});
  $('test-date').value=localDate();$('test-date').addEventListener('change',()=>{if(!validDate($('test-date').value))$('test-date').value=localDate();if(mode==='test')openStory()});
- $('reset-test').addEventListener('click',()=>{if(mode==='test'){sandbox=freshProgress(data.id);openStory()}});
+ $('reset-test').addEventListener('click',()=>{if(mode==='test'){seenGameInstructions.clear();sandbox=freshProgress(data.id);openStory()}});
  $('mode').addEventListener('change',()=>changeMode($('mode').value));
  $('device').addEventListener('change',()=>{stage.dataset.device=$('device').value;});
  $('instructions').addEventListener('click',()=>instructions(false));
