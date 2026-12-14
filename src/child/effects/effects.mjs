@@ -1,0 +1,29 @@
+// Shared named visual effects. Scope owns every transient node and animation.
+export const EFFECT_NAMES=Object.freeze(['burst','slash','poof','firework','sparkle','pop','shake','wiggle','pulse']);
+export function emitBurst(target,{count=8,gentle=false}={}){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return [];
+ const nodes=[];
+ for(let i=0;i<count;i++){
+  const spark=document.createElement('span');spark.className='shared-spark'+(gentle?' gentle':'');spark.style.setProperty('--angle',i*360/count+'deg');spark.setAttribute('aria-hidden','true');target.append(spark);
+  spark.addEventListener('animationend',()=>spark.remove(),{once:true});nodes.push(spark);
+ }return nodes;
+}
+export function createEffects(root,{reducedMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches}={}){
+ const live=new Set(),cleanups=new Set();let disposed=false;
+ function remove(node){live.delete(node);node.remove()}
+ function play(name,{x=.5,y=.5,intensity='normal'}={}){
+  if(disposed||reducedMotion()||!['burst','slash','poof','firework','sparkle'].includes(name))return null;
+  const node=document.createElement('span');node.className='effect-instance effect-'+name;node.setAttribute('aria-hidden','true');
+  node.style.left=Math.max(0,Math.min(1,x))*100+'%';node.style.top=Math.max(0,Math.min(1,y))*100+'%';
+  root.append(node);live.add(node);
+  if(name==='burst'||name==='firework')emitBurst(node,{count:intensity==='small'?5:name==='firework'?12:8,gentle:intensity==='small'});
+  node.addEventListener('animationend',e=>{if(e.target===node)remove(node)});return node;
+ }
+ function animate(target,name){
+  if(disposed||reducedMotion()||!['pop','shake','wiggle','pulse'].includes(name)||!root.contains(target))return;
+  const cls='effect-motion-'+name;target.classList.remove(cls);void target.offsetWidth;target.classList.add(cls);
+  const done=e=>{if(e&&e.target!==target)return;target.classList.remove(cls);target.removeEventListener('animationend',done);cleanups.delete(done)};
+  cleanups.add(done);target.addEventListener('animationend',done);
+ }
+ return {play,animate,clear(){for(const n of live)n.remove();live.clear();for(const done of [...cleanups])done()},destroy(){disposed=true;this.clear()}};
+}

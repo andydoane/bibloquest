@@ -1,3 +1,4 @@
+import {emitBurst} from './effects/effects.mjs';
 import {COLORS,wordmarkColors,completedCircleColor,contrastingText,challengeActionColors,largestFittingSize,answerFeedbackSpec} from './layout.mjs';
 export const assets=new URL('../../public/assets/',import.meta.url).href;
 export const el=(tag,cls='',text='')=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n};
@@ -15,7 +16,7 @@ export async function loadShellAssets(){
  await Promise.all(['correct','retry'].map(async result=>{const image=img(answerFeedbackSpec(result).asset);feedbackImages.push(image);try{await image.decode()}catch{/* feedback has an accessible text fallback */}}));
 }
 // One reusable shell for visual preview, guided journey and future games.
-export function createShell({app,getTablet,getSize,onBack,onMenu,onTextSize,onContinue}){
+export function createShell({app,getTablet,getSize,onBack,onMenu,onTextSize,onContinue,onModalChange=()=>{}}){
  let fadeObserver=null,bannerObserver=null,feedbackTimer=null,feedbackNode=null;
  // Track actual input modality, not the device or browser. Keep keyboard and AT focus visible.
  app.dataset.input='keyboard';
@@ -68,29 +69,27 @@ function actionSlot(){
   action.classList.toggle('action-hidden',!label);action.setAttribute('aria-hidden',String(!label));
   const colors=challengeActionColors(currentColor(),help);action.style.background=colors.background;action.style.color=colors.color;
  }
- return {node,update};
+ return {node,update,setBusy(value){action.disabled=value||action.classList.contains('action-hidden')}};
 }
 // Shared particle emitter: checklist, answer feedback and future trail/game rewards.
-function particles(target,{count=8,gentle=false}={}){
- for(let i=0;i<count;i++){const spark=el('span','shared-spark'+(gentle?' gentle':''));spark.style.setProperty('--angle',i*360/count+'deg');spark.setAttribute('aria-hidden','true');target.append(spark)}
-}
+function particles(target,options){return emitBurst(target,options)}
 function cancelFeedback(){
  if(feedbackTimer!==null)clearTimeout(feedbackTimer);feedbackTimer=null;
  feedbackNode?.remove();feedbackNode=null;
 }
-function answerFeedback(result,anchor,onDone=()=>{}){
+function answerFeedback(result,anchor,onDone=()=>{},{preset='recap'}={}){
  const spec=answerFeedbackSpec(result,matchMedia('(prefers-reduced-motion: reduce)').matches);
  if(!spec){onDone();return}
  cancelFeedback();
- const node=el('div','answer-feedback'+(result==='retry'?' retry':''));node.setAttribute('aria-hidden','true');
+ const node=el('div','answer-feedback'+(preset==='challenge'?' challenge-feedback':'')+(result==='retry'?' retry':''));node.setAttribute('aria-hidden','true');
  const image=img(spec.asset,'answer-feedback-art');
  image.addEventListener('error',()=>{image.replaceWith(el('span','answer-feedback-fallback',spec.announcement))},{once:true});
  particles(node,{count:spec.particles,gentle:result==='retry'});node.append(image);
  const screen=app.getBoundingClientRect(),target=anchor?.getBoundingClientRect();
  const size=Math.min(screen.width,screen.height)*.38;
  // Center over the visible question/choices, clamped inside the app, not the page.
- const x=target&&target.width?target.left+target.width/2-screen.left:screen.width/2;
- const y=target&&target.height?target.top+target.height/2-screen.top:screen.height/2;
+ const x=preset==='challenge'?screen.width/2:target&&target.width?target.left+target.width/2-screen.left:screen.width/2;
+ const y=preset==='challenge'?screen.height/2:target&&target.height?target.top+target.height/2-screen.top:screen.height/2;
  const bound=(n,length)=>Math.max(size/2,Math.min(length-size/2,n));
  node.style.left=bound(x,screen.width)+'px';node.style.top=bound(y,screen.height)+'px';
  app.append(node);feedbackNode=node;
@@ -124,8 +123,8 @@ function dialog(title,body,{color=COLORS.green,art=null,action='Close',instructi
  d.addEventListener('cancel',event=>{if(pages.length){event.preventDefault();popPage()}});
  const focus=document.activeElement;const rect=app.getBoundingClientRect();
  d.style.left=(rect.left+rect.width/2)+'px';d.style.top=(rect.top+rect.height/2)+'px';d.style.maxHeight=rect.height*.92+'px';app.append(d);
- d.addEventListener('close',()=>{d.remove();if(focus?.isConnected){if(app.dataset.input==='keyboard')focus.focus({preventScroll:true});else if(document.activeElement===focus)focus.blur()}onDismiss?.()},{once:true});
- d.showModal();focusHeading();return d;
+ d.addEventListener('close',()=>{d.remove();if(focus?.isConnected){if(app.dataset.input==='keyboard')focus.focus({preventScroll:true});else if(document.activeElement===focus)focus.blur()}onDismiss?.();onModalChange(!!app.querySelector('dialog[open]'))},{once:true});
+ d.showModal();onModalChange(true);focusHeading();return d;
 }
 
 function readPanel(parent,body,{continueTo=null,canContinue=true}={}){
