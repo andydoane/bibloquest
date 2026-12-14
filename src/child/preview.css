@@ -160,17 +160,17 @@ button.day-circle{padding:0;border:0;font:inherit;cursor:pointer}
 .check-pending:focus-visible{outline-offset:4px}
 .check-review{border:0;padding:.2em 0;text-align:left;background:transparent;font:inherit;font-weight:900;text-decoration:none}
 .check-celebrate{animation:check-pop .45s ease-out}
-.check-spark{position:absolute;left:50%;top:50%;width:calc(.9 * var(--u));height:calc(.9 * var(--u));border-radius:50%;background:var(--yellow);pointer-events:none;animation:spark-out .8s ease-out both}
-.check-spark:nth-child(odd){background:var(--red)}
+.shared-spark{position:absolute;left:50%;top:50%;width:calc(.9 * var(--u));height:calc(.9 * var(--u));border-radius:50%;background:var(--yellow);pointer-events:none;animation:spark-out .8s ease-out both}
+.shared-spark:nth-child(odd){background:var(--red)}
 @keyframes check-wiggle{0%,55%,100%{transform:rotate(0)}65%,85%{transform:rotate(-9deg)}75%,95%{transform:rotate(9deg)}}
 @keyframes check-pop{0%{transform:scale(.75)}55%{transform:scale(1.16)}100%{transform:scale(1)}}
-@keyframes spark-out{0%{opacity:1;transform:rotate(var(--angle)) translateX(0)}100%{opacity:0;transform:rotate(var(--angle)) translateX(calc(6 * var(--u)))}}
+@keyframes spark-out{0%{opacity:1;transform:rotate(var(--angle)) translateX(0)}100%{opacity:0;transform:rotate(var(--angle)) translateX(var(--spark-distance,calc(6 * var(--u))))}}
 .header-art-placeholder{width:calc(17 * var(--u));height:calc(17 * var(--u));object-fit:contain}
 .prototype-copy{text-align:center;font-size:calc(3.2 * var(--u));font-weight:800}
 .instruction-copy{display:grid;gap:1em}
 .instruction-opt{font-size:clamp(14px,calc(2.3 * var(--u)),24px);font-weight:700}
 .challenge .footer{margin:0 0 max(calc(2 * var(--u)),env(safe-area-inset-bottom))}
-@media(prefers-reduced-motion:reduce){.check-pending,.check-celebrate,.check-spark{animation:none}.check-spark{display:none}}
+@media(prefers-reduced-motion:reduce){.check-pending,.check-celebrate,.shared-spark{animation:none}.shared-spark{display:none}}
 
 /* Shared modal focus stays within its scrollport; no forced action focus. */
 .modal{padding:5px;box-sizing:border-box}
@@ -184,7 +184,8 @@ button.day-circle{padding:0;border:0;font:inherit;cursor:pointer}
 .question-choice.answer-correct{background:var(--green);color:var(--charcoal);opacity:1}
 .question-choice.answer-retry{background:var(--red);color:var(--charcoal)}
 .question-binary{flex-direction:row}.question-binary>*{flex:1;min-width:0}
-.question-feedback{min-height:1.5em;text-align:center;font-weight:900;margin:0!important;color:inherit}
+/* Keep screen-reader feedback without adding visible text or taking layout space. */
+.question-feedback{position:absolute;width:1px;height:1px;padding:0;margin:-1px!important;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .question-hint,.challenge-count{font-size:clamp(15px,calc(2.4 * var(--u)),28px);text-align:center;margin:0;color:inherit}
 .challenge-count{margin-top:calc(1 * var(--u))}
 .question-submit{align-self:center;background:var(--blue);color:var(--charcoal);font-size:clamp(17px,calc(2.8 * var(--u)),32px)}
@@ -214,3 +215,21 @@ button.day-circle{padding:0;border:0;font:inherit;cursor:pointer}
 .challenge-action-slot .pill{width:100%;min-width:0;overflow-wrap:anywhere}
 .challenge-action-slot .action-hidden{visibility:hidden}
 .challenge-instructing>:not(.nav):not(.pattern):not(dialog){visibility:hidden;pointer-events:none}
+
+/* D040: shared answer feedback, particles and internal modal navigation. */
+.modal-content{width:100%;min-width:0}
+.intro-story{display:block;width:calc(16.5 * var(--u));height:calc(16.5 * var(--u));max-width:65%;object-fit:contain;margin:0 auto .85em;filter:drop-shadow(0 4px 4px #0003)}
+.answer-feedback{position:absolute;z-index:12;transform:translate(-50%,-50%);width:min(38cqw,calc(19 * var(--u)));aspect-ratio:1;display:grid;place-items:center;pointer-events:none;--spark-distance:calc(14 * var(--u))}
+.answer-feedback.retry{--spark-distance:calc(11 * var(--u))}
+.answer-feedback-art,.answer-feedback-fallback{position:relative;z-index:1;width:100%;height:100%;object-fit:contain;animation:answer-pop .95s ease-in-out both}
+.answer-feedback-fallback{display:grid;place-items:center;border-radius:30%;background:var(--green);color:var(--charcoal);font-weight:900;text-align:center}
+.answer-feedback.retry .answer-feedback-fallback{background:var(--red)}
+.answer-feedback .shared-spark{animation-delay:.15s}
+.shared-spark.gentle{background:var(--orange);width:calc(.7 * var(--u));height:calc(.7 * var(--u))}
+@keyframes answer-pop{
+ 0%{transform:scale(.15);opacity:0}16%{transform:scale(1.12);opacity:1}
+ 23%{transform:scale(1) rotate(-8deg)}29%{transform:scale(1) rotate(8deg)}
+ 37%{transform:scale(1) rotate(0)}79%{transform:scale(1);opacity:1}
+ 100%{transform:scale(.2);opacity:0}
+}
+@media(prefers-reduced-motion:reduce){.answer-feedback-art,.answer-feedback-fallback{animation:none!important}.shared-spark{display:none}}

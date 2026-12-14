@@ -1,12 +1,21 @@
 import {el,button} from './ui-shell.mjs';
+import {answerFeedbackSpec} from './layout.mjs';
 import {choose,submit,completeAnswer,filledPrompt} from './question-engine.mjs';
 // Basic untimed fallback presentation, using shared UI controls.
-export function questionView(q,initial,onUpdate,{onSolved=()=>{},promptNode=null}={}){
- let s=initial;const root=el('div','question-interaction'),controls=el('div','question-controls'),feedback=el('p','question-feedback');
+export function questionView(q,initial,onUpdate,{onSolved=()=>{},onFeedback=(result,anchor,done)=>done(),promptNode=null}={}){
+ let s=initial,busy=false;const root=el('div','question-interaction'),controls=el('div','question-controls'),feedback=el('p','question-feedback');
  feedback.setAttribute('role','status');feedback.setAttribute('aria-live','polite');root.append(controls,feedback);
  const immediate=['recap','multipleChoice','singleWordChoice','fillBlank','trueFalse'].includes(q.kind);
  function apply(next,key){
-  if(next===s)return;s=next;onUpdate(s);draw(key);onSolved(s.result==='correct');
+  if(busy||next===s)return;
+  s=next;onUpdate(s); // Persist before any feedback.
+  const evaluated=s.result==='correct'||s.result==='retry';
+  if(!evaluated){draw(key);onSolved(false);return}
+  busy=true;draw();controls.inert=true;
+  onFeedback(s.result,promptNode??root,()=>{
+   if(!root.isConnected)return;
+   busy=false;controls.inert=false;draw(key);onSolved(s.result==='correct');
+  });
  }
  function draw(focusKey){
   controls.replaceChildren();const locked=s.result==='correct';
@@ -41,8 +50,9 @@ export function questionView(q,initial,onUpdate,{onSolved=()=>{},promptNode=null
    controls.append(group);
   }
   if(!immediate&&!locked){const check=button('Check Answer',()=>apply(submit(q,s),'submit'),'pill question-submit');check.dataset.key='submit';check.disabled=!completeAnswer(q,s);controls.append(check)}
-  feedback.textContent=locked?'That’s right!':s.result==='retry'?'Try again!':'';
-  if(focusKey&&root.closest('#app')?.dataset.input!=='pointer'){const target=[...controls.querySelectorAll('[data-key]')].find(x=>x.dataset.key===focusKey);if(target&&!target.disabled)target.focus({preventScroll:true});else if(locked){feedback.tabIndex=-1;feedback.focus({preventScroll:true})}}
+  const announcement=answerFeedbackSpec(s.result)?.announcement??'';
+  if(feedback.textContent!==announcement)feedback.textContent=announcement;
+  if(!busy&&focusKey&&root.closest('#app')?.dataset.input!=='pointer'){const target=[...controls.querySelectorAll('[data-key]')].find(x=>x.dataset.key===focusKey);if(target&&!target.disabled)target.focus({preventScroll:true});else if(locked){feedback.tabIndex=-1;feedback.focus({preventScroll:true})}}
  }
  draw();return root;
 }

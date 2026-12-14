@@ -1,4 +1,4 @@
-import {COLORS,wordmarkColors,completedCircleColor,contrastingText,challengeActionColors,largestFittingSize} from './layout.mjs';
+import {COLORS,wordmarkColors,completedCircleColor,contrastingText,challengeActionColors,largestFittingSize,answerFeedbackSpec} from './layout.mjs';
 export const assets=new URL('../../public/assets/',import.meta.url).href;
 export const el=(tag,cls='',text='')=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n};
 export const button=(text,fn,cls='pill')=>{const n=el('button',cls,text);n.type='button';n.addEventListener('click',fn);return n};
@@ -7,13 +7,16 @@ export const icon=(name,cls='activity-icon')=>img('activities/'+name+'.png',cls)
 
 const paths=['backgrounds/blob-pattern-phone.svg','backgrounds/blob-pattern-ipad.svg','branding/bibloquest-logo.svg','ui/banner-left.svg','ui/banner-right.svg','ui/checkmark.svg','ui/checklist-checkbox.svg'];
 const templates=new Map();
+const feedbackImages=[];
 
 export async function loadShellAssets(){
  await Promise.all(paths.map(async path=>{const r=await fetch(assets+path);if(!r.ok)throw Error('Asset missing: '+path);const doc=new DOMParser().parseFromString(await r.text(),'image/svg+xml');if(doc.documentElement.localName!=='svg'||doc.querySelector('parsererror,script,foreignObject'))throw Error('Invalid SVG '+path);templates.set(path,doc.documentElement)}));
+ // Preload exact owner artwork so first feedback appears promptly.
+ await Promise.all(['correct','retry'].map(async result=>{const image=img(answerFeedbackSpec(result).asset);feedbackImages.push(image);try{await image.decode()}catch{/* feedback has an accessible text fallback */}}));
 }
 // One reusable shell for visual preview, guided journey and future games.
 export function createShell({app,getTablet,getSize,onBack,onMenu,onTextSize,onContinue}){
- let fadeObserver=null,bannerObserver=null;
+ let fadeObserver=null,bannerObserver=null,feedbackTimer=null,feedbackNode=null;
  // Track actual input modality, not the device or browser. Keep keyboard and AT focus visible.
  app.dataset.input='keyboard';
  document.addEventListener('pointerdown',()=>{app.dataset.input='pointer'},{capture:true,passive:true});
@@ -67,12 +70,62 @@ function actionSlot(){
  }
  return {node,update};
 }
+// Shared particle emitter: checklist, answer feedback and future trail/game rewards.
+function particles(target,{count=8,gentle=false}={}){
+ for(let i=0;i<count;i++){const spark=el('span','shared-spark'+(gentle?' gentle':''));spark.style.setProperty('--angle',i*360/count+'deg');spark.setAttribute('aria-hidden','true');target.append(spark)}
+}
+function cancelFeedback(){
+ if(feedbackTimer!==null)clearTimeout(feedbackTimer);feedbackTimer=null;
+ feedbackNode?.remove();feedbackNode=null;
+}
+function answerFeedback(result,anchor,onDone=()=>{}){
+ const spec=answerFeedbackSpec(result,matchMedia('(prefers-reduced-motion: reduce)').matches);
+ if(!spec){onDone();return}
+ cancelFeedback();
+ const node=el('div','answer-feedback'+(result==='retry'?' retry':''));node.setAttribute('aria-hidden','true');
+ const image=img(spec.asset,'answer-feedback-art');
+ image.addEventListener('error',()=>{image.replaceWith(el('span','answer-feedback-fallback',spec.announcement))},{once:true});
+ particles(node,{count:spec.particles,gentle:result==='retry'});node.append(image);
+ const screen=app.getBoundingClientRect(),target=anchor?.getBoundingClientRect();
+ const size=Math.min(screen.width,screen.height)*.38;
+ // Center over the visible question/choices, clamped inside the app, not the page.
+ const x=target&&target.width?target.left+target.width/2-screen.left:screen.width/2;
+ const y=target&&target.height?target.top+target.height/2-screen.top:screen.height/2;
+ const bound=(n,length)=>Math.max(size/2,Math.min(length-size/2,n));
+ node.style.left=bound(x,screen.width)+'px';node.style.top=bound(y,screen.height)+'px';
+ app.append(node);feedbackNode=node;
+ feedbackTimer=setTimeout(()=>{cancelFeedback();onDone()},spec.duration);
+}
 function dialog(title,body,{color=COLORS.green,art=null,action='Close',instruction=false,onDismiss=null}={}){
  const d=el('dialog','modal'+(instruction?' instruction':''));d.style.setProperty('--accent',color);
  const card=el('section','modal-card');if(art)card.append(icon(art,'modal-icon'));
- d.style.setProperty('--accent-ink',contrastingText(color));const h=el('h2','modal-heading',title);card.append(h,body);d.setAttribute('aria-label',title);
- const close=button(action,()=>d.close(),'pill modal-action');d.append(card,close);
- const focus=document.activeElement;const rect=app.getBoundingClientRect();d.style.left=(rect.left+rect.width/2)+'px';d.style.top=(rect.top+rect.height/2)+'px';d.style.maxHeight=rect.height*.92+'px';app.append(d);d.addEventListener('close',()=>{d.remove();if(focus?.isConnected){if(app.dataset.input==='keyboard')focus.focus({preventScroll:true});else if(document.activeElement===focus)focus.blur()}onDismiss?.()},{once:true});h.tabIndex=-1;h.setAttribute('autofocus','');d.showModal();h.focus({preventScroll:true});return d;
+ d.style.setProperty('--accent-ink',contrastingText(color));
+ const h=el('h2','modal-heading',title);h.tabIndex=-1;h.setAttribute('autofocus','');
+ const content=el('div','modal-content');content.append(body);card.append(h,content);d.setAttribute('aria-label',title);
+ const pages=[];let current={title,body,action};
+ const close=button(action,()=>pages.length?popPage():d.close(),'pill modal-action');d.append(card,close);
+ function display(page){
+  current=page;h.textContent=page.title;d.setAttribute('aria-label',page.title);
+  content.replaceChildren(page.body);close.textContent=page.action;
+ }
+ function focusHeading(){h.focus({preventScroll:true})}
+ function popPage(){
+  const prior=pages.pop();if(!prior)return;
+  display(prior.page);d.scrollTop=prior.scrollTop;
+  if(app.dataset.input==='keyboard'&&prior.focus?.isConnected)prior.focus.focus({preventScroll:true});else focusHeading();
+  // Restore after focus/layout as well; do not restore into a later page.
+  const restored=current;requestAnimationFrame(()=>{if(d.open&&current===restored)d.scrollTop=prior.scrollTop});
+ }
+ d.pushPage=(nextTitle,nextBody,nextAction='Back')=>{
+  if(!d.open)return;
+  pages.push({page:current,scrollTop:d.scrollTop,focus:document.activeElement});
+  display({title:nextTitle,body:nextBody,action:nextAction});d.scrollTop=0;focusHeading();
+ };
+ d.addEventListener('cancel',event=>{if(pages.length){event.preventDefault();popPage()}});
+ const focus=document.activeElement;const rect=app.getBoundingClientRect();
+ d.style.left=(rect.left+rect.width/2)+'px';d.style.top=(rect.top+rect.height/2)+'px';d.style.maxHeight=rect.height*.92+'px';app.append(d);
+ d.addEventListener('close',()=>{d.remove();if(focus?.isConnected){if(app.dataset.input==='keyboard')focus.focus({preventScroll:true});else if(document.activeElement===focus)focus.blur()}onDismiss?.()},{once:true});
+ d.showModal();focusHeading();return d;
 }
 
 function readPanel(parent,body,{continueTo=null,canContinue=true}={}){
@@ -97,7 +150,7 @@ function fitShortBanners(){
  }
 }
 
- function clear(){fadeObserver?.disconnect();fadeObserver=null;bannerObserver?.disconnect();bannerObserver=null;app.replaceChildren()}
+ function clear(){cancelFeedback();fadeObserver?.disconnect();fadeObserver=null;bannerObserver?.disconnect();bannerObserver=null;app.replaceChildren()}
  // Measure real wrapped text within a fixed available poster card. Keep a readable
  // minimum with scrolling for unusually long text; never use the Aa factor.
  function fitPoster(){
@@ -113,5 +166,5 @@ function fitShortBanners(){
  }
  function fit(){fitShortBanners();for(const b of app.querySelectorAll('.banner'))b.fitBanner();fitPoster()}
  function reposition(){fitShortBanners();fitPoster();const rect=app.getBoundingClientRect();for(const d of app.querySelectorAll('dialog[open]')){d.style.left=(rect.left+rect.width/2)+'px';d.style.top=(rect.top+rect.height/2)+'px';d.style.maxHeight=rect.height*.92+'px'}}
- return {svg,currentColor,mark,pattern,banner,nav,surface,footer,actionSlot,dialog,readPanel,updateFade,contentHeader,clear,fit,reposition};
+ return {svg,currentColor,mark,pattern,banner,nav,surface,footer,actionSlot,particles,answerFeedback,dialog,readPanel,updateFade,contentHeader,clear,fit,reposition};
 }

@@ -8,7 +8,7 @@ import {renderExplanation} from '../curriculum/explanation.mjs';
 const $=id=>document.getElementById(id);
 const app=$('app'),stage=$('stage');
 const ui=createShell({app,getTablet:()=>tablet,getSize:()=>size,onBack:()=>back(),onMenu:()=>menu(),onTextSize:()=>textSize(),onContinue:target=>advance(target)});
-const {svg,currentColor,mark,banner,nav,surface,footer,actionSlot,dialog,readPanel,updateFade,contentHeader}=ui;
+const {svg,currentColor,mark,banner,nav,surface,footer,actionSlot,particles,answerFeedback,dialog,readPanel,updateFade,contentHeader}=ui;
 const choices=(node,entries)=>{node.replaceChildren(...entries.map(([value,label])=>{const o=el('option','',label);o.value=value;return o}))};
 const fillRange=(id,n,start=0)=>choices($(id),Array.from({length:n},(_,i)=>[String(i+start),String(i+start)]));
 let data,active='welcome',tablet=false,size=1;
@@ -135,7 +135,7 @@ function checklist(){
   const check=ready?button('',acknowledge,'check-box check-pending'):el('span','check-box');
   check.append(svg('ui/checklist-checkbox.svg',{'path511-3':currentColor()},'check-art'));if(done)check.append(img('ui/checklist-checkmark.svg','check-art'));
   if(ready){check.setAttribute('aria-label','Check off '+label);check.title='Tap to check off'}
-  if(celebration?.index===i){check.classList.add('check-celebrate');for(let k=0;k<8;k++){const spark=el('span','check-spark');spark.style.setProperty('--angle',k*45+'deg');check.append(spark)}}
+  if(celebration?.index===i){check.classList.add('check-celebrate');particles(check)}
   const mapReview=guided()&&!celebration&&i===5&&state.day<=p.completedDates.length;
   const name=reviewable?button(label,()=>visit(state.day,i),'check-review'):mapReview?button(label,()=>{revisiting=true;go('trail')},'check-review'):el('strong','',label);
   if(reviewable||mapReview)name.setAttribute('aria-label',mapReview?'View completed trail map':'Revisit '+label);
@@ -159,17 +159,18 @@ function bite(day){
  app.append(nav({right:'menu'}),icon('bible-bite','bite-icon'),banner("Today's Bible Bite",COLORS.offWhite,COLORS.charcoal,{short:'Bible Bite'}),card,footer('Continue',()=>advance('checklist'),true));
 }
 function plainContent(day,screen){
- const ready=screen==='ready';surface(theme('green'));contentHeader(ready?'Get Ready':'Prayer Time',ready?'get-ready':'prayer',theme('green'),{right:'menu'});
+ const ready=screen==='ready';surface(theme('green'));contentHeader(ready?'Begin with Prayer':'Prayer Time',ready?'get-ready':'prayer',theme('green'),{right:'menu'});
  const body=el('article','reading-body');let canContinue=true;
  body.classList.add('prompt-body',ready?'ready-prompt':'prayer-prompt');
  if(ready){
   body.append(icon('prayer','prompt-art'),el('p','prompt-copy','Ask God to help you understand and apply his Word.'),banner(day.day===1?'Story Intro':'Last Time',COLORS.charcoal,COLORS.offWhite,{level:2}));
+  if(day.day===1)body.append(img('stories/ot55.png','intro-story',data.title));
   const prompt=el('p','intro-copy',day.intro.text??day.intro.prompt);body.append(prompt);
   if(day.intro.choices){
    if(guided()&&revisiting){prompt.textContent=filledPrompt(day.intro,{result:'correct'})}
    else if(guided()){
     const s=session(day.intro,recapKey);canContinue=s.result==='correct';
-    body.append(questionView(day.intro,s,next=>saveQuestion(recapKey,next),{promptNode:prompt,onSolved:solved=>{const b=body.querySelector('.reading-action button');if(b)b.disabled=!solved;updateFade()}}));
+    body.append(questionView(day.intro,s,next=>saveQuestion(recapKey,next),{promptNode:prompt,onFeedback:answerFeedback,onSolved:solved=>{const b=body.querySelector('.reading-action button');if(b)b.disabled=!solved;updateFade()}}));
    }else{const group=el('div','question-options recap-options');for(const choice of day.intro.choices)group.append(el('p','preview-choice',choice.text));body.append(group)}
   }
  }else{
@@ -194,7 +195,7 @@ function challenge(day,awaitingInstruction=false){
   }
   const updateAction=solved=>solved?slot.update('Continue',advanceQuestion):q.help?slot.update('Check Bible',()=>openQuestionHelp(q),{help:true}):slot.update(null,null);
   updateAction(s.result==='correct');
-  area.append(questionView(q,s,value=>saveQuestion(q.id,value),{promptNode:question,onSolved:updateAction}));app.append(area,slot.node);return;
+  area.append(questionView(q,s,value=>saveQuestion(q.id,value),{promptNode:question,onFeedback:answerFeedback,onSolved:updateAction}));app.append(area,slot.node);return;
  }
  const q=day.questions[Math.min(state.question,day.questions.length-1)];
  const question=el('div','question-card',q.prompt);app.append(question);
@@ -206,7 +207,7 @@ function challenge(day,awaitingInstruction=false){
  app.append(el('p','preview-note',guided()?'Prototype only · finale quiz comes later':'Visual preview only · inspect question layout'));
  const slot=actionSlot();if(guided())slot.update('Test: finish finale',()=>advance('checklist'));else if(q.help)slot.update('Check Bible',()=>openQuestionHelp(q),{help:true});else slot.update(null,null);app.append(slot.node);
 }
-function openQuestionHelp(q){const body=el('div','help-reading');dialog(q.help.reference,body,{color:currentColor()});renderReading(body,q.help.blocks,{wordHelps:data.days.flatMap(x=>x.wordHelps),onWordHelp:wordHelp,inlineWordHelps:true})}
+function openQuestionHelp(q){const body=el('div','help-reading');const d=dialog(q.help.reference,body,{color:currentColor()});renderReading(body,q.help.blocks,{wordHelps:data.days.flatMap(x=>x.wordHelps),onWordHelp:h=>d.pushPage('Verse '+h.verse,el('p','help-copy',h.explanation),'Back to Reading'),inlineWordHelps:true})}
 function trail(){
  surface(theme('purple'),'trail');app.append(nav());
  const t=tablet?TRAILS.tablet:TRAILS.phone,scene=el('div','trail-scene');scene.style.setProperty('--ratio',t.ratio);scene.style.setProperty('--marker-width',t.markerWidth+'%');scene.style.setProperty('--chest-width',t.chestWidth+'%');

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {once} from 'node:events';
 import {loadPreview,createPreviewServer,reference} from '../scripts/preview-server.mjs';
-import {COLORS,ACTIVITIES,TRAILS,tabletLayout,readingSize,wordmarkColors,completedCircleColor,contrastingText,challengeActionColors,largestFittingSize,checklistRowState} from '../src/child/layout.mjs';
+import {COLORS,ACTIVITIES,TRAILS,tabletLayout,readingSize,wordmarkColors,completedCircleColor,contrastingText,challengeActionColors,largestFittingSize,checklistRowState,answerFeedbackSpec} from '../src/child/layout.mjs';
 const data=await loadPreview();
 test('exact approved export validates with all six days and selected canonical reading',()=>{
  assert.equal(data.title,'David and Goliath');assert.equal(data.days.length,6);
@@ -22,7 +22,7 @@ test('layout tokens and trail overlays are bounded',()=>{
 test('loopback preview only exposes allowlisted assets and projected lesson',async t=>{
  const server=await createPreviewServer(data);server.listen(0,'127.0.0.1');await once(server,'listening');t.after(()=>new Promise(resolve=>server.close(resolve)));
  const base='http://127.0.0.1:'+server.address().port;
- for(const path of ['/preview.html','/src/child/preview.mjs','/src/child/journey.mjs','/src/child/question-engine.mjs','/src/child/question-view.mjs','/src/child/ui-shell.mjs','/public/assets/activities/think.png','/public/assets/activities/get-ready.png','/public/assets/activities/look-for.png','/public/assets/fonts/nunito.ttf','/api/preview','/api/preview.json','/public/assets/ui/checkmark.svg','/public/assets/ui/lock.svg'])assert.equal((await fetch(base+path)).status,200,path);
+ for(const path of ['/preview.html','/src/child/preview.mjs','/src/child/journey.mjs','/src/child/question-engine.mjs','/src/child/question-view.mjs','/src/child/ui-shell.mjs','/public/assets/activities/think.png','/public/assets/activities/get-ready.png','/public/assets/activities/look-for.png','/public/assets/fonts/nunito.ttf','/api/preview','/api/preview.json','/public/assets/ui/checkmark.svg','/public/assets/ui/lock.svg','/public/assets/ui/correct-answer.png','/public/assets/ui/incorrect-answer.png'])assert.equal((await fetch(base+path)).status,200,path);
  for(const path of ['/content/approved/ot55.json','/content/lessons/ot55.json','/review.html','/AGENTS.md'])assert.equal((await fetch(base+path)).status,404,path);
  assert.equal((await fetch(base+'/api/preview',{method:'POST'})).status,405);
  assert.equal((await fetch(base+'/api/preview',{headers:{Origin:'https://example.org'}})).status,403);
@@ -57,7 +57,7 @@ test('static preview exports only child-facing files and works below a path pref
  const projection=JSON.parse(await readFile(join(out,'api','preview.json'),'utf8'));assert.deepEqual(projection,JSON.parse(JSON.stringify(data)));
  const script=await readFile(join(out,'src','child','preview.mjs'),'utf8');assert.match(script,/new URL\('\.\.\/\.\.\/api\/preview\.json',import.meta.url\)/);
  assert.ok(!JSON.stringify(projection).includes('contentSha256'));
- assert.equal((await readdir(join(out,'public','assets','ui'))).length,9);
+ const ui=await readdir(join(out,'public','assets','ui'));assert.equal(ui.length,11);assert.ok(ui.includes('correct-answer.png')&&ui.includes('incorrect-answer.png'));
  assert.ok((await readdir(join(out,'public','assets','activities'))).includes('look-for.png'));
 });
 
@@ -86,4 +86,11 @@ test('shared action palette, checklist states and bounded poster fitting',()=>{
  assert.equal(largestFittingSize(22,96,n=>n<=47),47);
  assert.equal(largestFittingSize(22,96,()=>false),22);
  assert.equal(largestFittingSize(22,96,()=>true),96);
+});
+
+test('shared feedback uses exact artwork, accessible announcements and reduced-motion policy',()=>{
+ assert.deepEqual(answerFeedbackSpec('correct'),{asset:'ui/correct-answer.png',duration:950,particles:8,announcement:'That’s right!'});
+ assert.deepEqual(answerFeedbackSpec('retry'),{asset:'ui/incorrect-answer.png',duration:950,particles:5,announcement:'Try again!'});
+ assert.deepEqual(answerFeedbackSpec('correct',true),{asset:'ui/correct-answer.png',duration:450,particles:0,announcement:'That’s right!'});
+ assert.equal(answerFeedbackSpec('unanswered'),null);
 });
