@@ -1,0 +1,64 @@
+// Guided prototype progress is separate from visual preview state and curriculum.
+// One active story in this slice. No production scores/treasure awards.
+export const STORAGE_KEY='bibloquest.guided-prototype.v1';
+export const STEPS=Object.freeze(['ready','bible','think','challenge','prayer','trail']);
+export const REVIEWABLE=Object.freeze([0,1,2,4]);
+export const localDate=(date=new Date())=>[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
+export function validDate(value){
+ if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
+ const d=new Date(value+'T12:00:00Z');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===value;
+}
+export function freshProgress(storyId='ot55'){
+ return {version:1,storyId,completedDates:[],started:false,step:0,screen:'ready',pending:false,instructed:false,showInstructions:true};
+}
+function screens(step){return step===2?['think','bite']:step===5?['trail-task','trail']:[STEPS[step]]}
+export function readProgress(raw,storyId='ot55'){
+ if(raw===null||raw===undefined)return freshProgress(storyId);
+ const p=JSON.parse(raw);
+ if(!p||p.version!==1||p.storyId!==storyId||!Array.isArray(p.completedDates)||p.completedDates.length>6||
+ !p.completedDates.every((d,i)=>validDate(d)&&(!i||d>p.completedDates[i-1]))||
+ !Number.isInteger(p.step)||p.step<0||p.step>5||!screens(p.step).includes(p.screen)||
+ !['started','pending','instructed','showInstructions'].every(k=>typeof p[k]==='boolean')||
+ (!p.started&&(p.step!==0||p.screen!=='ready'||p.pending||p.instructed))||
+ (p.started&&p.completedDates.length===6)||
+ (p.pending&&p.screen!==screens(p.step).at(-1)))throw Error('Unsupported or invalid prototype progress');
+ return {...freshProgress(storyId),...p};
+}
+export function status(p,date){
+ if(!validDate(date))throw Error('Invalid local date');
+ if(p.completedDates.length===6)return 'finished';
+ if(p.completedDates.length&&date<=p.completedDates.at(-1))return 'waiting';
+ return p.started?'resume':'available';
+}
+export const resumeScreen=p=>p.pending?'checklist':p.screen;
+export function startDay(p,date){
+ if(status(p,date)!=='available')return p;
+ return {...p,started:true};
+}
+export function dismissInstruction(p){
+ if(!p.started||p.pending)return p;
+ return {...p,instructed:true};
+}
+export function shouldInstruct(p){
+ return p.started&&!p.pending&&!p.instructed&&p.showInstructions&&p.step<5&&p.screen===STEPS[p.step];
+}
+export function instructionPreference(p,show){
+ // Opt-out only after the first complete story. Re-enable anytime.
+ return show||p.completedDates.length===6?{...p,showInstructions:!!show}:p;
+}
+export function finishScreen(p,screen){
+ if(!p.started||p.pending||p.screen!==screen)return p;
+ const sequence=screens(p.step);
+ if(screen!==sequence.at(-1))return {...p,screen:sequence[1]};
+ return {...p,pending:true};
+}
+export function checkActivity(p,date){
+ if(!p.started||!p.pending||status(p,date)!=='resume')return p;
+ if(p.step<5)return {...p,step:p.step+1,screen:screens(p.step+1)[0],pending:false,instructed:false};
+ return {...freshProgress(p.storyId),showInstructions:p.showInstructions,completedDates:[...p.completedDates,date]};
+}
+export function canReview(p,day,step){
+ return Number.isInteger(day)&&day>=1&&day<=6&&REVIEWABLE.includes(step)&&
+ (day<=p.completedDates.length||(day===p.completedDates.length+1&&p.started&&step<p.step));
+}
+export const reviewScreen=step=>STEPS[step];
