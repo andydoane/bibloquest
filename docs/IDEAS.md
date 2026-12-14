@@ -33,3 +33,11 @@ Revisit after a complete playable OT55 vertical slice and stable reading rendere
 **Status:** Owner idea, December 13, 2026; proposed, not implemented.
 
 On Get Ready, initially hide Continue. Show an action beneath the opening prayer prompt that the child can tap to indicate that they have prayed, then reveal Continue at the bottom of the page (or at the end of scrolling content). Revisit during guided-flow implementation, including wording and an accessible, low-pressure acknowledgement. It is a personal invitation, not a test, score, spiritual proof, recording or timed task; do not require written prayer or private information. The current preview retains Continue.
+
+## I003 — Reading and explanation visual distinction
+
+**Status:** Owner requested exploration; not finalized. Keep Scripture clearly identifiable as God's words and the devotional explanation as the author's words. Candidate: explicit “Bible Reading”/BSB source label near the Scripture reference, and a small “Devotional explanation” label above the explanation; a different paper tint or type treatment may reinforce this without changing Nunito readability, accessible font sizing or canonical Bible text. Do not rely on color alone. Review with owner before choosing. No editorial changes.
+
+## I004 — Prayer prompt blanks
+
+**Status:** Owner future refinement. Replace visible underscore runs in Lord's Prayer prompts with a code-drawn line of consistent length. This is a visual invitation to pray, not a mandatory input field or stored prayer response. Preserve source text and accessible wording; handle responsive wrapping. Full prayer prompt bank, rotation and page layout still pending.

@@ -1,0 +1,26 @@
+import {mkdir,mkdtemp,copyFile,writeFile,readFile} from 'node:fs/promises';
+import {join,dirname} from 'node:path';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+import {createHash} from 'node:crypto';
+import {loadPreview} from './preview-server.mjs';
+const root=fileURLToPath(new URL('../',import.meta.url));
+export async function buildPreview(parent=join(root,'dist')){
+ // Validate before writing any files. A fresh directory avoids deleting previous exports.
+ const data=await loadPreview();
+ const entries=(await readFile(join(root,'docs/prototype-assets.sha256'),'utf8')).trim().split(/\r?\n/).map(line=>{
+  const m=/^([0-9a-f]{64})  (public\/assets\/[a-z0-9-]+\/[a-z0-9-]+\.(?:png|svg))$/.exec(line);
+  if(!m)throw Error('Invalid artwork manifest entry');
+  return {hash:m[1],path:m[2]};
+ });
+ for(const {hash,path} of entries)if(createHash('sha256').update(await readFile(join(root,path))).digest('hex')!==hash)throw Error('Artwork hash mismatch: '+path);
+ const paths=['src/child/preview.mjs','src/child/layout.mjs','src/child/preview.css','src/scripture/reading.mjs','src/scripture/bsb.mjs','src/scripture/word-helps.mjs','src/scripture/reading.css','src/curriculum/explanation.mjs','public/assets/fonts/nunito.ttf','public/assets/fonts/nunito-italic.ttf','public/assets/fonts/OFL.txt',...entries.map(e=>e.path)];
+ await mkdir(parent,{recursive:true});const out=await mkdtemp(join(parent,'bibloquest-preview-'));
+ for(const path of paths){const dest=join(out,path);await mkdir(dirname(dest),{recursive:true});await copyFile(join(root,path),dest)}
+ let html=await readFile(join(root,'preview.html'),'utf8');
+ html=html.replace('<title>','<meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'self\'; style-src \'self\' \'unsafe-inline\'; img-src \'self\'; font-src \'self\'; connect-src \'self\'; base-uri \'none\'; form-action \'none\'"><title>').replace('value="auto">Window','value="auto" selected>Window').replace('value="phone" selected','value="phone"').replace('data-device="phone"','data-device="auto"');
+ await writeFile(join(out,'index.html'),html);
+ await mkdir(join(out,'api'));await writeFile(join(out,'api','preview.json'),JSON.stringify(data));
+ await writeFile(join(out,'.nojekyll'),'');
+ return out;
+}
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)console.log('Static preview exported to '+await buildPreview());

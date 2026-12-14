@@ -22,7 +22,7 @@ test('layout tokens and trail overlays are bounded',()=>{
 test('loopback preview only exposes allowlisted assets and projected lesson',async t=>{
  const server=await createPreviewServer(data);server.listen(0,'127.0.0.1');await once(server,'listening');t.after(()=>new Promise(resolve=>server.close(resolve)));
  const base='http://127.0.0.1:'+server.address().port;
- for(const path of ['/preview.html','/src/child/preview.mjs','/public/assets/activities/think.png','/public/assets/fonts/nunito.ttf','/api/preview'])assert.equal((await fetch(base+path)).status,200,path);
+ for(const path of ['/preview.html','/src/child/preview.mjs','/public/assets/activities/think.png','/public/assets/fonts/nunito.ttf','/api/preview','/api/preview.json','/public/assets/ui/checkmark.svg','/public/assets/ui/lock.svg'])assert.equal((await fetch(base+path)).status,200,path);
  for(const path of ['/content/approved/ot55.json','/content/lessons/ot55.json','/review.html','/AGENTS.md'])assert.equal((await fetch(base+path)).status,404,path);
  assert.equal((await fetch(base+'/api/preview',{method:'POST'})).status,405);
  assert.equal((await fetch(base+'/api/preview',{headers:{Origin:'https://example.org'}})).status,403);
@@ -31,7 +31,7 @@ test('loopback preview only exposes allowlisted assets and projected lesson',asy
 test('wordmark and completion colors depend on actual background',()=>{
  for(const c of Object.values(COLORS)){
   assert.deepEqual(wordmarkColors(c),{biblo_text:c===COLORS.yellow?COLORS.red:COLORS.offWhite,quest_text:c===COLORS.charcoal?COLORS.yellow:COLORS.charcoal});
-  assert.equal(completedCircleColor(c),c===COLORS.green?'#617d3b':COLORS.green);
+  assert.equal(completedCircleColor(c),c===COLORS.green?'#8aa560':COLORS.green);
   assert.equal(contrastingText(c),c===COLORS.charcoal?COLORS.offWhite:COLORS.charcoal);
  }
 });
@@ -44,4 +44,18 @@ test('tablet trail uses smaller art-relative overlays, phone coordinates unchang
  assert.deepEqual(TRAILS.phone.points,[[.316,.733],[.783,.595],[.186,.480],[.720,.370],[.229,.285],[.64,.17]]);
  assert.ok(TRAILS.tablet.chestWidth<TRAILS.phone.chestWidth);
  assert.ok(TRAILS.tablet.markerWidth<TRAILS.phone.markerWidth);
+});
+
+test('static preview exports only child-facing files and works below a path prefix',async t=>{
+ const {mkdtemp,readFile,readdir,rm}=await import('node:fs/promises');
+ const {tmpdir}=await import('node:os');const {join}=await import('node:path');
+ const {buildPreview}=await import('../scripts/build-preview.mjs');
+ const parent=await mkdtemp(join(tmpdir(),'bibloquest-test-'));t.after(()=>rm(parent,{recursive:true,force:true}));
+ const out=await buildPreview(parent);
+ const top=(await readdir(out)).sort();assert.deepEqual(top,['.nojekyll','api','index.html','public','src']);
+ const html=await readFile(join(out,'index.html'),'utf8');assert.match(html,/src="\.\/src\/child\/preview.mjs"/);assert.match(html,/data-device="auto"/);
+ const projection=JSON.parse(await readFile(join(out,'api','preview.json'),'utf8'));assert.deepEqual(projection,data);
+ const script=await readFile(join(out,'src','child','preview.mjs'),'utf8');assert.match(script,/new URL\('\.\.\/\.\.\/api\/preview\.json',import.meta.url\)/);
+ assert.ok(!JSON.stringify(projection).includes('contentSha256'));
+ assert.equal((await readdir(join(out,'public','assets','ui'))).length,9);
 });
