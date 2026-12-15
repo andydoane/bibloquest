@@ -16,6 +16,8 @@
 
 - Trail activities are independent of the question engine; reuse the trail host, progress bar, arcade controls, shared effects and modal lifecycle. Save each accepted step before rendering, preserve progress on exit, and keep designer coordinates and playground settings isolated from guided state. Calibrate each trail image's normalized dots separately.
 
+- Game controls that intentionally respond to initial pointer press must preserve keyboard/assistive activation and avoid duplicate click-on-release. Disable accidental text selection/callouts on child controls, preserving reading text and editable developer exports. Animate an inner artwork element rather than replacing its position transform. Informational activity timing must never gate daily completion; exclude paused/background time and do not invent timing for older untimed progress.
+
 ## Authority and workflow
 - Andy Doane owns product, editorial, theological, release and merge decisions. The user's latest explicit decisions take priority; record significant changes in the decision log and applicable canonical document. Clearly distinguish confirmed decisions, recommendations, and open questions.
 - Normal work branches from current stable main; use one focused PR per task or coherent packet. Inspect existing PRs to avoid conflicting work. Do not merge, publish, deploy, release, upload to App Store Connect, change visibility, or alter signing/versioning without owner authorization. Do not push directly to main. Owner reviews/merges and pulls in GitHub Desktop.

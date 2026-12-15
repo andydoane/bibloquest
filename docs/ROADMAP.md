@@ -57,7 +57,8 @@ No paid enrollment solely for early local development if not needed. Verify curr
 - F2c.3 / PR #29 (merged; owner checklist passed): final devotional refinements, single-dialog Check Bible navigation and shared answer feedback animation/particles, register new owner PNGs. 
 - F2c.4 / PR #30 (merged; owner tested, no bugs observed): modular microgame host/registry, shared Question Area and effects, centered Challenge feedback, Food Slice-inspired True/False, isolated Developer Playground. 
 - F2c.5 / PR #31 (merged; owner reports great): floating shared microgame controls/info, accurate Playground, alternating word-pill slicing and reaction-before-feedback. 
-- F2d.1 / PR #32 candidate: Footsteps, centered shared action, animated trail map, isolated trail playground/designer, owner art. Next #33 finale/treasure/vault (settle scoring first), #34 native iOS prototype.
+- F2d.1 / PR #32 (merged; owner reports working well): Footsteps, centered shared action, animated trail map, isolated trail playground/designer, owner art. 
+- F2d.2 / PR #33 candidate: Footsteps input, instruction and timing polish. Next #34 finale/treasure/vault (settle scoring first), #35 native iOS prototype.
 - F2d: forgiving trail interaction and progress map, final quiz (with/without Bible replay modes), exactly-once treasure, Vault detail/replay; settle badge/scoring and treasure layout with owner before implementing them. One playable six-day OT55 accepted before more curriculum.
 - F3: local iOS/Capacitor integration and real-device tests, then audio/profile expansion as authorized. Decide native foundation details and licensing before distributing anything.
 
