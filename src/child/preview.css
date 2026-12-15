@@ -262,3 +262,20 @@ button.day-circle{padding:0;border:0;font:inherit;cursor:pointer}
 .game-setting{display:flex;align-items:center;gap:.6em;font-size:clamp(18px,calc(3 * var(--u)),32px);font-weight:900}
 .game-setting input{width:25px;height:25px;accent-color:var(--green);flex:none}
 .game-setting-description{margin:0;font-size:clamp(15px,calc(2.3 * var(--u)),25px)}
+
+/* D043: independent centered action; info anchored to safe right edge. */
+.challenge-action-slot.with-game-info{position:relative;width:100%;gap:0;justify-content:center}
+.challenge-action-slot.with-game-info .pill{flex:none;width:min(calc(100% - 2 * (max(44px,5.5 * var(--u)) + 16px)),max(220px,34 * var(--u)))}
+.challenge-action-slot.with-game-info .game-info-button{position:absolute;right:max(calc(2.5 * var(--u)),env(safe-area-inset-right));top:50%;transform:translateY(-50%)}
+.challenge-action-slot.with-game-info.floating-action-slot{position:absolute}
+.trail-dot{position:absolute;transform:translate(-50%,-50%);width:1.65%;aspect-ratio:1;background:var(--charcoal);border-radius:50%;pointer-events:none}
+.trail-dot[hidden]{display:none}
+.trail-marker.reached{filter:drop-shadow(0 0 4px var(--yellow))}
+.trail-designer{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;overflow:auto;width:100%;gap:5px}
+.trail-designer .trail-scene{width:min(90%,calc(63 * var(--u) * var(--ratio)));cursor:crosshair}
+.designer-dot{background:var(--charcoal);outline:1px solid var(--off-white);width:2%}
+.designer-hint{font-size:clamp(13px,2 * var(--u),20px);color:var(--off-white);margin:0;text-align:center}
+.trail-designer-tools{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
+.trail-designer-tools .pill{min-width:0;font-size:clamp(14px,2 * var(--u),20px);padding:6px 12px}
+.trail-coordinates-output{width:90%;min-height:100px;font:12px monospace}
+.trail-game-info{position:absolute;right:max(calc(2.5 * var(--u)),env(safe-area-inset-right));bottom:max(calc(2 * var(--u)),env(safe-area-inset-bottom));z-index:7}

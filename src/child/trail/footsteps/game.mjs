@@ -43,7 +43,7 @@ export function createFootsteps({root,initial,total,step,continueTrail,distance=
   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowLeft'?'left':'right')}
  }
  root.addEventListener('keydown',key);reduced.addEventListener?.('change',motion);transform();controls();
- return {start(){requestAnimationFrame(()=>{if(!disposed)motion()})},update(n){count=n;print(n);transform();schedule()},
+ return {start(){motion()},update(n){count=n;print(n);transform();schedule()},
   setPaused(value){paused=value;controls();schedule()},
   settings(){return [{type:'toggle',label:'Single walking button',value:single,description:'Take one step with each tap.',setValue:v=>{single=!!v;controls()}}]},
   destroy(){disposed=true;if(arrivalTimer!==null)clearTimeout(arrivalTimer);root.removeEventListener('keydown',key);reduced.removeEventListener?.('change',motion);effects.destroy();field.remove()}};
