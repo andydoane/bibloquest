@@ -9,7 +9,7 @@ export function validDate(value){
  const d=new Date(value+'T12:00:00Z');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===value;
 }
 export function freshProgress(storyId='ot55'){
- return {version:1,storyId,completedDates:[],started:false,step:0,screen:'ready',pending:false,instructed:false,showInstructions:true,questionSessions:{},trailSteps:0,trailMapSeen:false};
+ return {version:1,storyId,completedDates:[],started:false,step:0,screen:'ready',pending:false,instructed:false,showInstructions:true,questionSessions:{},trailSteps:0,trailMapSeen:false,trailFirstFoot:null,trailElapsedMs:0};
 }
 function screens(step){return step===2?['think','bite']:step===5?['trail-task','trail']:[STEPS[step]]}
 export function readProgress(raw,storyId='ot55'){
@@ -25,7 +25,10 @@ export function readProgress(raw,storyId='ot55'){
  (p.pending&&p.screen!==screens(p.step).at(-1)))throw Error('Unsupported or invalid prototype progress');
  const trailSteps=p.trailSteps??(p.screen==='trail'?50:0),trailMapSeen=p.trailMapSeen??(p.pending&&p.screen==='trail');
  if(!Number.isInteger(trailSteps)||trailSteps<0||trailSteps>50||typeof trailMapSeen!=='boolean'||(p.step!==5&&(trailSteps||trailMapSeen))||(p.screen==='trail'&&trailSteps!==50)||(trailMapSeen&&p.screen!=='trail'))throw Error('Invalid saved trail progress');
- return {...freshProgress(storyId),...p,trailSteps,trailMapSeen};
+ const trailFirstFoot=p.trailFirstFoot===undefined?(trailSteps?'left':null):p.trailFirstFoot;
+ const trailElapsedMs=p.trailElapsedMs===undefined?(trailSteps?null:0):p.trailElapsedMs;
+ if((trailSteps?!['left','right'].includes(trailFirstFoot):trailFirstFoot!==null)||(trailElapsedMs!==null&&(!Number.isFinite(trailElapsedMs)||trailElapsedMs<0))||(!trailSteps&&trailElapsedMs!==0))throw Error('Invalid saved trail timing');
+ return {...freshProgress(storyId),...p,trailSteps,trailMapSeen,trailFirstFoot,trailElapsedMs};
 }
 export function status(p,date){
  if(!validDate(date))throw Error('Invalid local date');
@@ -43,7 +46,7 @@ export function dismissInstruction(p){
  return {...p,instructed:true};
 }
 export function shouldInstruct(p){
- return p.started&&!p.pending&&!p.instructed&&(p.showInstructions||p.screen==='bible')&&p.step<5&&p.screen===STEPS[p.step];
+ return p.started&&!p.pending&&!p.instructed&&(p.showInstructions||p.screen==='bible')&&(p.step<5&&p.screen===STEPS[p.step]||p.screen==='trail-task');
 }
 export function instructionPreference(p,show){
  // Opt-out only after the first complete story. Re-enable anytime.
@@ -67,11 +70,18 @@ export function canReview(p,day,step){
 }
 export const reviewScreen=step=>STEPS[step];
 
-export function saveTrailStep(p,count){
+export function saveTrailStep(p,count,{firstFoot=p.trailFirstFoot??'left',elapsedMs=p.trailElapsedMs}={}){
  if(!p.started||p.pending||p.screen!=='trail-task'||!Number.isInteger(count)||count!==p.trailSteps+1||count>50)return p;
- return {...p,trailSteps:count};
+ if(!['left','right'].includes(firstFoot)||(p.trailSteps&&p.trailFirstFoot!==firstFoot)||!validElapsed(p.trailElapsedMs,elapsedMs))return p;
+ return {...p,trailSteps:count,trailFirstFoot:firstFoot,trailElapsedMs:elapsedMs};
 }
 export function markTrailMapSeen(p){
  if(!p.started||p.pending||p.screen!=='trail'||p.trailMapSeen)return p;
  return {...p,trailMapSeen:true};
+}
+
+function validElapsed(previous,next){return previous===null?next===null:Number.isFinite(next)&&next>=previous}
+export function saveTrailTiming(p,count,{firstFoot,elapsedMs}){
+ if(!p.started||p.pending||p.screen!=='trail-task'||count!==p.trailSteps||count===0||count===50||firstFoot!==p.trailFirstFoot||!validElapsed(p.trailElapsedMs,elapsedMs)||elapsedMs===p.trailElapsedMs)return p;
+ return {...p,trailElapsedMs:elapsedMs};
 }
