@@ -14,6 +14,8 @@
 
 - Microgames declare question preset and play layout in the registry; edge-to-edge play may extend behind the shared floating action/info controls, while stationary or reserved layouts protect touch targets. Supply settings through the host and shared info dialog, not separate game menus. Optional game reaction must finish before shared feedback; preserve save-before-animation and cancel stale reactions on teardown.
 
+- Trail activities are independent of the question engine; reuse the trail host, progress bar, arcade controls, shared effects and modal lifecycle. Save each accepted step before rendering, preserve progress on exit, and keep designer coordinates and playground settings isolated from guided state. Calibrate each trail image's normalized dots separately.
+
 ## Authority and workflow
 - Andy Doane owns product, editorial, theological, release and merge decisions. The user's latest explicit decisions take priority; record significant changes in the decision log and applicable canonical document. Clearly distinguish confirmed decisions, recommendations, and open questions.
 - Normal work branches from current stable main; use one focused PR per task or coherent packet. Inspect existing PRs to avoid conflicting work. Do not merge, publish, deploy, release, upload to App Store Connect, change visibility, or alter signing/versioning without owner authorization. Do not push directly to main. Owner reviews/merges and pulls in GitHub Desktop.

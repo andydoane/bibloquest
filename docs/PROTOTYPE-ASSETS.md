@@ -50,3 +50,6 @@ Owner commit cca82437ea179829344a7ff3666bac8af4d4fdd4 replaced get-ready.png (11
 
 ## D040 answer feedback artwork
 Owner commit 49418b8ea95f64c67c158e12220a0209e40bd5b6 added ui/correct-answer.png and ui/incorrect-answer.png (1254 × 1254 each). Exact fetched PNG bytes verified, blobs 318f06c6575d3c8f6dd7c1aa3cffb4e1a93c5cbc and d4207610851040ca0b2851e051db14b75a6e5f35. Both included in the 31-entry manifest and therefore local/static allowlists. No changes to source artwork.
+
+## D043 Footsteps artwork
+Owner commit 4a282b1c7fe899232729e62eb7feb7fe158cadfd supplies 14 exact PNGs in public/assets/trail-games/: border-left/right (184 × 3768), footprint-left/right (256 × 479), dirt-1–4, rocks-1–6. All raw-byte SHA-256 values verified and registered in manifest (45 artwork entries). Borders rendered as 200%-height tiles with 0.6 percentage-point overlap and outward offset; adjust after owner device review. Dirt background #c17f4d, separate artwork scrolls. No source image edits. Existing progress checkmark and treasure artwork reused.
