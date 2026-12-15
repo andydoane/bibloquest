@@ -279,7 +279,7 @@ function trail(){
  if(animate)persist(markTrailMapSeen(p));
  const group=el('div','trail-group'),next=footer('Continue',()=>advance('story'));next.disabled=true;
  mapView=createProgressMap({variant:tablet?'tablet':'phone',previous:animate?state.progress:reached,reached,animate,onDone:()=>{next.disabled=false}});
- group.append(mapView.scene,next);app.append(group);mapView.start();
+ group.append(mapView.scene,next);app.append(group);mapView.setPaused('hidden',document.hidden);mapView.start();
 }
 function treasureArt(cls){const frame=el('div',cls);frame.append(img('treasures/ot55.png','treasure-art',data.treasure.name));return frame;}
 function vault(){

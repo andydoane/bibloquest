@@ -19,7 +19,7 @@ export function createProgressMap({variant,previous,reached,animate=false,onDone
  const {scene,dots,markers,marker}=mapScene(variant,segments);
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  const shouldAnimate=animate&&!motion.matches&&reached>previous;
- let disposed=false,paused=false,timer=null,index=0,finished=false;
+ let disposed=false,paused=false,timer=null,index=0,finished=false,started=false;
  const effects=createEffects(scene),reasons=new Set();
  dots.forEach((group,i)=>group.forEach(d=>{d.hidden=i>=(shouldAnimate?previous:reached)}));
  markers.forEach((_,i)=>marker(i,i<(shouldAnimate?previous:reached)));
@@ -35,9 +35,9 @@ export function createProgressMap({variant,previous,reached,animate=false,onDone
   if(index<queue.length){queue[index++].hidden=false;timer=setTimeout(tick,115)}
   else finish();
  }
- return {scene,start(){if(!shouldAnimate){finish();return}timer=setTimeout(tick,250)},setPaused(reason,value){
+ return {scene,start(){if(disposed||started)return;started=true;if(!shouldAnimate){finish();return}if(!paused)timer=setTimeout(tick,250)},setPaused(reason,value){
   if(disposed||finished)return; // use reason aggregation below
   if(value)reasons.add(reason);else reasons.delete(reason);paused=reasons.size>0;
-  if(timer!==null)clearTimeout(timer);timer=null;if(!paused)timer=setTimeout(tick,115);
+  if(timer!==null)clearTimeout(timer);timer=null;if(!paused&&started)timer=setTimeout(tick,115);
  },destroy(){disposed=true;if(timer!==null)clearTimeout(timer);effects.destroy();scene.remove()}};
 }
