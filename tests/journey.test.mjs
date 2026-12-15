@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {freshProgress,readProgress,localDate,validDate,status,startDay,finishScreen,checkActivity,resumeScreen,canReview,shouldInstruct,dismissInstruction,instructionPreference,STEPS} from '../src/child/journey.mjs';
+import {freshProgress,readProgress,localDate,validDate,status,startDay,finishScreen,checkActivity,resumeScreen,canReview,shouldInstruct,dismissInstruction,instructionPreference,STEPS,saveTrailStep,markTrailMapSeen} from '../src/child/journey.mjs';
 const first='2026-12-13',second='2026-12-14';
 function finish(p,date){
  for(const screen of ['ready','bible','think','bite','challenge','prayer','trail-task','trail']){
+  if(screen==='trail-task')for(let i=1;i<=50;i++)p=saveTrailStep(p,i);
   p=finishScreen(p,screen);
   if(p.pending)p=checkActivity(p,date);
  }
@@ -25,6 +26,7 @@ test('Think and Bible Bite, trail task and map each have a single checkoff',()=>
  p=finishScreen(p,'think');assert.equal(p.screen,'bite');assert.ok(!p.pending);
  p=checkActivity(finishScreen(p,'bite'),first);assert.equal(p.screen,'challenge');
  for(const screen of ['challenge','prayer'])p=checkActivity(finishScreen(p,screen),first);
+ assert.equal(finishScreen(p,'trail-task'),p);for(let i=1;i<=50;i++)p=saveTrailStep(p,i);
  p=finishScreen(p,'trail-task');assert.equal(p.screen,'trail');assert.ok(!p.pending);
  p=finishScreen(p,'trail');assert.equal(p.completedDates.length,0);assert.ok(p.pending);
  p=checkActivity(p,second);assert.deepEqual(p.completedDates,[second]);assert.equal(status(p,second),'waiting');
@@ -52,4 +54,16 @@ test('daily Bible Look For cannot be hidden with optional instructions',()=>{
  p=checkActivity(finishScreen(p,'ready'),first);assert.equal(p.screen,'bible');assert.equal(shouldInstruct(p),true);
  p=dismissInstruction(p);assert.equal(shouldInstruct(readProgress(JSON.stringify(p))),false);
  p=checkActivity(finishScreen(p,'bible'),first);assert.equal(shouldInstruct(p),false);
+});
+
+test('trail progress resumes, rejects skips and migrates old map states without replay',()=>{
+ let p=startDay(freshProgress(),first);
+ for(const screen of ['ready','bible','think','bite','challenge','prayer']){p=finishScreen(p,screen);if(p.pending)p=checkActivity(p,first)}
+ assert.equal(p.screen,'trail-task');assert.equal(saveTrailStep(p,2),p);
+ p=saveTrailStep(p,1);p=readProgress(JSON.stringify(p));assert.equal(p.trailSteps,1);
+ for(let i=2;i<=50;i++)p=saveTrailStep(p,i);
+ assert.equal(saveTrailStep(p,51),p);
+ p=finishScreen(p,'trail-task');p=markTrailMapSeen(p);assert.equal(markTrailMapSeen(p),p);
+ const old={...p};delete old.trailSteps;delete old.trailMapSeen;assert.equal(readProgress(JSON.stringify(old)).trailSteps,50);
+ p=checkActivity(finishScreen(p,'trail'),first);assert.equal(p.trailSteps,0);assert.equal(p.trailMapSeen,false);
 });
