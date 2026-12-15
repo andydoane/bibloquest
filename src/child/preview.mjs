@@ -1,24 +1,29 @@
-import {STORAGE_KEY,STEPS,localDate,validDate,freshProgress,readProgress,status,resumeScreen,startDay,dismissInstruction,shouldInstruct,instructionPreference,finishScreen,checkActivity,canReview,reviewScreen} from './journey.mjs';
+import {STORAGE_KEY,STEPS,localDate,validDate,freshProgress,readProgress,status,resumeScreen,startDay,dismissInstruction,shouldInstruct,instructionPreference,finishScreen,checkActivity,canReview,reviewScreen,saveTrailStep,markTrailMapSeen} from './journey.mjs';
 import {newPresentation,filledPrompt,validateQuestionSessions,nextQuestion,recapKey} from './question-engine.mjs';
 import {questionView} from './question-view.mjs';
 import {questionArea} from './question-area.mjs';
 import {createEffects,EFFECT_NAMES} from './effects/effects.mjs';
 import {MICROGAMES,selectMicrogame} from './microgames/registry.mjs';
 import {createMicrogameHost} from './microgames/host.mjs';
+import {createTrailHost} from './trail/host.mjs';
+import {TRAIL_GAMES} from './trail/registry.mjs';
+import {createProgressMap} from './trail/progress-map.mjs';
+import {createTrailDesigner,newTrailDraft} from './trail/designer.mjs';
 import {el,button,img,icon,createShell,loadShellAssets} from './ui-shell.mjs';
 import {COLORS,ACTIVITIES,SCREENS,TRAILS,tabletLayout,wordmarkColors,completedCircleColor,contrastingText,checklistRowState} from './layout.mjs';
 import {renderReading} from '../scripture/reading.mjs';
 import {renderExplanation} from '../curriculum/explanation.mjs';
 const $=id=>document.getElementById(id);
 const app=$('app'),stage=$('stage');
-let gameHost=null,questionFit=null,playEffects=null;
+let gameHost=null,questionFit=null,playEffects=null,trailHost=null,mapView=null;
+const trailDraft=newTrailDraft();let trailPlayCount=null,trailVisualCount=0;
 const seenGameInstructions=new Set();
 let playgroundSession=null;
 const gamePreferences=new Map();
 const challengeFeedback=(result,anchor,done)=>answerFeedback(result,anchor,done,{preset:'challenge'});
-function destroyPresentation(){gameHost?.destroy();gameHost=null;questionFit?.disconnect();questionFit=null;playEffects?.destroy();playEffects=null}
-function modalChanged(open){gameHost?.setPaused('modal',open)}
-document.addEventListener('visibilitychange',()=>gameHost?.setPaused('hidden',document.hidden));
+function destroyPresentation(){trailHost?.destroy();trailHost=null;mapView?.destroy();mapView=null;gameHost?.destroy();gameHost=null;questionFit?.disconnect();questionFit=null;playEffects?.destroy();playEffects=null}
+function modalChanged(open){gameHost?.setPaused('modal',open);trailHost?.setPaused('modal',open);mapView?.setPaused('modal',open)}
+document.addEventListener('visibilitychange',()=>{gameHost?.setPaused('hidden',document.hidden);trailHost?.setPaused('hidden',document.hidden);mapView?.setPaused('hidden',document.hidden)});
 const ui=createShell({app,getTablet:()=>tablet,getSize:()=>size,onBack:()=>back(),onMenu:()=>menu(),onTextSize:()=>textSize(),onContinue:target=>advance(target),onModalChange:modalChanged});
 const {svg,currentColor,mark,banner,nav,surface,footer,actionSlot,particles,answerFeedback,dialog,readPanel,updateFade,contentHeader}=ui;
 const choices=(node,entries)=>{node.replaceChildren(...entries.map(([value,label])=>{const o=el('option','',label);o.value=value;return o}))};
@@ -40,7 +45,7 @@ function persist(p){
 }
 function showWarning(){$('progress-warning').textContent=storageWarning;$('progress-warning').hidden=!storageWarning||mode!=='guided'}
 function cancelCelebration(){if(timer!==null)clearTimeout(timer);timer=null;celebration=null}
-function go(screen){cancelCelebration();active=screen;$('screen').value=screen;render()}
+function go(screen){if(screen==='trail-task'&&active!=='trail-task'&&!guided())trailVisualCount=0;cancelCelebration();active=screen;$('screen').value=screen;render()}
 function sync(){
  if(!guided())return;
  const p=progress();
@@ -95,7 +100,7 @@ function visit(day,step){
 function changeMode(value){
  if(value===mode)return;
  if(mode==='visual')visualSnapshot={...state,active};
- cancelCelebration();seenGameInstructions.clear();gamePreferences.clear();playgroundSession=null;mode=value;reviewDay=null;revisiting=false;
+ cancelCelebration();seenGameInstructions.clear();gamePreferences.clear();playgroundSession=null;trailPlayCount=null;trailVisualCount=0;mode=value;reviewDay=null;revisiting=false;
  if(mode==='guided'&&!saved){
   try{saved=readProgress(localStorage.getItem(STORAGE_KEY),data.id);if(!validateQuestionSessions(data.days[Math.min(5,saved.completedDates.length)],saved.questionSessions))throw Error('Invalid saved question state')}catch{saved=freshProgress(data.id);storageWarning='Saved progress could not be loaded. Original storage has been left untouched; this session is temporary.'}
  }
@@ -267,11 +272,14 @@ function challenge(day,awaitingInstruction=false){
 function openQuestionHelp(q){const body=el('div','help-reading');const d=dialog(q.help.reference,body,{color:currentColor()});renderReading(body,q.help.blocks,{wordHelps:data.days.flatMap(x=>x.wordHelps),onWordHelp:h=>d.pushPage('Verse '+h.verse,el('p','help-copy',h.explanation),'Back to Reading'),inlineWordHelps:true})}
 function trail(){
  surface(theme('purple'),'trail');app.append(nav());
- const t=tablet?TRAILS.tablet:TRAILS.phone,scene=el('div','trail-scene');scene.style.setProperty('--ratio',t.ratio);scene.style.setProperty('--marker-width',t.markerWidth+'%');scene.style.setProperty('--chest-width',t.chestWidth+'%');
- scene.append(img('trails/'+t.file,'trail-image','Countryside trail'));
- t.points.forEach(([x,y],i)=>{const marker=el('div','trail-marker'+(i===5?' chest':'') );marker.style.left=x*100+'%';marker.style.top=y*100+'%';marker.setAttribute('aria-label',i===5?'Treasure destination':'Day '+(i+1)+(i<state.progress?' complete':' incomplete'));
- if(i===5)marker.append(icon('treasure'));else{marker.append(img('trails/progress-'+(i<(guided()&&active==='trail'&&!revisiting?Math.max(state.progress,state.day):state.progress)?'checkmark':'number')+'.png'));if(i>=(guided()&&active==='trail'&&!revisiting?Math.max(state.progress,state.day):state.progress))marker.append(el('span','marker-number',String(i+1)))}scene.append(marker)});
- const group=el('div','trail-group');group.append(scene,footer('Continue',()=>advance('story')));app.append(group);
+ const p=guided()?progress():null;
+ const live=guided()&&!revisiting&&reviewDay===null&&p.screen==='trail'&&!p.pending;
+ const reached=live?state.day:state.progress;
+ const animate=live&&!p.trailMapSeen;
+ if(animate)persist(markTrailMapSeen(p));
+ const group=el('div','trail-group'),next=footer('Continue',()=>advance('story'));next.disabled=true;
+ mapView=createProgressMap({variant:tablet?'tablet':'phone',previous:animate?state.progress:reached,reached,animate,onDone:()=>{next.disabled=false}});
+ group.append(mapView.scene,next);app.append(group);mapView.setPaused('hidden',document.hidden);mapView.start();
 }
 function treasureArt(cls){const frame=el('div',cls);frame.append(img('treasures/ot55.png','treasure-art',data.treasure.name));return frame;}
 function vault(){
@@ -299,7 +307,33 @@ function instructions(auto=false){
  }});
 
 }
-function trailTask(){surface(theme('purple'),'story');app.append(nav());const center=el('div','story-center');center.append(icon('trail','header-art-placeholder'),banner('Move Down the Trail',COLORS.offWhite),el('p','prototype-copy','Trail interaction will be added in a later PR.'),button('Test: finish trail activity',()=>advance('trail')));app.append(center)}
+function trailInfo(game){
+ const host=trailHost;if(!host)return;
+ const body=el('div','game-info-content');body.append(el('h3','','How to Play'),el('p','help-copy',game.instructions));
+ for(const setting of host.settings()){
+  const label=el('label','game-setting'),input=el('input');input.type='checkbox';input.checked=setting.value;input.disabled=!!setting.disabled;
+  input.addEventListener('change',()=>{if(trailHost===host)setting.setValue(input.checked)});
+  label.append(input,el('span','',setting.label));body.append(label,el('p','game-setting-description',setting.description??''));
+ }
+ dialog(game.name,body,{color:COLORS.green});
+}
+function mountTrail({dev=false,initial=0,total=50,distance=.076,speed=160,destination='checkmark',onStep,onContinue}){
+ surface('#c17f4d','footsteps-screen');
+ const game=TRAIL_GAMES[0];
+ trailHost=createTrailHost({initial,total,makeGame:options=>game.create({...options,root:app,distance,speed,destination}),onStep,onContinue});
+ const host=trailHost;
+ app.append(nav({center:dev?el('span','playground-wordmark','Dev Playground'):null}));
+ const info=button('i',()=>trailInfo(game),'game-info-button trail-game-info');info.setAttribute('aria-label','Trail information and settings');app.append(info);
+ host.setPaused('hidden',document.hidden);host.start();
+}
+function trailTask(){
+ const p=guided()?progress():null;
+ mountTrail({initial:guided()?p.trailSteps:trailVisualCount,onStep:n=>{if(guided())persist(saveTrailStep(progress(),n));else trailVisualCount=n},onContinue:()=>advance('trail')});
+ // Instructions are available any time via i. First use in each journey is explicit.
+ const key='trail:'+state.day;if(guided()&&!seenGameInstructions.has(key)&&p.trailSteps===0){
+  seenGameInstructions.add(key);trailInfo(TRAIL_GAMES[0]);
+ }
+}
 function tomorrow(){surface(COLORS.blue,'story');app.append(nav());const center=el('div','story-center');const finished=guided()&&progress().completedDates.length===6;center.append(icon(finished?'treasure':'trail','header-art-placeholder'),el('h1','story-title',finished?'Quest Complete!':'See You Tomorrow!'),el('p','prototype-copy',finished?'All six prototype days are complete. Treasure discovery is coming later.':'Great work on today’s quest. Your next day unlocks on the following calendar day.'),button('Back to Story',openStory));app.append(center)}
 function render(){
  if(!data)return;destroyPresentation();sync();ui.clear();const day=data.days[state.day-1];
@@ -308,6 +342,7 @@ function render(){
  if(guided()&&active==='challenge'&&day.day<6&&!progress().pending&&!nextQuestion(day.questions,progress().questionSessions)){advance('checklist');return}
  ({welcome,story,checklist,ready:()=>plainContent(day,'ready'),bible:()=>bible(day),think:()=>think(day),bite:()=>bite(day),challenge:()=>challenge(day,auto),prayer:()=>plainContent(day,'prayer'),trail,'trail-task':trailTask,tomorrow,vault,treasure,playground})[active]();ui.fit();
  $('playground-controls').hidden=guided()||active!=='playground';
+ $('trail-activity-controls').hidden=$('playground-section').value!=='trail-activity';$('trail-designer-controls').hidden=$('playground-section').value!=='trail-designer';
  if(auto)instructions(true);
  // Pending checkbox is keyboard reachable without forcing a touch focus ring.
 }
@@ -318,8 +353,17 @@ function playgroundQuestions(){
   {q:{id:'fixture-long',kind:'trueFalse',prompt:'This intentionally long developer test statement checks how a question card behaves when a child needs to read several lines of text on a smaller phone screen. It is not part of the approved devotional curriculum.',correct:true},label:'Fixture · Long question'}];
 }
 function playground(){
- surface(COLORS.charcoal,'challenge');app.append(nav({center:el('span','playground-wordmark','Dev Playground')}));
  const section=$('playground-section').value;
+ if(section==='trail-activity'){
+  const total=Number($('trail-total').value),initial=Math.min(total,Number($('trail-start').value));
+  if(trailPlayCount===null)trailPlayCount=initial;
+  mountTrail({dev:true,total,initial:Math.min(total,trailPlayCount),distance:Number($('trail-distance').value),speed:Number($('trail-speed').value),destination:$('trail-destination').value,onStep:n=>{trailPlayCount=n},onContinue:()=>{trailPlayCount=null;$('playground-section').value='trail-designer';render()}});return;
+ }
+ if(section==='trail-designer'){
+  surface(COLORS.purple,'trail');app.append(nav({center:el('span','playground-wordmark','Dev Playground')}));
+  mapView=createTrailDesigner({root:app,variant:$('trail-variant').value,day:Number($('trail-day').value),draft:trailDraft});return;
+ }
+ surface(COLORS.charcoal,'challenge');app.append(nav({center:el('span','playground-wordmark','Dev Playground')}));
  if(section==='effects'){
   makeQuestion('Visual Effects Playground');const field=el('div','game-preview playground-effects');app.append(field);
   const anchor=el('div','effect-demo-anchor','★');field.append(anchor);playEffects=createEffects(field);
@@ -343,8 +387,8 @@ async function init(){
  await loadShellAssets();
  choices($('screen'),SCREENS.map(s=>[s,s==='playground'?'Developer Playground':s]));
  choices($('playground-game'),[['standard','Standard answers'],...MICROGAMES.map(g=>[g.id,g.name])]);$('playground-game').value='food-slice';choices($('playground-question'),playgroundQuestions().map((entry,i)=>[String(i),entry.label]));
- for(const id of ['playground-section','playground-game','playground-question','question-preset','question-length'])$(id).addEventListener('change',()=>{if(!guided()){playgroundSession=null;go('playground')}});
- $('restart-playground').addEventListener('click',()=>{if(!guided()){playgroundSession=null;go('playground')}});fillRange('day',6,1);fillRange('progress',7);fillRange('steps',7);updateQuestions();
+ for(const id of ['playground-section','playground-game','playground-question','question-preset','question-length','trail-total','trail-start','trail-distance','trail-speed','trail-destination','trail-variant','trail-day'])$(id).addEventListener('change',()=>{if(!guided()){playgroundSession=null;trailPlayCount=null;go('playground')}});
+ $('restart-playground').addEventListener('click',()=>{if(!guided()){playgroundSession=null;trailPlayCount=null;go('playground')}});fillRange('day',6,1);fillRange('progress',7);fillRange('steps',7);updateQuestions();
  for(const key of ['day','progress','steps','question','theme','unlocked'])$(key).addEventListener('change',()=>{if(guided())return;state[key]=key==='unlocked'?$(key).checked:key==='theme'?$(key).value:Number($(key).value);if(key==='day')updateQuestions();render()});
  for(const key of Object.keys(COLORS)){const o=el('option','',key);o.value=key;$('theme').append(o)}
  $('screen').addEventListener('change',()=>{if(!guided())go($('screen').value)});

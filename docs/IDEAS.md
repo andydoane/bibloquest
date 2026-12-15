@@ -44,6 +44,6 @@ On Get Ready, initially hide Continue. Show an action beneath the opening prayer
 
 ## I005 — Animated trail progress
 
-**Status:** Owner idea, December 13, 2026; recorded, not implemented.
+**Status:** Promoted to D043 / PR #32 candidate; initial dot calibration pending owner review.
 
 On the updated trail map, reveal dots sequentially along the path from the previous checkpoint to the newly reached checkpoint. At arrival, replace the numbered circle with its completed checkmark version and reuse the checklist particle effect. Establish normalized per-image dot coordinates for phone/tablet art; optional future preview coordinate tool. Suggested: keep previous segments visible, avoid replay on review, support reduced motion, and persist progress independently of animation. Decide exact timing, positions and day-six chest treatment during trail design.

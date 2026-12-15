@@ -1,0 +1,9 @@
+import {el,button} from '../ui-shell.mjs';
+export function arcadeButton(label,accessible,fn){
+ const b=button(label,fn,'arcade-button');b.setAttribute('aria-label',accessible);return b;
+}
+export function progressBar(total){
+ const node=el('div','trail-progress-bar'),fill=el('div','trail-progress-fill');node.append(fill);
+ node.setAttribute('role','progressbar');node.setAttribute('aria-label','Trail walking progress');node.setAttribute('aria-valuemin','0');node.setAttribute('aria-valuemax',String(total));
+ return {node,update(count){node.setAttribute('aria-valuenow',String(count));node.setAttribute('aria-valuetext',count+' of '+total+' steps');fill.style.width=count/total*100+'%'}};
+}

@@ -1,0 +1,23 @@
+/* Footsteps: stationary dirt and controls, one moving scenery layer. */
+.footsteps-screen>.pattern{display:none}
+.footsteps-game{position:absolute;inset:0;overflow:hidden;isolation:isolate;background:#c17f4d}
+.footsteps-world{position:absolute;inset:0;transition:transform 0ms ease-out;pointer-events:none;will-change:transform}
+.footsteps-border{position:absolute;height:200%;width:auto;max-width:none;z-index:2}
+.footsteps-border.left{left:-1.8cqh}.footsteps-border.right{right:-1.8cqh}
+.footsteps-scenery,.footsteps-print,.footsteps-goal{position:absolute;transform:translate(-50%,-50%);object-fit:contain}
+.footsteps-scenery{width:clamp(20px,12cqw,13cqh);height:auto}
+.footsteps-scenery.dirt{width:clamp(28px,17cqw,18cqh)}
+.footsteps-print{width:auto;height:10.4cqh;z-index:1}
+.footsteps-goal{width:auto;height:13.5cqh;z-index:3}
+ .footsteps-screen>.nav{z-index:6;position:relative}
+.trail-progress-bar{position:absolute;top:max(9cqh,calc(env(safe-area-inset-top) + 44px));left:14%;width:72%;height:3.5cqh;min-height:14px;border-radius:999px;overflow:hidden;background:var(--off-white);box-shadow:0 3px 0 #0002;z-index:4}
+.trail-progress-fill{height:100%;background:var(--green);transition:width .12s ease-out}
+.arcade-button{--arcade-size:clamp(44px,17cqw,8.4cqh);width:var(--arcade-size);height:var(--arcade-size);border:0;border-radius:50%;background:radial-gradient(circle at 50% 68%,#ff796f 0%,#e83725 45%,#b51e0e 70%,#ff5a51 73%,#a82816 86%);box-shadow:inset 0 3px 0 #ffb5a680,inset 0 -4px 7px #5e160e99,0 4px 2px #0005;color:var(--off-white);font-family:inherit;font-size:clamp(22px,3.6cqh,48px);font-weight:900;line-height:1;display:grid;place-items:center;padding:0;touch-action:manipulation;cursor:pointer;z-index:5}
+.arcade-button:active{transform:translateY(-50%) scale(.94);box-shadow:inset 0 4px 7px #651a11aa,0 1px 1px #0004}
+.footsteps-game .arcade-button{position:absolute;top:66%;transform:translateY(-50%)}
+.footsteps-game .arcade-button:active{transform:translateY(-50%) scale(.94)}
+.footsteps-left{left:max(3.5%,env(safe-area-inset-left))}.footsteps-right{right:max(3.5%,env(safe-area-inset-right))}
+.footsteps-single{left:50%;translate:-50% 0;width:auto;padding:0 1em;border-radius:999px}
+.footsteps-continue{position:absolute;bottom:max(2cqh,env(safe-area-inset-bottom));left:50%;translate:-50% 0;z-index:6;background:var(--charcoal);color:var(--off-white)}
+.footsteps-game [hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.footsteps-world,.trail-progress-fill{transition:none!important}}
