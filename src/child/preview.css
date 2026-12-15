@@ -279,3 +279,10 @@ button.day-circle{padding:0;border:0;font:inherit;cursor:pointer}
 .trail-designer-tools .pill{min-width:0;font-size:clamp(14px,2 * var(--u),20px);padding:6px 12px}
 .trail-coordinates-output{width:90%;min-height:100px;font:12px monospace}
 .trail-game-info{position:absolute;right:max(calc(2.5 * var(--u)),env(safe-area-inset-right));bottom:max(calc(2 * var(--u)),env(safe-area-inset-bottom));z-index:7}
+
+/* Child controls are not documents: prevent iOS long-press selection/callouts.
+   Preserve intentional reading selection, editable controls and designer export. */
+#app{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#app :is(.reading-body,.help-reading,textarea,input:not([type=checkbox]),[contenteditable=true]){-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+#app :is(button,.microgame-play,.footsteps-game,.challenge,.check-card){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#app button img{-webkit-user-drag:none}

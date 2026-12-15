@@ -23,3 +23,6 @@
 .footsteps-continue{position:absolute;bottom:max(2cqh,env(safe-area-inset-bottom));left:50%;translate:-50% 0;z-index:6;background:var(--charcoal);color:var(--off-white)}
 .footsteps-game [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.footsteps-world,.trail-progress-fill{transition:none!important}}
+
+.footsteps-game .arcade-button{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.footsteps-game .arcade-button.arcade-pressed{transform:translateY(-50%) scale(.94);box-shadow:inset 0 4px 7px #651a11aa,0 1px 1px #0004}
