@@ -8,7 +8,9 @@
 .footsteps-scenery{width:clamp(20px,12cqw,13cqh);height:auto}
 .footsteps-scenery.dirt{width:clamp(28px,17cqw,18cqh)}
 .footsteps-print{width:auto;height:10.4cqh;z-index:1}
-.footsteps-goal{width:auto;height:13.5cqh;z-index:3}
+ .footsteps-goal{height:13.5cqh;aspect-ratio:1;z-index:3;display:grid;place-items:center}
+.footsteps-goal-art{width:100%;height:100%;object-fit:contain}
+.footsteps-time{position:absolute;top:51%;left:50%;transform:translateX(-50%);z-index:5;border-radius:999px;padding:.35em 1em;background:var(--off-white);color:var(--charcoal);font-weight:900;font-size:clamp(18px,3.4cqh,36px);white-space:nowrap}
  .footsteps-screen>.nav{z-index:6;position:relative}
 .trail-progress-bar{position:absolute;top:max(9cqh,calc(env(safe-area-inset-top) + 44px));left:14%;width:72%;height:3.5cqh;min-height:14px;border-radius:999px;overflow:hidden;background:var(--off-white);box-shadow:0 3px 0 #0002;z-index:4}
 .trail-progress-fill{height:100%;background:var(--green);transition:width .12s ease-out}
@@ -17,7 +19,10 @@
 .footsteps-game .arcade-button{position:absolute;top:66%;transform:translateY(-50%)}
 .footsteps-game .arcade-button:active{transform:translateY(-50%) scale(.94)}
 .footsteps-left{left:max(3.5%,env(safe-area-inset-left))}.footsteps-right{right:max(3.5%,env(safe-area-inset-right))}
-.footsteps-single{left:50%;translate:-50% 0;width:auto;padding:0 1em;border-radius:999px}
+ .footsteps-single{left:max(3.5%,env(safe-area-inset-left))}
 .footsteps-continue{position:absolute;bottom:max(2cqh,env(safe-area-inset-bottom));left:50%;translate:-50% 0;z-index:6;background:var(--charcoal);color:var(--off-white)}
 .footsteps-game [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.footsteps-world,.trail-progress-fill{transition:none!important}}
+
+.footsteps-game .arcade-button{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.footsteps-game .arcade-button.arcade-pressed{transform:translateY(-50%) scale(.94);box-shadow:inset 0 4px 7px #651a11aa,0 1px 1px #0004}

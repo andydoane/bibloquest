@@ -1,4 +1,4 @@
-import {STORAGE_KEY,STEPS,localDate,validDate,freshProgress,readProgress,status,resumeScreen,startDay,dismissInstruction,shouldInstruct,instructionPreference,finishScreen,checkActivity,canReview,reviewScreen,saveTrailStep,markTrailMapSeen} from './journey.mjs';
+import {STORAGE_KEY,STEPS,localDate,validDate,freshProgress,readProgress,status,resumeScreen,startDay,dismissInstruction,shouldInstruct,instructionPreference,finishScreen,checkActivity,canReview,reviewScreen,saveTrailStep,markTrailMapSeen,saveTrailTiming} from './journey.mjs';
 import {newPresentation,filledPrompt,validateQuestionSessions,nextQuestion,recapKey} from './question-engine.mjs';
 import {questionView} from './question-view.mjs';
 import {questionArea} from './question-area.mjs';
@@ -16,7 +16,8 @@ import {renderExplanation} from '../curriculum/explanation.mjs';
 const $=id=>document.getElementById(id);
 const app=$('app'),stage=$('stage');
 let gameHost=null,questionFit=null,playEffects=null,trailHost=null,mapView=null;
-const trailDraft=newTrailDraft();let trailPlayCount=null,trailVisualCount=0;
+const trailDraft=newTrailDraft();let trailPlaySession=null,trailVisualSession=null;
+const newTrailSession=(count=0)=>({count,firstFoot:count?'left':null,elapsedMs:count?null:0,introduced:false});
 const seenGameInstructions=new Set();
 let playgroundSession=null;
 const gamePreferences=new Map();
@@ -24,6 +25,7 @@ const challengeFeedback=(result,anchor,done)=>answerFeedback(result,anchor,done,
 function destroyPresentation(){trailHost?.destroy();trailHost=null;mapView?.destroy();mapView=null;gameHost?.destroy();gameHost=null;questionFit?.disconnect();questionFit=null;playEffects?.destroy();playEffects=null}
 function modalChanged(open){gameHost?.setPaused('modal',open);trailHost?.setPaused('modal',open);mapView?.setPaused('modal',open)}
 document.addEventListener('visibilitychange',()=>{gameHost?.setPaused('hidden',document.hidden);trailHost?.setPaused('hidden',document.hidden);mapView?.setPaused('hidden',document.hidden)});
+window.addEventListener('pagehide',()=>trailHost?.setPaused('pagehide',true));window.addEventListener('pageshow',()=>trailHost?.setPaused('pagehide',false));
 const ui=createShell({app,getTablet:()=>tablet,getSize:()=>size,onBack:()=>back(),onMenu:()=>menu(),onTextSize:()=>textSize(),onContinue:target=>advance(target),onModalChange:modalChanged});
 const {svg,currentColor,mark,banner,nav,surface,footer,actionSlot,particles,answerFeedback,dialog,readPanel,updateFade,contentHeader}=ui;
 const choices=(node,entries)=>{node.replaceChildren(...entries.map(([value,label])=>{const o=el('option','',label);o.value=value;return o}))};
@@ -45,7 +47,7 @@ function persist(p){
 }
 function showWarning(){$('progress-warning').textContent=storageWarning;$('progress-warning').hidden=!storageWarning||mode!=='guided'}
 function cancelCelebration(){if(timer!==null)clearTimeout(timer);timer=null;celebration=null}
-function go(screen){if(screen==='trail-task'&&active!=='trail-task'&&!guided())trailVisualCount=0;cancelCelebration();active=screen;$('screen').value=screen;render()}
+function go(screen){if(screen==='trail-task'&&active!=='trail-task'&&!guided())trailVisualSession=null;cancelCelebration();active=screen;$('screen').value=screen;render()}
 function sync(){
  if(!guided())return;
  const p=progress();
@@ -100,7 +102,7 @@ function visit(day,step){
 function changeMode(value){
  if(value===mode)return;
  if(mode==='visual')visualSnapshot={...state,active};
- cancelCelebration();seenGameInstructions.clear();gamePreferences.clear();playgroundSession=null;trailPlayCount=null;trailVisualCount=0;mode=value;reviewDay=null;revisiting=false;
+ destroyPresentation();cancelCelebration();seenGameInstructions.clear();gamePreferences.clear();playgroundSession=null;trailPlaySession=null;trailVisualSession=null;mode=value;reviewDay=null;revisiting=false;
  if(mode==='guided'&&!saved){
   try{saved=readProgress(localStorage.getItem(STORAGE_KEY),data.id);if(!validateQuestionSessions(data.days[Math.min(5,saved.completedDates.length)],saved.questionSessions))throw Error('Invalid saved question state')}catch{saved=freshProgress(data.id);storageWarning='Saved progress could not be loaded. Original storage has been left untouched; this session is temporary.'}
  }
@@ -119,7 +121,7 @@ function menu(){const list=el('div','modal-menu');const d=dialog(guided()?'Quest
   if(progress().started)list.append(button("Today's Quest",()=>{d.close();reviewDay=null;openChecklist()}));
   if(!progress().showInstructions)list.append(button('Show Activity Instructions',()=>{persist(instructionPreference(progress(),true));d.close()}));
   else if(progress().completedDates.length===6)list.append(button('Hide Activity Instructions',()=>{persist(instructionPreference(progress(),false));d.close()}));
-  if(['ready','bible','think','challenge','prayer'].includes(active))list.append(button(active==='bible'?'Look For':'Activity Instructions',()=>{d.close();instructions(false)}));
+  if(['ready','bible','think','challenge','prayer','trail-task'].includes(active))list.append(button(active==='bible'?'Look For':'Activity Instructions',()=>{d.close();instructions(false)}));
   list.append(button('Reading text size',()=>{d.close();textSize()}));return;
  }
  for(const [target,label] of [['welcome','Welcome'],['story','Story'],['checklist','Today’s Quest'],['vault','Treasure Vault']])list.append(button(label,()=>{d.close();go(target)}));
@@ -293,6 +295,8 @@ function treasure(){
  const body=el('article','vault-list');body.append(treasureArt('treasure-detail'),el('p','',data.treasure.description),el('p','',data.treasure.reference),el('h2','','Important Idea'),el('p','',data.importantIdea),button('Back to Vault',()=>go('vault')));readPanel(app,body);
 }
 function instructions(auto=false){
+ if(active==='trail-task'&&trailHost){trailInstruction(TRAIL_GAMES[0],auto);return}
+ if(active==='playground'&&trailHost){trailInstruction(TRAIL_GAMES[0],false,Number($('trail-total').value));return}
  const info={ready:['Get Ready','get-ready','Prepare your heart to read God’s Word.','green'],bible:['Bible Reading','look-for',data.days[state.day-1].lookFor,'green'],think:['Think About It','think','Think about what today’s reading means.','green'],bite:['Today’s Bible Bite','bible-bite','Remember this truth from today’s reading.','green'],challenge:['Story Challenge','challenge','Answer questions about today’s reading. You can check the Bible for help.','red'],prayer:['Prayer Time','prayer','Talk to God.','green'],trail:['Trail','trail','See how far you have traveled.','purple']};
  if(!info[active]){if(guided()||active==='playground')return;go('challenge')}
  const [title,art,text,color]=info[active]??info.challenge;
@@ -307,6 +311,13 @@ function instructions(auto=false){
  }});
 
 }
+function trailInstruction(game,auto=false,total=game.total){
+ const host=trailHost,shown=active,shownMode=mode;
+ const body=el('div','instruction-copy');body.append(el('p','help-copy',game.instructions),el('p','help-copy','Take '+total+' steps to reach the destination.'));
+ dialog(game.name,body,{color:COLORS.green,art:'trail',action:"Let's Go!",instruction:true,onDismiss:()=>{
+  if(auto&&guided()&&mode===shownMode&&active===shown&&trailHost===host&&progress().screen==='trail-task'){const p=progress();if(!p.instructed)persist(dismissInstruction(p))}
+ }});
+}
 function trailInfo(game){
  const host=trailHost;if(!host)return;
  const body=el('div','game-info-content');body.append(el('h3','','How to Play'),el('p','help-copy',game.instructions));
@@ -317,22 +328,27 @@ function trailInfo(game){
  }
  dialog(game.name,body,{color:COLORS.green});
 }
-function mountTrail({dev=false,initial=0,total=50,distance=.076,speed=160,destination='checkmark',onStep,onContinue}){
+function mountTrail({dev=false,initial=0,total=50,firstFoot=initial?'left':null,elapsedMs=initial?null:0,distance=.076,speed=160,destination='checkmark',onStep,onTiming,onContinue}){
  surface('#c17f4d','footsteps-screen');
  const game=TRAIL_GAMES[0];
- trailHost=createTrailHost({initial,total,makeGame:options=>game.create({...options,root:app,distance,speed,destination}),onStep,onContinue});
+ trailHost=createTrailHost({initial,total,firstFoot,elapsedMs,makeGame:options=>game.create({...options,root:app,distance,speed,destination}),onStep,onTiming,onContinue});
  const host=trailHost;
  app.append(nav({center:dev?el('span','playground-wordmark','Dev Playground'):null}));
  const info=button('i',()=>trailInfo(game),'game-info-button trail-game-info');info.setAttribute('aria-label','Trail information and settings');app.append(info);
  host.setPaused('hidden',document.hidden);host.start();
 }
 function trailTask(){
- const p=guided()?progress():null;
- mountTrail({initial:guided()?p.trailSteps:trailVisualCount,onStep:n=>{if(guided())persist(saveTrailStep(progress(),n));else trailVisualCount=n},onContinue:()=>advance('trail')});
- // Instructions are available any time via i. First use in each journey is explicit.
- const key='trail:'+state.day;if(guided()&&!seenGameInstructions.has(key)&&p.trailSteps===0){
-  seenGameInstructions.add(key);trailInfo(TRAIL_GAMES[0]);
+ if(guided()){
+  const p=progress(),mountedMode=mode,mountedDay=p.completedDates.length;
+  mountTrail({initial:p.trailSteps,firstFoot:p.trailFirstFoot,elapsedMs:p.trailElapsedMs,
+   onStep:(n,t)=>persist(saveTrailStep(progress(),n,t)),
+   onTiming:(n,t)=>{if(mode!==mountedMode||!guided()||progress().completedDates.length!==mountedDay)return;const current=progress(),next=saveTrailTiming(current,n,t);if(next!==current)persist(next)},
+   onContinue:()=>advance('trail')});return;
  }
+ const session=trailVisualSession??(trailVisualSession=newTrailSession());
+ const update=(n,t)=>Object.assign(session,{count:n,...t});
+ mountTrail({initial:session.count,firstFoot:session.firstFoot,elapsedMs:session.elapsedMs,onStep:update,onTiming:update,onContinue:()=>advance('trail')});
+ if(!session.introduced){session.introduced=true;trailInstruction(TRAIL_GAMES[0])}
 }
 function tomorrow(){surface(COLORS.blue,'story');app.append(nav());const center=el('div','story-center');const finished=guided()&&progress().completedDates.length===6;center.append(icon(finished?'treasure':'trail','header-art-placeholder'),el('h1','story-title',finished?'Quest Complete!':'See You Tomorrow!'),el('p','prototype-copy',finished?'All six prototype days are complete. Treasure discovery is coming later.':'Great work on today’s quest. Your next day unlocks on the following calendar day.'),button('Back to Story',openStory));app.append(center)}
 function render(){
@@ -356,8 +372,10 @@ function playground(){
  const section=$('playground-section').value;
  if(section==='trail-activity'){
   const total=Number($('trail-total').value),initial=Math.min(total,Number($('trail-start').value));
-  if(trailPlayCount===null)trailPlayCount=initial;
-  mountTrail({dev:true,total,initial:Math.min(total,trailPlayCount),distance:Number($('trail-distance').value),speed:Number($('trail-speed').value),destination:$('trail-destination').value,onStep:n=>{trailPlayCount=n},onContinue:()=>{trailPlayCount=null;$('playground-section').value='trail-designer';render()}});return;
+  const session=trailPlaySession??(trailPlaySession=newTrailSession(initial));
+  const update=(n,t)=>Object.assign(session,{count:n,...t});
+  mountTrail({dev:true,total,initial:session.count,firstFoot:session.firstFoot,elapsedMs:session.elapsedMs,distance:Number($('trail-distance').value),speed:Number($('trail-speed').value),destination:$('trail-destination').value,onStep:update,onTiming:update,onContinue:()=>{trailPlaySession=null;$('playground-section').value='trail-designer';render()}});
+  if(!session.introduced){session.introduced=true;trailInstruction(TRAIL_GAMES[0],false,total)}return;
  }
  if(section==='trail-designer'){
   surface(COLORS.purple,'trail');app.append(nav({center:el('span','playground-wordmark','Dev Playground')}));
@@ -387,8 +405,8 @@ async function init(){
  await loadShellAssets();
  choices($('screen'),SCREENS.map(s=>[s,s==='playground'?'Developer Playground':s]));
  choices($('playground-game'),[['standard','Standard answers'],...MICROGAMES.map(g=>[g.id,g.name])]);$('playground-game').value='food-slice';choices($('playground-question'),playgroundQuestions().map((entry,i)=>[String(i),entry.label]));
- for(const id of ['playground-section','playground-game','playground-question','question-preset','question-length','trail-total','trail-start','trail-distance','trail-speed','trail-destination','trail-variant','trail-day'])$(id).addEventListener('change',()=>{if(!guided()){playgroundSession=null;trailPlayCount=null;go('playground')}});
- $('restart-playground').addEventListener('click',()=>{if(!guided()){playgroundSession=null;trailPlayCount=null;go('playground')}});fillRange('day',6,1);fillRange('progress',7);fillRange('steps',7);updateQuestions();
+ for(const id of ['playground-section','playground-game','playground-question','question-preset','question-length','trail-total','trail-start','trail-distance','trail-speed','trail-destination','trail-variant','trail-day'])$(id).addEventListener('change',()=>{if(!guided()){playgroundSession=null;trailPlaySession=null;go('playground')}});
+ $('restart-playground').addEventListener('click',()=>{if(!guided()){playgroundSession=null;trailPlaySession=null;go('playground')}});fillRange('day',6,1);fillRange('progress',7);fillRange('steps',7);updateQuestions();
  for(const key of ['day','progress','steps','question','theme','unlocked'])$(key).addEventListener('change',()=>{if(guided())return;state[key]=key==='unlocked'?$(key).checked:key==='theme'?$(key).value:Number($(key).value);if(key==='day')updateQuestions();render()});
  for(const key of Object.keys(COLORS)){const o=el('option','',key);o.value=key;$('theme').append(o)}
  $('screen').addEventListener('change',()=>{if(!guided())go($('screen').value)});

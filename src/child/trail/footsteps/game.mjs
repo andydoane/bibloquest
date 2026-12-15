@@ -1,8 +1,8 @@
 import {el,img,button} from '../../ui-shell.mjs';
 import {createEffects} from '../../effects/effects.mjs';
-import {nextFoot} from '../host.mjs';
+import {nextFoot,formatTrailTime} from '../host.mjs';
 import {arcadeButton,progressBar} from '../controls.mjs';
-export function createFootsteps({root,initial,total,step,continueTrail,distance=.076,speed=160,destination='checkmark'}){
+export function createFootsteps({root,initial,total,firstFoot,elapsedMs,step,continueTrail,distance=.076,speed=160,destination='checkmark'}){
  const field=el('div','footsteps-game'),world=el('div','footsteps-world');field.append(world);root.append(field);
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  let count=initial,disposed=false,paused=false,single=false,arrived=initial===total,arrivalTimer=null;
@@ -18,11 +18,14 @@ export function createFootsteps({root,initial,total,step,continueTrail,distance=
   const rock=i%3!==0,node=asset((rock?'rocks-'+(i%6+1):'dirt-'+(i%4+1)),'footsteps-scenery '+(rock?'rock':'dirt'));
   place(node,x,y);
  }
- const goal=place(destination==='chest'?img('activities/treasure.png','footsteps-goal','Treasure destination'):img('trails/progress-checkmark.png','footsteps-goal','Trail destination'),.5,.43-total*distance);
- function print(n){const side=nextFoot(n-1);place(asset('footprint-'+side,'footsteps-print'),side==='left'?.41:.59,.66-n*distance)}
+ const goal=place(el('div','footsteps-goal'),.5,.43-total*distance);
+ const goalArt=destination==='chest'?img('activities/treasure.png','footsteps-goal-art','Treasure destination'):img('trails/progress-checkmark.png','footsteps-goal-art','Trail destination');goal.append(goalArt);
+ const time=el('div','footsteps-time');time.setAttribute('role','status');time.hidden=true;field.append(time);
+ function showTime(){time.textContent=formatTrailTime(elapsedMs);time.hidden=false}
+ function print(n){const side=nextFoot(n-1,firstFoot??'left');place(asset('footprint-'+side,'footsteps-print'),side==='left'?.41:.59,.66-n*distance)}
  for(let n=1;n<=initial;n++)print(n);
  const meter=progressBar(total);field.append(meter.node);
- const left=arcadeButton('L','Left step',()=>step('left')),right=arcadeButton('R','Right step',()=>step('right')),one=arcadeButton('Walk','Take next step',()=>step('either'));
+ const left=arcadeButton('L','Left step',()=>step('left')),right=arcadeButton('R','Right step',()=>step('right')),one=arcadeButton('','Take next step',()=>step('either'));
  left.classList.add('footsteps-left');right.classList.add('footsteps-right');one.classList.add('footsteps-single');
  const next=button('Continue',()=>continueTrail(),'pill footsteps-continue');field.append(left,right,one,next);
  const effects=createEffects(field);
@@ -31,19 +34,19 @@ export function createFootsteps({root,initial,total,step,continueTrail,distance=
  function controls(){
   left.hidden=right.hidden=single||arrived;one.hidden=!single||arrived;next.hidden=!arrived;
   left.disabled=right.disabled=one.disabled=next.disabled=paused||disposed;
-  left.dataset.expected=String(nextFoot(count)==='left');right.dataset.expected=String(nextFoot(count)==='right');
+  left.dataset.expected=String((count===0||nextFoot(count,firstFoot??'left')==='left'));right.dataset.expected=String((count===0||nextFoot(count,firstFoot??'left')==='right'));
  }
  function complete(){
   if(disposed||arrived||paused)return;
-  arrived=true;arrivalTimer=null;controls();effects.play('burst',{x:.5,y:.43});effects.animate(goal,'pop');
+  arrived=true;arrivalTimer=null;controls();effects.play('burst',{x:.5,y:.43});effects.animate(goalArt,'pop');showTime();
  }
  function schedule(){if(arrivalTimer!==null)clearTimeout(arrivalTimer);arrivalTimer=null;if(count===total&&!arrived&&!paused)arrivalTimer=setTimeout(complete,reduced.matches?0:speed+30)}
  function key(e){
   if(e.repeat||paused||disposed||e.target.closest('dialog'))return;
   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowLeft'?'left':'right')}
  }
- root.addEventListener('keydown',key);reduced.addEventListener?.('change',motion);transform();controls();
- return {start(){motion()},update(n){count=n;print(n);transform();schedule()},
+ root.addEventListener('keydown',key);reduced.addEventListener?.('change',motion);transform();controls();if(arrived)showTime();
+ return {start(){motion()},update(n,timing){count=n;firstFoot=timing.firstFoot;elapsedMs=timing.elapsedMs;print(n);transform();schedule()},
   setPaused(value){paused=value;controls();schedule()},
   settings(){return [{type:'toggle',label:'Single walking button',value:single,description:'Take one step with each tap.',setValue:v=>{single=!!v;controls()}}]},
   destroy(){disposed=true;if(arrivalTimer!==null)clearTimeout(arrivalTimer);root.removeEventListener('keydown',key);reduced.removeEventListener?.('change',motion);effects.destroy();field.remove()}};

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {freshProgress,readProgress,localDate,validDate,status,startDay,finishScreen,checkActivity,resumeScreen,canReview,shouldInstruct,dismissInstruction,instructionPreference,STEPS,saveTrailStep,markTrailMapSeen} from '../src/child/journey.mjs';
+import {freshProgress,readProgress,localDate,validDate,status,startDay,finishScreen,checkActivity,resumeScreen,canReview,shouldInstruct,dismissInstruction,instructionPreference,STEPS,saveTrailStep,markTrailMapSeen,saveTrailTiming} from '../src/child/journey.mjs';
 const first='2026-12-13',second='2026-12-14';
 function finish(p,date){
  for(const screen of ['ready','bible','think','bite','challenge','prayer','trail-task','trail']){
@@ -64,6 +64,15 @@ test('trail progress resumes, rejects skips and migrates old map states without 
  for(let i=2;i<=50;i++)p=saveTrailStep(p,i);
  assert.equal(saveTrailStep(p,51),p);
  p=finishScreen(p,'trail-task');p=markTrailMapSeen(p);assert.equal(markTrailMapSeen(p),p);
- const old={...p};delete old.trailSteps;delete old.trailMapSeen;assert.equal(readProgress(JSON.stringify(old)).trailSteps,50);
+ const old={...p};delete old.trailSteps;delete old.trailMapSeen;delete old.trailFirstFoot;delete old.trailElapsedMs;assert.equal(readProgress(JSON.stringify(old)).trailSteps,50);
  p=checkActivity(finishScreen(p,'trail'),first);assert.equal(p.trailSteps,0);assert.equal(p.trailMapSeen,false);
+});
+
+test('trail side and timing are persisted, validated, reset and legacy-safe',()=>{
+ let p=startDay(freshProgress(),first);
+ for(const screen of ['ready','bible','think','bite','challenge','prayer']){p=finishScreen(p,screen);if(p.pending)p=checkActivity(p,first)}
+ assert.ok(shouldInstruct(p));p=dismissInstruction(p);assert.ok(!shouldInstruct(p));
+ p=saveTrailStep(p,1,{firstFoot:'right',elapsedMs:0});p=saveTrailTiming(p,1,{firstFoot:'right',elapsedMs:125});
+ assert.equal(saveTrailStep(p,2,{firstFoot:'left',elapsedMs:200}),p);p=readProgress(JSON.stringify(p));assert.equal(p.trailFirstFoot,'right');assert.equal(p.trailElapsedMs,125);
+ const old={...p};delete old.trailFirstFoot;delete old.trailElapsedMs;assert.equal(readProgress(JSON.stringify(old)).trailElapsedMs,null);assert.throws(()=>readProgress(JSON.stringify({...p,trailElapsedMs:-1})));
 });
