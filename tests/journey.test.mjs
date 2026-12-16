@@ -5,6 +5,7 @@ const first='2026-12-13',second='2026-12-14';
 function finish(p,date){
  for(const screen of ['ready','bible','think','bite','challenge','prayer','trail-task','trail']){
   if(screen==='trail-task')for(let i=1;i<=50;i++)p=saveTrailStep(p,i);
+  if(screen==='challenge'&&p.completedDates.length===5){assert.equal(finishScreen(p,screen),p);p={...p,finaleSession:{index:10,answers:Array(10).fill({})}}}
   p=finishScreen(p,screen);
   if(p.pending)p=checkActivity(p,date);
  }

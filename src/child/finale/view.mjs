@@ -10,7 +10,7 @@ export function createFinaleView({root,ui,questions,initial,onUpdate,onFinish,on
  const host=createEliminationHost(root),effects=createEffects(root);
  const meter=el('div','finale-meter'),fill=el('div','finale-meter-fill');meter.append(fill);meter.setAttribute('role','progressbar');meter.setAttribute('aria-label','Time bonus remaining');meter.setAttribute('aria-valuemin','0');meter.setAttribute('aria-valuemax','30');
  const nav=ui.nav({center:meter}),help=nav.firstElementChild;
- help.onclick=null;help.classList.add('finale-bible');help.setAttribute('aria-label','Check Bible');help.replaceChildren(img('activities/bible.png'));help.addEventListener('click',()=>{if(!busy&&!disposed&&questions[s.index]?.help)onHelp(questions[s.index])});root.append(nav);
+ help.onclick=null;help.classList.add('finale-bible');help.setAttribute('aria-label','Check Bible');help.replaceChildren(img('activities/bible.png'));help.addEventListener('click',()=>{if(!busy&&!disposed&&!pauses.size&&questions[s.index]?.help)onHelp(questions[s.index])});root.append(nav);
  function commit(next){if(disposed||next===s)return;s=next;onUpdate(s)}
  function meterValue(ms){fill.style.width=(100*(BONUS_MS-ms)/BONUS_MS)+'%';meter.setAttribute('aria-valuenow',String(remainingSeconds(ms)));meter.setAttribute('aria-valuetext',remainingSeconds(ms)+' bonus seconds remaining')}
  function fit(){for(const fn of fitters)fn()}
@@ -68,7 +68,7 @@ export function createFinaleView({root,ui,questions,initial,onUpdate,onFinish,on
   }
   if(!quick&&!reduced.matches)effects.animate(art,'pop');proceed.focus({preventScroll:true});
  }
- if(initiallyPaused)pauses.add('intro');if(document.hidden)pauses.add('hidden');
+ if(initiallyPaused)pauses.add('intro');if(document.hidden){pauses.add('hidden');host.setPaused('hidden',true)}
  draw();
  return {setPaused(reason,value){if(disposed)return;if(value)pauses.add(reason);else pauses.delete(reason);clock?.pause(reason,value);host.setPaused(reason,value)},begin(){initiallyPaused=false;pauses.delete('intro');clock?.pause('intro',false);if(!s.tutorialSeen)introduce()},showInstructions(){return !s.tutorialSeen},destroy(){if(disposed)return;clock?.destroy();disposed=true;observer.disconnect();host.destroy();effects.destroy();tutorial?.remove();body?.remove();nav.remove()}};
 }
