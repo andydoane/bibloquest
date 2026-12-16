@@ -2,7 +2,10 @@
 // image center. The mirrored swing uses exactly the same local angles.
 export function swordPlacement({x,y,w,h},width,index){
  const sign=index%2?-1:1,sw=Math.max(w*.8,h*2.2);
- return {sign,x:x+w*(sign===1?.75:.25),y:y+h/2,w:sw,h:sw*489/1458,travel:sign*(width+sw),start:75,contact:0,end:-40};
+ const sh=sw*489/1458,start=75,theta=start*Math.PI/180;
+ // Align the raised sprite's outer bounding edge with the card edge, not its pivot.
+ const outward=sw*.17*Math.cos(theta)+sh*.5*Math.sin(theta);
+ return {sign,x:sign===1?x+w-outward:x+outward,y:y+h/2,w:sw,h:sh,travel:sign*(width+sw),start,contact:0,end:-40,outward};
 }
 export async function swordSlice(ctx,card,index){
  const {x,y,w,h}=ctx.rect(card),p=swordPlacement({x,y,w,h},ctx.width,index);

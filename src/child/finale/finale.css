@@ -52,3 +52,11 @@
 .finale-tutorial{background:transparent}
 .finale-motion-paused .effect-motion-pop{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.finale-meter-fill{transition:none}}
+
+/* D048: preserve header geometry while the bonus meter is not relevant. */
+.finale-meter{transition:opacity .16s ease}
+.finale-meter-hidden{opacity:0;pointer-events:none}
+.finale-star-slot{position:relative;display:block;width:18%;aspect-ratio:1}
+.finale-stars .finale-star-slot img{display:block;width:100%;height:100%;object-fit:contain}
+.finale-stars .finale-star-earned{position:absolute;inset:0}
+@media(prefers-reduced-motion:reduce){.finale-meter{transition:none}}

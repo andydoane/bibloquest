@@ -29,7 +29,13 @@ export function acknowledgeFinale(s){
 }
 export const finaleComplete=s=>!!s&&s.index===s.orders.length&&s.answers.length===s.orders.length;
 export function finaleTotals(s){return {correct:s.answers.filter(a=>a.correct).length,points:s.answers.reduce((n,a)=>n+a.points,0)}}
-export function wrongOrder(q,order,random=Math.random){return shuffle(order.filter(id=>id!==q.correctChoiceId),random)}
+export function wrongOrder(q,order,random=Math.random,elimination=null){
+ const wrong=order.filter(id=>id!==q.correctChoiceId);
+ if(elimination==='hand-grab'){const bottom=wrong.pop();return [...shuffle(wrong,random),bottom]}
+ return shuffle(wrong,random);
+}
+// One presentation plan for every score, independent of the scoring formula.
+export function summaryRevealPlan(correct){return {count:300,points:900,stars:Array.from({length:quizStars(correct)},(_,i)=>1500+i*400)}}
 // Monotonic active bonus clock, saturating at zero; pauses never consume time.
 export function createBonusClock({initial=0,now=()=>performance.now(),onTick=()=>{},onSave=()=>{}}={}){
  let elapsed=Math.min(BONUS_MS,Math.max(0,initial)),start=null,interval=null,disposed=false,lastSaved=elapsed;

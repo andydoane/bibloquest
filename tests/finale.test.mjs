@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newFinale,validFinale,quizPoints,quizStars,remainingSeconds,saveElapsed,answerFinale,acknowledgeFinale,finaleComplete,finaleTotals,wrongOrder,createBonusClock,bonusBand} from '../src/child/finale/engine.mjs';
+import {newFinale,validFinale,quizPoints,quizStars,remainingSeconds,saveElapsed,answerFinale,acknowledgeFinale,finaleComplete,finaleTotals,wrongOrder,createBonusClock,bonusBand,summaryRevealPlan} from '../src/child/finale/engine.mjs';
 const qs=Array.from({length:10},(_,i)=>({id:String(i),choices:['a','b','c','d'].map(id=>({id,text:id})),correctChoiceId:'b'}));
 test('approved scoring: bonus only, max 400 per question, zero for wrong',()=>{
  assert.equal(quizPoints(true,0),400);assert.equal(quizPoints(true,5000),350);assert.equal(quizPoints(true,29999),100);assert.equal(quizPoints(true,30000),100);assert.equal(quizPoints(false,0),0);assert.equal(remainingSeconds(90000),0);
@@ -23,11 +23,11 @@ test('bonus clock pauses, freezes, caps and retains elapsed time',()=>{
 test('separate accuracy and points; zero and maximum results and time rounding',()=>{let s={...newFinale(qs,()=>.2),tutorialSeen:true};for(let i=0;i<10;i++){s=acknowledgeFinale(answerFinale(qs,s,'b',0))}assert.deepEqual(finaleTotals(s),{correct:10,points:4000});assert.equal(quizStars(10),3);s={...newFinale(qs),tutorialSeen:true};for(let i=0;i<10;i++){s=acknowledgeFinale(answerFinale(qs,s,'a',0))}assert.deepEqual(finaleTotals(s),{correct:0,points:0});assert.equal(quizStars(0),1);assert.equal(remainingSeconds(1001),28);assert.ok(validFinale(qs,s))});
 
 import {handPlacement,handGrab} from '../src/child/finale/eliminations/hand-grab.mjs';
-import {bombPlacement,bombDrop} from '../src/child/finale/eliminations/bomb-drop.mjs';
+import {bombPlacement,bombDrop,bombFlight} from '../src/child/finale/eliminations/bomb-drop.mjs';
 import {swordPlacement,swordSlice} from '../src/child/finale/eliminations/sword-slice.mjs';
 test('bonus meter changes at 60 and 25 percent without changing scoring',()=>{assert.equal(bonusBand(0),'green');assert.equal(bonusBand(12000),'green');assert.equal(bonusBand(12001),'yellow');assert.equal(bonusBand(22500),'yellow');assert.equal(bonusBand(22501),'red');assert.equal(bonusBand(30000),'red')});
 test('hand tips contact card and forearm stays beyond screen edge on phone and tablet',()=>{for(const [width,height] of [[390,844],[1024,1366]]){const c={x:width*.05,y:height*.25,w:width*.9,h:height*.12},cx=c.x+c.w/2;let p=handPlacement(c,width,height,'left');assert.ok(Math.abs(p.x+p.length/2-cx)<1e-8);assert.ok(p.x-p.length/2<0);assert.equal(p.orient,'');p=handPlacement(c,width,height,'right');assert.ok(Math.abs(p.x-p.length/2-cx)<1e-8);assert.ok(p.x+p.length/2>width);assert.equal(p.orient,' scaleX(-1)');p=handPlacement(c,width,height,'bottom');assert.ok(p.y-p.length/2<c.y);assert.ok(p.y+p.length/2>height);assert.equal(p.orient,' rotate(-90deg)')}});
-test('bomb nose reaches card center and sword has mirrored handle positions and 115 degree sweep',()=>{const c={x:20,y:200,w:350,h:90};const b=bombPlacement(c);assert.equal(b.y+b.h/2,c.y+c.h/2);const right=swordPlacement(c,390,0),left=swordPlacement(c,390,1);assert.equal(right.x,c.x+c.w*.75);assert.equal(left.x,c.x+c.w*.25);assert.equal(right.start-right.end,115);assert.equal(left.sign,-1);assert.equal(right.sign,1)});
+test('bomb nose reaches card center and sword has mirrored handle positions and 115 degree sweep',()=>{const c={x:20,y:200,w:350,h:90};const b=bombPlacement(c);assert.equal(b.y+b.h/2,c.y+c.h/2);const right=swordPlacement(c,390,0),left=swordPlacement(c,390,1);assert.ok(Math.abs(right.x+right.outward-(c.x+c.w))<1e-8);assert.ok(Math.abs(left.x-left.outward-c.x)<1e-8);assert.equal(right.start-right.end,115);assert.equal(left.sign,-1);assert.equal(right.sign,1)});
 
 import {staggeredPop,POP_FRAMES} from '../src/child/effects/effects.mjs';
 test('staggered entrance overlaps and waits for all five cards',async()=>{
@@ -62,5 +62,23 @@ test('bomb accelerates to impact before hiding the card and emitting squares',as
  const {ctx,card,calls}=fixtureContext();const prior=globalThis.getComputedStyle;
  globalThis.getComputedStyle=()=>({backgroundColor:'#ff5a51'});
  try{await bombDrop(ctx,card)}finally{if(prior===undefined)delete globalThis.getComputedStyle;else globalThis.getComputedStyle=prior}
- assert.equal(calls[0][4].easing,'cubic-bezier(.42,0,1,1)');assert.deepEqual(calls[1],['hide','card']);assert.deepEqual(calls[2],['remove','bomb.png']);assert.equal(calls.filter(c=>c[0]==='animate'&&c[1]==='square').length,22);
+ assert.equal(calls[0][4].easing,'linear');assert.equal(calls[0][2][0].easing,'cubic-bezier(.333333,0,.666667,.333333)');assert.deepEqual(calls[1],['hide','card']);assert.deepEqual(calls[2],['remove','bomb.png']);assert.equal(calls.filter(c=>c[0]==='animate'&&c[1]==='square').length,22);
+});
+
+test('hand grab saves lowest incorrect slot for bottom hand, never the survivor',()=>{
+ const order=['a','b','c','d'];for(let i=0;i<4;i++){
+  const q={correctChoiceId:order[i]},expected=i===3?'c':'d';
+  for(const random of [()=>0,()=>.99]){const wrong=wrongOrder(q,order,random,'hand-grab');assert.equal(wrong.at(-1),expected);assert.equal(new Set(wrong).size,3);assert.ok(!wrong.includes(q.correctChoiceId));assert.ok(wrong.slice(0,2).every(id=>order.indexOf(id)<3))}
+ }
+});
+test('bomb flight duration varies by distance, but terminal speed is consistent',()=>{
+ for(const height of [844,1366]){
+  const flights=[.25,.45,.65,.82].map(y=>bombFlight(bombPlacement({x:20,y:y*height,w:350,h:90}),height));
+  for(const f of flights){assert.ok(f.duration>f.ramp);assert.ok(Math.abs((f.distance-f.speed*f.ramp/2)/(f.duration-f.ramp)-f.speed)<1e-8);assert.equal(f.frames.at(-1).transform,'translate(-50%,-50%) translateY(0px)')}
+  assert.ok(flights.at(-1).duration>flights[0].duration);assert.equal(flights[0].speed,flights.at(-1).speed);
+ }
+});
+test('results reveal count then points then exactly the earned stars',()=>{
+ assert.deepEqual(summaryRevealPlan(0),{count:300,points:900,stars:[1500]});
+ assert.deepEqual(summaryRevealPlan(8).stars,[1500,1900]);assert.deepEqual(summaryRevealPlan(10).stars,[1500,1900,2300]);
 });
