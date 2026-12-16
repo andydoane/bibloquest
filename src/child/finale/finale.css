@@ -1,0 +1,34 @@
+/* All finale styling scoped; same shell, question area and artwork as daily activities. */
+.finale-screen{isolation:isolate;overflow:hidden}
+.finale-screen>.nav{grid-template-columns: max(44px,calc(5.5 * var(--u))) 1fr max(44px,calc(5.5 * var(--u)));height:calc(10 * var(--u));min-height:58px}
+.finale-screen .nav-btn{min-width:44px;min-height:44px}
+.finale-screen .finale-bible{background:var(--yellow);border-radius:25%;padding:12%}
+.finale-bible img{width:100%;height:100%;object-fit:contain}
+.finale-meter{width:100%;height:clamp(22px,calc(4.4 * var(--u)),70px);background:var(--off-white);border-radius:999px;overflow:hidden}
+.finale-meter-fill{height:100%;background:var(--green);width:100%;transition:width .08s linear}
+.finale-body{width:100%;flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;padding:calc(2.8 * var(--u)) 0 max(calc(3 * var(--u)),env(safe-area-inset-bottom));gap:calc(1.8 * var(--u));position:relative}
+.finale-body .shared-question-area{width:90%;max-height:24cqh;height:22cqh;margin:0;border-radius:calc(3.4 * var(--u))}
+.finale-answers{width:90%;flex:1;min-height:0;display:grid;grid-template-rows:repeat(4,minmax(0,1fr));gap:calc(2.2 * var(--u))}
+.finale-card{border:0;border-radius:calc(3 * var(--u));padding:calc(1.1 * var(--u)) calc(2 * var(--u));font:900 clamp(18px,calc(4 * var(--u)),58px)/1.16 Nunito,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;min-height:0;overflow:hidden;position:relative;box-sizing:border-box}
+.finale-card span{display:block;width:100%;max-height:100%;overflow:auto;overflow-wrap:anywhere;text-wrap:balance}
+.finale-card:disabled{opacity:1}
+.finale-card.selected,.finale-survivor{box-shadow:0 0 0 max(3px,calc(.65 * var(--u))) var(--off-white)}
+.finale-card-copy{position:absolute;pointer-events:none;margin:0}
+.finale-effects-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:10}
+.finale-sprite,.finale-square{position:absolute;transform:translate(-50%,-50%);object-fit:contain;pointer-events:none}
+.finale-result-art-anchor{position:absolute;top:46%;left:50%;transform:translate(-50%,-50%);width:min(35%,29cqh);aspect-ratio:1}
+.finale-result-art{width:100%;height:100%;object-fit:contain}
+.finale-score-card{width:90%;min-height:19cqh;border-radius:calc(3 * var(--u));display:flex;justify-content:center;align-items:center;gap:.4em;background:var(--yellow);font-size:clamp(34px,calc(8 * var(--u)),104px);font-weight:900}
+.finale-score-card img,.finale-stat img{width:1.2em;height:1.2em;object-fit:contain}
+.finale-body>.footer{margin:auto 0 0}
+.finale-summary{width:min(90%,65cqh);background:var(--paper);border-radius:calc(3 * var(--u));padding:calc(3 * var(--u));display:grid;gap:calc(2.6 * var(--u));margin:auto 0}
+.finale-summary .banner{margin:0 auto;max-width:100%}
+.finale-stat{display:flex;justify-content:center;align-items:center;gap:.65em;padding:.25em;border-radius:calc(2 * var(--u));font-size:clamp(30px,calc(6.8 * var(--u)),86px);font-weight:900;background:#d4e6be}
+.finale-stat.points{background:#ffe29b}
+.finale-stars{display:flex;justify-content:space-around;align-items:center}
+.finale-stars img{width:18%;aspect-ratio:1;object-fit:contain}
+.finale-stars .unearned{filter:grayscale(1);opacity:.48}
+.finale-tutorial{position:absolute;inset:0;z-index:12;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(3 * var(--u));background:#333e;text-align:center;color:var(--off-white);padding:10%;font-weight:900;font-size:clamp(22px,4cqh,46px)}
+.finale-tutorial img{width:min(40%,24cqh);background:var(--yellow);border-radius:25%;padding:5%;object-fit:contain}
+.finale-tutorial p{margin:0}
+@media(prefers-reduced-motion:reduce){.finale-meter-fill{transition:none}}
