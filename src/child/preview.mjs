@@ -2,6 +2,8 @@ import {STORAGE_KEY,STEPS,localDate,validDate,freshProgress,readProgress,status,
 import {newPresentation,filledPrompt,validateQuestionSessions,nextQuestion,recapKey} from './question-engine.mjs';
 import {questionView} from './question-view.mjs';
 import {questionArea} from './question-area.mjs';
+import {newFinale,validFinale,finaleComplete,answerFinale,acknowledgeFinale} from './finale/engine.mjs';
+import {createFinaleView} from './finale/view.mjs';
 import {createEffects,EFFECT_NAMES} from './effects/effects.mjs';
 import {MICROGAMES,selectMicrogame} from './microgames/registry.mjs';
 import {createMicrogameHost} from './microgames/host.mjs';
@@ -15,17 +17,18 @@ import {renderReading} from '../scripture/reading.mjs';
 import {renderExplanation} from '../curriculum/explanation.mjs';
 const $=id=>document.getElementById(id);
 const app=$('app'),stage=$('stage');
-let gameHost=null,questionFit=null,playEffects=null,trailHost=null,mapView=null;
+let gameHost=null,questionFit=null,playEffects=null,trailHost=null,mapView=null,finaleView=null;
+let visualFinale=null,playFinale=null;
 const trailDraft=newTrailDraft();let trailPlaySession=null,trailVisualSession=null;
 const newTrailSession=(count=0)=>({count,firstFoot:count?'left':null,elapsedMs:count?null:0,introduced:false});
 const seenGameInstructions=new Set();
 let playgroundSession=null;
 const gamePreferences=new Map();
 const challengeFeedback=(result,anchor,done)=>answerFeedback(result,anchor,done,{preset:'challenge'});
-function destroyPresentation(){trailHost?.destroy();trailHost=null;mapView?.destroy();mapView=null;gameHost?.destroy();gameHost=null;questionFit?.disconnect();questionFit=null;playEffects?.destroy();playEffects=null}
-function modalChanged(open){gameHost?.setPaused('modal',open);trailHost?.setPaused('modal',open);mapView?.setPaused('modal',open)}
-document.addEventListener('visibilitychange',()=>{gameHost?.setPaused('hidden',document.hidden);trailHost?.setPaused('hidden',document.hidden);mapView?.setPaused('hidden',document.hidden)});
-window.addEventListener('pagehide',()=>trailHost?.setPaused('pagehide',true));window.addEventListener('pageshow',()=>trailHost?.setPaused('pagehide',false));
+function destroyPresentation(){finaleView?.destroy();finaleView=null;trailHost?.destroy();trailHost=null;mapView?.destroy();mapView=null;gameHost?.destroy();gameHost=null;questionFit?.disconnect();questionFit=null;playEffects?.destroy();playEffects=null}
+function modalChanged(open){finaleView?.setPaused('modal',open);gameHost?.setPaused('modal',open);trailHost?.setPaused('modal',open);mapView?.setPaused('modal',open)}
+document.addEventListener('visibilitychange',()=>{finaleView?.setPaused('hidden',document.hidden);gameHost?.setPaused('hidden',document.hidden);trailHost?.setPaused('hidden',document.hidden);mapView?.setPaused('hidden',document.hidden)});
+window.addEventListener('pagehide',()=>{trailHost?.setPaused('pagehide',true);finaleView?.setPaused('pagehide',true)});window.addEventListener('pageshow',()=>{trailHost?.setPaused('pagehide',false);finaleView?.setPaused('pagehide',false)});
 const ui=createShell({app,getTablet:()=>tablet,getSize:()=>size,onBack:()=>back(),onMenu:()=>menu(),onTextSize:()=>textSize(),onContinue:target=>advance(target),onModalChange:modalChanged});
 const {svg,currentColor,mark,banner,nav,surface,footer,actionSlot,particles,answerFeedback,dialog,readPanel,updateFade,contentHeader}=ui;
 const choices=(node,entries)=>{node.replaceChildren(...entries.map(([value,label])=>{const o=el('option','',label);o.value=value;return o}))};
@@ -38,7 +41,7 @@ const progress=()=>mode==='test'?sandbox:saved;
 const today=()=>mode==='test'?$('test-date').value:localDate();
 function session(q,key=q.id){const p=progress();if(p.questionSessions[key])return p.questionSessions[key];const s=newPresentation(q);saveQuestion(key,s);return s}
 function saveQuestion(key,s){const p=progress();persist({...p,questionSessions:{...p.questionSessions,[key]:s}})}
-function questionsComplete(day,screen,p){if(screen==='ready'&&day.intro.kind==='recap')return p.questionSessions[recapKey]?.result==='correct';if(screen==='challenge'&&day.day<6)return !nextQuestion(day.questions,p.questionSessions);return true}
+function questionsComplete(day,screen,p){if(screen==='ready'&&day.intro.kind==='recap')return p.questionSessions[recapKey]?.result==='correct';if(screen==='challenge')return day.day<6?!nextQuestion(day.questions,p.questionSessions):finaleComplete(p.finaleSession);return true}
 function persist(p){
  if(mode==='test'){sandbox=p;return}
  saved=p;
@@ -102,9 +105,9 @@ function visit(day,step){
 function changeMode(value){
  if(value===mode)return;
  if(mode==='visual')visualSnapshot={...state,active};
- destroyPresentation();cancelCelebration();seenGameInstructions.clear();gamePreferences.clear();playgroundSession=null;trailPlaySession=null;trailVisualSession=null;mode=value;reviewDay=null;revisiting=false;
+ destroyPresentation();cancelCelebration();seenGameInstructions.clear();gamePreferences.clear();playgroundSession=null;trailPlaySession=null;trailVisualSession=null;visualFinale=null;playFinale=null;mode=value;reviewDay=null;revisiting=false;
  if(mode==='guided'&&!saved){
-  try{saved=readProgress(localStorage.getItem(STORAGE_KEY),data.id);if(!validateQuestionSessions(data.days[Math.min(5,saved.completedDates.length)],saved.questionSessions))throw Error('Invalid saved question state')}catch{saved=freshProgress(data.id);storageWarning='Saved progress could not be loaded. Original storage has been left untouched; this session is temporary.'}
+  try{saved=readProgress(localStorage.getItem(STORAGE_KEY),data.id);if(!validateQuestionSessions(data.days[Math.min(5,saved.completedDates.length)],saved.questionSessions)||(saved.finaleSession&&!validFinale(data.days[5].questions,saved.finaleSession)))throw Error('Invalid saved question state')}catch{saved=freshProgress(data.id);storageWarning='Saved progress could not be loaded. Original storage has been left untouched; this session is temporary.'}
  }
  if(mode==='test'&&!sandbox)sandbox=freshProgress(data.id);
  if(mode==='visual'&&visualSnapshot){const {active:screen,...rest}=visualSnapshot;Object.assign(state,rest);active=screen;updateQuestions();state.question=rest.question;$('question').value=String(state.question)}
@@ -248,6 +251,7 @@ function openGameInfo(game){
  dialog(game.name,body,{color:COLORS.red,action:'Close'});
 }
 function challenge(day,awaitingInstruction=false){
+ if(day.day===6){mountFinale({guidedRun:guided(),awaitingInstruction});return}
  surface(theme('charcoal'),'challenge');app.append(nav());
  if(awaitingInstruction)return;
  if(guided()&&day.day<6){
@@ -270,6 +274,15 @@ function challenge(day,awaitingInstruction=false){
  app.append(area);
  app.append(el('p','preview-note',guided()?'Prototype only · finale quiz comes later':'Visual preview only · inspect question layout'));
  const slot=actionSlot();if(guided())slot.update('Test: finish finale',()=>advance('checklist'));else if(q.help)slot.update('Check Bible',()=>openQuestionHelp(q),{help:true});else slot.update(null,null);app.append(slot.node);
+}
+function mountFinale({guidedRun=false,dev=false,awaitingInstruction=false,section='finale'}={}){
+ const questions=data.days[5].questions,mountedMode=mode,mountedProgress=guidedRun?progress():null;
+ let initial=guidedRun?mountedProgress.finaleSession:dev?playFinale:visualFinale;
+ if(!initial){initial=newFinale(questions);if(section==='quiz-results'){initial={...initial,tutorialSeen:true};const n=Number($('quiz-score').value);for(let i=0;i<questions.length;i++){const q=questions[i],id=i<n?q.correctChoiceId:q.choices.find(c=>c.id!==q.correctChoiceId).id;initial=acknowledgeFinale(answerFinale(questions,initial,id,5000))}}else if(section==='quiz-eliminations'){initial={...initial,tutorialSeen:true};const q=questions[0],order=[...initial.orders[0]],index=order.indexOf(q.correctChoiceId),target=Number($('quiz-correct-slot').value);[order[index],order[target]]=[order[target],order[index]];initial={...initial,orders:[order,...initial.orders.slice(1)]}}if(guidedRun)persist({...progress(),finaleSession:initial});else if(dev)playFinale=initial;else visualFinale=initial}
+ surface(COLORS.charcoal,'challenge finale-screen');
+ finaleView=createFinaleView({root:app,ui,questions,initial,initiallyPaused:awaitingInstruction,quick:dev&&$('quiz-quick').checked,forceElimination:section==='quiz-eliminations'?$('quiz-elimination').value:null,onReplay:dev?true:null,onRestart:section==='quiz-eliminations'?()=>{playFinale=null;render()}:null,onHelp:openQuestionHelp,
+ onUpdate:next=>{if(guidedRun){if(mode!==mountedMode||progress().completedDates.length!==5||progress().screen!=='challenge'||progress().pending)return;persist({...progress(),finaleSession:next})}else if(dev)playFinale=next;else visualFinale=next},
+ onFinish:()=>{if(guidedRun)advance('checklist');else if(dev){playFinale=null;render()}else{visualFinale=null;go('checklist')}}});
 }
 function openQuestionHelp(q){const body=el('div','help-reading');const d=dialog(q.help.reference,body,{color:currentColor()});renderReading(body,q.help.blocks,{wordHelps:data.days.flatMap(x=>x.wordHelps),onWordHelp:h=>d.pushPage('Verse '+h.verse,el('p','help-copy',h.explanation),'Back to Reading'),inlineWordHelps:true})}
 function trail(){
@@ -297,17 +310,17 @@ function treasure(){
 function instructions(auto=false){
  if(active==='trail-task'&&trailHost){trailInstruction(TRAIL_GAMES[0],auto);return}
  if(active==='playground'&&trailHost){trailInstruction(TRAIL_GAMES[0],false,Number($('trail-total').value));return}
- const info={ready:['Get Ready','get-ready','Prepare your heart to read God’s Word.','green'],bible:['Bible Reading','look-for',data.days[state.day-1].lookFor,'green'],think:['Think About It','think','Think about what today’s reading means.','green'],bite:['Today’s Bible Bite','bible-bite','Remember this truth from today’s reading.','green'],challenge:['Story Challenge','challenge','Answer questions about today’s reading. You can check the Bible for help.','red'],prayer:['Prayer Time','prayer','Talk to God.','green'],trail:['Trail','trail','See how far you have traveled.','purple']};
+ const info={ready:['Get Ready','get-ready','Prepare your heart to read God’s Word.','green'],bible:['Bible Reading','look-for',data.days[state.day-1].lookFor,'green'],think:['Think About It','think','Think about what today’s reading means.','green'],bite:['Today’s Bible Bite','bible-bite','Remember this truth from today’s reading.','green'],challenge:state.day===6?['Finale Quiz','challenge','Answer ten questions. Earn points for correct answers and bonus points for answering quickly. You can check the Bible for help.','red']:['Story Challenge','challenge','Answer questions about today’s reading. You can check the Bible for help.','red'],prayer:['Prayer Time','prayer','Talk to God.','green'],trail:['Trail','trail','See how far you have traveled.','purple']};
  if(!info[active]){if(guided()||active==='playground')return;go('challenge')}
  const [title,art,text,color]=info[active]??info.challenge;
- const body=el('div','instruction-copy');body.append(el('p','help-copy',guided()&&active==='challenge'?'Answer questions about today’s reading. You can check the Bible for help.':text));
+ const body=el('div','instruction-copy');body.append(el('p','help-copy',text));
  let opt=null;
  if(guided()&&active!=='bible'&&progress().completedDates.length===6){const label=el('label','instruction-opt');opt=el('input');opt.type='checkbox';label.append(opt,document.createTextNode(' Don’t show activity instructions again'));body.append(label)}
  const original=guided()?progress():null,shown=active;
  if(shown==='challenge')app.classList.add('challenge-instructing');
  dialog(title,body,{color:COLORS[color],art,action:"Let's Go!",instruction:true,onDismiss:()=>{
   if(guided()&&progress()===original&&active===shown){let next=auto?dismissInstruction(original):original;if(opt?.checked)next=instructionPreference(next,false);if(next!==original)persist(next)}
-  if(active===shown&&shown==='challenge'){app.classList.remove('challenge-instructing');if(auto)render()}
+  if(active===shown&&shown==='challenge'){app.classList.remove('challenge-instructing');if(auto){if(finaleView)finaleView.begin();else render()}}
  }});
 
 }
@@ -359,6 +372,7 @@ function render(){
  ({welcome,story,checklist,ready:()=>plainContent(day,'ready'),bible:()=>bible(day),think:()=>think(day),bite:()=>bite(day),challenge:()=>challenge(day,auto),prayer:()=>plainContent(day,'prayer'),trail,'trail-task':trailTask,tomorrow,vault,treasure,playground})[active]();ui.fit();
  $('playground-controls').hidden=guided()||active!=='playground';
  $('trail-activity-controls').hidden=$('playground-section').value!=='trail-activity';$('trail-designer-controls').hidden=$('playground-section').value!=='trail-designer';
+ $('quiz-controls').hidden=!['finale','quiz-eliminations','quiz-results'].includes($('playground-section').value);
  if(auto)instructions(true);
  // Pending checkbox is keyboard reachable without forcing a touch focus ring.
 }
@@ -370,6 +384,7 @@ function playgroundQuestions(){
 }
 function playground(){
  const section=$('playground-section').value;
+ if(['finale','quiz-eliminations','quiz-results'].includes(section)){mountFinale({dev:true,section});return}
  if(section==='trail-activity'){
   const total=Number($('trail-total').value),initial=Math.min(total,Number($('trail-start').value));
   const session=trailPlaySession??(trailPlaySession=newTrailSession(initial));
@@ -405,13 +420,13 @@ async function init(){
  await loadShellAssets();
  choices($('screen'),SCREENS.map(s=>[s,s==='playground'?'Developer Playground':s]));
  choices($('playground-game'),[['standard','Standard answers'],...MICROGAMES.map(g=>[g.id,g.name])]);$('playground-game').value='food-slice';choices($('playground-question'),playgroundQuestions().map((entry,i)=>[String(i),entry.label]));
- for(const id of ['playground-section','playground-game','playground-question','question-preset','question-length','trail-total','trail-start','trail-distance','trail-speed','trail-destination','trail-variant','trail-day'])$(id).addEventListener('change',()=>{if(!guided()){playgroundSession=null;trailPlaySession=null;go('playground')}});
- $('restart-playground').addEventListener('click',()=>{if(!guided()){playgroundSession=null;trailPlaySession=null;go('playground')}});fillRange('day',6,1);fillRange('progress',7);fillRange('steps',7);updateQuestions();
- for(const key of ['day','progress','steps','question','theme','unlocked'])$(key).addEventListener('change',()=>{if(guided())return;state[key]=key==='unlocked'?$(key).checked:key==='theme'?$(key).value:Number($(key).value);if(key==='day')updateQuestions();render()});
+ for(const id of ['playground-section','playground-game','playground-question','question-preset','question-length','trail-total','trail-start','trail-distance','trail-speed','trail-destination','trail-variant','trail-day','quiz-elimination','quiz-correct-slot','quiz-score','quiz-quick'])$(id).addEventListener('change',()=>{if(!guided()){playgroundSession=null;trailPlaySession=null;playFinale=null;go('playground')}});
+ $('restart-playground').addEventListener('click',()=>{if(!guided()){playgroundSession=null;trailPlaySession=null;playFinale=null;go('playground')}});fillRange('day',6,1);fillRange('progress',7);fillRange('steps',7);updateQuestions();
+ for(const key of ['day','progress','steps','question','theme','unlocked'])$(key).addEventListener('change',()=>{if(guided())return;state[key]=key==='unlocked'?$(key).checked:key==='theme'?$(key).value:Number($(key).value);if(key==='day'){visualFinale=null;updateQuestions()}render()});
  for(const key of Object.keys(COLORS)){const o=el('option','',key);o.value=key;$('theme').append(o)}
  $('screen').addEventListener('change',()=>{if(!guided())go($('screen').value)});
  $('test-date').value=localDate();$('test-date').addEventListener('change',()=>{if(!validDate($('test-date').value))$('test-date').value=localDate();if(mode==='test')openStory()});
- $('reset-test').addEventListener('click',()=>{if(mode==='test'){seenGameInstructions.clear();sandbox=freshProgress(data.id);openStory()}});
+ $('reset-test').addEventListener('click',()=>{if(mode==='test'){destroyPresentation();seenGameInstructions.clear();sandbox=freshProgress(data.id);openStory()}});
  $('mode').addEventListener('change',()=>changeMode($('mode').value));
  $('device').addEventListener('change',()=>{stage.dataset.device=$('device').value;});
  $('instructions').addEventListener('click',()=>instructions(false));

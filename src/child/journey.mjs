@@ -9,7 +9,7 @@ export function validDate(value){
  const d=new Date(value+'T12:00:00Z');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===value;
 }
 export function freshProgress(storyId='ot55'){
- return {version:1,storyId,completedDates:[],started:false,step:0,screen:'ready',pending:false,instructed:false,showInstructions:true,questionSessions:{},trailSteps:0,trailMapSeen:false,trailFirstFoot:null,trailElapsedMs:0};
+ return {version:1,storyId,completedDates:[],started:false,step:0,screen:'ready',pending:false,instructed:false,showInstructions:true,questionSessions:{},trailSteps:0,trailMapSeen:false,trailFirstFoot:null,trailElapsedMs:0,finaleSession:null};
 }
 function screens(step){return step===2?['think','bite']:step===5?['trail-task','trail']:[STEPS[step]]}
 export function readProgress(raw,storyId='ot55'){
@@ -28,7 +28,9 @@ export function readProgress(raw,storyId='ot55'){
  const trailFirstFoot=p.trailFirstFoot===undefined?(trailSteps?'left':null):p.trailFirstFoot;
  const trailElapsedMs=p.trailElapsedMs===undefined?(trailSteps?null:0):p.trailElapsedMs;
  if((trailSteps?!['left','right'].includes(trailFirstFoot):trailFirstFoot!==null)||(trailElapsedMs!==null&&(!Number.isFinite(trailElapsedMs)||trailElapsedMs<0))||(!trailSteps&&trailElapsedMs!==0))throw Error('Invalid saved trail timing');
- return {...freshProgress(storyId),...p,trailSteps,trailMapSeen,trailFirstFoot,trailElapsedMs};
+ const finaleSession=p.finaleSession??null;
+ if(finaleSession!==null&&(!finaleSession||typeof finaleSession!=='object'||Array.isArray(finaleSession)||p.completedDates.length<5||p.completedDates.length===5&&(!p.started||p.step<3)))throw Error('Invalid saved finale state');
+ return {...freshProgress(storyId),...p,trailSteps,trailMapSeen,trailFirstFoot,trailElapsedMs,finaleSession};
 }
 export function status(p,date){
  if(!validDate(date))throw Error('Invalid local date');
@@ -55,6 +57,7 @@ export function instructionPreference(p,show){
 export function finishScreen(p,screen){
  if(!p.started||p.pending||p.screen!==screen)return p;
  if(screen==='trail-task'&&p.trailSteps!==50)return p;
+ if(screen==='challenge'&&p.completedDates.length===5&&(!p.finaleSession||p.finaleSession.index!==10||p.finaleSession.answers?.length!==10))return p;
  const sequence=screens(p.step);
  if(screen!==sequence.at(-1))return {...p,screen:sequence[1]};
  return {...p,pending:true};
@@ -62,7 +65,7 @@ export function finishScreen(p,screen){
 export function checkActivity(p,date){
  if(!p.started||!p.pending||status(p,date)!=='resume')return p;
  if(p.step<5)return {...p,step:p.step+1,screen:screens(p.step+1)[0],pending:false,instructed:false};
- return {...freshProgress(p.storyId),showInstructions:p.showInstructions,completedDates:[...p.completedDates,date]};
+ return {...freshProgress(p.storyId),showInstructions:p.showInstructions,completedDates:[...p.completedDates,date],finaleSession:p.completedDates.length===5?p.finaleSession:null};
 }
 export function canReview(p,day,step){
  return Number.isInteger(day)&&day>=1&&day<=6&&REVIEWABLE.includes(step)&&
