@@ -41,3 +41,14 @@
 .finale-tutorial-art-anchor{width:min(50%,26cqh);aspect-ratio:1;display:grid;place-items:center}
 .finale-tutorial-art-anchor img{width:100%;height:100%;padding:10%}
 .finale-screen .finale-card:focus-visible{outline:3px solid var(--off-white);outline-offset:4px}
+
+/* D047: result foregrounds, clean tutorial and bonus bands. */
+.finale-score-card,.finale-stat{color:var(--charcoal)}
+.finale-incorrect-copy{display:flex;flex-direction:column;gap:.24em;color:var(--charcoal)}
+.finale-incorrect-heading{display:block;color:var(--red)}
+.finale-encouragement{display:block;font-size:.8em;color:var(--charcoal)}
+.finale-meter-fill{transition:width .08s linear,background-color .2s ease}
+.finale-concealed{visibility:hidden;pointer-events:none}
+.finale-tutorial{background:transparent}
+.finale-motion-paused .effect-motion-pop{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.finale-meter-fill{transition:none}}
