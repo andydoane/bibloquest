@@ -1,7 +1,7 @@
 import {el,button,img} from '../ui-shell.mjs';
 import {COLORS,largestFittingSize} from '../layout.mjs';
 import {questionArea} from '../question-area.mjs';
-import {createEffects} from '../effects/effects.mjs';
+import {createEffects,staggeredPop} from '../effects/effects.mjs';
 import {BONUS_MS,remainingSeconds,bonusBand,createBonusClock,saveElapsed,answerFinale,acknowledgeFinale,finaleComplete,finaleTotals,quizStars,wrongOrder} from './engine.mjs';
 import {createEliminationHost} from './eliminations/host.mjs';
 export function createFinaleView({root,ui,questions,initial,onUpdate,onFinish,onHelp,quick=false,forceElimination=null,onReplay=null,onRestart=null,initiallyPaused=false}){
@@ -60,7 +60,7 @@ export function createFinaleView({root,ui,questions,initial,onUpdate,onFinish,on
    if(disposed)return;const currentBody=body;busy=true;syncHelp();clock.pause('entrance',true);currentBody.inert=true;
    const nodes=[question.node,...cards.values()];
    for(const card of cards.values())card.disabled=true;
-   try{if(!quick&&!reduced.matches)await Promise.all(nodes.map((node,i)=>host.pop(node,i*120)))}catch{}
+   try{if(!quick&&!reduced.matches)await staggeredPop(nodes,host.pop)}catch{}
    if(disposed||body!==currentBody)return;currentBody.inert=false;for(const card of cards.values())card.disabled=false;
    busy=false;syncHelp();clock.pause('entrance',false);
   }
@@ -80,7 +80,7 @@ export function createFinaleView({root,ui,questions,initial,onUpdate,onFinish,on
    try{if(!quick&&!reduced.matches){const a=art.getBoundingClientRect(),b=help.getBoundingClientRect();await host.animate(art,[{transform:'translate(0,0) scale(1)'},{transform:'translate('+(b.left+b.width/2-a.left-a.width/2)+'px,'+(b.top+b.height/2-a.top-a.height/2)+'px) scale('+b.width/a.width+')'}],600,{easing:'ease-in-out'})}}catch{}
    if(disposed)return;overlay.remove();tutorial=null;commit({...s,tutorialSeen:true});nav.inert=false;body.classList.remove('finale-concealed');
    // Start the entrance while tutorial pause is still set, then release it.
-   body.enterCards();clock?.pause('tutorial',false);help.style.visibility='visible';
+   body.enterCards();clock?.pause('tutorial',false);
   }
   if(!quick&&!reduced.matches)effects.animate(artAnchor,'pop');proceed.focus({preventScroll:true});
  }

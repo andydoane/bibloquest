@@ -14,7 +14,7 @@ export async function swordSlice(ctx,card,index){
  await ctx.animate(sword,[{transform:move(0,p.start)},{transform:move(0,p.contact)}],170,{easing:'ease-in'});
  // At the horizontal blade crossing, split the card and start both halves.
  const halves=[ctx.clone(card,'left'),ctx.clone(card,'right')];ctx.hide(card);
- const fall=Promise.all(halves.map((piece,i)=>{const d=i?1:-1,dist=ctx.height-y+h*2;return ctx.animate(piece,[{transform:'translate(0,0) rotate(0deg)'},{transform:'translate('+d*w*.12+'px,-'+h*.22+'px) rotate('+d*12+'deg)',offset:.22},{transform:'translate('+d*w*.42+'px,'+dist+'px) rotate('+d*65+'deg)'}],920,{easing:'linear'}).then(()=>piece.remove())}));
+ const fall=Promise.all(halves.map((piece,i)=>{const d=i?1:-1,dist=ctx.height-y+Math.hypot(w,h);return ctx.animate(piece,[{transform:'translate(0,0) rotate(0deg)'},{transform:'translate('+d*w*.12+'px,-'+h*.22+'px) rotate('+d*12+'deg)',offset:.22},{transform:'translate('+d*w*.42+'px,'+dist+'px) rotate('+d*65+'deg)'}],920,{easing:'linear'}).then(()=>piece.remove())}));
  const swing=(async()=>{
   await ctx.animate(sword,[{transform:move(0,p.contact)},{transform:move(0,p.end)}],100,{easing:'ease-out'});
   await ctx.animate(sword,[{transform:move(0,p.end)},{transform:move(0,p.start)}],270);

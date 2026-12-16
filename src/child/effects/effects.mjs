@@ -32,3 +32,5 @@ export function createEffects(root,{reducedMotion=()=>matchMedia('(prefers-reduc
 
 // Shared pop shape for awaitable, staggered animations. Existing CSS check-pop uses the same scales.
 export const POP_FRAMES=Object.freeze([{transform:'scale(.75)',opacity:0,offset:0},{transform:'scale(1.16)',opacity:1,offset:.55},{transform:'scale(1)',opacity:1,offset:1}]);
+
+export function staggeredPop(nodes,pop,interval=120){return Promise.all(nodes.map((node,i)=>pop(node,i*interval)))}
