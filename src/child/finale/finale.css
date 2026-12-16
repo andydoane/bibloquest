@@ -37,3 +37,7 @@
 .finale-screen .nav-btn.finale-bible{padding:0.35em}
 .finale-card span{scrollbar-width:none}
 .finale-tutorial .pill{background:var(--off-white);color:var(--charcoal)}
+
+.finale-tutorial-art-anchor{width:min(50%,26cqh);aspect-ratio:1;display:grid;place-items:center}
+.finale-tutorial-art-anchor img{width:100%;height:100%;padding:10%}
+.finale-screen .finale-card:focus-visible{outline:3px solid var(--off-white);outline-offset:4px}

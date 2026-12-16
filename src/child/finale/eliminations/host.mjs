@@ -22,6 +22,7 @@ export function createEliminationHost(root){
  };
  return {async run(name,cards,correct,{quick=false}={}){
   try{
+   if(!quick)await animate(correct,[{opacity:1},{opacity:1}],180);
    for(let i=0;i<cards.length;i++){canceled();if(quick)ctx.hide(cards[i]);else await registry[name](ctx,cards[i],i)}
    canceled();correct.classList.add('finale-survivor');await animate(correct,[{opacity:1},{opacity:1}],quick?650:1100);canceled();
    if(!quick)await animate(correct,[{opacity:1},{opacity:0}],200);

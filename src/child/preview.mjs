@@ -280,7 +280,7 @@ function mountFinale({guidedRun=false,dev=false,awaitingInstruction=false,sectio
  let initial=guidedRun?mountedProgress.finaleSession:dev?playFinale:visualFinale;
  if(!initial){initial=newFinale(questions);if(section==='quiz-results'){initial={...initial,tutorialSeen:true};const n=Number($('quiz-score').value);for(let i=0;i<questions.length;i++){const q=questions[i],id=i<n?q.correctChoiceId:q.choices.find(c=>c.id!==q.correctChoiceId).id;initial=acknowledgeFinale(answerFinale(questions,initial,id,5000))}}else if(section==='quiz-eliminations'){initial={...initial,tutorialSeen:true};const q=questions[0],order=[...initial.orders[0]],index=order.indexOf(q.correctChoiceId),target=Number($('quiz-correct-slot').value);[order[index],order[target]]=[order[target],order[index]];initial={...initial,orders:[order,...initial.orders.slice(1)]}}if(guidedRun)persist({...progress(),finaleSession:initial});else if(dev)playFinale=initial;else visualFinale=initial}
  surface(COLORS.charcoal,'challenge finale-screen');
- finaleView=createFinaleView({root:app,ui,questions,initial,initiallyPaused:awaitingInstruction,quick:dev&&$('quiz-quick').checked,forceElimination:section==='quiz-eliminations'?$('quiz-elimination').value:null,onReplay:dev?true:null,onHelp:openQuestionHelp,
+ finaleView=createFinaleView({root:app,ui,questions,initial,initiallyPaused:awaitingInstruction,quick:dev&&$('quiz-quick').checked,forceElimination:section==='quiz-eliminations'?$('quiz-elimination').value:null,onReplay:dev?true:null,onRestart:section==='quiz-eliminations'?()=>{playFinale=null;render()}:null,onHelp:openQuestionHelp,
  onUpdate:next=>{if(guidedRun){if(mode!==mountedMode||progress().completedDates.length!==5||progress().screen!=='challenge'||progress().pending)return;persist({...progress(),finaleSession:next})}else if(dev)playFinale=next;else visualFinale=next},
  onFinish:()=>{if(guidedRun)advance('checklist');else if(dev){playFinale=null;render()}else{visualFinale=null;go('checklist')}}});
 }
@@ -422,11 +422,11 @@ async function init(){
  choices($('playground-game'),[['standard','Standard answers'],...MICROGAMES.map(g=>[g.id,g.name])]);$('playground-game').value='food-slice';choices($('playground-question'),playgroundQuestions().map((entry,i)=>[String(i),entry.label]));
  for(const id of ['playground-section','playground-game','playground-question','question-preset','question-length','trail-total','trail-start','trail-distance','trail-speed','trail-destination','trail-variant','trail-day','quiz-elimination','quiz-correct-slot','quiz-score','quiz-quick'])$(id).addEventListener('change',()=>{if(!guided()){playgroundSession=null;trailPlaySession=null;playFinale=null;go('playground')}});
  $('restart-playground').addEventListener('click',()=>{if(!guided()){playgroundSession=null;trailPlaySession=null;playFinale=null;go('playground')}});fillRange('day',6,1);fillRange('progress',7);fillRange('steps',7);updateQuestions();
- for(const key of ['day','progress','steps','question','theme','unlocked'])$(key).addEventListener('change',()=>{if(guided())return;state[key]=key==='unlocked'?$(key).checked:key==='theme'?$(key).value:Number($(key).value);if(key==='day')updateQuestions();render()});
+ for(const key of ['day','progress','steps','question','theme','unlocked'])$(key).addEventListener('change',()=>{if(guided())return;state[key]=key==='unlocked'?$(key).checked:key==='theme'?$(key).value:Number($(key).value);if(key==='day'){visualFinale=null;updateQuestions()}render()});
  for(const key of Object.keys(COLORS)){const o=el('option','',key);o.value=key;$('theme').append(o)}
  $('screen').addEventListener('change',()=>{if(!guided())go($('screen').value)});
  $('test-date').value=localDate();$('test-date').addEventListener('change',()=>{if(!validDate($('test-date').value))$('test-date').value=localDate();if(mode==='test')openStory()});
- $('reset-test').addEventListener('click',()=>{if(mode==='test'){seenGameInstructions.clear();sandbox=freshProgress(data.id);openStory()}});
+ $('reset-test').addEventListener('click',()=>{if(mode==='test'){destroyPresentation();seenGameInstructions.clear();sandbox=freshProgress(data.id);openStory()}});
  $('mode').addEventListener('change',()=>changeMode($('mode').value));
  $('device').addEventListener('change',()=>{stage.dataset.device=$('device').value;});
  $('instructions').addEventListener('click',()=>instructions(false));

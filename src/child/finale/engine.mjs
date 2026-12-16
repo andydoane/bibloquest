@@ -10,6 +10,7 @@ export function newFinale(questions,random=Math.random){
 }
 export function validFinale(questions,s){
  if(!s||!Array.isArray(s.orders)||s.orders.length!==questions.length||!Array.isArray(s.deck)||s.deck.length!==questions.length||!s.deck.every(x=>ELIMINATIONS.includes(x))||!Array.isArray(s.answers)||!Number.isInteger(s.index)||s.index<0||s.index>questions.length||![s.index,s.index+1].includes(s.answers.length)||s.answers.length>questions.length||!Number.isFinite(s.elapsedMs)||s.elapsedMs<0||s.elapsedMs>BONUS_MS||typeof s.tutorialSeen!=='boolean')return false;
+ if(s.answers.length&&!s.tutorialSeen||s.answers.length>s.index&&s.elapsedMs!==s.answers[s.index]?.elapsedMs||s.index===questions.length&&s.elapsedMs!==0)return false;
  return questions.every((q,i)=>Array.isArray(s.orders[i])&&s.orders[i].length===q.choices.length&&new Set(s.orders[i]).size===q.choices.length&&s.orders[i].every(id=>q.choices.some(c=>c.id===id)))&&s.answers.every((a,i)=>a&&s.orders[i].includes(a.id)&&Number.isFinite(a.elapsedMs)&&a.elapsedMs>=0&&a.elapsedMs<=BONUS_MS&&a.correct===(a.id===questions[i].correctChoiceId)&&a.points===quizPoints(a.correct,a.elapsedMs));
 }
 export function saveElapsed(s,ms){

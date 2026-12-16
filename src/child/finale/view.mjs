@@ -4,7 +4,7 @@ import {questionArea} from '../question-area.mjs';
 import {createEffects} from '../effects/effects.mjs';
 import {BONUS_MS,remainingSeconds,createBonusClock,saveElapsed,answerFinale,acknowledgeFinale,finaleComplete,finaleTotals,quizStars,wrongOrder} from './engine.mjs';
 import {createEliminationHost} from './eliminations/host.mjs';
-export function createFinaleView({root,ui,questions,initial,onUpdate,onFinish,onHelp,quick=false,forceElimination=null,onReplay=null,initiallyPaused=false}){
+export function createFinaleView({root,ui,questions,initial,onUpdate,onFinish,onHelp,quick=false,forceElimination=null,onReplay=null,onRestart=null,initiallyPaused=false}){
  let s=initial,disposed=false,clock=null,body=null,fitters=[],busy=false,tutorial=null;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)'),pauses=new Set();
  const host=createEliminationHost(root),effects=createEffects(root);
@@ -26,7 +26,7 @@ export function createFinaleView({root,ui,questions,initial,onUpdate,onFinish,on
   if(a.correct)body.append(stats('points','+ '+a.points,'finale-score-card'));else addQuestion(["You'll get it next time!","Keep learning!","Keep going!","Don't give up!"][s.index%4]);
   const anchor=el('div','finale-result-art-anchor'),art=img('ui/'+(a.correct?'correct':'incorrect')+'-answer.png','finale-result-art',a.correct?'Correct':'Not quite');anchor.append(art);body.append(anchor);
   const live=el('span','finale-sr',a.correct?'Correct. '+a.points+' points.':'Incorrect. Keep learning!');live.setAttribute('role','status');body.append(live);
-  addContinue(()=>{if(disposed||busy)return;commit(acknowledgeFinale(s));draw()});
+  addContinue(()=>{if(disposed||busy)return;if(onRestart){onRestart();return}commit(acknowledgeFinale(s));draw()},onRestart?'Replay':'Continue');
   if(animate&&!quick&&!reduced.matches){effects.animate(art,'pop');effects.play('burst',{x:.5,y:.52,intensity:a.correct?'normal':'small'})}
   fit();
  }
@@ -41,7 +41,7 @@ export function createFinaleView({root,ui,questions,initial,onUpdate,onFinish,on
   const colors=[COLORS.red,COLORS.yellow,COLORS.blue,COLORS.green];
   s.orders[s.index].forEach((id,i)=>{
    const c=q.choices.find(x=>x.id===id),b=button('',()=>select(id),'finale-card'),label=el('span','',c.text);b.append(label);b.style.background=colors[i];b.style.color=i===0||i===2?COLORS.offWhite:COLORS.charcoal;b.setAttribute('aria-pressed','false');cards.set(id,b);answers.append(b);
-   fitters.push(()=>{if(!b.clientHeight)return;const st=getComputedStyle(b),room=b.clientHeight-parseFloat(st.paddingTop)-parseFloat(st.paddingBottom);const cap=Math.max(18,Math.min(64,Math.floor(root.clientHeight*.046),Math.floor(root.clientWidth*.065)));label.style.fontSize=largestFittingSize(18,cap,n=>{label.style.fontSize=n+'px';return label.scrollHeight<=room+1&&label.scrollWidth<=label.clientWidth+1})+'px';if(label.scrollHeight>room+1)label.tabIndex=0;else label.removeAttribute('tabindex')});
+   fitters.push(()=>{if(!b.clientHeight)return;const st=getComputedStyle(b),room=b.clientHeight-parseFloat(st.paddingTop)-parseFloat(st.paddingBottom);const cap=Math.max(18,Math.min(64,Math.floor(root.clientHeight*.046),Math.floor(root.clientWidth*.065)));label.style.fontSize=largestFittingSize(18,cap,n=>{label.style.fontSize=n+'px';return label.scrollHeight<=room+1&&label.scrollWidth<=label.clientWidth+1})+'px';if(label.scrollHeight>room+1){label.tabIndex=0;label.style.maxHeight=room+'px'}else{label.removeAttribute('tabindex');label.style.maxHeight='100%'}});
   });
   async function select(id){
    if(disposed||busy||pauses.size||!s.tutorialSeen)return;busy=true;const ms=clock.freeze();commit(answerFinale(questions,s,id,ms));meterValue(ms);syncHelp();
@@ -58,7 +58,7 @@ export function createFinaleView({root,ui,questions,initial,onUpdate,onFinish,on
  async function introduce(){
   if(disposed||tutorial||s.tutorialSeen)return;clock?.pause('tutorial',true);busy=true;syncHelp();
   const overlay=el('div','finale-tutorial'),art=img('activities/bible.png'),copy=el('p','','Need help? Tap the Bible button.');
-  overlay.append(art,copy);root.append(overlay);tutorial=overlay;
+  const artAnchor=el('div','finale-tutorial-art-anchor');artAnchor.append(art);overlay.append(artAnchor,copy);root.append(overlay);tutorial=overlay;
   const proceed=button('Got it!',()=>finishTutorial(),'pill');overlay.append(proceed);
   let finishing=false;
   async function finishTutorial(){
@@ -66,7 +66,7 @@ export function createFinaleView({root,ui,questions,initial,onUpdate,onFinish,on
    try{if(!quick&&!reduced.matches){const a=art.getBoundingClientRect(),b=help.getBoundingClientRect();await host.animate(art,[{transform:'translate(0,0) scale(1)'},{transform:'translate('+(b.left+b.width/2-a.left-a.width/2)+'px,'+(b.top+b.height/2-a.top-a.height/2)+'px) scale('+b.width/a.width+')'}],450)}}catch{}
    if(disposed)return;overlay.remove();tutorial=null;commit({...s,tutorialSeen:true});busy=false;syncHelp();clock?.pause('tutorial',false);
   }
-  if(!quick&&!reduced.matches)effects.animate(art,'pop');proceed.focus({preventScroll:true});
+  if(!quick&&!reduced.matches)effects.animate(artAnchor,'pop');if(root.dataset.input==='keyboard')proceed.focus({preventScroll:true});
  }
  if(initiallyPaused)pauses.add('intro');if(document.hidden){pauses.add('hidden');host.setPaused('hidden',true)}
  draw();
