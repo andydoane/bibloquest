@@ -1,10 +1,22 @@
+// Both owner PNGs naturally point right. Keep their aspect ratio and ensure
+// the visible wrist never ends inside the viewport, including on wider iPads.
+export function handPlacement({x,y,w,h},width,height,side){
+ const horizontal=side!=='bottom',cx=x+w/2,cy=y+h/2,bleed=Math.max(12,h*.12),ratio=1468/664;
+ const tipY=y-h*.08;
+ const reach=side==='left'?cx:side==='right'?width-cx:height-tipY;
+ const length=Math.max(h*1.24*ratio,reach+bleed),thickness=length/ratio;
+ return {x:side==='left'?cx-length/2:side==='right'?cx+length/2:cx,
+  y:horizontal?cy:tipY+length/2,length,thickness,
+  dx:side==='left'?-(cx+w+bleed):side==='right'?width-cx+w+bleed:0,
+  dy:horizontal?0:height-tipY+h+bleed,
+  orient:side==='right'?' scaleX(-1)':side==='bottom'?' rotate(-90deg)':''};
+}
 export async function handGrab(ctx,card,index){
- const {x,y,w,h}=ctx.rect(card),side=['right','left','bottom'][index],horizontal=side!=='bottom';
- const dx=side==='right'?ctx.width:side==='left'?-ctx.width:0,dy=horizontal?0:ctx.height;
- const hand=ctx.sprite('hand-grab-'+(index%2?'dark':'light')+'.png',x+w/2,y+h/2,w*.68,h*1.6);
- const orient=side==='left'?' scaleX(-1)':side==='bottom'?' rotate(-90deg)':'';
- const move=(a,b)=>'translate(-50%,-50%) translate('+a+'px,'+b+'px)'+orient;
- await ctx.animate(hand,[{transform:move(dx,dy)},{transform:move(0,0)}],300);
- await Promise.all([ctx.animate(hand,[{transform:move(0,0)},{transform:move(dx,dy)}],400),ctx.animate(card,[{transform:'translate(0,0)'},{transform:'translate('+dx+'px,'+dy+'px)'}],400)]);
+ const side=['right','left','bottom'][index],p=handPlacement(ctx.rect(card),ctx.width,ctx.height,side);
+ const hand=ctx.sprite('hand-grab-'+(index%2?'dark':'light')+'.png',p.x,p.y,p.length,p.thickness);
+ const move=(a,b)=>'translate(-50%,-50%) translate('+a+'px,'+b+'px)'+p.orient;
+ await ctx.animate(hand,[{transform:move(p.dx,p.dy)},{transform:move(0,0)}],440,{easing:'ease-out'});
+ await ctx.animate(hand,[{transform:move(0,0)},{transform:move(0,0)}],120);
+ await Promise.all([ctx.animate(hand,[{transform:move(0,0)},{transform:move(p.dx,p.dy)}],560,{easing:'ease-in'}),ctx.animate(card,[{transform:'translate(0,0)'},{transform:'translate('+p.dx+'px,'+p.dy+'px)'}],560,{easing:'ease-in'})]);
  ctx.hide(card);hand.remove();
 }

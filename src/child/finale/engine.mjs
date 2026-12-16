@@ -1,5 +1,6 @@
 import {shuffle} from '../question-engine.mjs';
 export const BONUS_MS=30000;
+export const bonusBand=ms=>1-ms/BONUS_MS>=.60?'green':1-ms/BONUS_MS>=.25?'yellow':'red';
 export const ELIMINATIONS=Object.freeze(['hand-grab','bomb-drop','sword-slice']);
 export const remainingSeconds=ms=>Math.max(0,Math.floor((BONUS_MS-Math.max(0,ms))/1000));
 export const quizPoints=(correct,ms)=>correct?100+10*remainingSeconds(ms):0;

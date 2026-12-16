@@ -1,8 +1,8 @@
 import {el,button,img} from '../ui-shell.mjs';
 import {COLORS,largestFittingSize} from '../layout.mjs';
 import {questionArea} from '../question-area.mjs';
-import {createEffects} from '../effects/effects.mjs';
-import {BONUS_MS,remainingSeconds,createBonusClock,saveElapsed,answerFinale,acknowledgeFinale,finaleComplete,finaleTotals,quizStars,wrongOrder} from './engine.mjs';
+import {createEffects,staggeredPop} from '../effects/effects.mjs';
+import {BONUS_MS,remainingSeconds,bonusBand,createBonusClock,saveElapsed,answerFinale,acknowledgeFinale,finaleComplete,finaleTotals,quizStars,wrongOrder} from './engine.mjs';
 import {createEliminationHost} from './eliminations/host.mjs';
 export function createFinaleView({root,ui,questions,initial,onUpdate,onFinish,onHelp,quick=false,forceElimination=null,onReplay=null,onRestart=null,initiallyPaused=false}){
  let s=initial,disposed=false,clock=null,body=null,fitters=[],busy=false,tutorial=null;
@@ -12,21 +12,24 @@ export function createFinaleView({root,ui,questions,initial,onUpdate,onFinish,on
  const nav=ui.nav({center:meter}),help=nav.firstElementChild;
  help.onclick=null;help.classList.add('finale-bible');help.setAttribute('aria-label','Check Bible');help.replaceChildren(img('activities/bible.png'));help.addEventListener('click',()=>{if(!busy&&!disposed&&!pauses.size&&questions[s.index]?.help)onHelp(questions[s.index])});root.append(nav);
  function commit(next){if(disposed||next===s)return;s=next;onUpdate(s)}
- function meterValue(ms){fill.style.width=(100*(BONUS_MS-ms)/BONUS_MS)+'%';meter.setAttribute('aria-valuenow',String(remainingSeconds(ms)));meter.setAttribute('aria-valuetext',remainingSeconds(ms)+' bonus seconds remaining')}
+ function meterValue(ms){fill.style.background=COLORS[bonusBand(ms)];fill.style.width=(100*(BONUS_MS-ms)/BONUS_MS)+'%';meter.setAttribute('aria-valuenow',String(remainingSeconds(ms)));meter.setAttribute('aria-valuetext',remainingSeconds(ms)+' bonus seconds remaining')}
  function fit(){for(const fn of fitters)fn()}
  const observer=new ResizeObserver(fit);observer.observe(root);
  function resetBody(){clock?.destroy();clock=null;effects.clear();body?.remove();body=el('div','finale-body');root.append(body);fitters=[]}
  function addQuestion(prompt){const q=questionArea(prompt,'expanded');body.append(q.node);fitters.push(q.fit);return q}
  function addContinue(fn,label='Continue'){body.append(ui.footer(label,fn,true))}
- function syncHelp(){help.disabled=busy||!questions[s.index]?.help||s.answers.length>s.index;help.style.visibility=questions[s.index]?.help?'visible':'hidden'}
+ function syncHelp(){help.disabled=busy||!questions[s.index]?.help||s.answers.length>s.index;help.style.visibility=questions[s.index]?.help&&s.tutorialSeen?'visible':'hidden'}
  function stats(asset,text,cls){const row=el('div',cls);row.append(img('ui/'+asset+'.png'),el('span','',text));return row}
  function result(animate=false){
   busy=false;resetBody();syncHelp();const a=s.answers[s.index];if(!a)return;
   meterValue(a.elapsedMs);
-  if(a.correct)body.append(stats('points','+ '+a.points,'finale-score-card'));else addQuestion(["You'll get it next time!","Keep learning!","Keep going!","Don't give up!"][s.index%4]);
+  if(a.correct)body.append(stats('points','+ '+a.points,'finale-score-card'));else{
+   const message=["You'll get it next time!","Keep learning!","Keep going!","Don't give up!"][s.index%4];
+   const q=addQuestion('');q.text.classList.add('finale-incorrect-copy');q.text.append(el('span','finale-incorrect-heading','Incorrect!'),el('span','finale-encouragement',message));
+  }
   const anchor=el('div','finale-result-art-anchor'),art=img('ui/'+(a.correct?'correct':'incorrect')+'-answer.png','finale-result-art',a.correct?'Correct':'Not quite');anchor.append(art);body.append(anchor);
   const live=el('span','finale-sr',a.correct?'Correct. '+a.points+' points.':'Incorrect. Keep learning!');live.setAttribute('role','status');body.append(live);
-  addContinue(()=>{if(disposed||busy)return;if(onRestart){onRestart();return}commit(acknowledgeFinale(s));draw()},onRestart?'Replay':'Continue');
+  addContinue(()=>{if(disposed||busy)return;if(onRestart){onRestart();return}commit(acknowledgeFinale(s));draw(true)},onRestart?'Replay':'Continue');
   if(animate&&!quick&&!reduced.matches){effects.animate(art,'pop');effects.play('burst',{x:.5,y:.52,intensity:a.correct?'normal':'small'})}
   fit();
  }
@@ -35,7 +38,7 @@ export function createFinaleView({root,ui,questions,initial,onUpdate,onFinish,on
   panel.append(ui.banner('Quiz Complete!',COLORS.charcoal,COLORS.offWhite),stats('correct-count',totals.correct+'/'+questions.length,'finale-stat'),stats('points',String(totals.points),'finale-stat points'));
   const stars=el('div','finale-stars');stars.setAttribute('aria-label',quizStars(totals.correct)+' of 3 stars');for(let i=0;i<3;i++)stars.append(img('ui/star.png',i<quizStars(totals.correct)?'':'unearned'));panel.append(stars);body.append(panel);addContinue(onFinish,onReplay?'Restart':'Continue');fit();
  }
- function draw(){
+ function draw(entrance=false){
   if(disposed)return;if(finaleComplete(s)){summary();return}if(s.answers.length>s.index){result();return}
   resetBody();busy=false;syncHelp();const q=questions[s.index],question=addQuestion(q.prompt),answers=el('div','finale-answers'),cards=new Map();body.append(answers);
   const colors=[COLORS.red,COLORS.yellow,COLORS.blue,COLORS.green];
@@ -47,12 +50,23 @@ export function createFinaleView({root,ui,questions,initial,onUpdate,onFinish,on
    if(disposed||busy||pauses.size||!s.tutorialSeen)return;busy=true;const ms=clock.freeze();commit(answerFinale(questions,s,id,ms));meterValue(ms);syncHelp();
    for(const [key,b] of cards){b.disabled=true;b.setAttribute('aria-pressed',String(key===id));if(key===id)b.classList.add('selected')}
    const wrong=wrongOrder(q,s.orders[s.index]).map(key=>cards.get(key)),correct=cards.get(q.correctChoiceId);
-   if(await host.run(forceElimination??s.deck[s.index],wrong,correct,{quick:quick||reduced.matches})&&!disposed)result(true);
+   if(await host.run(forceElimination??s.deck[s.index],wrong,correct,{quick:quick||reduced.matches,question:question.node})&&!disposed)result(true);
   }
   clock=createBonusClock({initial:s.elapsedMs,onTick:meterValue,onSave:ms=>commit(saveElapsed(s,ms))});meterValue(s.elapsedMs);
   for(const reason of pauses)clock.pause(reason,true);
-  if(!s.tutorialSeen)clock.pause('tutorial',true);
-  clock.start();fit();
+  if(!s.tutorialSeen){clock.pause('tutorial',true);body.classList.add('finale-concealed');body.inert=true;help.style.visibility='hidden'}
+  // Do not count entrance time or accept input until the entire cascade settles.
+  async function enterCards(){
+   if(disposed)return;const currentBody=body;busy=true;syncHelp();clock.pause('entrance',true);currentBody.inert=true;
+   const nodes=[question.node,...cards.values()];
+   for(const card of cards.values())card.disabled=true;
+   try{if(!quick&&!reduced.matches)await staggeredPop(nodes,host.pop)}catch{}
+   if(disposed||body!==currentBody)return;currentBody.inert=false;for(const card of cards.values())card.disabled=false;
+   busy=false;syncHelp();clock.pause('entrance',false);
+  }
+  body.enterCards=enterCards;
+  if(entrance&&s.tutorialSeen){clock.pause('entrance',true);clock.start();fit();enterCards()}
+  else{clock.start();fit()}
   if(!s.tutorialSeen&&!initiallyPaused)introduce();
  }
  async function introduce(){
@@ -60,15 +74,17 @@ export function createFinaleView({root,ui,questions,initial,onUpdate,onFinish,on
   const overlay=el('div','finale-tutorial'),art=img('activities/bible.png'),copy=el('p','','Need help? Tap the Bible button.');
   const artAnchor=el('div','finale-tutorial-art-anchor');artAnchor.append(art);overlay.append(artAnchor,copy);root.append(overlay);tutorial=overlay;
   const proceed=button('Got it!',()=>finishTutorial(),'pill');overlay.append(proceed);
-  let finishing=false;
+  let finishing=false;overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Bible help tutorial');nav.inert=true;
   async function finishTutorial(){
-   if(finishing||disposed)return;finishing=true;proceed.disabled=true;copy.style.visibility='hidden';
-   try{if(!quick&&!reduced.matches){const a=art.getBoundingClientRect(),b=help.getBoundingClientRect();await host.animate(art,[{transform:'translate(0,0) scale(1)'},{transform:'translate('+(b.left+b.width/2-a.left-a.width/2)+'px,'+(b.top+b.height/2-a.top-a.height/2)+'px) scale('+b.width/a.width+')'}],450)}}catch{}
-   if(disposed)return;overlay.remove();tutorial=null;commit({...s,tutorialSeen:true});busy=false;syncHelp();clock?.pause('tutorial',false);
+   if(finishing||disposed)return;finishing=true;proceed.disabled=true;proceed.style.visibility='hidden';copy.style.visibility='hidden';
+   try{if(!quick&&!reduced.matches){const a=art.getBoundingClientRect(),b=help.getBoundingClientRect();await host.animate(art,[{transform:'translate(0,0) scale(1)'},{transform:'translate('+(b.left+b.width/2-a.left-a.width/2)+'px,'+(b.top+b.height/2-a.top-a.height/2)+'px) scale('+b.width/a.width+')'}],600,{easing:'ease-in-out'})}}catch{}
+   if(disposed)return;overlay.remove();tutorial=null;commit({...s,tutorialSeen:true});nav.inert=false;body.classList.remove('finale-concealed');
+   // Start the entrance while tutorial pause is still set, then release it.
+   body.enterCards();clock?.pause('tutorial',false);
   }
-  if(!quick&&!reduced.matches)effects.animate(artAnchor,'pop');if(root.dataset.input==='keyboard')proceed.focus({preventScroll:true});
+  if(!quick&&!reduced.matches)effects.animate(artAnchor,'pop');proceed.focus({preventScroll:true});
  }
  if(initiallyPaused)pauses.add('intro');if(document.hidden){pauses.add('hidden');host.setPaused('hidden',true)}
  draw();
- return {setPaused(reason,value){if(disposed)return;if(value)pauses.add(reason);else pauses.delete(reason);clock?.pause(reason,value);host.setPaused(reason,value)},begin(){initiallyPaused=false;pauses.delete('intro');clock?.pause('intro',false);if(!s.tutorialSeen)introduce()},showInstructions(){return !s.tutorialSeen},destroy(){if(disposed)return;clock?.destroy();disposed=true;observer.disconnect();host.destroy();effects.destroy();tutorial?.remove();body?.remove();nav.remove()}};
+ return {setPaused(reason,value){if(disposed)return;if(value)pauses.add(reason);else pauses.delete(reason);clock?.pause(reason,value);host.setPaused(reason,value);root.classList.toggle('finale-motion-paused',pauses.size>0)},begin(){initiallyPaused=false;pauses.delete('intro');clock?.pause('intro',false);if(!s.tutorialSeen)introduce()},showInstructions(){return !s.tutorialSeen},destroy(){if(disposed)return;clock?.destroy();disposed=true;root.classList.remove('finale-motion-paused');observer.disconnect();host.destroy();effects.destroy();tutorial?.remove();body?.remove();nav.remove()}};
 }
