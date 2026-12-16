@@ -57,3 +57,6 @@ Owner commit 4a282b1c7fe899232729e62eb7feb7fe158cadfd supplies 14 exact PNGs in 
 
 ## Proposed finale artwork (not yet received)
 See [FINALE-PLAN.md](FINALE-PLAN.md#artwork-request-proposed-paths) for requested PNGs under public/assets/quiz/eliminations/ and public/assets/quiz/ui/. These are proposed filenames, not existing assets. Register exact owner bytes only when received; manifest remains 45 entries in this documentation-only PR.
+
+## D046 exact owner quiz artwork
+Owner commit 28d63a6fc8e9284fc0da3424798bf3a198371037 supplies four quiz sprites under public/assets/quiz/ and three ui score icons (256 × 256). SHA-256 verified and manifest expanded from 45 to 52. Existing ui/incorrect-answer.png and correct-answer.png reused unchanged. No source art moved or altered.
