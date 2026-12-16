@@ -61,7 +61,8 @@ No paid enrollment solely for early local development if not needed. Verify curr
 - F2d.2 / PR #33 (merged; owner reports working): Footsteps input, instruction and timing polish. Final polish deferred.
 - PR #34 documentation handoff merged; see [FINALE-PLAN.md](FINALE-PLAN.md).
 - F2d.3 / PR #35 (merged; owner tested, good start): approved scoring, finale quiz and results, first three eliminations, guided integration and isolated Playground.
-- F2d.4 / PR #36 candidate: owner-directed presentation and elimination polish, staggered question entrance and shared animation helpers. Next #37 expanded eliminations, #38 treasure/Vault/replay, #39 native iOS.
+- F2d.4 / PR #36 (merged; owner tested, working great): presentation and elimination polish, staggered entrance.
+- F2d.5 / PR #37 candidate: final timer visibility, hand targeting, sword entry, consistent bomb speed and animated results. Next #38 treasure discovery/Vault/replay (split if appropriate after owner design review), then native iOS. Defer expanded eliminations and audio until the full quest is playable.
 - F2d: forgiving trail interaction and progress map, final quiz (with/without Bible replay modes), exactly-once treasure, Vault detail/replay; settle badge/scoring and treasure layout with owner before implementing them. One playable six-day OT55 accepted before more curriculum.
 - F3: local iOS/Capacitor integration and real-device tests, then audio/profile expansion as authorized. Decide native foundation details and licensing before distributing anything.
 

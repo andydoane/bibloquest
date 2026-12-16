@@ -60,3 +60,6 @@
 .finale-stars .finale-star-slot img{display:block;width:100%;height:100%;object-fit:contain}
 .finale-stars .finale-star-earned{position:absolute;inset:0}
 @media(prefers-reduced-motion:reduce){.finale-meter{transition:none}}
+
+.finale-star-burst .shared-spark{background:var(--yellow)}
+.finale-motion-paused .effect-instance,.finale-motion-paused .shared-spark{animation-play-state:paused}

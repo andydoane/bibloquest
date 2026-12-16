@@ -61,7 +61,7 @@ export function createFinaleView({root,ui,questions,initial,onUpdate,onFinish,on
    return animation.then(()=>{
     if(disposed||body!==currentBody)return;
     node.style.opacity='1';if(!star)node.removeAttribute('aria-hidden');
-    if(star){const a=root.getBoundingClientRect(),b=node.getBoundingClientRect();effects.play('burst',{x:(b.left+b.width/2-a.left)/a.width,y:(b.top+b.height/2-a.top)/a.height,intensity:'small'})}
+    if(star){const a=root.getBoundingClientRect(),b=node.getBoundingClientRect();effects.play('burst',{x:(b.left+b.width/2-a.left)/a.width,y:(b.top+b.height/2-a.top)/a.height,intensity:'small'})?.classList.add('finale-star-burst')}
    });
   }
   try{
