@@ -82,3 +82,5 @@ Initial entries dated 2026-12-06, derived from project planning conversation. Pr
 | D046 | Confirmed scoring and implementation; timer/stars defaults subject to review | Owner authorizes F2d.3: 100 + 10 × remaining whole seconds, no streak, separate points/accuracy, supplied seven PNGs, reuse incorrect art; 30s bonus-only countdown, three elimination modules, results/checkoff, isolated playground and resumable state. Provisional stars by accuracy; no reward gate. |
 
 | D047 | Confirmed owner requests | 2026-12-16: finale charcoal results, clean Bible tutorial, explicit incorrect heading, timer color thresholds, slower contact-aware hand/bomb/sword animations, correct survivor pop and overlapping top-down card entrance. Timer paused until entrance settles; sizing/timing initial defaults. No scoring or content changes. |
+
+| D048 | Confirmed | 2026-12-16: finale finishing polish: hidden used timer, lowest wrong card bottom hand, edge-aligned sword entry, common bomb fall speed, staged score/earned-star reveal; defer extra variants/audio until quest complete. |
