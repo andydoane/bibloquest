@@ -32,3 +32,8 @@
 .finale-tutorial img{width:min(40%,24cqh);background:var(--yellow);border-radius:25%;padding:5%;object-fit:contain}
 .finale-tutorial p{margin:0}
 @media(prefers-reduced-motion:reduce){.finale-meter-fill{transition:none}}
+
+.finale-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.finale-screen .nav-btn.finale-bible{padding:0.35em}
+.finale-card span{scrollbar-width:none}
+.finale-tutorial .pill{background:var(--off-white);color:var(--charcoal)}
