@@ -53,3 +53,7 @@ Owner commit 49418b8ea95f64c67c158e12220a0209e40bd5b6 added ui/correct-answer.pn
 
 ## D043 Footsteps artwork
 Owner commit 4a282b1c7fe899232729e62eb7feb7fe158cadfd supplies 14 exact PNGs in public/assets/trail-games/: border-left/right (184 × 3768), footprint-left/right (256 × 479), dirt-1–4, rocks-1–6. All raw-byte SHA-256 values verified and registered in manifest (45 artwork entries). Borders rendered as 200%-height tiles with 0.6 percentage-point overlap and outward offset; adjust after owner device review. Dirt background #c17f4d, separate artwork scrolls. No source image edits. Existing progress checkmark and treasure artwork reused.
+
+
+## Proposed finale artwork (not yet received)
+See [FINALE-PLAN.md](FINALE-PLAN.md#artwork-request-proposed-paths) for requested PNGs under public/assets/quiz/eliminations/ and public/assets/quiz/ui/. These are proposed filenames, not existing assets. Register exact owner bytes only when received; manifest remains 45 entries in this documentation-only PR.

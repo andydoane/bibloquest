@@ -1,0 +1,42 @@
+# Finale quiz — next implementation packet
+
+Updated December 15, 2026 (US Eastern). Planning only; no quiz implementation or scoring authorization yet. Owner's latest mockups replace the earlier purple theme and generic suspense proposals.
+
+## Owner-directed design
+
+- Day 6 uses the approved OT55 ten-question bank, four randomized answer choices; fixed red/yellow/blue/green slots on the charcoal blob background. Off-white fitted question card, large rounded answer rectangles, generous spacing, Nunito 900; responsive phone/iPad layouts. The screenshot text is illustrative, not authorization to change approved curriculum.
+- Header: yellow Bible icon button at left replaces back, green/off-white bar replaces wordmark, menu at right. First-use tutorial: Bible button pops into center, shows “Need help? Tap the Bible button.” (Tap is proposed wording; owner mockup discussion used Click), shrinks/moves into its header position. Use question-specific Check Bible and existing single-dialog Word Help. Menu handles exit/resume. First completion is With Bible; Without Bible only in later Vault replay.
+- Selection is locked once, indicated by thick white outline (owner mockup; final treatment tunable). Replace generic suspense with one animation that eliminates all three incorrect cards individually, leaving correct card in its original position. Cards must not reflow; no correct card eliminated. Show survivor briefly, then fade question/answer into separate result view. Shared feedback art, centered, Continue manually advances.
+- Correct result: yellow points card with star/coin icon and +earned points; incorrect result: encouraging short message in question area and thinking-face art on red tile (new finale asset, not a forced global replacement). Final results: Quiz Complete banner, correct count out of ten, points, three-star row if approved. Completion regardless of score; treasure is earned by finishing quest, not by speed or mastery.
+- Owner concepts: Hand Grab (light/dark skin variants; pull right, left, then bottom), Knockout (alternate side, cartoon boxing glove knocks card away), Bomb Drop (stylized falling cartoon bomb, chunky squares in card color), Eraser, Alien Zap (inspect BibloZoo ios-prep Verse Invaders before adapting), Sword Slice (split card; opaque halves fall fully offscreen, reuse Food Slice primitives without importing game internals), Chomp (original character). Additional proposed Vacuum, Shredder, Bubble Capture and other ideas; initial three proposed Hand Grab, Bomb Drop, Sword Slice. Ten distinct variants eventually; shuffle deck without repeats when enough variants exist. No all-ten requirement for first packet.
+
+## Legacy scoring research (two different engines)
+
+- Eat Your Bible pwa/quiz/index.html, blob 929d2c016fd24d2b4f054d3859a11db754cddbd2: 30-second deadline, +1 correct, no points/speed bonus, timeout reveals correct answer.
+- Owner's newly supplied https://andydoane.github.io/eatyourbible/quizzes/engine.html?q=nt01 corresponds to repo quizzes/engine.html, blob 16f57ab47ed647ff3872749b18f591ae4fda6068. Source lines 1816–1856: on correct answer increment streak, base = 100 * streak; Big mode bonus = timeLeft * 5; phone mode no bonus. Wrong answer earns zero and resets streak to 0 (existing score retained). Separate correctCount tracked. Lines 2139–2170, 2373–2376, 2447–2465: Big mode 30-second timer, whole-second ticks; at zero timer explodes/stops, answer remains available, no automatic incorrect; stops on selection. Phone mode no countdown. Max perfect uninterrupted run: base 5,500, plus theoretical 1,500 Big bonus = 7,000; phone 5,500. Lines 2475–2495: final points and correct count; encouragement at >=80%, >=50%, below 50%; reward emoji pool by correct count, no star rating.
+- Prior assistant proposed simpler 100 + one point per remaining whole second (maximum 1,300), no streak; NOT approved. New legacy evidence suggests 100 + five per remaining second without multiplier as an alternative (max 2,500), or retain streak formula. Decide before coding. Recommendation: 30-second bonus-only bar, never timeout-fail, pause during Bible/help/menu/hidden/tutorial, freeze on selection; same mode policy across phone/tablet unless owner directs otherwise. Confirm whether header bar is bonus countdown or quiz completion. Accuracy first in personal best ranking, points tiebreaker; no global leaderboard. Proposed stars: 1 for completion, 2 for 8–9, 3 for 10; thresholds not approved. Confirm streak, bonus, timer, stars and replay comparison before implementation.
+
+## Artwork request (proposed paths)
+
+All new assets transparent PNG, source art preserved, no backgrounds/text baked into sprites; retain natural aspect ratio and compact transparent bounds (long arms may extend to canvas edge). Suggested 1000–1500 px long side; exact sizes flexible. Register exact SHA-256 in docs/prototype-assets.sha256, validate local/static allowlists in implementation PR.
+
+Under public/assets/quiz/eliminations/:
+- hand-grab-light.png, hand-grab-dark.png: open/grabbing hand with forearm extending right to edge, fingers pointing left, horizontal; mirror for other side, rotate for bottom. One pose per tone sufficient for v1.
+- bomb.png: single stylized cartoon falling bomb, nose down/fins up; no real-world technical details needed. Impact/square particles generated by code.
+- sword.png: isolated cartoon sword with handle on right and blade pointing left, side view; rotate in code. No separate sliced-card art required.
+- boxing-glove.png: optional for next expansion; fist pointing left, wrist/forearm extending to right edge; mirror opposite side.
+Under public/assets/quiz/ui/:
+- incorrect-answer.png: thinking face on red rounded tile, matches existing correct-answer.png proportions, finale-only.
+- points.png: golden star on orange/gold circular coin, transparent outside.
+- correct-count.png: white question mark on green circle.
+- star.png: single filled yellow star, transparent outside; unearned state can be rendered by CSS grayscale/tint.
+Existing public/assets/activities/bible.png, public/assets/ui/correct-answer.png, menu SVG, backgrounds, fonts, banners and shell reused; no need to redraw. Optional fallback icons/shapes via code if owner prefers. Later art (eraser pencil, UFO, original chomp poses, vacuum, shredder etc.) defer until selecting expansion variants. No need to create all ten now.
+
+## Proposed implementation sequencing
+
+Documentation handoff PR first. Next gameplay PR F2d.3: quiz engine/view/results and resumable one-attempt-per-question state, approved OT55 Day 6 integration (results -> pending Challenge checkoff -> Prayer), header tutorial, shared Check Bible, first elimination modules, isolated Finale Quiz/Quiz Eliminations/Results Playground. Keep daily challenges unchanged and use shared shell/effects/Question Area. Persist selection, answer order, score and timer snapshot before animations; never double-award on exit/reload; cancellation, pause, reduced motion/quick reveal, accessible feedback. Host owns correctness and completion, elimination modules only animate supplied incorrect card geometry; separate per-module CSS/state, teardown, no storage access. Test score boundaries, shuffle, correct survivor, stale callbacks, resume, Bible/menu pauses, phone/iPad fit, zero/full score, no day gate regression. Exact artwork alignment and timing tuned on device.
+Following packet: more elimination variants. Following: Day 6 chest discovery, exactly-once David's Sling award, Vault detail, With/Without Bible replay and independent records, review access; confirm layout first. Then early native iOS/Capacitor. No production release or bulk curriculum until complete OT55 accepted. Footsteps final polish and trail coordinate calibration remain deferred, not forgotten.
+
+## Restart / authorization
+
+Latest verified main at planning: 1e3dd0cb3727bd915c4f2ce979b5fca972e1cabe, PR #33 merged, Scripture/curriculum/Pages success; owner reports Footsteps working and initial version sufficient. No open PRs before planning branch. Owner explicitly requests documentation update, asset list and legacy score explanation, not gameplay implementation yet. Verify latest main/open PRs and read AGENTS.md and PROJECT-HANDOFF.md on restart. Ask only for unresolved scoring/timer/star decisions and any missing required art, not already settled layout. Follow owner merge workflow.
