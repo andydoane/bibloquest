@@ -1,9 +1,9 @@
-import {STORAGE_KEY,STEPS,localDate,validDate,freshProgress,seedTestProgress,readProgress,status,resumeScreen,startDay,dismissInstruction,shouldInstruct,instructionPreference,finishScreen,checkActivity,canReview,reviewScreen,saveTrailStep,markTrailMapSeen,saveTrailTiming,collectFinalKey,treasureEarned,awardTreasure,finishTreasure} from './journey.mjs';
+import {STORAGE_KEY,STEPS,localDate,validDate,freshProgress,seedTestProgress,readProgress,status,resumeScreen,startDay,dismissInstruction,shouldInstruct,instructionPreference,finishScreen,checkActivity,canReview,reviewScreen,saveTrailStep,markTrailMapSeen,saveTrailTiming,collectFinalKey,treasureEarned,awardTreasure,finishTreasure,bestQuizRecord,recordQuizReplay} from './journey.mjs';
 import {newPresentation,filledPrompt,validateQuestionSessions,nextQuestion,recapKey} from './question-engine.mjs';
 import {questionView} from './question-view.mjs';
 import {questionArea} from './question-area.mjs';
-import {newFinale,validFinale,finaleComplete,answerFinale,acknowledgeFinale} from './finale/engine.mjs';
-import {createFinaleView} from './finale/view.mjs';
+import {newFinale,validFinale,finaleComplete,answerFinale,acknowledgeFinale,finaleTotals} from './finale/engine.mjs';
+import {createFinaleView,quizScorePanel} from './finale/view.mjs';
 import {createTreasureView} from './treasure/view.mjs';
 import {createEffects,EFFECT_NAMES} from './effects/effects.mjs';
 import {MICROGAMES,selectMicrogame} from './microgames/registry.mjs';
@@ -19,7 +19,7 @@ import {renderExplanation} from '../curriculum/explanation.mjs';
 const $=id=>document.getElementById(id);
 const app=$('app'),stage=$('stage');
 let gameHost=null,questionFit=null,playEffects=null,trailHost=null,mapView=null,finaleView=null,treasureView=null;
-let visualFinale=null,playFinale=null;
+let visualFinale=null,playFinale=null,replayFinale=null,visualBest=null;
 const trailDraft=newTrailDraft();let trailPlaySession=null,trailVisualSession=null;
 const newTrailSession=(count=0)=>({count,firstFoot:count?'left':null,elapsedMs:count?null:0,introduced:false});
 const seenGameInstructions=new Set();
@@ -51,7 +51,7 @@ function persist(p){
 }
 function showWarning(){$('progress-warning').textContent=storageWarning;$('progress-warning').hidden=!storageWarning||mode!=='guided'}
 function cancelCelebration(){if(timer!==null)clearTimeout(timer);timer=null;celebration=null}
-function go(screen){if(screen==='trail-task'&&active!=='trail-task'&&!guided())trailVisualSession=null;cancelCelebration();active=screen;$('screen').value=screen;render()}
+function go(screen){if(active==='treasure-quiz'&&screen!==active)replayFinale=null;if(screen==='trail-task'&&active!=='trail-task'&&!guided())trailVisualSession=null;cancelCelebration();active=screen;$('screen').value=screen;render()}
 function sync(){
  if(!guided())return;
  const p=progress();
@@ -71,7 +71,7 @@ function resume(){
 function replaceTestProgress(next,start=false){
  if(mode!=='test')return;
  destroyPresentation();cancelCelebration();seenGameInstructions.clear();gamePreferences.clear();
- sandbox=next;reviewDay=null;revisiting=false;
+ sandbox=next;replayFinale=null;reviewDay=null;revisiting=false;
  $('test-day-error').hidden=true;
  if(start)resume();else openStory();
 }
@@ -86,6 +86,7 @@ function startSelectedTestDay(){
 }
 function openChecklist(){revisiting=false;go('checklist')}
 function back(){
+ if(active==='treasure-quiz'){go('treasure');return}
  if(!guided()){go(({welcome:'welcome',story:'welcome',checklist:'story',bite:'think',treasure:'vault','treasure-discovery':'story',vault:'welcome'})[active]??'checklist');return}
  if(active==='welcome')return;
  if(active==='story'||active==='vault'){reviewDay=null;revisiting=false;go('welcome');return}
@@ -123,7 +124,7 @@ function visit(day,step){
 function changeMode(value){
  if(value===mode)return;
  if(mode==='visual')visualSnapshot={...state,active};
- destroyPresentation();cancelCelebration();seenGameInstructions.clear();gamePreferences.clear();playgroundSession=null;trailPlaySession=null;trailVisualSession=null;visualFinale=null;playFinale=null;mode=value;reviewDay=null;revisiting=false;
+ destroyPresentation();cancelCelebration();seenGameInstructions.clear();gamePreferences.clear();playgroundSession=null;trailPlaySession=null;trailVisualSession=null;visualFinale=null;playFinale=null;replayFinale=null;mode=value;reviewDay=null;revisiting=false;
  if(mode==='guided'&&!saved){
   try{saved=readProgress(localStorage.getItem(STORAGE_KEY),data.id);if(!validateQuestionSessions(data.days[Math.min(5,saved.completedDates.length)],saved.questionSessions)||(saved.finaleSession&&!validFinale(data.days[5].questions,saved.finaleSession)))throw Error('Invalid saved question state')}catch{saved=freshProgress(data.id);storageWarning='Saved progress could not be loaded. Original storage has been left untouched; this session is temporary.'}
  }
@@ -137,6 +138,7 @@ function changeMode(value){
 }
 const theme=defaultColor=>state.theme==='default'?COLORS[defaultColor]:COLORS[state.theme];
 function menu(){const list=el('div','modal-menu');const d=dialog(guided()?'Quest menu':'Preview navigation',list,{color:COLORS.blue});
+ if(active==='treasure-quiz')list.append(button('Back to Treasure',()=>{d.close();go('treasure')}));
  if(guided()){
   list.append(button('Story',()=>{d.close();openStory()}),button('Welcome',()=>{d.close();reviewDay=null;revisiting=false;go('welcome')}),button('Treasure Vault',()=>{d.close();reviewDay=null;revisiting=false;go('vault')}));
   if(progress().started)list.append(button("Today's Quest",()=>{d.close();reviewDay=null;openChecklist()}));
@@ -298,9 +300,41 @@ function mountFinale({guidedRun=false,dev=false,awaitingInstruction=false,sectio
  let initial=guidedRun?mountedProgress.finaleSession:dev?playFinale:visualFinale;
  if(!initial){initial=newFinale(questions);if(section==='quiz-results'){initial={...initial,tutorialSeen:true};const n=Number($('quiz-score').value);for(let i=0;i<questions.length;i++){const q=questions[i],id=i<n?q.correctChoiceId:q.choices.find(c=>c.id!==q.correctChoiceId).id;initial=acknowledgeFinale(answerFinale(questions,initial,id,5000))}}else if(section==='quiz-eliminations'){initial={...initial,tutorialSeen:true};const q=questions[0],order=[...initial.orders[0]],index=order.indexOf(q.correctChoiceId),target=Number($('quiz-correct-slot').value);[order[index],order[target]]=[order[target],order[index]];initial={...initial,orders:[order,...initial.orders.slice(1)]}}if(guidedRun)persist({...progress(),finaleSession:initial});else if(dev)playFinale=initial;else visualFinale=initial}
  surface(COLORS.charcoal,'challenge finale-screen');
- finaleView=createFinaleView({root:app,ui,questions,initial,initiallyPaused:awaitingInstruction,quick:dev&&$('quiz-quick').checked,forceElimination:section==='quiz-eliminations'?$('quiz-elimination').value:null,onReplay:dev?true:null,onRestart:section==='quiz-eliminations'?()=>{playFinale=null;render()}:null,onHelp:openQuestionHelp,
+ finaleView=createFinaleView({root:app,ui,questions,initial,initiallyPaused:awaitingInstruction,quick:dev&&$('quiz-quick').checked,forceElimination:section==='quiz-eliminations'?$('quiz-elimination').value:null,onReplay:dev?true:null,onRestart:section==='quiz-eliminations'?()=>{playFinale=null;render()}:null,onHelp:openFinaleHelp,
  onUpdate:next=>{if(guidedRun){if(mode!==mountedMode||progress().completedDates.length!==5||progress().screen!=='challenge'||progress().pending)return;persist({...progress(),finaleSession:next})}else if(dev)playFinale=next;else visualFinale=next},
  onFinish:()=>{if(guidedRun)advance('checklist');else if(dev){playFinale=null;render()}else{visualFinale=null;go('checklist')}}});
+}
+function treasureQuiz(){
+ if(guided()?!treasureEarned(progress()):!state.unlocked){go('vault');return}
+ const questions=data.days[5].questions,mountedMode=mode;
+ if(!replayFinale){
+  const known=guided()?bestQuizRecord(progress(),questions):visualBest;
+  replayFinale={...newFinale(questions),tutorialSeen:!!known};
+ }
+ surface(COLORS.charcoal,'challenge finale-screen');
+ finaleView=createFinaleView({root:app,ui,questions,initial:replayFinale,onHelp:openFinaleHelp,finishLabel:'Back to Treasure',
+  onUpdate:next=>{
+   if(mode!==mountedMode||active!=='treasure-quiz'||!replayFinale)return;
+   replayFinale=next;
+   if(!finaleComplete(next))return;
+   if(guided()){
+    const p=progress(),updated=recordQuizReplay(p,questions,next);if(updated!==p)persist(updated);
+   }else{
+    const totals=finaleTotals(next);visualBest=visualBest?{correct:Math.max(visualBest.correct,totals.correct),points:Math.max(visualBest.points,totals.points)}:totals;
+   }
+  },
+  onFinish:()=>go('treasure')});
+}
+// The approved question-specific help is preferred. For a finale question
+// without assigned spans, offer the story's existing selected Bible readings.
+function openFinaleHelp(q){
+ if(q.help){openQuestionHelp(q);return}
+ const body=el('div','help-reading'),d=dialog(data.title,body,{color:currentColor()});
+ for(const day of data.days){
+  const section=el('section','finale-help-day'),reading=el('div');section.append(el('h3','',day.reading.reference),reading);
+  renderReading(reading,day.reading.blocks,{wordHelps:day.wordHelps,onWordHelp:h=>d.pushPage('Verse '+h.verse,el('p','help-copy',h.explanation),'Back to Reading'),inlineWordHelps:true});
+  body.append(section);
+ }
 }
 function openQuestionHelp(q){const body=el('div','help-reading');const d=dialog(q.help.reference,body,{color:currentColor()});renderReading(body,q.help.blocks,{wordHelps:data.days.flatMap(x=>x.wordHelps),onWordHelp:h=>d.pushPage('Verse '+h.verse,el('p','help-copy',h.explanation),'Back to Reading'),inlineWordHelps:true})}
 function trail(){
@@ -325,9 +359,13 @@ function vault(){
  readPanel(app,body);
 }
 function treasure(){
- if(guided()&&!treasureEarned(progress())){go('vault');return}
- surface(theme('purple'));contentHeader(data.treasure.name,'treasure',theme('purple'),{dark:true,right:'menu',bannerColor:COLORS.yellow});
- const body=el('article','vault-list');body.append(treasureArt('treasure-detail'),el('p','',data.treasure.description),el('p','',data.treasure.reference),el('h2','','Important Idea'),el('p','',data.importantIdea),button('Back to Vault',()=>go('vault')));readPanel(app,body);
+ if(guided()?!treasureEarned(progress()):!state.unlocked){go('vault');return}
+ surface(theme('purple'),'treasure-detail-screen');contentHeader(data.treasure.name,'treasure',theme('purple'),{dark:true,right:'menu',bannerColor:COLORS.yellow});
+ const body=el('article','vault-list treasure-detail-body');
+ const play=button('Play the Quiz',()=>go('treasure-quiz'),'pill treasure-quiz-button');
+ const best=guided()?bestQuizRecord(progress(),data.days[5].questions):visualBest;
+ body.append(treasureArt('treasure-detail'),el('p','treasure-description',data.treasure.description),play,quizScorePanel(ui,best,{title:'Best Score'}).panel);
+ readPanel(app,body);
 }
 function instructions(auto=false){
  if(active==='trail-task'&&trailHost){trailInstruction(TRAIL_GAMES[0],auto);return}
@@ -422,7 +460,7 @@ function render(){
  const auto=guided()&&!revisiting&&reviewDay===null&&!celebration&&active===progress().screen&&shouldInstruct(progress());
  // Recover older saved states where the last answer was acknowledged on the now-removed completion screen.
  if(guided()&&active==='challenge'&&day.day<6&&!progress().pending&&!nextQuestion(day.questions,progress().questionSessions)){advance('checklist');return}
- ({welcome,story,checklist,ready:()=>plainContent(day,'ready'),bible:()=>bible(day),think:()=>think(day),bite:()=>bite(day),challenge:()=>challenge(day,auto),prayer:()=>plainContent(day,'prayer'),trail,'trail-task':trailTask,'treasure-discovery':()=>treasureDiscovery(),tomorrow,vault,treasure,playground})[active]();ui.fit();
+ ({welcome,story,checklist,ready:()=>plainContent(day,'ready'),bible:()=>bible(day),think:()=>think(day),bite:()=>bite(day),challenge:()=>challenge(day,auto),prayer:()=>plainContent(day,'prayer'),trail,'trail-task':trailTask,'treasure-discovery':()=>treasureDiscovery(),tomorrow,vault,treasure,'treasure-quiz':treasureQuiz,playground})[active]();ui.fit();
  $('playground-controls').hidden=guided()||active!=='playground';
  $('trail-activity-controls').hidden=$('playground-section').value!=='trail-activity';$('trail-designer-controls').hidden=$('playground-section').value!=='trail-designer';
  $('quiz-controls').hidden=!['finale','quiz-eliminations','quiz-results'].includes($('playground-section').value);

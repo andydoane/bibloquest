@@ -1,3 +1,4 @@
+import {validFinale,finaleComplete,finaleTotals} from './finale/engine.mjs';
 // Guided prototype progress is separate from visual preview state and curriculum.
 // One active story in this slice. Treasure state belongs to that story.
 export const STORAGE_KEY='bibloquest.guided-prototype.v1';
@@ -9,7 +10,7 @@ export function validDate(value){
  const d=new Date(value+'T12:00:00Z');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===value;
 }
 export function freshProgress(storyId='ot55'){
- return {version:1,storyId,completedDates:[],started:false,step:0,screen:'ready',pending:false,instructed:false,showInstructions:true,questionSessions:{},trailSteps:0,trailMapSeen:false,trailFirstFoot:null,trailElapsedMs:0,finaleSession:null,treasureState:null};
+ return {version:1,storyId,completedDates:[],started:false,step:0,screen:'ready',pending:false,instructed:false,showInstructions:true,questionSessions:{},trailSteps:0,trailMapSeen:false,trailFirstFoot:null,trailElapsedMs:0,finaleSession:null,treasureState:null,quizBest:null};
 }
 // Developer test clock only. Date strings represent civil days; use UTC
 // arithmetic so DST and local time zones cannot change the seeded dates.
@@ -45,7 +46,9 @@ export function readProgress(raw,storyId='ot55'){
  // Legacy six-day completions are entitled to a chest even without a saved finale.
  const treasureState=p.treasureState===undefined?(p.completedDates.length===6?'pending':null):p.treasureState;
  if(p.completedDates.length===6?!['pending','earned','complete'].includes(treasureState):treasureState!==null)throw Error('Invalid saved treasure state');
- return {...freshProgress(storyId),...p,trailSteps,trailMapSeen,trailFirstFoot,trailElapsedMs,finaleSession,treasureState};
+ const quizBest=p.quizBest??null;
+ if(quizBest!==null&&(!['earned','complete'].includes(treasureState)||!validQuizBest(quizBest)))throw Error('Invalid saved quiz record');
+ return {...freshProgress(storyId),...p,trailSteps,trailMapSeen,trailFirstFoot,trailElapsedMs,finaleSession,treasureState,quizBest};
 }
 export function status(p,date){
  if(!validDate(date))throw Error('Invalid local date');
@@ -93,6 +96,25 @@ export function collectFinalKey(p,date){
  return completeTrailDay(p,date);
 }
 export const treasureEarned=p=>p.completedDates.length===6&&['earned','complete'].includes(p.treasureState);
+// Independent personal bests from completed attempts only. Keep the original
+// finale intact; legacy completions without a recorded finale have no record.
+function validQuizBest(b){
+ return !!b&&Number.isInteger(b.correct)&&b.correct>=0&&b.correct<=10&&Number.isInteger(b.points)&&b.points%10===0&&b.points>=b.correct*100&&b.points<=b.correct*400;
+}
+function combineBest(a,b){
+ if(!a)return b;if(!b)return a;
+ return {correct:Math.max(a.correct,b.correct),points:Math.max(a.points,b.points)};
+}
+export function bestQuizRecord(p,questions){
+ const original=validFinale(questions,p.finaleSession)&&finaleComplete(p.finaleSession)?finaleTotals(p.finaleSession):null;
+ return combineBest(original,p.quizBest??null);
+}
+export function recordQuizReplay(p,questions,attempt){
+ if(!treasureEarned(p)||!validFinale(questions,attempt)||!finaleComplete(attempt))return p;
+ const prior=bestQuizRecord(p,questions),quizBest=combineBest(prior,finaleTotals(attempt));
+ if(prior&&prior.correct===quizBest.correct&&prior.points===quizBest.points)return p;
+ return {...p,quizBest};
+}
 export function awardTreasure(p){
  if(p.completedDates.length!==6||p.treasureState!=='pending')return p;
  return {...p,treasureState:'earned'};

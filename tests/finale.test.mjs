@@ -82,3 +82,25 @@ test('results reveal count then points then exactly the earned stars',()=>{
  assert.deepEqual(summaryRevealPlan(0),{count:300,points:900,stars:[1500]});
  assert.deepEqual(summaryRevealPlan(8).stars,[1500,1900]);assert.deepEqual(summaryRevealPlan(10).stars,[1500,1900,2300]);
 });
+
+test('shared score panel distinguishes unplayed, zero, and independent best score with static stars',async()=>{
+ const {quizScorePanel}=await import('../src/child/finale/view.mjs');
+ const before=globalThis.document;
+ class Node{
+  constructor(tag){this.tag=tag;this.children=[];this.attributes={}}
+  append(...nodes){this.children.push(...nodes)}
+  setAttribute(k,v){this.attributes[k]=v}
+  get lastElementChild(){return this.children.at(-1)}
+ }
+ globalThis.document={createElement:tag=>new Node(tag)};
+ try{
+  const ui={banner:(title,_,__,options)=>Object.assign(new Node('h'+options.level),{textContent:title})};
+  const empty=quizScorePanel(ui,null,{title:'Best Score'});
+  assert.equal(empty.panel.children[0].textContent,'Best Score');assert.match(empty.panel.children[1].textContent,/Play the quiz/);
+  const zero=quizScorePanel(ui,{correct:0,points:0});
+  assert.equal(zero.countRow.lastElementChild.textContent,'0/10');assert.equal(zero.earned.length,1);
+  const best=quizScorePanel(ui,{correct:8,points:2400},{title:'Best Score'});
+  assert.equal(best.countRow.lastElementChild.textContent,'8/10');assert.equal(best.pointsRow.lastElementChild.textContent,'2400');assert.equal(best.earned.length,2);assert.equal(best.panel.lastElementChild.attributes['aria-label'],'2 of 3 stars');
+  assert.equal(best.panel.lastElementChild.children.length,3);
+ }finally{if(before===undefined)delete globalThis.document;else globalThis.document=before}
+});
