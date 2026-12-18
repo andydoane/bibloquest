@@ -11,6 +11,18 @@ export function validDate(value){
 export function freshProgress(storyId='ot55'){
  return {version:1,storyId,completedDates:[],started:false,step:0,screen:'ready',pending:false,instructed:false,showInstructions:true,questionSessions:{},trailSteps:0,trailMapSeen:false,trailFirstFoot:null,trailElapsedMs:0,finaleSession:null,treasureState:null};
 }
+// Developer test clock only. Date strings represent civil days; use UTC
+// arithmetic so DST and local time zones cannot change the seeded dates.
+export function seedTestProgress(storyId,day,date){
+ if(!Number.isInteger(day)||day<1||day>6||!validDate(date))throw Error('Invalid test day or date');
+ const completedDates=Array.from({length:day-1},(_,i)=>{
+  const prior=new Date(date+'T12:00:00Z');
+  prior.setUTCDate(prior.getUTCDate()-(day-1-i));
+  return prior.toISOString().slice(0,10);
+ });
+ if(!completedDates.every(validDate))throw Error('Not enough preceding calendar dates');
+ return {...freshProgress(storyId),completedDates};
+}
 function screens(step){return step===2?['think','bite']:step===5?['trail-task','trail']:[STEPS[step]]}
 export function readProgress(raw,storyId='ot55'){
  if(raw===null||raw===undefined)return freshProgress(storyId);

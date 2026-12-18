@@ -63,7 +63,8 @@ No paid enrollment solely for early local development if not needed. Verify curr
 - F2d.3 / PR #35 (merged; owner tested, good start): approved scoring, finale quiz and results, first three eliminations, guided integration and isolated Playground.
 - F2d.4 / PR #36 (merged; owner tested, working great): presentation and elimination polish, staggered entrance.
 - F2d.5 / PR #37 (merged): final timer visibility, hand targeting, sword entry, consistent bomb speed and animated results.
-- F2d.6 / PR #38 candidate: owner-supplied final key, layered chest unlock, reveal, exactly-once award and minimal guided Vault entitlement. Next #39 functional Vault and replay records (confirm layout/star policy), then early native iOS. Defer expanded eliminations and audio until the full quest is playable.
+- F2d.6 / PR #38 (merged; owner likes key/chest animation, comprehensive guided feedback pending): owner-supplied final key, layered chest unlock, reveal, exactly-once award and minimal guided Vault entitlement.
+- F2d.7 / PR #39 candidate: choose a fresh starting day in isolated guided test-clock mode for full Day 6 acceptance. Functional Vault/replay records follow in #40 or later (confirm layout/star policy), then early native iOS. Defer expanded eliminations and audio until the full quest is playable.
 - F2d: forgiving trail interaction and progress map, final quiz (with/without Bible replay modes), exactly-once treasure, Vault detail/replay; settle badge/scoring and treasure layout with owner before implementing them. One playable six-day OT55 accepted before more curriculum.
 - F3: local iOS/Capacitor integration and real-device tests, then audio/profile expansion as authorized. Decide native foundation details and licensing before distributing anything.
 

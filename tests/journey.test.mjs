@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {freshProgress,readProgress,localDate,validDate,status,startDay,finishScreen,checkActivity,resumeScreen,canReview,shouldInstruct,dismissInstruction,instructionPreference,STEPS,saveTrailStep,markTrailMapSeen,saveTrailTiming} from '../src/child/journey.mjs';
+import {freshProgress,seedTestProgress,readProgress,localDate,validDate,status,startDay,finishScreen,checkActivity,resumeScreen,canReview,shouldInstruct,dismissInstruction,instructionPreference,STEPS,saveTrailStep,markTrailMapSeen,saveTrailTiming} from '../src/child/journey.mjs';
 const first='2026-12-13',second='2026-12-14';
 function finish(p,date){
  for(const screen of ['ready','bible','think','bite','challenge','prayer','trail-task','trail']){
@@ -104,4 +104,50 @@ test('legacy completed quests can discover earned treasure, invalid premature aw
  const migrated=readProgress(JSON.stringify(p));assert.deepEqual(migrated.completedDates,p.completedDates);assert.equal(migrated.treasureState,'pending');assert.equal(resumeScreen(migrated),'treasure-discovery');
  assert.ok(treasureEarned(awardTreasure(migrated)));
  for(const treasureState of ['pending','earned','complete','invalid'])assert.throws(()=>readProgress(JSON.stringify({...freshProgress(),treasureState})));
+});
+
+test('test clock seeds any selected day, unlocked today, with no fabricated activity progress',()=>{
+ for(let day=1;day<=6;day++){
+  const seed=seedTestProgress('ot55',day,'2027-01-02');
+  assert.equal(seed.completedDates.length,day-1);
+  assert.deepEqual({...seed,completedDates:[]},freshProgress('ot55'));
+  assert.equal(status(seed,'2027-01-02'),'available');
+  assert.deepEqual(readProgress(JSON.stringify(seed)),seed);
+  const started=startDay(seed,'2027-01-02');
+  assert.equal(resumeScreen(started),'ready');assert.ok(shouldInstruct(started));
+  assert.equal(started.completedDates.length+1,day);
+  assert.equal(canReview(started,day,0),false);
+  if(day>1)assert.ok(canReview(started,day-1,0));
+ }
+});
+test('seeded dates cross year, leap-day and DST boundaries and reject invalid input',()=>{
+ assert.deepEqual(seedTestProgress('ot55',6,'2027-01-02').completedDates,['2026-12-28','2026-12-29','2026-12-30','2026-12-31','2027-01-01']);
+ assert.deepEqual(seedTestProgress('ot55',3,'2028-03-01').completedDates,['2028-02-28','2028-02-29']);
+ assert.deepEqual(seedTestProgress('ot55',4,'2026-03-10').completedDates,['2026-03-07','2026-03-08','2026-03-09']);
+ for(const day of [0,7,2.5,'6',null])assert.throws(()=>seedTestProgress('ot55',day,'2027-01-02'));
+ assert.throws(()=>seedTestProgress('ot55',6,'2026-02-30'));
+ assert.throws(()=>seedTestProgress('ot55',6,'0000-01-01'));
+});
+test('seeded Day 6 still requires every normal step and earns treasure only after final key and chest tap',async()=>{
+ const {collectFinalKey,awardTreasure,finishTreasure,treasureEarned}=await import('../src/child/journey.mjs');
+ const date='2027-01-02';
+ let p=startDay(seedTestProgress('ot55',6,date),date);
+ assert.equal(awardTreasure(p),p);assert.equal(collectFinalKey(p,date),p);
+ for(const screen of ['ready','bible','think','bite','challenge','prayer']){
+  if(screen==='challenge'){
+   assert.equal(finishScreen(p,screen),p);
+   p={...p,finaleSession:{index:10,answers:Array(10).fill({correct:false,points:0})}};
+  }
+  p=finishScreen(p,screen);
+  if(p.pending)p=checkActivity(p,date);
+ }
+ assert.equal(resumeScreen(p),'trail-task');assert.equal(collectFinalKey(p,date),p);
+ for(let n=1;n<=50;n++)p=saveTrailStep(p,n);
+ p=collectFinalKey(p,date);assert.equal(p.completedDates.length,6);
+ assert.equal(resumeScreen(p),'treasure-discovery');assert.ok(!treasureEarned(p));
+ p=awardTreasure(p);assert.ok(treasureEarned(p));assert.equal(awardTreasure(p),p);
+ p=finishTreasure(p);assert.equal(resumeScreen(p),'tomorrow');
+ const restarted=seedTestProgress('ot55',6,date);assert.equal(restarted.treasureState,null);
+ assert.equal(restarted.finaleSession,null);assert.deepEqual(restarted.questionSessions,{});
+ assert.equal(p.treasureState,'complete');
 });
