@@ -77,3 +77,31 @@ test('trail side and timing are persisted, validated, reset and legacy-safe',()=
  assert.equal(saveTrailStep(p,2,{firstFoot:'left',elapsedMs:200}),p);p=readProgress(JSON.stringify(p));assert.equal(p.trailFirstFoot,'right');assert.equal(p.trailElapsedMs,125);
  const old={...p};delete old.trailFirstFoot;delete old.trailElapsedMs;assert.equal(readProgress(JSON.stringify(old)).trailElapsedMs,null);assert.throws(()=>readProgress(JSON.stringify({...p,trailElapsedMs:-1})));
 });
+
+test('final key auto-checks Trail, preserves finale and persists pending chest then exactly one award',async()=>{
+ const {collectFinalKey,awardTreasure,finishTreasure,treasureEarned}=await import('../src/child/journey.mjs');
+ let p=freshProgress();for(let n=13;n<=17;n++)p=finish(startDay(p,'2026-12-'+n),'2026-12-'+n);
+ assert.equal(collectFinalKey(p,'2026-12-18'),p);assert.equal(awardTreasure(p),p);
+ p=startDay(p,'2026-12-18');
+ for(const screen of ['ready','bible','think','bite','challenge','prayer']){
+  if(screen==='challenge')p={...p,finaleSession:{index:10,answers:Array(10).fill({correct:false,points:0})}};
+  p=finishScreen(p,screen);if(p.pending)p=checkActivity(p,'2026-12-18');
+ }
+ for(let i=1;i<50;i++)p=saveTrailStep(p,i);
+ assert.equal(collectFinalKey(p,'2026-12-18'),p);
+ p=saveTrailStep(p,50);p=readProgress(JSON.stringify(p));
+ const finalSession=p.finaleSession;p=collectFinalKey(p,'2026-12-18');
+ assert.equal(p.completedDates.length,6);assert.equal(p.finaleSession,finalSession);assert.equal(p.treasureState,'pending');assert.equal(resumeScreen(p),'treasure-discovery');
+ assert.equal(collectFinalKey(p,'2026-12-18'),p);assert.equal(finishTreasure(p),p);assert.equal(treasureEarned(p),false);
+ p=readProgress(JSON.stringify(p));p=awardTreasure(p);assert.equal(treasureEarned(p),true);assert.equal(awardTreasure(p),p);
+ p=readProgress(JSON.stringify(p));assert.equal(resumeScreen(p),'treasure-discovery');assert.equal(p.treasureState,'earned');p=finishTreasure(p);
+ assert.equal(finishTreasure(p),p);assert.equal(awardTreasure(p),p);assert.equal(resumeScreen(p),'tomorrow');assert.ok(treasureEarned(p));assert.equal(startDay(p,'2026-12-20'),p);
+});
+test('legacy completed quests can discover earned treasure, invalid premature award is rejected',async()=>{
+ const {awardTreasure,treasureEarned}=await import('../src/child/journey.mjs');
+ const p={...freshProgress(),completedDates:['2026-12-13','2026-12-14','2026-12-15','2026-12-16','2026-12-17','2026-12-18']};
+ delete p.treasureState;
+ const migrated=readProgress(JSON.stringify(p));assert.deepEqual(migrated.completedDates,p.completedDates);assert.equal(migrated.treasureState,'pending');assert.equal(resumeScreen(migrated),'treasure-discovery');
+ assert.ok(treasureEarned(awardTreasure(migrated)));
+ for(const treasureState of ['pending','earned','complete','invalid'])assert.throws(()=>readProgress(JSON.stringify({...freshProgress(),treasureState})));
+});

@@ -26,3 +26,9 @@
 
 .footsteps-game .arcade-button{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .footsteps-game .arcade-button.arcade-pressed{transform:translateY(-50%) scale(.94);box-shadow:inset 0 4px 7px #651a11aa,0 1px 1px #0004}
+
+/* The key is an actual button only once the walk has ended. */
+.footsteps-key{left:50%;top:43%;width:13.5cqh;max-width:32cqw;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;z-index:5;min-height:44px;min-width:44px}
+.footsteps-key .footsteps-goal-art{animation:check-wiggle 1.5s ease-in-out infinite}
+.footsteps-key~.footsteps-time{pointer-events:none}
+@media(prefers-reduced-motion:reduce){.footsteps-key .footsteps-goal-art{animation:none}}

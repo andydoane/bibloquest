@@ -1,0 +1,25 @@
+/* Owner's two identically sized chest layers, independent key and reveal. */
+.treasure-discovery-screen>.nav{z-index:10}
+.treasure-discovery-scene{position:absolute;inset:0;isolation:isolate;overflow:hidden;--chest-width:min(58cqw,48cqh);z-index:1}
+.discovery-chest-back,.discovery-chest-front{position:absolute;width:var(--chest-width);height:auto;left:50%;top:43%;transform:translate(-50%,-50%);pointer-events:none}
+.discovery-chest-back{z-index:1}
+.discovery-chest-front{z-index:3}
+.discovery-key{position:absolute;left:50%;top:80%;transform:translate(-50%,-50%);z-index:2;width:calc(var(--chest-width)*var(--key-ratio));min-height:44px;aspect-ratio:1283/576;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center;touch-action:manipulation}
+.discovery-key-art{width:100%;height:auto;display:block;animation:check-wiggle 1.5s ease-in-out infinite}
+.discovery-key.inserting{pointer-events:none}
+.discovery-key.inserting .discovery-key-art{animation:none}
+.discovery-prize{position:absolute;inset:0;display:flex;align-items:center;flex-direction:column;justify-content:center;gap:calc(2.5 * var(--u));padding:calc(10 * var(--u)) 4% calc(15 * var(--u));z-index:3;text-align:center;pointer-events:none}
+.discovery-rays{position:absolute;width:max(120cqw,100cqh);aspect-ratio:1;left:50%;top:43%;translate:-50% -50%;background:repeating-conic-gradient(from 0deg,transparent 0deg 15deg,var(--yellow) 15deg 30deg);mask-image:radial-gradient(circle,#000 0%,#000 28%,transparent 69%);opacity:.38;animation:discovery-rays 22s linear infinite;pointer-events:none}
+.discovery-squircle{position:relative;aspect-ratio:1;width:min(67cqw,37cqh);flex:none;border-radius:25%;background:#fff;display:grid;place-items:center;box-shadow:0 0 calc(3 * var(--u)) #ffc7518c;animation:discovery-float 3.2s ease-in-out infinite}
+.discovery-squircle .treasure-art{width:84%;height:84%}
+.discovery-heading{position:relative;display:grid;gap:calc(.7 * var(--u));margin:0;font-weight:900;line-height:1.13;text-shadow:0 2px 3px #3338}
+.discovery-earned{font-size:clamp(23px,4.2 * var(--u),44px);color:#fff}
+.discovery-name{font-size:clamp(26px,5.3 * var(--u),58px);color:var(--yellow);overflow-wrap:anywhere}
+.discovery-continue{position:absolute;bottom:max(calc(3 * var(--u)),env(safe-area-inset-bottom));left:50%;translate:-50% 0;z-index:5;margin:0}
+.treasure-discovery-scene .effect-instance{--spark-distance:calc(25 * var(--u));z-index:6}
+@keyframes discovery-rays{to{transform:rotate(360deg)}}
+@keyframes discovery-float{0%,100%{transform:translateY(0)}50%{transform:translateY(calc(-.9 * var(--u)))}}
+@media(prefers-reduced-motion:reduce){.discovery-rays,.discovery-squircle,.discovery-key-art{animation:none!important}}
+
+.treasure-discovery-scene .effect-poof::before{width:calc(26 * var(--u));height:calc(26 * var(--u));background:var(--off-white);box-shadow:0 0 calc(5 * var(--u)) var(--yellow)}
+.treasure-discovery-scene .effect-firework .shared-spark:nth-child(3n){background:var(--off-white)}
