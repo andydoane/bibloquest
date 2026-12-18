@@ -57,7 +57,9 @@ test('static preview exports only child-facing files and works below a path pref
  const projection=JSON.parse(await readFile(join(out,'api','preview.json'),'utf8'));assert.deepEqual(projection,JSON.parse(JSON.stringify(data)));
  const script=await readFile(join(out,'src','child','preview.mjs'),'utf8');assert.match(script,/new URL\('\.\.\/\.\.\/api\/preview\.json',import.meta.url\)/);
  assert.ok(!JSON.stringify(projection).includes('contentSha256'));
- const ui=await readdir(join(out,'public','assets','ui'));assert.equal(ui.length,14);assert.ok(ui.includes('correct-answer.png')&&ui.includes('incorrect-answer.png'));
+ const ui=await readdir(join(out,'public','assets','ui'));
+ // Verify the exact child-facing asset set, including the new wooden frame.
+ assert.deepEqual(ui.sort(),["back.svg","banner-left.svg","banner-right.svg","checklist-checkbox.svg","checklist-checkmark.svg","checkmark.svg","correct-answer.png","correct-count.png","incorrect-answer.png","lock.svg","menu.svg","points.png","settings.svg","star.png","story-frame.png"]);
  assert.ok((await readdir(join(out,'public','assets','activities'))).includes('look-for.png'));
 });
 
