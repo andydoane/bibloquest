@@ -1,4 +1,4 @@
-import {STORAGE_KEY,STEPS,localDate,validDate,freshProgress,readProgress,status,resumeScreen,startDay,dismissInstruction,shouldInstruct,instructionPreference,finishScreen,checkActivity,canReview,reviewScreen,saveTrailStep,markTrailMapSeen,saveTrailTiming,collectFinalKey,treasureEarned,awardTreasure,finishTreasure} from './journey.mjs';
+import {STORAGE_KEY,STEPS,localDate,validDate,freshProgress,seedTestProgress,readProgress,status,resumeScreen,startDay,dismissInstruction,shouldInstruct,instructionPreference,finishScreen,checkActivity,canReview,reviewScreen,saveTrailStep,markTrailMapSeen,saveTrailTiming,collectFinalKey,treasureEarned,awardTreasure,finishTreasure} from './journey.mjs';
 import {newPresentation,filledPrompt,validateQuestionSessions,nextQuestion,recapKey} from './question-engine.mjs';
 import {questionView} from './question-view.mjs';
 import {questionArea} from './question-area.mjs';
@@ -66,6 +66,23 @@ function resume(){
  if(st==='waiting'||st==='finished'){go(st==='finished'?resumeScreen(p):'tomorrow');return}
  const next=startDay(p,date);if(next!==p)persist(next);
  reviewDay=null;revisiting=false;go(resumeScreen(progress()));
+}
+// Replace only the disposable test clock session, never the saved journey.
+function replaceTestProgress(next,start=false){
+ if(mode!=='test')return;
+ destroyPresentation();cancelCelebration();seenGameInstructions.clear();gamePreferences.clear();
+ sandbox=next;reviewDay=null;revisiting=false;
+ $('test-day-error').hidden=true;
+ if(start)resume();else openStory();
+}
+function startSelectedTestDay(){
+ if(mode!=='test')return;
+ const date=$('test-date'),error=$('test-day-error');
+ if(!validDate(date.value))date.value=localDate();
+ let next;
+ try{next=seedTestProgress(data.id,Number($('test-start-day').value),date.value)}
+ catch{error.textContent='Choose a valid simulated date with enough preceding days.';error.hidden=false;return}
+ replaceTestProgress(next,true);
 }
 function openChecklist(){revisiting=false;go('checklist')}
 function back(){
@@ -462,8 +479,9 @@ async function init(){
  for(const key of ['day','progress','steps','question','theme','unlocked'])$(key).addEventListener('change',()=>{if(guided())return;state[key]=key==='unlocked'?$(key).checked:key==='theme'?$(key).value:Number($(key).value);if(key==='day'){visualFinale=null;updateQuestions()}render()});
  for(const key of Object.keys(COLORS)){const o=el('option','',key);o.value=key;$('theme').append(o)}
  $('screen').addEventListener('change',()=>{if(!guided())go($('screen').value)});
- $('test-date').value=localDate();$('test-date').addEventListener('change',()=>{if(!validDate($('test-date').value))$('test-date').value=localDate();if(mode==='test')openStory()});
- $('reset-test').addEventListener('click',()=>{if(mode==='test'){destroyPresentation();seenGameInstructions.clear();sandbox=freshProgress(data.id);openStory()}});
+ $('test-date').value=localDate();$('test-date').addEventListener('change',()=>{if(!validDate($('test-date').value))$('test-date').value=localDate();$('test-day-error').hidden=true;if(mode==='test')openStory()});
+ $('start-test-day').addEventListener('click',startSelectedTestDay);
+ $('reset-test').addEventListener('click',()=>{if(mode==='test'){$('test-start-day').value='1';replaceTestProgress(freshProgress(data.id))}});
  $('mode').addEventListener('change',()=>changeMode($('mode').value));
  $('device').addEventListener('change',()=>{stage.dataset.device=$('device').value;});
  $('instructions').addEventListener('click',()=>instructions(false));
