@@ -1,4 +1,4 @@
-import {STORAGE_KEY,STEPS,localDate,validDate,freshProgress,seedTestProgress,readProgress,status,resumeScreen,startDay,dismissInstruction,shouldInstruct,instructionPreference,finishScreen,checkActivity,canReview,reviewScreen,saveTrailStep,markTrailMapSeen,saveTrailTiming,collectFinalKey,treasureEarned,awardTreasure,finishTreasure,bestQuizRecord,recordQuizReplay} from './journey.mjs';
+import {STORAGE_KEY,STEPS,localDate,validDate,freshProgress,seedTestProgress,readProgress,status,resumeScreen,startDay,dismissInstruction,shouldInstruct,instructionPreference,finishScreen,checkActivity,canReview,reviewScreen,saveTrailStep,markTrailMapSeen,saveTrailTiming,collectFinalKey,treasureEarned,awardTreasure,finishTreasure,bestQuizRecord,recordQuizReplay,collectReadingGem,canCollectReadingGem} from './journey.mjs';
 import {newPresentation,filledPrompt,validateQuestionSessions,nextQuestion,recapKey} from './question-engine.mjs';
 import {questionView} from './question-view.mjs';
 import {questionArea} from './question-area.mjs';
@@ -15,21 +15,22 @@ import {createTrailDesigner,newTrailDraft} from './trail/designer.mjs';
 import {el,button,img,icon,createShell,loadShellAssets} from './ui-shell.mjs';
 import {COLORS,ACTIVITIES,SCREENS,TRAILS,tabletLayout,wordmarkColors,completedCircleColor,contrastingText,checklistRowState} from './layout.mjs';
 import {renderReading} from '../scripture/reading.mjs';
-import {scriptureBody,explanationBody,storyInfoBody,storyReadingBody,readingNavigation} from './story-review.mjs';
+import {scriptureBody,explanationBody,storyInfoBody,storyReadingBody,readingNavigation,framedStory} from './story-review.mjs';
+import {gemSlot,addGem,createReadingGems} from './reading-gems.mjs';
 const $=id=>document.getElementById(id);
 const app=$('app'),stage=$('stage');
-let gameHost=null,questionFit=null,playEffects=null,trailHost=null,mapView=null,finaleView=null,treasureView=null;
-let visualFinale=null,playFinale=null,replayFinale=null,visualBest=null;
+let gameHost=null,questionFit=null,playEffects=null,trailHost=null,mapView=null,finaleView=null,treasureView=null,readingGemsView=null;
+let visualFinale=null,playFinale=null,replayFinale=null,visualBest=null,visualGems=[];
 const trailDraft=newTrailDraft();let trailPlaySession=null,trailVisualSession=null;
 const newTrailSession=(count=0)=>({count,firstFoot:count?'left':null,elapsedMs:count?null:0,introduced:false});
 const seenGameInstructions=new Set();
 let playgroundSession=null;
 const gamePreferences=new Map();
 const challengeFeedback=(result,anchor,done)=>answerFeedback(result,anchor,done,{preset:'challenge'});
-function destroyPresentation(){treasureView?.destroy();treasureView=null;finaleView?.destroy();finaleView=null;trailHost?.destroy();trailHost=null;mapView?.destroy();mapView=null;gameHost?.destroy();gameHost=null;questionFit?.disconnect();questionFit=null;playEffects?.destroy();playEffects=null}
-function modalChanged(open){treasureView?.setPaused('modal',open);finaleView?.setPaused('modal',open);gameHost?.setPaused('modal',open);trailHost?.setPaused('modal',open);mapView?.setPaused('modal',open)}
-document.addEventListener('visibilitychange',()=>{treasureView?.setPaused('hidden',document.hidden);finaleView?.setPaused('hidden',document.hidden);gameHost?.setPaused('hidden',document.hidden);trailHost?.setPaused('hidden',document.hidden);mapView?.setPaused('hidden',document.hidden)});
-window.addEventListener('pagehide',()=>{treasureView?.setPaused('pagehide',true);trailHost?.setPaused('pagehide',true);finaleView?.setPaused('pagehide',true)});window.addEventListener('pageshow',()=>{treasureView?.setPaused('pagehide',false);trailHost?.setPaused('pagehide',false);finaleView?.setPaused('pagehide',false)});
+function destroyPresentation(){readingGemsView?.destroy();readingGemsView=null;treasureView?.destroy();treasureView=null;finaleView?.destroy();finaleView=null;trailHost?.destroy();trailHost=null;mapView?.destroy();mapView=null;gameHost?.destroy();gameHost=null;questionFit?.disconnect();questionFit=null;playEffects?.destroy();playEffects=null}
+function modalChanged(open){readingGemsView?.setPaused('modal',open);treasureView?.setPaused('modal',open);finaleView?.setPaused('modal',open);gameHost?.setPaused('modal',open);trailHost?.setPaused('modal',open);mapView?.setPaused('modal',open)}
+document.addEventListener('visibilitychange',()=>{readingGemsView?.setPaused('hidden',document.hidden);treasureView?.setPaused('hidden',document.hidden);finaleView?.setPaused('hidden',document.hidden);gameHost?.setPaused('hidden',document.hidden);trailHost?.setPaused('hidden',document.hidden);mapView?.setPaused('hidden',document.hidden)});
+window.addEventListener('pagehide',()=>{readingGemsView?.setPaused('pagehide',true);treasureView?.setPaused('pagehide',true);trailHost?.setPaused('pagehide',true);finaleView?.setPaused('pagehide',true)});window.addEventListener('pageshow',()=>{readingGemsView?.setPaused('pagehide',false);treasureView?.setPaused('pagehide',false);trailHost?.setPaused('pagehide',false);finaleView?.setPaused('pagehide',false)});
 const ui=createShell({app,getTablet:()=>tablet,getSize:()=>size,onBack:()=>back(),onMenu:()=>menu(),onTextSize:()=>textSize(),onContinue:target=>advance(target),onModalChange:modalChanged});
 const {svg,currentColor,mark,banner,nav,surface,footer,actionSlot,particles,answerFeedback,dialog,readPanel,updateFade,contentHeader}=ui;
 const choices=(node,entries)=>{node.replaceChildren(...entries.map(([value,label])=>{const o=el('option','',label);o.value=value;return o}))};
@@ -163,7 +164,7 @@ function welcome(){
 }
 function story(){
  surface(theme('green'),'story');app.append(nav({logo:false}));
- const center=el('div','story-center'),art=el('div','story-art');art.append(img('stories/story-image-background.svg','story-frame'),img('stories/ot55.png','story-image',data.title));
+ const center=el('div','story-center'),art=framedStory(data,collectedGems());
  center.append(art,el('h1','story-title',data.title),button(guided()?(status(progress(),today())==='finished'?(progress().treasureState==='complete'?'Quest Complete':progress().treasureState==='earned'?'View Treasure':'Discover Treasure'):status(progress(),today())==='waiting'?'See You Tomorrow':progress().started||state.progress>0?'Continue Quest':'Begin Quest'):state.progress===0?'Begin Quest':'Continue Quest',()=>guided()?resume():go('checklist')));
  const days=el('div','day-circles');for(let i=1;i<=6;i++){const b=guided()&&i<=state.progress?button('',()=>{reviewDay=i;revisiting=false;go('checklist')},'day-circle done'):el('span','day-circle '+(i<=state.progress?'done':i===state.progress+1?'current':'future'),i<=state.progress?'':String(i));if(i<=state.progress)b.append(svg('ui/checkmark.svg',{circle:completedCircleColor(currentColor())},'day-check-art'));b.setAttribute('aria-label','Day '+i+(i<=state.progress?' complete':i===state.progress+1?' next':' not complete'));days.append(b)}center.append(days);app.append(center);
 }
@@ -189,13 +190,23 @@ function checklist(){
  if(!guided())app.append(footer('Continue',()=>go(nextScreens[Math.min(state.steps,5)])));
  else if(!pending&&!celebration)app.append(footer(reviewDay!==null?'Back to Story':'Continue',()=>reviewDay!==null?openStory():resume()));
 }
+const collectedGems=()=>guided()?progress().readingGems??[]:visualGems;
+function mountReadingGems(day,bodies){
+ const sections=bodies.filter(([section,body])=>body&&(!guided()||canCollectReadingGem(progress(),day.day,section))).map(([section,body])=>({section,body,slot:gemSlot(day.day,section),collected:collectedGems().includes(gemSlot(day.day,section))}));
+ if(!sections.some(s=>!s.collected))return;
+ readingGemsView=createReadingGems({root:app,scroll:app.querySelector('.reading-scroll'),sections,onCollect:slot=>{
+  const found=sections.find(s=>s.slot===slot);if(!found)return false;
+  if(guided()){const prior=progress(),next=collectReadingGem(prior,day.day,found.section);if(prior===next)return false;persist(next);return true}
+  const next=addGem(visualGems,slot);if(next===visualGems)return false;visualGems=next;return true;
+ }});
+}
 function bible(day){
  surface(theme('green'));contentHeader(day.reading.reference,'bible',theme('green'));
- readPanel(app,scriptureBody(day,wordHelp),{continueTo:'checklist'});
+ const body=scriptureBody(day,wordHelp);readPanel(app,body,{continueTo:'checklist'});mountReadingGems(day,[['scripture',body]]);
 }
 function think(day){
  surface(theme('green'));contentHeader('Think About It','think',theme('green'));
- readPanel(app,explanationBody(day),{continueTo:'bite'});
+ const body=explanationBody(day);readPanel(app,body,{continueTo:'bite'});mountReadingGems(day,[['explanation',body]]);
 }
 function bite(day){
  surface(theme('green'),'bite');
@@ -383,14 +394,15 @@ function openStoryReading(day){
 function storyInfo(){
  if(!hasTreasureAccess()){go('vault');return}
  surface(COLORS.green,'story-info-screen');contentHeader('Story Info','bible',COLORS.green);
- readPanel(app,storyInfoBody(ui,data,openStoryReading));
+ readPanel(app,storyInfoBody(ui,data,openStoryReading,collectedGems()));
 }
 function storyReading(){
  if(!hasTreasureAccess()){go('vault');return}
  if(!readingNavigation(vaultReadingDay,data.days.length)){go('story-info');return}
  const day=data.days[vaultReadingDay-1];
  surface(COLORS.green,'story-review-screen');contentHeader(day.reading.reference,'bible',COLORS.green);
- readPanel(app,storyReadingBody(ui,day,data.days.length,{onSelect:openStoryReading,onExit:()=>go('treasure'),onWordHelp:wordHelp}));
+ const page=storyReadingBody(ui,day,data.days.length,{onSelect:openStoryReading,onExit:()=>go('treasure'),onWordHelp:wordHelp});readPanel(app,page);
+ mountReadingGems(day,[['scripture',page.querySelector('.story-review-scripture .reading-body')],['explanation',page.querySelector('.story-review-think .reading-body')]]);
 }
 function instructions(auto=false){
  if(active==='trail-task'&&trailHost){trailInstruction(TRAIL_GAMES[0],auto);return}
@@ -547,6 +559,7 @@ async function init(){
  $('reset-test').addEventListener('click',()=>{if(mode==='test'){$('test-start-day').value='1';replaceTestProgress(freshProgress(data.id))}});
  $('mode').addEventListener('change',()=>changeMode($('mode').value));
  $('device').addEventListener('change',()=>{stage.dataset.device=$('device').value;});
+ $('reset-visual-gems').addEventListener('click',()=>{if(!guided()){visualGems=[];render()}});
  $('instructions').addEventListener('click',()=>instructions(false));
  $('hide-tools').addEventListener('click',()=>{$('tools').hidden=true;$('show-tools').hidden=false});
  $('show-tools').addEventListener('click',()=>{$('tools').hidden=false;$('show-tools').hidden=true});
