@@ -63,3 +63,7 @@ Owner commit 28d63a6fc8e9284fc0da3424798bf3a198371037 supplies four quiz sprites
 
 ## D049 exact owner treasure artwork
 Owner main commit 4f1860b1e7b04cf96795d7d109a3f758c9b9996b supplies activities/key.png (1283 × 576), activities/treasure-back.png and activities/treasure-top.png (both 1066 × 853). The latter retains transparent right half and identical canvas. Exact Git blob IDs and raw SHA-256 verified; all 55 artwork entries verified locally. Existing activities/treasure.png remains for map/Vault icon; treasures/ot55.png remains approved collectible. Owner SVG alignment uses viewBox 176.2125 × 141.00307, key 80.324249 × 36.061409 at x 75.870171, y 56.869526. Key width 45.5837% of chest width, key top-left x 43.0561% of chest width, y 40.3321% of chest height; preserve ratios at every display size. No source image edits.
+
+
+### Completed Story Info frame (D052)
+Owner-provided `public/assets/ui/story frame.png` normalized to `public/assets/ui/story-frame.png` with identical PNG bytes (1000×1010 RGBA, SHA-256 `48d1b9f5e16ca3d6f0e7ff2991219582391be7a22afba82bd669448753c99558`). Add to prototype asset manifest for loopback and static builds. Center story art behind frame at width 117.21768/156.45474 of frame width, as supplied in the owner SVG; visual composite checked. Empty settings intact. Twelve individual gem PNGs remain unmodified and are not yet in manifest/runtime; use saved gem state and exact SVG center coordinates in next feature.
