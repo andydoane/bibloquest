@@ -21,7 +21,7 @@
 .finale-score-card{width:90%;min-height:19cqh;border-radius:calc(3 * var(--u));display:flex;justify-content:center;align-items:center;gap:.4em;background:var(--yellow);font-size:clamp(34px,calc(8 * var(--u)),104px);font-weight:900}
 .finale-score-card img,.finale-stat img{width:1.2em;height:1.2em;object-fit:contain}
 .finale-body>.footer{margin:auto 0 0}
-.finale-summary{width:min(90%,65cqh);background:var(--paper);border-radius:calc(3 * var(--u));padding:calc(3 * var(--u));display:grid;gap:calc(2.6 * var(--u));margin:auto 0}
+.finale-summary{width:min(90%,65cqh);background:#f8f5e9;color:var(--charcoal);border-radius:calc(3 * var(--u));padding:calc(3 * var(--u));display:grid;gap:calc(2.6 * var(--u));margin:auto 0}
 .finale-summary .banner{margin:0 auto;max-width:100%}
 .finale-stat{display:flex;justify-content:center;align-items:center;gap:.65em;padding:.25em;border-radius:calc(2 * var(--u));font-size:clamp(30px,calc(6.8 * var(--u)),86px);font-weight:900;background:#d4e6be}
 .finale-stat.points{background:#ffe29b}
@@ -63,3 +63,5 @@
 
 .finale-star-burst .shared-spark{background:var(--yellow)}
 .finale-motion-paused .effect-instance,.finale-motion-paused .shared-spark{animation-play-state:paused}
+
+.finale-no-score{font-size:calc(3 * var(--u));font-weight:900;text-align:center;text-wrap:balance}

@@ -286,3 +286,16 @@ button.day-circle{padding:0;border:0;font:inherit;cursor:pointer}
 #app :is(.reading-body,.help-reading,textarea,input:not([type=checkbox]),[contenteditable=true]){-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 #app :is(button,.microgame-play,.footsteps-game,.challenge,.check-card){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #app button img{-webkit-user-drag:none}
+
+
+/* Treasure detail: fixed shared header and a centered scrollable card column. */
+.treasure-detail-screen .treasure-detail-body{gap:calc(3.6 * var(--u));font-weight:900;width:min(86%,calc(43 * var(--u)))}
+.treasure-detail-body .treasure-detail{width:65%;max-width:calc(28 * var(--u))}
+.treasure-detail-body .treasure-description{text-align:left;font-size:calc(3.4 * var(--u));line-height:1.22;overflow-wrap:anywhere}
+.treasure-detail-body .treasure-quiz-button{width:100%;background:var(--yellow);color:var(--charcoal)}
+.treasure-detail-body .finale-summary{width:100%;margin:0;color:var(--charcoal)}
+.treasure-detail-body .finale-summary .banner{min-width:0;width:100%}
+.treasure-detail-body .finale-stat{font-size:clamp(27px,calc(6.3 * var(--u)),86px);gap:.45em}
+
+.finale-help-day+.finale-help-day{margin-top:1.3em}
+.finale-help-day h3{font-size:1em;color:var(--charcoal);margin:0 0 .4em;font-weight:900}

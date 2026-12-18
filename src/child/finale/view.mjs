@@ -4,13 +4,30 @@ import {questionArea} from '../question-area.mjs';
 import {createEffects,staggeredPop} from '../effects/effects.mjs';
 import {BONUS_MS,remainingSeconds,bonusBand,createBonusClock,saveElapsed,answerFinale,acknowledgeFinale,finaleComplete,finaleTotals,quizStars,wrongOrder,summaryRevealPlan} from './engine.mjs';
 import {createEliminationHost} from './eliminations/host.mjs';
-export function createFinaleView({root,ui,questions,initial,onUpdate,onFinish,onHelp,quick=false,forceElimination=null,onReplay=null,onRestart=null,initiallyPaused=false}){
+function stats(asset,text,cls){const row=el('div',cls);row.append(img('ui/'+asset+'.png'),el('span','',text));return row}
+// One layout for the animated final result and the static personal best.
+export function quizScorePanel(ui,totals,{title='Quiz Complete!',total=10}={}){
+ const panel=el('div','finale-summary');
+ panel.append(ui.banner(title,COLORS.charcoal,COLORS.offWhite,{level:title==='Best Score'?2:1}));
+ if(!totals){panel.append(el('p','finale-no-score','Play the quiz to set your best score!'));return {panel}}
+ const countRow=stats('correct-count',totals.correct+'/'+total,'finale-stat'),pointsRow=stats('points',String(totals.points),'finale-stat points');
+ panel.append(countRow,pointsRow);
+ const stars=el('div','finale-stars'),earned=[],n=quizStars(totals.correct);
+ stars.setAttribute('role','img');stars.setAttribute('aria-label',n+' of 3 stars');
+ for(let i=0;i<3;i++){
+  const slot=el('span','finale-star-slot'),gray=img('ui/star.png','unearned');gray.setAttribute('aria-hidden','true');slot.append(gray);
+  if(i<n){const gold=img('ui/star.png','finale-star-earned');gold.setAttribute('aria-hidden','true');slot.append(gold);earned.push(gold)}
+  stars.append(slot);
+ }
+ panel.append(stars);return {panel,countRow,pointsRow,earned};
+}
+export function createFinaleView({root,ui,questions,initial,onUpdate,onFinish,onHelp,quick=false,forceElimination=null,onReplay=null,onRestart=null,initiallyPaused=false,finishLabel='Continue'}){
  let s=initial,disposed=false,clock=null,body=null,fitters=[],busy=false,tutorial=null;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)'),pauses=new Set();
  const host=createEliminationHost(root),effects=createEffects(root);
  const meter=el('div','finale-meter'),fill=el('div','finale-meter-fill');meter.append(fill);meter.setAttribute('role','progressbar');meter.setAttribute('aria-label','Time bonus remaining');meter.setAttribute('aria-valuemin','0');meter.setAttribute('aria-valuemax','30');
  const nav=ui.nav({center:meter}),help=nav.firstElementChild;
- help.onclick=null;help.classList.add('finale-bible');help.setAttribute('aria-label','Check Bible');help.replaceChildren(img('activities/bible.png'));help.addEventListener('click',()=>{if(!busy&&!disposed&&!pauses.size&&questions[s.index]?.help)onHelp(questions[s.index])});root.append(nav);
+ help.onclick=null;help.classList.add('finale-bible');help.setAttribute('aria-label','Check Bible');help.replaceChildren(img('activities/bible.png'));help.addEventListener('click',()=>{if(!busy&&!disposed&&!pauses.size&&questions[s.index])onHelp(questions[s.index])});root.append(nav);
  function commit(next){if(disposed||next===s)return;s=next;onUpdate(s)}
  function meterValue(ms){fill.style.background=COLORS[bonusBand(ms)];fill.style.width=(100*(BONUS_MS-ms)/BONUS_MS)+'%';meter.setAttribute('aria-valuenow',String(remainingSeconds(ms)));meter.setAttribute('aria-valuetext',remainingSeconds(ms)+' bonus seconds remaining')}
  function showMeter(visible){meter.classList.toggle('finale-meter-hidden',!visible);meter.setAttribute('aria-hidden',String(!visible))}
@@ -19,8 +36,7 @@ export function createFinaleView({root,ui,questions,initial,onUpdate,onFinish,on
  function resetBody(){clock?.destroy();clock=null;effects.clear();body?.remove();body=el('div','finale-body');root.append(body);fitters=[]}
  function addQuestion(prompt){const q=questionArea(prompt,'expanded');body.append(q.node);fitters.push(q.fit);return q}
  function addContinue(fn,label='Continue'){const control=ui.footer(label,fn,true);body.append(control);return control}
- function syncHelp(){help.disabled=busy||!questions[s.index]?.help||s.answers.length>s.index;help.style.visibility=questions[s.index]?.help&&s.tutorialSeen?'visible':'hidden'}
- function stats(asset,text,cls){const row=el('div',cls);row.append(img('ui/'+asset+'.png'),el('span','',text));return row}
+ function syncHelp(){help.disabled=busy||!questions[s.index]||s.answers.length>s.index;help.style.visibility=questions[s.index]&&s.tutorialSeen?'visible':'hidden'}
  function result(animate=false){
   busy=false;resetBody();syncHelp();const a=s.answers[s.index];if(!a)return;
   showMeter(false);
@@ -35,18 +51,9 @@ export function createFinaleView({root,ui,questions,initial,onUpdate,onFinish,on
   fit();
  }
  async function summary(animate=false){
-  busy=false;resetBody();syncHelp();showMeter(false);const totals=finaleTotals(s),panel=el('div','finale-summary');
-  const countRow=stats('correct-count',totals.correct+'/'+questions.length,'finale-stat'),pointsRow=stats('points',String(totals.points),'finale-stat points');
-  panel.append(ui.banner('Quiz Complete!',COLORS.charcoal,COLORS.offWhite),countRow,pointsRow);
-  const stars=el('div','finale-stars'),earned=[],n=quizStars(totals.correct);
-  stars.setAttribute('role','img');stars.setAttribute('aria-label',n+' of 3 stars');
-  for(let i=0;i<3;i++){
-   const slot=el('span','finale-star-slot'),gray=img('ui/star.png','unearned');gray.setAttribute('aria-hidden','true');slot.append(gray);
-   if(i<n){const gold=img('ui/star.png','finale-star-earned');gold.setAttribute('aria-hidden','true');slot.append(gold);earned.push(gold)}
-   stars.append(slot);
-  }
-  panel.append(stars);body.append(panel);
-  const currentBody=body,control=addContinue(()=>{if(!disposed&&!busy&&!pauses.size)onFinish()},onReplay?'Restart':'Continue');fit();
+  busy=false;resetBody();syncHelp();showMeter(false);const totals=finaleTotals(s),{panel,countRow,pointsRow,earned}=quizScorePanel(ui,totals,{total:questions.length});
+  body.append(panel);
+  const currentBody=body,control=addContinue(()=>{if(!disposed&&!busy&&!pauses.size)onFinish()},onReplay?'Restart':finishLabel);fit();
   // Full animation for fresh results and seeded Playground previews. Resumed
   // completed results are static, and quick/reduced-motion is immediate.
   if(!animate||quick||reduced.matches)return;

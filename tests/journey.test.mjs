@@ -151,3 +151,43 @@ test('seeded Day 6 still requires every normal step and earns treasure only afte
  assert.equal(restarted.finaleSession,null);assert.deepEqual(restarted.questionSessions,{});
  assert.equal(p.treasureState,'complete');
 });
+
+test('vault records original finale and independent replay bests without modifying journey or award',async()=>{
+ const {bestQuizRecord,recordQuizReplay,treasureEarned}=await import('../src/child/journey.mjs');
+ const {newFinale,answerFinale,acknowledgeFinale}=await import('../src/child/finale/engine.mjs');
+ const qs=Array.from({length:10},(_,i)=>({id:String(i),choices:['a','b','c','d'].map(id=>({id,text:id})),correctChoiceId:'a'}));
+ const attempt=(correct,time,n=10)=>{let s={...newFinale(qs),tutorialSeen:true};for(let i=0;i<n;i++)s=acknowledgeFinale(answerFinale(qs,s,i<correct?'a':'b',time));return s};
+ const original=attempt(8,30000);
+ const dates=Array.from({length:6},(_,i)=>'2026-12-'+(13+i));
+ const unlocked={...freshProgress(),completedDates:dates,treasureState:'complete',finaleSession:original};
+ assert.ok(treasureEarned(unlocked));assert.deepEqual(bestQuizRecord(unlocked,qs),{correct:8,points:800});
+ const faster=recordQuizReplay(unlocked,qs,attempt(6,0));
+ assert.notEqual(faster,unlocked);assert.deepEqual(faster.quizBest,{correct:8,points:2400});
+ assert.deepEqual({...faster,quizBest:null},unlocked);
+ assert.equal(faster.finaleSession,original);
+ const accurate=recordQuizReplay(faster,qs,attempt(10,30000));
+ assert.deepEqual(accurate.quizBest,{correct:10,points:2400});
+ const restored=readProgress(JSON.stringify(accurate));
+ assert.deepEqual(bestQuizRecord(restored,qs),{correct:10,points:2400});
+ assert.equal(recordQuizReplay(restored,qs,attempt(9,30000)),restored);
+ assert.equal(recordQuizReplay(restored,qs,attempt(10,0,9)),restored);
+ const invalid=attempt(10,0);invalid.answers[0].points=999;
+ assert.equal(recordQuizReplay(restored,qs,invalid),restored);
+ assert.deepEqual(restored.completedDates,dates);assert.equal(restored.treasureState,'complete');assert.deepEqual(restored.finaleSession,original);
+ for(const locked of [freshProgress(),{...unlocked,treasureState:'pending'}])assert.equal(recordQuizReplay(locked,qs,attempt(10,0)),locked);
+});
+
+test('legacy unlocked profile has no fabricated quiz record; completed zero score is different',async()=>{
+ const {bestQuizRecord,recordQuizReplay}=await import('../src/child/journey.mjs');
+ const {newFinale,answerFinale,acknowledgeFinale}=await import('../src/child/finale/engine.mjs');
+ const qs=Array.from({length:10},(_,i)=>({id:String(i),choices:['a','b','c','d'].map(id=>({id,text:id})),correctChoiceId:'a'}));
+ const old={...freshProgress(),completedDates:Array.from({length:6},(_,i)=>'2026-12-'+(13+i)),treasureState:'earned'};
+ delete old.quizBest;
+ const restored=readProgress(JSON.stringify(old));assert.equal(bestQuizRecord(restored,qs),null);
+ let zero={...newFinale(qs),tutorialSeen:true};for(let i=0;i<10;i++)zero=acknowledgeFinale(answerFinale(qs,zero,'b',0));
+ const updated=recordQuizReplay(restored,qs,zero);
+ assert.deepEqual(bestQuizRecord(readProgress(JSON.stringify(updated)),qs),{correct:0,points:0});
+ assert.equal(recordQuizReplay(updated,qs,zero),updated);
+ for(const quizBest of [{correct:11,points:4000},{correct:8,points:700},{correct:5,points:2010},{correct:5,points:1501},{correct:5,points:-10}])assert.throws(()=>readProgress(JSON.stringify({...old,quizBest})));
+ assert.throws(()=>readProgress(JSON.stringify({...freshProgress(),quizBest:{correct:0,points:0}})));
+});
