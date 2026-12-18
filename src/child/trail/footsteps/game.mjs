@@ -19,7 +19,12 @@ export function createFootsteps({root,initial,total,firstFoot,elapsedMs,step,con
   place(node,x,y);
  }
  const goal=place(el('div','footsteps-goal'),.5,.43-total*distance);
- const goalArt=destination==='chest'?img('activities/treasure.png','footsteps-goal-art','Treasure destination'):img('trails/progress-checkmark.png','footsteps-goal-art','Trail destination');goal.append(goalArt);
+ const keyDestination=destination==='key';
+ const goalArt=keyDestination?img('activities/key.png','footsteps-goal-art'):destination==='chest'?img('activities/treasure.png','footsteps-goal-art','Treasure destination'):img('trails/progress-checkmark.png','footsteps-goal-art','Trail destination');goal.append(goalArt);
+ // A separate fixed hit target sits exactly over the arrived world sprite.
+ // The world itself stays noninteractive during the walk.
+ const keyButton=button('',()=>continueTrail(),'footsteps-goal footsteps-key');keyButton.setAttribute('aria-label','Collect key');
+ keyButton.append(img('activities/key.png','footsteps-goal-art'));field.append(keyButton);
  const time=el('div','footsteps-time');time.setAttribute('role','status');time.hidden=true;field.append(time);
  function showTime(){time.textContent=formatTrailTime(elapsedMs);time.hidden=false}
  function print(n){const side=nextFoot(n-1,firstFoot??'left');place(asset('footprint-'+side,'footsteps-print'),side==='left'?.41:.59,.66-n*distance)}
@@ -32,13 +37,13 @@ export function createFootsteps({root,initial,total,firstFoot,elapsedMs,step,con
  function motion(){world.style.transitionDuration=reduced.matches?'0ms':speed+'ms'}
  function transform(){world.style.transform='translateY('+count*distance*100+'%)';meter.update(count)}
  function controls(){
-  left.hidden=right.hidden=single||arrived;one.hidden=!single||arrived;next.hidden=!arrived;
-  left.disabled=right.disabled=one.disabled=next.disabled=paused||disposed;
+  left.hidden=right.hidden=single||arrived;one.hidden=!single||arrived;next.hidden=!arrived||keyDestination;keyButton.hidden=!arrived||!keyDestination;goal.hidden=arrived&&keyDestination;
+  left.disabled=right.disabled=one.disabled=next.disabled=keyButton.disabled=paused||disposed;
   left.dataset.expected=String((count===0||nextFoot(count,firstFoot??'left')==='left'));right.dataset.expected=String((count===0||nextFoot(count,firstFoot??'left')==='right'));
  }
  function complete(){
   if(disposed||arrived||paused)return;
-  arrived=true;arrivalTimer=null;controls();effects.play('burst',{x:.5,y:.43});effects.animate(goalArt,'pop');showTime();
+  arrived=true;arrivalTimer=null;controls();effects.play('burst',{x:.5,y:.43});if(!keyDestination)effects.animate(goalArt,'pop');showTime();
  }
  function schedule(){if(arrivalTimer!==null)clearTimeout(arrivalTimer);arrivalTimer=null;if(count===total&&!arrived&&!paused)arrivalTimer=setTimeout(complete,reduced.matches?0:speed+30)}
  function key(e){
@@ -47,7 +52,7 @@ export function createFootsteps({root,initial,total,firstFoot,elapsedMs,step,con
  }
  root.addEventListener('keydown',key);reduced.addEventListener?.('change',motion);transform();controls();if(arrived)showTime();
  return {start(){motion()},update(n,timing){count=n;firstFoot=timing.firstFoot;elapsedMs=timing.elapsedMs;print(n);transform();schedule()},
-  setPaused(value){paused=value;controls();schedule()},
+  setPaused(value){paused=value;field.dataset.gamePaused=String(value);controls();schedule()},
   settings(){return [{type:'toggle',label:'Single walking button',value:single,description:'Take one step with each tap.',setValue:v=>{single=!!v;controls()}}]},
   destroy(){disposed=true;if(arrivalTimer!==null)clearTimeout(arrivalTimer);root.removeEventListener('keydown',key);reduced.removeEventListener?.('change',motion);effects.destroy();field.remove()}};
 }

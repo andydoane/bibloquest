@@ -1,5 +1,5 @@
 // Guided prototype progress is separate from visual preview state and curriculum.
-// One active story in this slice. No production scores/treasure awards.
+// One active story in this slice. Treasure state belongs to that story.
 export const STORAGE_KEY='bibloquest.guided-prototype.v1';
 export const STEPS=Object.freeze(['ready','bible','think','challenge','prayer','trail']);
 export const REVIEWABLE=Object.freeze([0,1,2,4]);
@@ -9,7 +9,7 @@ export function validDate(value){
  const d=new Date(value+'T12:00:00Z');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===value;
 }
 export function freshProgress(storyId='ot55'){
- return {version:1,storyId,completedDates:[],started:false,step:0,screen:'ready',pending:false,instructed:false,showInstructions:true,questionSessions:{},trailSteps:0,trailMapSeen:false,trailFirstFoot:null,trailElapsedMs:0,finaleSession:null};
+ return {version:1,storyId,completedDates:[],started:false,step:0,screen:'ready',pending:false,instructed:false,showInstructions:true,questionSessions:{},trailSteps:0,trailMapSeen:false,trailFirstFoot:null,trailElapsedMs:0,finaleSession:null,treasureState:null};
 }
 function screens(step){return step===2?['think','bite']:step===5?['trail-task','trail']:[STEPS[step]]}
 export function readProgress(raw,storyId='ot55'){
@@ -30,7 +30,10 @@ export function readProgress(raw,storyId='ot55'){
  if((trailSteps?!['left','right'].includes(trailFirstFoot):trailFirstFoot!==null)||(trailElapsedMs!==null&&(!Number.isFinite(trailElapsedMs)||trailElapsedMs<0))||(!trailSteps&&trailElapsedMs!==0))throw Error('Invalid saved trail timing');
  const finaleSession=p.finaleSession??null;
  if(finaleSession!==null&&(!finaleSession||typeof finaleSession!=='object'||Array.isArray(finaleSession)||p.completedDates.length<5||p.completedDates.length===5&&(!p.started||p.step<3)))throw Error('Invalid saved finale state');
- return {...freshProgress(storyId),...p,trailSteps,trailMapSeen,trailFirstFoot,trailElapsedMs,finaleSession};
+ // Legacy six-day completions are entitled to a chest even without a saved finale.
+ const treasureState=p.treasureState===undefined?(p.completedDates.length===6?'pending':null):p.treasureState;
+ if(p.completedDates.length===6?!['pending','earned','complete'].includes(treasureState):treasureState!==null)throw Error('Invalid saved treasure state');
+ return {...freshProgress(storyId),...p,trailSteps,trailMapSeen,trailFirstFoot,trailElapsedMs,finaleSession,treasureState};
 }
 export function status(p,date){
  if(!validDate(date))throw Error('Invalid local date');
@@ -38,7 +41,7 @@ export function status(p,date){
  if(p.completedDates.length&&date<=p.completedDates.at(-1))return 'waiting';
  return p.started?'resume':'available';
 }
-export const resumeScreen=p=>p.pending?'checklist':p.screen;
+export const resumeScreen=p=>p.completedDates.length===6?(p.treasureState==='complete'?'tomorrow':'treasure-discovery'):p.pending?'checklist':p.screen;
 export function startDay(p,date){
  if(status(p,date)!=='available')return p;
  return {...p,started:true};
@@ -65,7 +68,26 @@ export function finishScreen(p,screen){
 export function checkActivity(p,date){
  if(!p.started||!p.pending||status(p,date)!=='resume')return p;
  if(p.step<5)return {...p,step:p.step+1,screen:screens(p.step+1)[0],pending:false,instructed:false};
- return {...freshProgress(p.storyId),showInstructions:p.showInstructions,completedDates:[...p.completedDates,date],finaleSession:p.completedDates.length===5?p.finaleSession:null};
+ return completeTrailDay(p,date);
+}
+function completeTrailDay(p,date){
+ const final=p.completedDates.length===5;
+ return {...freshProgress(p.storyId),showInstructions:p.showInstructions,completedDates:[...p.completedDates,date],finaleSession:final?p.finaleSession:null,treasureState:final?'pending':null};
+}
+// On day six, tapping the final trail key is the Trail checkoff. Save
+// the day and entitlement in one transition, before leaving Footsteps.
+export function collectFinalKey(p,date){
+ if(p.completedDates.length!==5||status(p,date)!=='resume'||p.pending||p.screen!=='trail-task'||p.trailSteps!==50)return p;
+ return completeTrailDay(p,date);
+}
+export const treasureEarned=p=>p.completedDates.length===6&&['earned','complete'].includes(p.treasureState);
+export function awardTreasure(p){
+ if(p.completedDates.length!==6||p.treasureState!=='pending')return p;
+ return {...p,treasureState:'earned'};
+}
+export function finishTreasure(p){
+ if(!treasureEarned(p)||p.treasureState!=='earned')return p;
+ return {...p,treasureState:'complete'};
 }
 export function canReview(p,day,step){
  return Number.isInteger(day)&&day>=1&&day<=6&&REVIEWABLE.includes(step)&&

@@ -60,3 +60,6 @@ See [FINALE-PLAN.md](FINALE-PLAN.md#artwork-request-proposed-paths) for requeste
 
 ## D046 exact owner quiz artwork
 Owner commit 28d63a6fc8e9284fc0da3424798bf3a198371037 supplies four quiz sprites under public/assets/quiz/ and three ui score icons (256 × 256). SHA-256 verified and manifest expanded from 45 to 52. Existing ui/incorrect-answer.png and correct-answer.png reused unchanged. No source art moved or altered.
+
+## D049 exact owner treasure artwork
+Owner main commit 4f1860b1e7b04cf96795d7d109a3f758c9b9996b supplies activities/key.png (1283 × 576), activities/treasure-back.png and activities/treasure-top.png (both 1066 × 853). The latter retains transparent right half and identical canvas. Exact Git blob IDs and raw SHA-256 verified; all 55 artwork entries verified locally. Existing activities/treasure.png remains for map/Vault icon; treasures/ot55.png remains approved collectible. Owner SVG alignment uses viewBox 176.2125 × 141.00307, key 80.324249 × 36.061409 at x 75.870171, y 56.869526. Key width 45.5837% of chest width, key top-left x 43.0561% of chest width, y 40.3321% of chest height; preserve ratios at every display size. No source image edits.
