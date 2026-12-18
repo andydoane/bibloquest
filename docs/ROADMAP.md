@@ -65,9 +65,9 @@ No paid enrollment solely for early local development if not needed. Verify curr
 - F2d.5 / PR #37 (merged): final timer visibility, hand targeting, sword entry, consistent bomb speed and animated results.
 - F2d.6 / PR #38 (merged; owner likes key/chest animation, comprehensive guided feedback pending): owner-supplied final key, layered chest unlock, reveal, exactly-once award and minimal guided Vault entitlement.
 - F2d.7 / PR #39 (merged; owner played all Day 6 through treasure unlock successfully): choose any fresh starting day in isolated guided test-clock mode. Defer expanded eliminations and audio until the full quest is playable.
-- F2d.8 / PR #40 candidate: owner-mockup treasure detail, one always-Bible-available quiz replay mode, one independent personal-best record; first finale counts, later completed replays improve it without changing the journey.
-- F2d.9 / next packet: Story Info and combined six-day Scripture/Think About It review with Day X of 6 navigation.
-- F2d.10 / following packet: I001 optional collectible reading gems and shared frame; owner assets provided, missed gems discoverable in review.
+- F2d.8 / PR #40 (merged; owner tested, working): owner-mockup treasure detail, one always-Bible-available quiz replay mode, one independent personal-best record; first finale counts, later completed replays improve it without changing the journey.
+- F2d.9 / PR #41 candidate: Story Info and combined six-day Scripture/Think About It review with Day X of 6 navigation.
+- F2d.10 / next packet: I001 optional collectible reading gems and shared frame; owner assets provided, missed gems discoverable in review.
 - F2d: forgiving trail interaction and progress map, final quiz, exactly-once treasure, Vault detail/replay and read-only completed-story review. One playable six-day OT55 accepted before more curriculum.
 - F3: local iOS/Capacitor integration and real-device tests, then audio/profile expansion as authorized. Decide native foundation details and licensing before distributing anything.
 

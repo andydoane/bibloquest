@@ -15,7 +15,7 @@ import {createTrailDesigner,newTrailDraft} from './trail/designer.mjs';
 import {el,button,img,icon,createShell,loadShellAssets} from './ui-shell.mjs';
 import {COLORS,ACTIVITIES,SCREENS,TRAILS,tabletLayout,wordmarkColors,completedCircleColor,contrastingText,checklistRowState} from './layout.mjs';
 import {renderReading} from '../scripture/reading.mjs';
-import {renderExplanation} from '../curriculum/explanation.mjs';
+import {scriptureBody,explanationBody,storyInfoBody,storyReadingBody,readingNavigation} from './story-review.mjs';
 const $=id=>document.getElementById(id);
 const app=$('app'),stage=$('stage');
 let gameHost=null,questionFit=null,playEffects=null,trailHost=null,mapView=null,finaleView=null,treasureView=null;
@@ -34,12 +34,13 @@ const ui=createShell({app,getTablet:()=>tablet,getSize:()=>size,onBack:()=>back(
 const {svg,currentColor,mark,banner,nav,surface,footer,actionSlot,particles,answerFeedback,dialog,readPanel,updateFade,contentHeader}=ui;
 const choices=(node,entries)=>{node.replaceChildren(...entries.map(([value,label])=>{const o=el('option','',label);o.value=value;return o}))};
 const fillRange=(id,n,start=0)=>choices($(id),Array.from({length:n},(_,i)=>[String(i+start),String(i+start)]));
-let data,active='welcome',tablet=false,size=1;
+let data,active='welcome',tablet=false,size=1,vaultReadingDay=1;
 const state={day:1,progress:0,steps:0,question:0,theme:'default',unlocked:true};
 let mode='visual',saved=null,sandbox=null,visualSnapshot=null,storageWarning='',reviewDay=null,revisiting=false,celebration=null,timer=null;
 const guided=()=>mode!=='visual';
 const progress=()=>mode==='test'?sandbox:saved;
 const today=()=>mode==='test'?$('test-date').value:localDate();
+const hasTreasureAccess=()=>guided()?treasureEarned(progress()):state.unlocked;
 function session(q,key=q.id){const p=progress();if(p.questionSessions[key])return p.questionSessions[key];const s=newPresentation(q);saveQuestion(key,s);return s}
 function saveQuestion(key,s){const p=progress();persist({...p,questionSessions:{...p.questionSessions,[key]:s}})}
 function questionsComplete(day,screen,p){if(screen==='ready'&&day.intro.kind==='recap')return p.questionSessions[recapKey]?.result==='correct';if(screen==='challenge')return day.day<6?!nextQuestion(day.questions,p.questionSessions):finaleComplete(p.finaleSession);return true}
@@ -71,7 +72,7 @@ function resume(){
 function replaceTestProgress(next,start=false){
  if(mode!=='test')return;
  destroyPresentation();cancelCelebration();seenGameInstructions.clear();gamePreferences.clear();
- sandbox=next;replayFinale=null;reviewDay=null;revisiting=false;
+ sandbox=next;replayFinale=null;vaultReadingDay=1;reviewDay=null;revisiting=false;
  $('test-day-error').hidden=true;
  if(start)resume();else openStory();
 }
@@ -86,7 +87,8 @@ function startSelectedTestDay(){
 }
 function openChecklist(){revisiting=false;go('checklist')}
 function back(){
- if(active==='treasure-quiz'){go('treasure');return}
+ if(active==='story-reading'){go('story-info');return}
+ if(active==='story-info'||active==='treasure-quiz'){go('treasure');return}
  if(!guided()){go(({welcome:'welcome',story:'welcome',checklist:'story',bite:'think',treasure:'vault','treasure-discovery':'story',vault:'welcome'})[active]??'checklist');return}
  if(active==='welcome')return;
  if(active==='story'||active==='vault'){reviewDay=null;revisiting=false;go('welcome');return}
@@ -124,7 +126,7 @@ function visit(day,step){
 function changeMode(value){
  if(value===mode)return;
  if(mode==='visual')visualSnapshot={...state,active};
- destroyPresentation();cancelCelebration();seenGameInstructions.clear();gamePreferences.clear();playgroundSession=null;trailPlaySession=null;trailVisualSession=null;visualFinale=null;playFinale=null;replayFinale=null;mode=value;reviewDay=null;revisiting=false;
+ destroyPresentation();cancelCelebration();seenGameInstructions.clear();gamePreferences.clear();playgroundSession=null;trailPlaySession=null;trailVisualSession=null;visualFinale=null;playFinale=null;replayFinale=null;vaultReadingDay=1;mode=value;reviewDay=null;revisiting=false;
  if(mode==='guided'&&!saved){
   try{saved=readProgress(localStorage.getItem(STORAGE_KEY),data.id);if(!validateQuestionSessions(data.days[Math.min(5,saved.completedDates.length)],saved.questionSessions)||(saved.finaleSession&&!validFinale(data.days[5].questions,saved.finaleSession)))throw Error('Invalid saved question state')}catch{saved=freshProgress(data.id);storageWarning='Saved progress could not be loaded. Original storage has been left untouched; this session is temporary.'}
  }
@@ -189,11 +191,11 @@ function checklist(){
 }
 function bible(day){
  surface(theme('green'));contentHeader(day.reading.reference,'bible',theme('green'));
- const body=el('article','reading-body');renderReading(body,day.reading.blocks,{wordHelps:day.wordHelps,onWordHelp:wordHelp,inlineWordHelps:true});body.append(el('p','translation','Berean Standard Bible (BSB)'));readPanel(app,body,{continueTo:'checklist'});
+ readPanel(app,scriptureBody(day,wordHelp),{continueTo:'checklist'});
 }
 function think(day){
  surface(theme('green'));contentHeader('Think About It','think',theme('green'));
- const body=el('article','reading-body');renderExplanation(body,day.explanation);readPanel(app,body,{continueTo:'bite'});
+ readPanel(app,explanationBody(day),{continueTo:'bite'});
 }
 function bite(day){
  surface(theme('green'),'bite');
@@ -305,7 +307,7 @@ function mountFinale({guidedRun=false,dev=false,awaitingInstruction=false,sectio
  onFinish:()=>{if(guidedRun)advance('checklist');else if(dev){playFinale=null;render()}else{visualFinale=null;go('checklist')}}});
 }
 function treasureQuiz(){
- if(guided()?!treasureEarned(progress()):!state.unlocked){go('vault');return}
+ if(!hasTreasureAccess()){go('vault');return}
  const questions=data.days[5].questions,mountedMode=mode;
  if(!replayFinale){
   const known=guided()?bestQuizRecord(progress(),questions):visualBest;
@@ -359,13 +361,36 @@ function vault(){
  readPanel(app,body);
 }
 function treasure(){
- if(guided()?!treasureEarned(progress()):!state.unlocked){go('vault');return}
+ if(!hasTreasureAccess()){go('vault');return}
  surface(theme('purple'),'treasure-detail-screen');contentHeader(data.treasure.name,'treasure',theme('purple'),{dark:true,right:'menu',bannerColor:COLORS.yellow});
  const body=el('article','vault-list treasure-detail-body');
+ const info=button('Story Info',()=>go('story-info'),'pill treasure-info-button');
  const play=button('Play the Quiz',()=>go('treasure-quiz'),'pill treasure-quiz-button');
  const best=guided()?bestQuizRecord(progress(),data.days[5].questions):visualBest;
- body.append(treasureArt('treasure-detail'),el('p','treasure-description',data.treasure.description),play,quizScorePanel(ui,best,{title:'Best Score'}).panel);
+ body.append(treasureArt('treasure-detail'),el('p','treasure-description',data.treasure.description),info,play,quizScorePanel(ui,best,{title:'Best Score'}).panel);
  readPanel(app,body);
+}
+// Completed-story review has its own transient day selection, independent of
+// the guided checklist's reviewDay and active-day state. Never calls advance.
+function openStoryReading(day){
+ if(!hasTreasureAccess()){go('vault');return}
+ if(!readingNavigation(day,data.days.length))return;
+ vaultReadingDay=day;
+ if(!guided()){state.day=day;$('day').value=String(day);updateQuestions()}
+ go('story-reading');
+ if(app.dataset.input==='keyboard'){const title=app.querySelector('.content-header>.banner');if(title){title.tabIndex=-1;title.focus({preventScroll:true})}}
+}
+function storyInfo(){
+ if(!hasTreasureAccess()){go('vault');return}
+ surface(COLORS.green,'story-info-screen');contentHeader('Story Info','bible',COLORS.green);
+ readPanel(app,storyInfoBody(ui,data,openStoryReading));
+}
+function storyReading(){
+ if(!hasTreasureAccess()){go('vault');return}
+ if(!readingNavigation(vaultReadingDay,data.days.length)){go('story-info');return}
+ const day=data.days[vaultReadingDay-1];
+ surface(COLORS.green,'story-review-screen');contentHeader(day.reading.reference,'bible',COLORS.green);
+ readPanel(app,storyReadingBody(ui,day,data.days.length,{onSelect:openStoryReading,onExit:()=>go('treasure'),onWordHelp:wordHelp}));
 }
 function instructions(auto=false){
  if(active==='trail-task'&&trailHost){trailInstruction(TRAIL_GAMES[0],auto);return}
@@ -460,7 +485,7 @@ function render(){
  const auto=guided()&&!revisiting&&reviewDay===null&&!celebration&&active===progress().screen&&shouldInstruct(progress());
  // Recover older saved states where the last answer was acknowledged on the now-removed completion screen.
  if(guided()&&active==='challenge'&&day.day<6&&!progress().pending&&!nextQuestion(day.questions,progress().questionSessions)){advance('checklist');return}
- ({welcome,story,checklist,ready:()=>plainContent(day,'ready'),bible:()=>bible(day),think:()=>think(day),bite:()=>bite(day),challenge:()=>challenge(day,auto),prayer:()=>plainContent(day,'prayer'),trail,'trail-task':trailTask,'treasure-discovery':()=>treasureDiscovery(),tomorrow,vault,treasure,'treasure-quiz':treasureQuiz,playground})[active]();ui.fit();
+ ({welcome,story,checklist,ready:()=>plainContent(day,'ready'),bible:()=>bible(day),think:()=>think(day),bite:()=>bite(day),challenge:()=>challenge(day,auto),prayer:()=>plainContent(day,'prayer'),trail,'trail-task':trailTask,'treasure-discovery':()=>treasureDiscovery(),tomorrow,vault,treasure,'treasure-quiz':treasureQuiz,'story-info':storyInfo,'story-reading':storyReading,playground})[active]();ui.fit();
  $('playground-controls').hidden=guided()||active!=='playground';
  $('trail-activity-controls').hidden=$('playground-section').value!=='trail-activity';$('trail-designer-controls').hidden=$('playground-section').value!=='trail-designer';
  $('quiz-controls').hidden=!['finale','quiz-eliminations','quiz-results'].includes($('playground-section').value);
@@ -514,9 +539,9 @@ async function init(){
  choices($('playground-game'),[['standard','Standard answers'],...MICROGAMES.map(g=>[g.id,g.name])]);$('playground-game').value='food-slice';choices($('playground-question'),playgroundQuestions().map((entry,i)=>[String(i),entry.label]));
  for(const id of ['playground-section','playground-game','playground-question','question-preset','question-length','trail-total','trail-start','trail-distance','trail-speed','trail-destination','trail-variant','trail-day','quiz-elimination','quiz-correct-slot','quiz-score','quiz-quick'])$(id).addEventListener('change',()=>{if(!guided()){playgroundSession=null;trailPlaySession=null;playFinale=null;go('playground')}});
  $('restart-playground').addEventListener('click',()=>{if(!guided()){playgroundSession=null;trailPlaySession=null;playFinale=null;go('playground')}});fillRange('day',6,1);fillRange('progress',7);fillRange('steps',7);updateQuestions();
- for(const key of ['day','progress','steps','question','theme','unlocked'])$(key).addEventListener('change',()=>{if(guided())return;state[key]=key==='unlocked'?$(key).checked:key==='theme'?$(key).value:Number($(key).value);if(key==='day'){visualFinale=null;updateQuestions()}render()});
+ for(const key of ['day','progress','steps','question','theme','unlocked'])$(key).addEventListener('change',()=>{if(guided())return;state[key]=key==='unlocked'?$(key).checked:key==='theme'?$(key).value:Number($(key).value);if(key==='day'){visualFinale=null;if(active==='story-reading')vaultReadingDay=state.day;updateQuestions()}render()});
  for(const key of Object.keys(COLORS)){const o=el('option','',key);o.value=key;$('theme').append(o)}
- $('screen').addEventListener('change',()=>{if(!guided())go($('screen').value)});
+ $('screen').addEventListener('change',()=>{if(!guided()){if($('screen').value==='story-reading')vaultReadingDay=state.day;go($('screen').value)}});
  $('test-date').value=localDate();$('test-date').addEventListener('change',()=>{if(!validDate($('test-date').value))$('test-date').value=localDate();$('test-day-error').hidden=true;if(mode==='test')openStory()});
  $('start-test-day').addEventListener('click',startSelectedTestDay);
  $('reset-test').addEventListener('click',()=>{if(mode==='test'){$('test-start-day').value='1';replaceTestProgress(freshProgress(data.id))}});

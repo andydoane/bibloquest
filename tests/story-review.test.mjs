@@ -1,0 +1,77 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readingNavigation,STORY_FRAME,storyInfoBody,storyReadingBody,scriptureBody,explanationBody} from '../src/child/story-review.mjs';
+import {freshProgress,treasureEarned} from '../src/child/journey.mjs';
+import {buildReading} from '../src/scripture/reading.mjs';
+
+test('completed reading navigation hides boundary arrows and rejects invalid days',()=>{
+ assert.deepEqual(readingNavigation(1),{previous:null,next:2,label:'Day 1 of 6'});
+ assert.deepEqual(readingNavigation(3),{previous:2,next:4,label:'Day 3 of 6'});
+ assert.deepEqual(readingNavigation(6),{previous:5,next:null,label:'Day 6 of 6'});
+ for(const n of [0,7,1.5,'1',undefined,NaN])assert.equal(readingNavigation(n),null);
+ assert.equal(readingNavigation(1,0),null);
+ assert.equal(readingNavigation(1,1).next,null);
+});
+test('story frame uses the supplied transparent PNG dimensions and SVG story scale',()=>{
+ assert.equal(STORY_FRAME.aspect,1000/1010);
+ assert.ok(Math.abs(STORY_FRAME.storyWidth-117.21768/156.45474)<1e-10);
+ assert.ok(Math.abs(1/STORY_FRAME.storyWidth-1.33474)<.001);
+});
+test('review entitlement is earned treasure only, including legacy pending and earned states',()=>{
+ const p=freshProgress(),completedDates=Array.from({length:6},(_,i)=>'2026-12-'+(13+i));
+ assert.equal(treasureEarned(p),false);assert.equal(treasureEarned({...p,completedDates,treasureState:'pending'}),false);
+ assert.equal(treasureEarned({...p,completedDates,treasureState:'earned'}),true);assert.equal(treasureEarned({...p,completedDates,treasureState:'complete'}),true);
+});
+function withDom(run){
+ const before=globalThis.document;
+ class Node{
+  constructor(tag,text=''){this.tag=tag;this.textContent=text;this.childNodes=[];this.attrs={};this.dataset={};this.handlers={};this.style={setProperty:(k,v)=>this.style[k]=v};this.ownerDocument=doc}
+  append(...nodes){this.childNodes.push(...nodes)}
+  prepend(...nodes){this.childNodes.unshift(...nodes)}
+  replaceChildren(...nodes){this.childNodes=nodes}
+  setAttribute(k,v){this.attrs[k]=v}
+  addEventListener(k,fn){this.handlers[k]=fn}
+  click(){this.handlers.click?.()}
+ }
+ const doc={createElement:t=>new Node(t),createTextNode:t=>new Node('#text',t),createDocumentFragment:()=>new Node('#fragment')};
+ const ui={banner:(title,_,__,options)=>new Node('h'+options.level,title)};
+ globalThis.document=doc;
+ try{return run(ui)}finally{if(before===undefined)delete globalThis.document;else globalThis.document=before}
+}
+const walk=n=>[n,...n.childNodes.flatMap(walk)];
+const text=n=>n.textContent+n.childNodes.map(text).join('');
+function fixtureDay(day){
+ const index={getVerse:(book,chapter,verse)=>({book,chapter,verse,text:'A word in verse '+verse+'.',omitted:false})};
+ const blocks=buildReading(index,[{book:'GEN',chapter:1,startVerse:1,endVerse:1},{book:'GEN',chapter:1,startVerse:3,endVerse:3}]);
+ return {day,reading:{reference:'Genesis 1:1, 3',blocks},wordHelps:[{book:'GEN',chapter:1,verse:1,start:2,end:6,text:'word',explanation:'A meaning.'}],explanation:[{kind:'paragraph',text:'An explanation.',italics:[{start:3,end:14}]}]};
+}
+test('Story Info shows the supplied frame, title, chapter, six labeled functional days and no invented gems',()=>withDom(ui=>{
+ const story={id:'ot55',title:'David and Goliath',storyReference:'1 Samuel 17',days:Array.from({length:6},(_,i)=>fixtureDay(i+1))};
+ const selected=[],body=storyInfoBody(ui,story,day=>selected.push(day)),all=walk(body);
+ assert.ok(text(body).includes(story.title));assert.ok(text(body).includes(story.storyReference));
+ assert.deepEqual(all.filter(n=>n.tag==='img').map(n=>n.src.split('/').at(-1)),['ot55.png','story-frame.png']);
+ assert.equal(all.find(n=>n.tag==='img').alt,story.title);
+ const days=all.filter(n=>n.tag==='button');assert.equal(days.length,6);
+ days.forEach((node,i)=>{assert.equal(node.attrs['aria-label'],'Read Day '+(i+1));node.click()});
+ assert.deepEqual(selected,[1,2,3,4,5,6]);
+}));
+test('review reuses exact Scripture, gap notation, Word Help, italics and explanation, and dispatches only navigation',()=>withDom(ui=>{
+ const selected=[],help=[];let exit=0;
+ const day=fixtureDay(3),snapshot=JSON.stringify(day);
+ const page=storyReadingBody(ui,day,6,{onSelect:n=>selected.push(n),onExit:()=>exit++,onWordHelp:h=>help.push(h)});
+ const [scripture,thought,actions]=page.childNodes;
+ assert.ok(text(scripture).includes('A word in verse 1.'));assert.ok(text(scripture).includes('A word in verse 3.'));
+ assert.ok(!text(scripture).includes('A word in verse 2.'));assert.ok(walk(scripture).some(n=>n.className==='scripture-gap'));
+ assert.ok(text(scripture).includes('Berean Standard Bible (BSB)'));
+ assert.ok(text(thought).includes('Think About It'));assert.equal(walk(thought).find(n=>n.tag==='em').textContent,'explanation');
+ assert.equal(text(scripture.childNodes[0]),text(scriptureBody(day,()=>{})));assert.equal(text(thought.childNodes.at(-1)),text(explanationBody(day)));
+ const word=walk(scripture).find(n=>n.attrs['role']==='button');word.click();assert.equal(help[0].explanation,'A meaning.');
+ const [arrows,exitButton]=actions.childNodes;assert.equal(arrows.childNodes[1].textContent,'Day 3 of 6');
+ arrows.childNodes[0].click();arrows.childNodes[2].click();exitButton.click();
+ assert.deepEqual(selected,[2,4]);assert.equal(exit,1);assert.equal(JSON.stringify(day),snapshot);
+ for(const n of [1,6]){
+  const boundary=storyReadingBody(ui,fixtureDay(n),6,{onSelect:()=>{},onExit:()=>{},onWordHelp:()=>{}});
+  const controls=boundary.childNodes.at(-1).childNodes[0].childNodes;
+  assert.equal(controls.length,3);assert.equal(controls[n===1?0:2].attrs['aria-hidden'],'true');assert.equal(controls[n===1?0:2].tag,'span');
+ }
+}));

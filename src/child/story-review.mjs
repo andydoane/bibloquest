@@ -1,0 +1,64 @@
+import {el,button,img,icon} from './ui-shell.mjs';
+import {COLORS} from './layout.mjs';
+import {renderReading} from '../scripture/reading.mjs';
+import {renderExplanation} from '../curriculum/explanation.mjs';
+
+// Reading and explanation use the same approved renderer in both the daily
+// quest and completed-story review. The returned bodies have no progress action.
+export function scriptureBody(day,onWordHelp){
+ const body=el('article','reading-body');
+ renderReading(body,day.reading.blocks,{wordHelps:day.wordHelps,onWordHelp,inlineWordHelps:true});
+ body.append(el('p','translation','Berean Standard Bible (BSB)'));
+ return body;
+}
+export function explanationBody(day){
+ const body=el('article','reading-body');renderExplanation(body,day.explanation);return body;
+}
+
+export function readingNavigation(day,total=6){
+ if(!Number.isInteger(total)||total<1||!Number.isInteger(day)||day<1||day>total)return null;
+ return {previous:day>1?day-1:null,next:day<total?day+1:null,label:'Day '+day+' of '+total};
+}
+
+// Owner's SVG lays a story image of width 117.21768 under a frame of
+// width 156.45474. Preserve the frame PNG's 1000×1010 aspect ratio;
+// collected gem overlays are a separate later feature.
+export const STORY_FRAME=Object.freeze({aspect:1000/1010,storyWidth:117.21768/156.45474});
+export function framedStory(story){
+ const frame=el('div','framed-story');frame.style.aspectRatio=String(STORY_FRAME.aspect);
+ frame.style.setProperty('--framed-art-width',(STORY_FRAME.storyWidth*100)+'%');
+ frame.append(img('stories/'+story.id+'.png','framed-story-image',story.title),img('ui/story-frame.png','framed-story-ring'));
+ return frame;
+}
+export function storyInfoBody(ui,story,onSelect){
+ const body=el('article','story-info-body');
+ const heading=el('div','story-info-title');
+ heading.append(el('h2','',story.title),el('p','story-info-reference',story.storyReference));
+ const readings=el('section','story-info-readings');
+ const grid=el('div','story-reading-grid');
+ for(const {day} of story.days){
+  const control=button(String(day),()=>onSelect(day),'story-reading-day');
+  control.setAttribute('aria-label','Read Day '+day);grid.append(control);
+ }
+ readings.append(ui.banner('Readings',COLORS.green,COLORS.charcoal,{level:2}),el('p','story-info-prompt','Tap a day to read it again.'),grid);
+ body.append(framedStory(story),heading,readings);return body;
+}
+export function storyReadingBody(ui,day,total,{onSelect,onExit,onWordHelp}){
+ const nav=readingNavigation(day.day,total);
+ if(!nav)throw Error('Invalid story reading day');
+ const page=el('div','story-review-page');
+ const scripture=el('section','story-review-scripture');scripture.append(scriptureBody(day,onWordHelp));
+ const thought=el('section','story-review-think');
+ thought.append(icon('think','story-review-think-icon'),ui.banner('Think About It',COLORS.green,COLORS.charcoal,{level:2}),explanationBody(day));
+ const actions=el('div','story-review-actions'),arrows=el('div','story-review-navigation');
+ function arrow(target,next=false){
+  if(target===null){const placeholder=el('span','story-review-arrow-placeholder');placeholder.setAttribute('aria-hidden','true');return placeholder}
+  const control=button('',()=>onSelect(target),'nav-btn story-review-arrow'+(next?' next':''));
+  control.setAttribute('aria-label',(next?'Next':'Previous')+' reading, Day '+target);
+  control.append(img('ui/back.svg','nav-art'));
+  return control;
+ }
+ arrows.append(arrow(nav.previous),el('span','story-review-day-label',nav.label),arrow(nav.next,true));
+ actions.append(arrows,button('Exit Story',onExit,'pill light story-review-exit'));
+ page.append(scripture,thought,actions);return page;
+}

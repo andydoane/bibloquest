@@ -4,7 +4,7 @@ A living collection of owner suggestions and potential enhancements to revisit a
 
 ## I001 — Hidden reading gems
 
-**Status:** Owner-approved direction December 18, 2026; implementation planned after the Vault replay and Story Info packets.
+**Status:** Owner-approved direction December 18, 2026; empty wooden frame now in Story Info (#41 candidate), gem feature planned next.
 
 ### Owner's concept
 A randomly chosen word in the Bible reading gently moves in place (for example, its letters rise and fall in succession like a sine wave passing through them). The effect happens approximately every ten seconds. Tapping the word produces a colored gem. There are two discoverable gems per devotional day: one in the Bible reading and one in the explanation. Collected gems are shown on that story's title screen each day and in its Treasure Vault detail page. This is a small reward for attentive reading rather than skipping the text. A six-day story therefore offers up to twelve gems.
@@ -13,7 +13,7 @@ A randomly chosen word in the Bible reading gently moves in place (for example, 
 - Reusable wooden frame height = story image height × 1.34.
 - Each individual gem height = story image height × 0.127.
 - Overlay gems in twelve settings around the wooden frame. Store normalized center coordinates relative to the actual frame image; calibrate coordinates against the final artwork in a later preview tool. Preserve aspect ratios, center frame and story art; do not bake gems into the story art.
-- December 18 owner SVG refines frame width/height to 156.45474/158.04312 relative to story diameter 117.21768 and gem diameter 14.8675. Gem center percentages relative to actual frame, in clockwise gem-01 through gem-12 order: (50.00,7.58), (71.36,13.63), (86.39,28.78), (92.51,50.00), (87.12,71.22), (71.43,86.75), (49.97,93.49), (28.57,86.75), (12.88,71.22), (6.78,50.00), (12.88,28.78), (28.86,13.78). Preserve actual PNG aspect and transparent crop; verify against final artwork. Owner PNGs present on main as public/assets/ui/story frame.png and public/assets/gems/gem-01.png through gem-12.png; they are not yet in the runtime manifest. No gem collection implementation in this packet.
+- December 18 owner SVG refines frame width/height to 156.45474/158.04312 relative to story diameter 117.21768 and gem diameter 14.8675. Gem center percentages relative to actual frame, in clockwise gem-01 through gem-12 order: (50.00,7.58), (71.36,13.63), (86.39,28.78), (92.51,50.00), (87.12,71.22), (71.43,86.75), (49.97,93.49), (28.57,86.75), (12.88,71.22), (6.78,50.00), (12.88,28.78), (28.86,13.78). Preserve actual PNG aspect and transparent crop; verify against final artwork. Owner PNGs present on main as public/assets/ui/story-frame.png and public/assets/gems/gem-01.png through gem-12.png; Only the empty frame is now allowlisted; the gem PNGs will be added to the runtime manifest with collection. No gem collection implementation in this packet.
 
 ### Suggested design safeguards (recommendations, not settled decisions)
 - Keep it optional: gems never gate completing a reading, a day, a quiz, a trail or the main story treasure. No score loss for missed gems, no timer children must wait out, no artificial reading delay or forced repeat.
