@@ -1,4 +1,5 @@
 import {el,button,img,icon} from './ui-shell.mjs';
+import {GEM_POSITIONS,GEM_WIDTH,gemAsset,validGems} from './reading-gems.mjs';
 import {COLORS} from './layout.mjs';
 import {renderReading} from '../scripture/reading.mjs';
 import {renderExplanation} from '../curriculum/explanation.mjs';
@@ -22,15 +23,22 @@ export function readingNavigation(day,total=6){
 
 // Owner's SVG lays a story image of width 117.21768 under a frame of
 // width 156.45474. Preserve the frame PNG's 1000×1010 aspect ratio;
-// collected gem overlays are a separate later feature.
+// gem overlays occupy their exact supplied settings.
 export const STORY_FRAME=Object.freeze({aspect:1000/1010,storyWidth:117.21768/156.45474});
-export function framedStory(story){
+export function framedStory(story,collected=[]){
  const frame=el('div','framed-story');frame.style.aspectRatio=String(STORY_FRAME.aspect);
  frame.style.setProperty('--framed-art-width',(STORY_FRAME.storyWidth*100)+'%');
  frame.append(img('stories/'+story.id+'.png','framed-story-image',story.title),img('ui/story-frame.png','framed-story-ring'));
+ const gems=validGems(collected)?collected:[];
+ frame.setAttribute('role','img');frame.setAttribute('aria-label',story.title+' — '+gems.length+' of 12 reading gems collected');
+ for(const slot of gems){
+  const [x,y]=GEM_POSITIONS[slot-1],gem=img(gemAsset(slot),'framed-story-gem');
+  gem.style.left=x+'%';gem.style.top=y+'%';gem.style.width=(GEM_WIDTH*100)+'%';
+  frame.append(gem);
+ }
  return frame;
 }
-export function storyInfoBody(ui,story,onSelect){
+export function storyInfoBody(ui,story,onSelect,collected=[]){
  const body=el('article','story-info-body');
  const heading=el('div','story-info-title');
  heading.append(el('h2','',story.title),el('p','story-info-reference',story.storyReference));
@@ -41,7 +49,7 @@ export function storyInfoBody(ui,story,onSelect){
   control.setAttribute('aria-label','Read Day '+day);grid.append(control);
  }
  readings.append(ui.banner('Readings',COLORS.green,COLORS.charcoal,{level:2}),el('p','story-info-prompt','Tap a day to read it again.'),grid);
- body.append(framedStory(story),heading,readings);return body;
+ body.append(framedStory(story,collected),heading,readings);return body;
 }
 export function storyReadingBody(ui,day,total,{onSelect,onExit,onWordHelp}){
  const nav=readingNavigation(day.day,total);

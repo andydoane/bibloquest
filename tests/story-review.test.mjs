@@ -75,3 +75,13 @@ test('review reuses exact Scripture, gap notation, Word Help, italics and explan
   assert.equal(controls.length,3);assert.equal(controls[n===1?0:2].attrs['aria-hidden'],'true');assert.equal(controls[n===1?0:2].tag,'span');
  }
 }));
+
+test('frame overlays only the actual saved gems at the supplied centers',()=>withDom(ui=>{
+ const story={id:'ot55',title:'David and Goliath',days:[]};
+ const body=storyInfoBody(ui,story,()=>{},[1,6,12]);const frame=body.childNodes[0];
+ assert.equal(frame.attrs['aria-label'],'David and Goliath — 3 of 12 reading gems collected');
+ const gems=frame.childNodes.slice(2);
+ assert.deepEqual(gems.map(g=>g.src.split('/').at(-1)),['gem-01.png','gem-06.png','gem-12.png']);
+ assert.deepEqual(gems.map(g=>[g.style.left,g.style.top]),[['50%','7.58%'],['71.43%','86.75%'],['28.86%','13.78%']]);
+ assert.ok(gems.every(g=>Math.abs(parseFloat(g.style.width)-14.8675/156.45474*100)<1e-9));
+}));

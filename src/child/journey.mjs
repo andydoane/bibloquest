@@ -1,3 +1,4 @@
+import {gemSlot,validGems,addGem} from './reading-gems.mjs';
 import {validFinale,finaleComplete,finaleTotals} from './finale/engine.mjs';
 // Guided prototype progress is separate from visual preview state and curriculum.
 // One active story in this slice. Treasure state belongs to that story.
@@ -10,7 +11,7 @@ export function validDate(value){
  const d=new Date(value+'T12:00:00Z');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===value;
 }
 export function freshProgress(storyId='ot55'){
- return {version:1,storyId,completedDates:[],started:false,step:0,screen:'ready',pending:false,instructed:false,showInstructions:true,questionSessions:{},trailSteps:0,trailMapSeen:false,trailFirstFoot:null,trailElapsedMs:0,finaleSession:null,treasureState:null,quizBest:null};
+ return {version:1,storyId,completedDates:[],started:false,step:0,screen:'ready',pending:false,instructed:false,showInstructions:true,questionSessions:{},trailSteps:0,trailMapSeen:false,trailFirstFoot:null,trailElapsedMs:0,finaleSession:null,treasureState:null,quizBest:null,readingGems:[]};
 }
 // Developer test clock only. Date strings represent civil days; use UTC
 // arithmetic so DST and local time zones cannot change the seeded dates.
@@ -48,7 +49,9 @@ export function readProgress(raw,storyId='ot55'){
  if(p.completedDates.length===6?!['pending','earned','complete'].includes(treasureState):treasureState!==null)throw Error('Invalid saved treasure state');
  const quizBest=p.quizBest??null;
  if(quizBest!==null&&(!['earned','complete'].includes(treasureState)||!validQuizBest(quizBest)))throw Error('Invalid saved quiz record');
- return {...freshProgress(storyId),...p,trailSteps,trailMapSeen,trailFirstFoot,trailElapsedMs,finaleSession,treasureState,quizBest};
+ const readingGems=p.readingGems===undefined?[]:p.readingGems;
+ if(!validGems(readingGems)||readingGems.some(slot=>!canCollectReadingGem(p,Math.ceil(slot/2),slot%2?'scripture':'explanation')))throw Error('Invalid saved reading gems');
+ return {...freshProgress(storyId),...p,trailSteps,trailMapSeen,trailFirstFoot,trailElapsedMs,finaleSession,treasureState,quizBest,readingGems};
 }
 export function status(p,date){
  if(!validDate(date))throw Error('Invalid local date');
@@ -87,7 +90,7 @@ export function checkActivity(p,date){
 }
 function completeTrailDay(p,date){
  const final=p.completedDates.length===5;
- return {...freshProgress(p.storyId),showInstructions:p.showInstructions,completedDates:[...p.completedDates,date],finaleSession:final?p.finaleSession:null,treasureState:final?'pending':null};
+ return {...freshProgress(p.storyId),showInstructions:p.showInstructions,completedDates:[...p.completedDates,date],finaleSession:final?p.finaleSession:null,treasureState:final?'pending':null,readingGems:p.readingGems??[]};
 }
 // On day six, tapping the final trail key is the Trail checkoff. Save
 // the day and entitlement in one transition, before leaving Footsteps.
@@ -128,6 +131,15 @@ export function canReview(p,day,step){
  (day<=p.completedDates.length||(day===p.completedDates.length+1&&p.started&&step<p.step));
 }
 export const reviewScreen=step=>STEPS[step];
+export function canCollectReadingGem(p,day,section){
+ return gemSlot(day,section)!==null&&(day<=p.completedDates.length||
+  day===p.completedDates.length+1&&p.started&&p.step>=(section==='scripture'?1:2));
+}
+export function collectReadingGem(p,day,section){
+ if(!canCollectReadingGem(p,day,section))return p;
+ const prior=p.readingGems??[],readingGems=addGem(prior,gemSlot(day,section));
+ return readingGems===prior?p:{...p,readingGems};
+}
 
 export function saveTrailStep(p,count,{firstFoot=p.trailFirstFoot??'left',elapsedMs=p.trailElapsedMs}={}){
  if(!p.started||p.pending||p.screen!=='trail-task'||!Number.isInteger(count)||count!==p.trailSteps+1||count>50)return p;
