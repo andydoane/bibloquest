@@ -17,7 +17,7 @@ and the owner-supplied Last Time and Lord's Prayer artwork.
 
 ## Next tasks
 
-- Day 6: Prayer Time before the final quiz, with saved-state compatibility.
+- Day 6: Prayer Time before the final quiz. Owner confirmed legacy test journey compatibility is not required; preserve save/resume within the new version.
 - Improve See You Tomorrow.
 - Trail footprint particles and checkpoint/dot calibration tools.
 - Repeat the complete six-day actual-app acceptance test.
