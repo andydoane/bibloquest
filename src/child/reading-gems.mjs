@@ -1,3 +1,5 @@
+import {feedbackCenter} from './layout.mjs';
+import {activeDelay} from './active-time.mjs';
 // One story has twelve stable award slots, independent of the randomly
 // selected word. The owner SVG specifies centers in frame-relative percent.
 export const GEM_POSITIONS=Object.freeze([
@@ -66,10 +68,20 @@ export function createReadingGems({root,scroll,sections,onCollect,random=Math.ra
  function celebrate(slot,rect){
   const area=root.getBoundingClientRect(),wrap=doc.createElement('div'),art=doc.createElement('img');
   wrap.className='reading-gem-pop';wrap.setAttribute('aria-hidden','true');
-  wrap.style.left=Math.max(32,Math.min(area.width-32,rect.left+rect.width/2-area.left))+'px';
-  wrap.style.top=Math.max(32,Math.min(area.height-32,rect.top+rect.height/2-area.top))+'px';
+  // Anchor the overlay to the app, never the scrolling passage. Its
+  // inner art starts at the exact selected word and lands at the shared
+  // Challenge correct-popup size, at the safe app center.
+  const target=feedbackCenter(area,null,'challenge');
+  wrap.style.left='50%';wrap.style.top='50%';
+  const x=rect.left+rect.width/2-area.left,y=rect.top+rect.height/2-area.top;
+  wrap.style.setProperty('--gem-origin-x',(x-target.x)+'px');
+  wrap.style.setProperty('--gem-origin-y',(y-target.y)+'px');
+  wrap.style.setProperty('--gem-start-scale',String(Math.min(.28,Math.max(.06,rect.height/Math.max(1,target.diameter)))));
   art.src=new URL('../../public/assets/'+gemAsset(slot),import.meta.url).href;art.alt='';wrap.append(art);root.append(wrap);
-  const effect={wrap,timer:win.setTimeout(()=>{wrap.remove();effects.delete(effect)},1200)};effects.add(effect);
+  const reduced=win.matchMedia?.('(prefers-reduced-motion: reduce)').matches??false;
+  const effect={wrap,timer:activeDelay(()=>{wrap.remove();effects.delete(effect)},{now:()=>win.performance.now(),setTimer:(fn,ms)=>win.setTimeout(fn,ms),clearTimer:id=>win.clearTimeout(id)})};
+  effects.add(effect);for(const reason of paused)effect.timer.setPaused(reason,true);
+  effect.timer.start(reduced?450:1200);
   status.textContent='You found a '+(slot%2?'Bible reading':'Think About It')+' gem!';
  }
  function reveal(s,match){
@@ -113,7 +125,7 @@ export function createReadingGems({root,scroll,sections,onCollect,random=Math.ra
  scroll.addEventListener('scroll',onScroll,{passive:true});
  const interval=slots.length?win.setInterval(tick,250):null;
  return {
-  setPaused(reason,value){if(value){paused.add(reason);slots.forEach(clearWave)}else paused.delete(reason);last=win.performance.now()},
-  destroy(){if(destroyed)return;destroyed=true;if(interval!==null)win.clearInterval(interval);scroll.removeEventListener('scroll',onScroll);slots.forEach(restore);for(const e of effects){win.clearTimeout(e.timer);e.wrap.remove()}effects.clear();status.remove()}
+  setPaused(reason,value){if(value){paused.add(reason);slots.forEach(clearWave)}else paused.delete(reason);for(const effect of effects){effect.timer.setPaused(reason,value);effect.wrap.classList.toggle('gem-pop-paused',paused.size>0)}last=win.performance.now()},
+  destroy(){if(destroyed)return;destroyed=true;if(interval!==null)win.clearInterval(interval);scroll.removeEventListener('scroll',onScroll);slots.forEach(restore);for(const e of effects){e.timer.destroy();e.wrap.remove()}effects.clear();status.remove()}
  };
 }
