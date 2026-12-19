@@ -1,3 +1,4 @@
+import {pathForStory} from './story-catalog.mjs';
 export const COLORS=Object.freeze({red:'#ff5a51',orange:'#ffa351',yellow:'#ffc751',green:'#a7cb6f',blue:'#40b9c5',purple:'#7f66c6',charcoal:'#333333',offWhite:'#f2f2f2'});
 export const ACTIVITIES=Object.freeze([['Get Ready','get-ready'],['Bible','bible'],['Think','think'],['Challenge','challenge'],['Prayer','prayer'],['Trail','trail']]);
 export const SCREENS=Object.freeze(['welcome','story-paths','story-list','story-detail','story','checklist','ready','bible','think','bite','challenge','prayer','trail','vault','treasure','treasure-quiz','story-info','story-reading','trail-task','treasure-discovery','tomorrow','playground']);
@@ -15,6 +16,16 @@ export function wordmarkColors(background){
 }
 export const completedCircleColor=background=>background===COLORS.green?'#8aa560':COLORS.green;
 export const contrastingText=background=>background===COLORS.charcoal?COLORS.offWhite:COLORS.charcoal;
+// The path is the single source of truth for devotional accents. A developer
+// preview may still inspect a different named theme. Keep small verse numbers
+// readable against the cream paper by tinting charcoal with the path hue.
+export function devotionalPalette(storyId,override='default'){
+ const color=Object.hasOwn(COLORS,override)?override:pathForStory(storyId)?.color??'green';
+ const accent=COLORS[color],ink=color==='purple'?'#ffffff':color==='red'?'#222222':contrastingText(accent);
+ const verseInk='#'+accent.slice(1).match(/../g).map(n=>Math.round(parseInt(n,16)*.35+51*.65).toString(16).padStart(2,'0')).join('');
+ return {accent,ink,verseInk};
+}
+
 
 // Presentation choices are independent of curriculum and the adjustable reading size.
 export function challengeActionColors(background,help=false){

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {STORIES,STORY_PATHS,storyById,pathById,pathForStory,stepPath,swipeDirection,storyStatus,storySummary} from '../src/child/story-catalog.mjs';
 import {freshProgress,readProgress,seedTestProgress,startDay,finishScreen,checkActivity,status} from '../src/child/journey.mjs';
-import {COLORS} from '../src/child/layout.mjs';
+import {COLORS,devotionalPalette} from '../src/child/layout.mjs';
 import {pathView,storyListView,storyDetailView} from '../src/child/story-selection.mjs';
 
 const lesson={id:'ot55',storyReference:'1 Samuel 17',days:Array.from({length:6},()=>({intro:{text:'David trusts God.'}}))};
@@ -89,3 +89,14 @@ test('story cards and carousel controls dispatch navigation; unavailable story h
  available.children.at(-2).click();assert.equal(dialogs[1].body.textContent,'David trusts God.');
  available.children.at(-1).click();assert.equal(begins,1);
 }));
+
+test('devotional accents follow every configured path, retain override, and meet contrast on paper and banners',()=>{
+ const luminance=hex=>hex.slice(1).match(/../g).map(n=>parseInt(n,16)/255).map(n=>n<=.04045?n/12.92:((n+.055)/1.055)**2.4).reduce((sum,n,i)=>sum+n*[.2126,.7152,.0722][i],0);
+ const contrast=(a,b)=>(Math.max(luminance(a),luminance(b))+.05)/(Math.min(luminance(a),luminance(b))+.05);
+ for(const path of STORY_PATHS)for(const id of path.storyIds){
+  const p=devotionalPalette(id);assert.equal(p.accent,COLORS[path.color]);assert.ok(contrast(p.ink,p.accent)>=4.5,path.color);assert.ok(contrast(p.verseInk,'#f8f5e9')>=4.5,path.color);
+ }
+ assert.equal(devotionalPalette('ot55').accent,COLORS.orange);assert.equal(devotionalPalette('ot55','blue').accent,COLORS.blue);
+ assert.equal(devotionalPalette('ot55','not-a-color').accent,COLORS.orange);assert.equal(devotionalPalette('future').accent,COLORS.green);
+ for(const name of Object.keys(COLORS)){const p=devotionalPalette('ot55',name);assert.ok(contrast(p.ink,p.accent)>=4.5,name)}
+});

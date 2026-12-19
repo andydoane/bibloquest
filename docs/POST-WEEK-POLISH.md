@@ -17,6 +17,8 @@ These assignments cover all 23 observations exactly once. Keep each packet narro
 
 ## #46 — Reading identity, theme and review navigation
 
+**Implementation candidate:** D057 in PR #46; 97 targeted tests passed, exact-head CI and owner device acceptance pending at commit.
+
 - **1 — BSB italics:** make publisher-supplied italicized words upright in child-facing Scripture (daily Bible, Check Bible/help, completed-story rereading). Do not remove words or modify the canonical USJ corpus, span selection, excerpt boundaries, omission markers, verse numbers, attribution, or offsets/Word Help anchors. Preserve the original formatting in the editorial Studio and deliberate italics in author-written Think About It/explanations. Implement a shared presentation-only option rather than normalizing all content.
 - **2 — Think About It:** change daily Think page to charcoal like the combined review's Think section; off-white reading text and appropriately contrasting path-colored accents/header/banner. Maintain Bible's light reading panel and existing adjustable type.
 - **4 — Story path palette:** derive the devotional reading-related surfaces and accents from the story's configured path, rather than a hardcoded green. OT55 is Path 3 orange (`#ffa351`); account for all six path colors and contrast. Apply consistently to Bible, Think accents, Get Ready, Bible Bite, Prayer Time, Story Info and combined rereading as appropriate; preserve intentional charcoal, cream, quiz, trail and treasure surface identities. Keep developer theme inspection usable.
