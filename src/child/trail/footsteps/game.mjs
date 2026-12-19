@@ -2,7 +2,7 @@ import {el,img,button} from '../../ui-shell.mjs';
 import {createEffects} from '../../effects/effects.mjs';
 import {nextFoot,formatTrailTime} from '../host.mjs';
 import {arcadeButton,progressBar} from '../controls.mjs';
-export function createFootsteps({root,initial,total,firstFoot,elapsedMs,step,continueTrail,distance=.076,speed=160,destination='checkmark'}){
+export function createFootsteps({root,initial,total,firstFoot,elapsedMs,step,continueTrail,makeActionSlot,distance=.076,speed=160,destination='checkmark'}){
  const field=el('div','footsteps-game'),world=el('div','footsteps-world');field.append(world);root.append(field);
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  let count=initial,disposed=false,paused=false,single=false,arrived=initial===total,arrivalTimer=null;
@@ -32,13 +32,13 @@ export function createFootsteps({root,initial,total,firstFoot,elapsedMs,step,con
  const meter=progressBar(total);field.append(meter.node);
  const left=arcadeButton('L','Left step',()=>step('left')),right=arcadeButton('R','Right step',()=>step('right')),one=arcadeButton('','Take next step',()=>step('either'));
  left.classList.add('footsteps-left');right.classList.add('footsteps-right');one.classList.add('footsteps-single');
- const next=button('Continue',()=>continueTrail(),'pill footsteps-continue');field.append(left,right,one,next);
+ const slot=makeActionSlot();field.append(left,right,one);root.append(slot.node);
  const effects=createEffects(field);
  function motion(){world.style.transitionDuration=reduced.matches?'0ms':speed+'ms'}
  function transform(){world.style.transform='translateY('+count*distance*100+'%)';meter.update(count)}
  function controls(){
-  left.hidden=right.hidden=single||arrived;one.hidden=!single||arrived;next.hidden=!arrived||keyDestination;keyButton.hidden=!arrived||!keyDestination;goal.hidden=arrived&&keyDestination;
-  left.disabled=right.disabled=one.disabled=next.disabled=keyButton.disabled=paused||disposed;
+  left.hidden=right.hidden=single||arrived;one.hidden=!single||arrived;slot.update(arrived&&!keyDestination?'Continue':null,continueTrail);keyButton.hidden=!arrived||!keyDestination;goal.hidden=arrived&&keyDestination;
+  left.disabled=right.disabled=one.disabled=keyButton.disabled=paused||disposed;slot.setBusy(paused||disposed);
   left.dataset.expected=String((count===0||nextFoot(count,firstFoot??'left')==='left'));right.dataset.expected=String((count===0||nextFoot(count,firstFoot??'left')==='right'));
  }
  function complete(){
@@ -54,5 +54,5 @@ export function createFootsteps({root,initial,total,firstFoot,elapsedMs,step,con
  return {start(){motion()},update(n,timing){count=n;firstFoot=timing.firstFoot;elapsedMs=timing.elapsedMs;print(n);transform();schedule()},
   setPaused(value){paused=value;field.dataset.gamePaused=String(value);controls();schedule()},
   settings(){return [{type:'toggle',label:'Single walking button',value:single,description:'Take one step with each tap.',setValue:v=>{single=!!v;controls()}}]},
-  destroy(){disposed=true;if(arrivalTimer!==null)clearTimeout(arrivalTimer);root.removeEventListener('keydown',key);reduced.removeEventListener?.('change',motion);effects.destroy();field.remove()}};
+  destroy(){disposed=true;if(arrivalTimer!==null)clearTimeout(arrivalTimer);root.removeEventListener('keydown',key);reduced.removeEventListener?.('change',motion);effects.destroy();slot.node.remove();field.remove()}};
 }

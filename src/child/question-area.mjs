@@ -1,10 +1,11 @@
+import {renderPromptText} from './ui-shell.mjs';
 import {largestFittingSize} from './layout.mjs';
 // One question card for fallback, microgames and development specimens.
 export const QUESTION_AREA_PRESETS=Object.freeze({compact:16,standard:22,expanded:25});
 export function questionArea(prompt,preset='standard'){
  const card=document.createElement('section');card.className='shared-question-area';
  card.style.setProperty('--question-height',QUESTION_AREA_PRESETS[preset]??QUESTION_AREA_PRESETS.standard);
- const text=document.createElement('h1');text.className='shared-question-text';text.textContent=prompt;card.append(text);
+ const text=document.createElement('h1');text.className='shared-question-text';renderPromptText(text,prompt);card.append(text);
  function fit(){
   if(!card.clientWidth||!card.clientHeight)return;
   const style=getComputedStyle(card),room=card.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom);

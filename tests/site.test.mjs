@@ -27,7 +27,7 @@ test('static workspace uses shared validator, reading and approval; only fetches
  for(const path of ['index.html','app.html','preview.html','review.html']){
   const html=await readFile(join(out,path),'utf8');assert.ok(!/\b(?:src|href)="\//.test(html),path);
  }
- assert.match(await readFile(join(out,'index.html'),'utf8'),/href="\.\/app\.html"/);
+ assert.match(await readFile(join(out,'index.html'),'utf8'),/class="app-link" href="\.\/app\.html\?testing=1"/);
  assert.doesNotMatch(await readFile(join(out,'app.html'),'utf8'),/id="(?:tools|test-controls|visual-controls)"/);
  const {validate,preview}=await loadReviewServices();
  const originalFetch=globalThis.fetch;const requests=[];
