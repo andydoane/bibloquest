@@ -60,7 +60,7 @@ export function storyReadingBody(ui,day,total,{onSelect,onExit,onWordHelp,palett
  if(!nav)throw Error('Invalid story reading day');
  const page=el('div','story-review-page');
  const scripture=el('section','story-review-scripture'),heading=el('header','story-review-scripture-heading');
- heading.append(icon('bible','story-review-bible-icon'),ui.banner(day.reading.reference,palette.accent,palette.ink,{level:1}));
+ heading.append(ui.banner(day.reading.reference,palette.accent,palette.ink,{level:1}));
  scripture.append(heading,scriptureBody(day,onWordHelp,palette));
  const thought=el('section','story-review-think');
  thought.append(icon('think','story-review-think-icon'),ui.banner('Think About It',palette.accent,palette.ink,{level:2}),explanationBody(day));

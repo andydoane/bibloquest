@@ -56,7 +56,7 @@ test('Story Info shows the supplied frame, title, chapter, six labeled functiona
  days.forEach((node,i)=>{assert.equal(node.attrs['aria-label'],'Read Day '+(i+1));node.click()});
  assert.deepEqual(selected,[1,2,3,4,5,6]);assert.equal(all.find(n=>n.textContent==='Readings').color,COLORS.orange);
 }));
-test('review scrolls its Scripture art/reference, uses upright Scripture and author italics, and dispatches only navigation',()=>withDom(ui=>{
+test('review scrolls its Scripture reference without duplicating the fixed Bible icon, uses upright Scripture and author italics, and dispatches only navigation',()=>withDom(ui=>{
  const selected=[],help=[];let exit=0;
  const day=fixtureDay(3),snapshot=JSON.stringify(day);
  const page=storyReadingBody(ui,day,6,{onSelect:n=>selected.push(n),onExit:()=>exit++,onWordHelp:h=>help.push(h),palette:devotionalPalette('ot55')});
@@ -66,8 +66,8 @@ test('review scrolls its Scripture art/reference, uses upright Scripture and aut
  assert.ok(text(scripture).includes('Berean Standard Bible (BSB)'));
  assert.ok(text(thought).includes('Think About It'));assert.equal(walk(thought).find(n=>n.tag==='em').textContent,'explanation');
  const [header,reading]=scripture.childNodes;
- assert.equal(header.className,'story-review-scripture-heading');assert.equal(header.childNodes[0].src.split('/').at(-1),'bible.png');
- assert.equal(header.childNodes[1].textContent,day.reading.reference);assert.equal(header.childNodes[1].tag,'h1');assert.equal(header.childNodes[1].color,COLORS.orange);
+ assert.equal(header.className,'story-review-scripture-heading');assert.equal(header.childNodes.length,1);assert.ok(!walk(scripture).some(n=>n.tag==='img'&&n.src.endsWith('/bible.png')));
+ assert.equal(header.childNodes[0].textContent,day.reading.reference);assert.equal(header.childNodes[0].tag,'h1');assert.equal(header.childNodes[0].color,COLORS.orange);
  assert.equal(thought.childNodes[1].color,COLORS.orange);
  assert.equal(text(reading),text(scriptureBody(day,()=>{})));assert.ok(!walk(reading).some(n=>n.tag==='em'));assert.ok(walk(reading).some(n=>n.className==='scripture-supplied-upright'));assert.equal(text(thought.childNodes.at(-1)),text(explanationBody(day)));
  const word=walk(scripture).find(n=>n.attrs['role']==='button');word.click();assert.equal(help[0].explanation,'A meaning.');

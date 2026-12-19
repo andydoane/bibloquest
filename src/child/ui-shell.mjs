@@ -6,6 +6,37 @@ export const button=(text,fn,cls='pill')=>{const n=el('button',cls,text);n.type=
 export const img=(path,cls='',alt='')=>{const n=el('img',cls);n.src=assets+path;n.alt=alt;return n};
 export const icon=(name,cls='activity-icon')=>img('activities/'+name+'.png',cls);
 
+// Render layout-only blank lines without changing the source prompt or answer tokens.
+export function renderPromptText(node,text){
+ const doc=node.ownerDocument??document;
+ node.replaceChildren(...String(text??'').split(/(_{2,})/).filter(Boolean).map(part=>{
+  if(!/^_{2,}$/.test(part))return doc.createTextNode(part);
+  const blank=doc.createElement('span');blank.className='prompt-blank';blank.setAttribute('role','img');blank.setAttribute('aria-label','blank');
+  blank.style.setProperty('--blank-length',Math.min(8,Math.max(1.7,part.length*.55))+'em');return blank;
+ }));
+ return node;
+}
+export const promptText=(tag,cls,text)=>renderPromptText(el(tag,cls),text);
+
+// Single-use active-time delay: independent pause reasons, cancellation and stale callback guard.
+export function activeDelay(onDone,{now=()=>performance.now(),setTimer=setTimeout,clearTimer=clearTimeout}={}){
+ let remaining=null,startedAt=0,timer=null,disposed=false,generation=0;const pauses=new Set();
+ function stop(){
+  if(timer===null)return;
+  clearTimer(timer);timer=null;generation++;remaining=Math.max(0,remaining-(now()-startedAt));
+ }
+ function reconcile(){
+  if(disposed||remaining===null||pauses.size||timer!==null)return;
+  startedAt=now();const token=++generation;
+  timer=setTimer(()=>{if(disposed||token!==generation)return;timer=null;remaining=null;disposed=true;onDone()},remaining);
+ }
+ return {
+  start(ms){if(disposed||remaining!==null)return;remaining=Math.max(0,ms);reconcile()},
+  setPaused(reason,value){if(disposed)return;if(value)pauses.add(reason);else pauses.delete(reason);if(pauses.size)stop();else reconcile()},
+  destroy(){stop();disposed=true;remaining=null}
+ };
+}
+
 const paths=['backgrounds/blob-pattern-phone.svg','backgrounds/blob-pattern-ipad.svg','branding/bibloquest-logo.svg','ui/banner-left.svg','ui/banner-right.svg','ui/checkmark.svg','ui/checklist-checkbox.svg'];
 const templates=new Map();
 const feedbackImages=[];
@@ -17,7 +48,7 @@ export async function loadShellAssets(){
 }
 // One reusable shell for visual preview, guided journey and future games.
 export function createShell({app,getTablet,getSize,onBack,onMenu,onTextSize,onContinue,onModalChange=()=>{}}){
- let fadeObserver=null,bannerObserver=null,feedbackTimer=null,feedbackNode=null;
+ let fadeObserver=null,bannerObserver=null,feedbackTimer=null,feedbackNode=null;const feedbackPauses=new Set();
  // Track actual input modality, not the device or browser. Keep keyboard and AT focus visible.
  app.dataset.input='keyboard';
  document.addEventListener('pointerdown',()=>{app.dataset.input='pointer'},{capture:true,passive:true});
@@ -61,21 +92,24 @@ function surface(color,cls=''){
 }
 
 function footer(text,fn,light=false){return button(text,fn,'pill footer'+(light?' light':''))}
-function actionSlot({onInfo=null,floating=false}={}){
- const node=el('div','challenge-action-slot'+(floating?' floating-action-slot':'')+(onInfo?' with-game-info':''));let handler=null;
- const action=button('Continue',()=>handler?.());node.append(action);
- const info=onInfo?button('i',onInfo,'game-info-button'):null;if(info){info.setAttribute('aria-label','Game information and settings');node.append(info)}
- function update(label,fn,{help=false}={}){
-  handler=fn;action.textContent=label||'Continue';action.disabled=!label;
+function actionSlot({onInfo=null,onHelp=null,floating=false,infoLabel='Game information and settings'}={}){
+ const node=el('div','challenge-action-slot'+(floating?' floating-action-slot':'')+(onInfo||onHelp?' with-corners':''));let handler=null,busy=false,enabled=false,helpEnabled=true;
+ const action=button('Continue',()=>{if(!action.disabled)handler?.()});node.append(action);
+ const help=onHelp?button('',onHelp,'game-info-button corner-help'):null;
+ if(help){help.setAttribute('aria-label','Check Bible');help.append(icon('bible','corner-bible-art'));node.prepend(help)}
+ const info=onInfo?button('i',onInfo,'game-info-button corner-info'):null;if(info){info.setAttribute('aria-label',infoLabel);node.append(info)}
+ function sync(){action.disabled=busy||!enabled;if(info)info.disabled=busy;if(help)help.disabled=busy||!helpEnabled}
+ function update(label,fn,{enabled:available=true}={}){
+  handler=fn;action.textContent=label||'Continue';enabled=!!label&&available;
   action.classList.toggle('action-hidden',!label);action.setAttribute('aria-hidden',String(!label));
-  const colors=challengeActionColors(currentColor(),help);action.style.background=colors.background;action.style.color=colors.color;
+  const colors=challengeActionColors(currentColor());action.style.background=colors.background;action.style.color=colors.color;sync();
  }
- return {node,update,setBusy(value){action.disabled=value||action.classList.contains('action-hidden');if(info)info.disabled=value}};
+ return {node,update,setHelpEnabled(value){helpEnabled=value;sync()},setBusy(value){busy=value;sync()}};
 }
 // Shared particle emitter: checklist, answer feedback and future trail/game rewards.
 function particles(target,options){return emitBurst(target,options)}
 function cancelFeedback(){
- if(feedbackTimer!==null)clearTimeout(feedbackTimer);feedbackTimer=null;
+ feedbackTimer?.destroy();feedbackTimer=null;
  feedbackNode?.remove();feedbackNode=null;
 }
 function answerFeedback(result,anchor,onDone=()=>{},{preset='recap'}={}){
@@ -94,7 +128,13 @@ function answerFeedback(result,anchor,onDone=()=>{},{preset='recap'}={}){
  const bound=(n,length)=>Math.max(size/2,Math.min(length-size/2,n));
  node.style.left=bound(x,screen.width)+'px';node.style.top=bound(y,screen.height)+'px';
  app.append(node);feedbackNode=node;
- feedbackTimer=setTimeout(()=>{cancelFeedback();onDone()},spec.duration);
+ feedbackTimer=activeDelay(()=>{cancelFeedback();onDone()});
+ for(const reason of feedbackPauses)feedbackTimer.setPaused(reason,true);
+ node.classList.toggle('feedback-paused',feedbackPauses.size>0);feedbackTimer.start(spec.duration);
+}
+function setFeedbackPaused(reason,value){
+ if(value)feedbackPauses.add(reason);else feedbackPauses.delete(reason);
+ feedbackTimer?.setPaused(reason,value);feedbackNode?.classList.toggle('feedback-paused',feedbackPauses.size>0);
 }
 function dialog(title,body,{color=COLORS.green,ink=contrastingText(color),art=null,action='Close',instruction=false,onDismiss=null}={}){
  const d=el('dialog','modal'+(instruction?' instruction':''));d.style.setProperty('--accent',color);
@@ -135,10 +175,10 @@ function readPanel(parent,body,{continueTo=null,canContinue=true}={}){
  fadeObserver=new ResizeObserver(fade);fadeObserver.observe(scroll);fadeObserver.observe(body);requestAnimationFrame(fade);
 }
 function updateFade(){const sc=app.querySelector('.reading-scroll');if(sc)sc.dispatchEvent(new Event('scroll'))}
-function contentHeader(title,art,color,{dark=false,right='size',bannerColor=color,bannerInk=contrastingText(bannerColor),compact=false}={}){
+function contentHeader(title,art,color,{dark=false,right='size',bannerColor=color,bannerInk=contrastingText(bannerColor)}={}){
  app.classList.add('content-screen');if(dark)app.classList.add('dark-content');
- const top=el('header','content-header'+(compact?' compact-content-header':''));const headBg=el('div','header-bg');headBg.append(pattern(color));top.append(headBg,nav({right}));
- if(!compact)top.append(icon(art,'header-art'),banner(title,bannerColor,bannerInk));app.append(top);return top;
+ const top=el('header','content-header');const headBg=el('div','header-bg');headBg.append(pattern(color));top.append(headBg,nav({right}));
+ top.append(icon(art,'header-art'));if(title!==null)top.append(banner(title,bannerColor,bannerInk));app.append(top);return top;
 }
 
 function fitShortBanners(){
@@ -167,5 +207,5 @@ function fitShortBanners(){
  }
  function fit(){fitShortBanners();for(const b of app.querySelectorAll('.banner'))b.fitBanner();fitPoster()}
  function reposition(){fitShortBanners();fitPoster();const rect=app.getBoundingClientRect();for(const d of app.querySelectorAll('dialog[open]')){d.style.left=(rect.left+rect.width/2)+'px';d.style.top=(rect.top+rect.height/2)+'px';d.style.maxHeight=rect.height*.92+'px'}}
- return {svg,currentColor,mark,pattern,banner,nav,surface,footer,actionSlot,particles,answerFeedback,dialog,readPanel,updateFade,contentHeader,clear,fit,reposition};
+ return {svg,currentColor,mark,pattern,banner,nav,surface,footer,actionSlot,particles,answerFeedback,setFeedbackPaused,dialog,readPanel,updateFade,contentHeader,clear,fit,reposition};
 }

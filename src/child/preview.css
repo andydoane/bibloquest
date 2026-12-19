@@ -13,7 +13,7 @@ button,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:mani
 #app{position:relative;width:100%;height:100%;overflow:hidden;isolation:isolate;container-type:size;background:#f2f2f2}
 #stage[data-device=phone] #app{width:min(100%,calc(100dvh * 390 / 844));height:min(100dvh,calc((100vw - 220px) * 844 / 390));max-width:100%}
 #stage[data-device=tablet] #app{width:min(100%,75dvh);height:min(100dvh,calc((100vw - 220px) * 4 / 3));max-width:100%}
-.screen{--u:min(1cqh,2.5cqw);--theme:var(--green);--reading-factor:1;--paper:#f8f5e9;--body-size:clamp(17px,calc(2.85 * var(--u) * var(--reading-factor)),44px);font-size:calc(3 * var(--u));color:var(--charcoal);display:flex;flex-direction:column;align-items:center;background:var(--theme)!important;padding:0;line-height:1.25}
+.screen{--u:min(1cqh,2.5cqw);--theme:var(--green);--reading-factor:1;--space-paragraph:.85em;--space-section:1.25em;--space-control:calc(1 * var(--u));--space-action:1.5em;--paper:#f8f5e9;--body-size:clamp(17px,calc(2.85 * var(--u) * var(--reading-factor)),44px);font-size:calc(3 * var(--u));color:var(--charcoal);display:flex;flex-direction:column;align-items:center;background:var(--theme)!important;padding:0;line-height:1.25}
 .pattern{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 .nav{width:100%;height:calc(9 * var(--u));flex:none;display:grid;grid-template-columns:calc(5.5 * var(--u)) 1fr calc(5.5 * var(--u));align-items:center;justify-items:center;gap:calc(1.5 * var(--u));padding:calc(1.4 * var(--u)) max(calc(2.5 * var(--u)),env(safe-area-inset-right)) 0 max(calc(2.5 * var(--u)),env(safe-area-inset-left));z-index:2}
 .nav-btn{width:calc(5.4 * var(--u));height:calc(5.4 * var(--u));min-width:44px;min-height:44px;background:#0007;border:0;border-radius:30%;color:var(--off-white);font-weight:900;font-size:calc(2.7 * var(--u));display:grid;place-items:center;line-height:1;padding:0}
@@ -55,7 +55,7 @@ h1,h2,p{margin:0}
 .reading-wrap{position:relative;width:100%;flex:1;min-height:0}
 .reading-scroll{height:100%;overflow:auto;overscroll-behavior:contain;padding:0 max(4.4%,env(safe-area-inset-right)) max(calc(3.4 * var(--u)),env(safe-area-inset-bottom)) max(4.4%,env(safe-area-inset-left));scrollbar-width:none}
 .reading-body{font-weight:400;font-size:var(--body-size);line-height:1.42;text-align:left;margin:0 auto;max-width:calc(60 * var(--u));overflow-wrap:anywhere;color:#222;--scripture-verse-number-color:#4a7131}
-.reading-body p{margin:0 0 .85em}.reading-body .scripture-paragraph{line-height:1.42}
+.reading-body p{margin:0 0 var(--space-paragraph)}.reading-body .scripture-paragraph{line-height:1.42}
 .reading-body .scripture-verse-number{font-weight:700}
 .reading-body .translation{font-size:.65em;color:#555;text-align:center}
 .reading-body .pill{display:block;margin:calc(2.3 * var(--u)) auto 0}
@@ -115,12 +115,12 @@ body{height:100dvh;overflow:hidden}
 .reading-scroll::-webkit-scrollbar{display:none}
 .reading-scroll{font-size:var(--body-size);padding-top:.85em}
 .reading-body.with-action{min-height:100%;display:flex;flex-direction:column;align-items:stretch}
-.reading-body.with-action .reading-action{margin-top:auto;padding-top:calc(1.5 * var(--u));display:flex;justify-content:center;flex:none}
+.reading-body.with-action .reading-action{margin-top:auto;padding-top:var(--space-action);display:flex;justify-content:center;flex:none}
 .reading-body .reading-action .pill{margin:0}
 .scripture-word-help-inline{display:inline;white-space:normal;overflow-wrap:normal;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .help-copy,.bite-card,.prompt-copy{text-wrap:balance}
 .prompt-body{text-align:center}
-.prompt-body .banner{max-width:100%;margin:calc(1.2 * var(--u)) auto .85em;font-size:calc(3.3 * var(--u))}
+.prompt-body .banner{max-width:100%;margin:var(--space-section) auto var(--space-paragraph);font-size:calc(3.3 * var(--u))}
 .prompt-body .prompt-art{align-self:center;display:block;width:calc(9 * var(--u));height:calc(9 * var(--u));object-fit:contain;margin:0 auto .7em}
 .prompt-body .prompt-category{font-weight:900;margin-bottom:.4em}
 .prompt-body .intro-copy{text-align:left}
@@ -223,6 +223,8 @@ button.day-circle{padding:0;border:0;font:inherit;cursor:pointer}
 .answer-feedback.retry{--spark-distance:calc(11 * var(--u))}
 .answer-feedback-art,.answer-feedback-fallback{position:relative;z-index:1;width:100%;height:100%;object-fit:contain;animation:answer-pop .95s ease-in-out both}
 .answer-feedback-fallback{display:grid;place-items:center;border-radius:30%;background:var(--green);color:var(--charcoal);font-weight:900;text-align:center}
+.answer-feedback-art{filter:drop-shadow(0 .18em .16em #0005)}
+.answer-feedback.feedback-paused *{animation-play-state:paused!important}
 .answer-feedback.retry .answer-feedback-fallback{background:var(--red)}
 .answer-feedback .shared-spark{animation-delay:.15s}
 .shared-spark.gentle{background:var(--orange);width:calc(.7 * var(--u));height:calc(.7 * var(--u))}
@@ -248,8 +250,6 @@ button.day-circle{padding:0;border:0;font:inherit;cursor:pointer}
 
 /* D042 shared microgame layers: play reaches the actual app edge. */
 .edge-to-edge-play{width:100%;flex:1 1 0;min-height:0;margin:0;padding:0;overflow:hidden;--game-control-clearance:90px}
-.challenge-action-slot.with-game-info{width:min(94%,calc(max(220px,34 * var(--u)) + max(44px,5.5 * var(--u)) + 8px));gap:8px}
-.challenge-action-slot.with-game-info .pill{flex:1;min-width:0;width:auto}
 .challenge-action-slot.floating-action-slot{position:absolute;z-index:5;bottom:max(calc(2 * var(--u)),env(safe-area-inset-bottom));margin:0;pointer-events:none}
 .floating-action-slot>*{pointer-events:auto}
 .floating-action-slot .action-hidden{pointer-events:none}
@@ -263,11 +263,14 @@ button.day-circle{padding:0;border:0;font:inherit;cursor:pointer}
 .game-setting input{width:25px;height:25px;accent-color:var(--green);flex:none}
 .game-setting-description{margin:0;font-size:clamp(15px,calc(2.3 * var(--u)),25px)}
 
-/* D043: independent centered action; info anchored to safe right edge. */
-.challenge-action-slot.with-game-info{position:relative;width:100%;gap:0;justify-content:center}
-.challenge-action-slot.with-game-info .pill{flex:none;width:min(calc(100% - 2 * (max(44px,5.5 * var(--u)) + 16px)),max(220px,34 * var(--u)))}
-.challenge-action-slot.with-game-info .game-info-button{position:absolute;right:max(calc(2.5 * var(--u)),env(safe-area-inset-right));top:50%;transform:translateY(-50%)}
-.challenge-action-slot.with-game-info.floating-action-slot{position:absolute}
+/* Shared footer: symmetrical reserved corner columns keep the action
+   centered vertically and horizontally even when only one corner exists. */
+.challenge-action-slot.with-corners{--corner-size:max(44px,calc(5.5 * var(--u)));width:100%;display:grid;grid-template-columns:var(--corner-size) minmax(0,1fr) var(--corner-size);align-items:center;gap:var(--space-control);padding-inline:max(calc(2.5 * var(--u)),env(safe-area-inset-left),env(safe-area-inset-right))}
+.challenge-action-slot.with-corners .pill{grid-area:1/2;justify-self:center;width:min(100%,max(220px,calc(34 * var(--u))));padding-inline:min(4cqw,1em)}
+.challenge-action-slot .corner-help{grid-area:1/1}
+.challenge-action-slot .corner-info{grid-area:1/3}
+.corner-bible-art{width:76%;height:76%;object-fit:contain}
+.footsteps-screen>.challenge-action-slot{z-index:7}
 .trail-dot{position:absolute;transform:translate(-50%,-50%);width:1.65%;aspect-ratio:1;background:var(--charcoal);border-radius:50%;pointer-events:none}
 .trail-dot[hidden]{display:none}
 .trail-marker.reached{filter:drop-shadow(0 0 4px var(--yellow))}
@@ -278,7 +281,6 @@ button.day-circle{padding:0;border:0;font:inherit;cursor:pointer}
 .trail-designer-tools{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
 .trail-designer-tools .pill{min-width:0;font-size:clamp(14px,2 * var(--u),20px);padding:6px 12px}
 .trail-coordinates-output{width:90%;min-height:100px;font:12px monospace}
-.trail-game-info{position:absolute;right:max(calc(2.5 * var(--u)),env(safe-area-inset-right));bottom:max(calc(2 * var(--u)),env(safe-area-inset-bottom));z-index:7}
 
 /* Child controls are not documents: prevent iOS long-press selection/callouts.
    Preserve intentional reading selection, editable controls and designer export. */
@@ -322,10 +324,9 @@ button.day-circle{padding:0;border:0;font:inherit;cursor:pointer}
 .story-review-screen .reading-scroll{padding:0;background:var(--charcoal)}
 .story-review-screen .reading-fade,.story-review-screen .reading-fade-top{display:none}
 .story-review-page{background:var(--charcoal);min-height:100%;display:flex;flex-direction:column}
-.story-review-scripture{background:var(--paper);border-radius:0 0 calc(3.6 * var(--u)) calc(3.6 * var(--u));padding:calc(1.8 * var(--u)) max(4.4%,env(safe-area-inset-right)) calc(6.2 * var(--u)) max(4.4%,env(safe-area-inset-left))}
-.story-review-scripture-heading{display:grid;justify-items:center;gap:calc(1.8 * var(--u));margin:0 auto calc(2.6 * var(--u));max-width:calc(60 * var(--u))}
-.story-review-bible-icon{display:block;width:calc(13 * var(--u));height:calc(13 * var(--u));object-fit:contain}
-.story-review-scripture-heading .banner{max-width:100%}
+.story-review-scripture{background:var(--paper);border-radius:0 0 calc(3.6 * var(--u)) calc(3.6 * var(--u));padding:0 max(4.4%,env(safe-area-inset-right)) calc(6.2 * var(--u)) max(4.4%,env(safe-area-inset-left))}
+.story-review-scripture-heading{display:grid;justify-items:center;margin:0 auto var(--space-paragraph);width:100%}
+.story-review-scripture-heading .banner{max-width:98.7%;font-size:calc(3.6 * var(--u))}
 .story-review-think{padding:0 max(4.4%,env(safe-area-inset-right)) 0 max(4.4%,env(safe-area-inset-left))}
 .story-review-think-icon{position:relative;display:block;width:calc(10.5 * var(--u));height:calc(10.5 * var(--u));margin:calc(-5.25 * var(--u)) auto calc(2.1 * var(--u));object-fit:contain}
 .story-review-think .banner{margin:0 auto calc(1.6 * var(--u));max-width:100%}
@@ -420,6 +421,9 @@ body[data-entry=app] .welcome-center .pill{width:min(96%,calc(36 * var(--u)));fo
 .daily-think-screen .reading-body{color:var(--off-white)}
 .daily-think-screen .reading-action .pill{background:var(--off-white);color:var(--charcoal)}
 .devotional-screen .nav>.nav-btn{background:var(--charcoal)}
-.compact-content-header{padding:0}
-.compact-content-header>.nav{position:relative;min-height:calc(44px + max(calc(1.4 * var(--u)),env(safe-area-inset-top)) + 4px)}
-.compact-content-header>.header-bg{height:100%;border-radius:0}
+/* Font-relative prompt lines are not text fields; render only the blank,
+   not a row of individual underscore glyphs. */
+.prompt-blank{display:inline-block;width:var(--blank-length);max-width:100%;height:.85em;border-bottom:max(1px,.075em) solid currentColor;vertical-align:baseline;white-space:nowrap}
+.shared-question-text .prompt-blank{border-bottom-width:max(1px,.12em)}
+.ready-prompt .question-interaction,.ready-prompt>.recap-options{margin-bottom:var(--space-section)}
+.ready-prompt .recap-options+.reading-action{padding-top:var(--space-action)}
