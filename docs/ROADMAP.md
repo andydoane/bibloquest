@@ -78,4 +78,6 @@ No paid enrollment solely for early local development if not needed. Verify curr
 Optional prayer acknowledgement (I002) and journals remain separate future ideas; D056 includes optional gems/motion, prayer-prompt research and shared presentation refinements. Additional lesson artwork and bulk conversion remain separately reviewed. See the post-week plan for owner-supplied icons and prayer wording dependencies.
 
 - F2e.4 / PR #47 candidate: D058, feedback 8/9/12/15/17/19/20 plus owner QA link and fixed rounded rereading Bible header; owner accepted and authorized #48; checks passed on merged main. #49–51 remain separate per post-week plan.
-- F2e.5 / PR #48 candidate: D059, reading engagement (feedback 5/6/7): enlarged gem reward from word, Bible Bite cascade and optional foreground-time reading/prayer invitations. Owner reviews/tunes, then authorizes #49 prayer prompts/art separately.
+- F2e.5 / PR #48 merged, owner tested successfully: D059, reading engagement (feedback 5/6/7): enlarged gem reward from word, Bible Bite cascade and optional foreground-time reading/prayer invitations. Owner requests a simpler single-button reminder in #49.
+
+- F2e.6 / PR #49 candidate: D060, review-first prayer packet (feedback 3/10/16/21), single-action pacing invitation, Lord's Prayer explanation, 42 draft opening prompts and editable six-petition review, I006 parent stats idea. Existing live prompts stay unchanged. Owner-supplied PNGs and approved bank/wording/rotation remain a follow-up; #50 Day 6 and completion and #51 trail remain separately authorized.

@@ -47,3 +47,16 @@ On Get Ready, initially hide Continue. Show an action beneath the opening prayer
 **Status:** Promoted to D043 / PR #32 candidate; initial dot calibration pending owner review.
 
 On the updated trail map, reveal dots sequentially along the path from the previous checkpoint to the newly reached checkpoint. At arrival, replace the numbered circle with its completed checkmark version and reuse the checklist particle effect. Establish normalized per-image dot coordinates for phone/tablet art; optional future preview coordinate tool. Suggested: keep previous segments visible, avoid replay on review, support reduced motion, and persist progress independently of animation. Decide exact timing, positions and day-six chest treatment during trail design.
+
+## I006 — Parent-only journey statistics
+
+**Status:** Owner idea, December 19, 2026; documented in PR #49 only. Not approved for implementation or data collection.
+
+A password-protected parent section could offer a simple view of the child's most recent day and a rolling seven-day summary. The goal is to help parents notice patterns and start encouraging conversations, not to shame children or judge their spiritual lives.
+
+- **Time by activity:** show approximate active foreground time for Get Ready, Bible Reading, Think About It / Bible Bite, Story Challenge, Prayer Time and Trail. Consider separating reading/explanation and prayer where useful, excluding background, hidden and modal time and accounting for revisits without double counting. Screen time alone cannot establish whether the child read, understood, or prayed. Never present it as proof that a child skipped prayer.
+- **First-answer accuracy:** separate Last Time/review and daily Challenge, showing first correct submissions out of first submitted answers (e.g., 3 of 4), not eventual success after retries. An explicit Check Answer submission counts as one attempt for multi-select; individual taps are not attempts. Offer a separate finale/replay view only if it serves parents. Do not penalize Bible Help or exploration.
+- **Time windows:** most recent completed day (identify the date/story/day), and averages across the previous seven calendar days with actual records. Show the number of observed days and question counts; missing/legacy data is unavailable, not a zero or an invented result. Decide how to handle unfinished days and repeat sessions before implementation.
+- **Privacy and child experience:** parent-configured opt-in; explain plainly what is measured; minimal per-profile local aggregate data, no recorded prayer content, surveillance, external telemetry or hidden uploads. A future parent password/PIN must be designed with actual access boundaries, recovery and profile separation; a client-side UI lock alone is not strong protection. Decide retention/deletion and reset controls with the owner; QA/developer data must be separate. No child-facing scores for reading/prayer, reward gate or new time requirement. Review privacy, consent, accessibility and child safety before implementing anything.
+
+This is a future design packet after owner approval (and alongside profile/state architecture as appropriate), not part of #49's runtime. Keep current non-gating reminder timers ephemeral.
