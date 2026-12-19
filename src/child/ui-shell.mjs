@@ -1,5 +1,7 @@
+import {activeDelay} from './active-time.mjs';
+export {activeDelay} from './active-time.mjs';
 import {emitBurst} from './effects/effects.mjs';
-import {COLORS,wordmarkColors,completedCircleColor,contrastingText,challengeActionColors,largestFittingSize,answerFeedbackSpec} from './layout.mjs';
+import {COLORS,wordmarkColors,completedCircleColor,contrastingText,challengeActionColors,largestFittingSize,answerFeedbackSpec,feedbackCenter} from './layout.mjs';
 export const assets=new URL('../../public/assets/',import.meta.url).href;
 export const el=(tag,cls='',text='')=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n};
 export const button=(text,fn,cls='pill')=>{const n=el('button',cls,text);n.type='button';n.addEventListener('click',fn);return n};
@@ -17,25 +19,6 @@ export function renderPromptText(node,text){
  return node;
 }
 export const promptText=(tag,cls,text)=>renderPromptText(el(tag,cls),text);
-
-// Single-use active-time delay: independent pause reasons, cancellation and stale callback guard.
-export function activeDelay(onDone,{now=()=>performance.now(),setTimer=setTimeout,clearTimer=clearTimeout}={}){
- let remaining=null,startedAt=0,timer=null,disposed=false,generation=0;const pauses=new Set();
- function stop(){
-  if(timer===null)return;
-  clearTimer(timer);timer=null;generation++;remaining=Math.max(0,remaining-(now()-startedAt));
- }
- function reconcile(){
-  if(disposed||remaining===null||pauses.size||timer!==null)return;
-  startedAt=now();const token=++generation;
-  timer=setTimer(()=>{if(disposed||token!==generation)return;timer=null;remaining=null;disposed=true;onDone()},remaining);
- }
- return {
-  start(ms){if(disposed||remaining!==null)return;remaining=Math.max(0,ms);reconcile()},
-  setPaused(reason,value){if(disposed)return;if(value)pauses.add(reason);else pauses.delete(reason);if(pauses.size)stop();else reconcile()},
-  destroy(){stop();disposed=true;remaining=null}
- };
-}
 
 const paths=['backgrounds/blob-pattern-phone.svg','backgrounds/blob-pattern-ipad.svg','branding/bibloquest-logo.svg','ui/banner-left.svg','ui/banner-right.svg','ui/checkmark.svg','ui/checklist-checkbox.svg'];
 const templates=new Map();
@@ -121,12 +104,10 @@ function answerFeedback(result,anchor,onDone=()=>{},{preset='recap'}={}){
  image.addEventListener('error',()=>{image.replaceWith(el('span','answer-feedback-fallback',spec.announcement))},{once:true});
  particles(node,{count:spec.particles,gentle:result==='retry'});node.append(image);
  const screen=app.getBoundingClientRect(),target=anchor?.getBoundingClientRect();
- const size=Math.min(screen.width,screen.height)*.38;
- // Center over the visible question/choices, clamped inside the app, not the page.
- const x=preset==='challenge'?screen.width/2:target&&target.width?target.left+target.width/2-screen.left:screen.width/2;
- const y=preset==='challenge'?screen.height/2:target&&target.height?target.top+target.height/2-screen.top:screen.height/2;
- const bound=(n,length)=>Math.max(size/2,Math.min(length-size/2,n));
- node.style.left=bound(x,screen.width)+'px';node.style.top=bound(y,screen.height)+'px';
+ // Center over the question (or the app for Challenge), using the
+ // same safe feedback geometry as other rewards.
+ const center=feedbackCenter(screen,preset==='challenge'?null:target,preset);
+ node.style.left=center.x+'px';node.style.top=center.y+'px';
  app.append(node);feedbackNode=node;
  feedbackTimer=activeDelay(()=>{cancelFeedback();onDone()});
  for(const reason of feedbackPauses)feedbackTimer.setPaused(reason,true);
@@ -136,17 +117,19 @@ function setFeedbackPaused(reason,value){
  if(value)feedbackPauses.add(reason);else feedbackPauses.delete(reason);
  feedbackTimer?.setPaused(reason,value);feedbackNode?.classList.toggle('feedback-paused',feedbackPauses.size>0);
 }
-function dialog(title,body,{color=COLORS.green,ink=contrastingText(color),art=null,action='Close',instruction=false,onDismiss=null}={}){
+function dialog(title,body,{color=COLORS.green,ink=contrastingText(color),art=null,action='Close',alternateAction=null,instruction=false,onDismiss=null}={}){
  const d=el('dialog','modal'+(instruction?' instruction':''));d.style.setProperty('--accent',color);
  const card=el('section','modal-card');if(art)card.append(icon(art,'modal-icon'));
  d.style.setProperty('--accent-ink',ink);
  const h=el('h2','modal-heading',title);h.tabIndex=-1;h.setAttribute('autofocus','');
  const content=el('div','modal-content');content.append(body);card.append(h,content);d.setAttribute('aria-label',title);
- const pages=[];let current={title,body,action};
+ const pages=[];let current={title,body,action},dismissedBy='primary';
  const close=button(action,()=>pages.length?popPage():d.close(),'pill modal-action');d.append(card,close);
+ const alternate=alternateAction?button(alternateAction,()=>{dismissedBy='alternate';d.close()},'pill light modal-action modal-alternate'):null;
+ if(alternate)d.append(alternate);
  function display(page){
   current=page;h.textContent=page.title;d.setAttribute('aria-label',page.title);
-  content.replaceChildren(page.body);close.textContent=page.action;
+  content.replaceChildren(page.body);close.textContent=page.action;if(alternate)alternate.hidden=pages.length>0;
  }
  function focusHeading(){h.focus({preventScroll:true})}
  function popPage(){
@@ -164,7 +147,7 @@ function dialog(title,body,{color=COLORS.green,ink=contrastingText(color),art=nu
  d.addEventListener('cancel',event=>{if(pages.length){event.preventDefault();popPage()}});
  const focus=document.activeElement;const rect=app.getBoundingClientRect();
  d.style.left=(rect.left+rect.width/2)+'px';d.style.top=(rect.top+rect.height/2)+'px';d.style.maxHeight=rect.height*.92+'px';app.append(d);
- d.addEventListener('close',()=>{d.remove();if(focus?.isConnected){if(app.dataset.input==='keyboard')focus.focus({preventScroll:true});else if(document.activeElement===focus)focus.blur()}onDismiss?.();onModalChange(!!app.querySelector('dialog[open]'))},{once:true});
+ d.addEventListener('close',()=>{d.remove();if(focus?.isConnected){if(app.dataset.input==='keyboard')focus.focus({preventScroll:true});else if(document.activeElement===focus)focus.blur()}onDismiss?.(dismissedBy);onModalChange(!!app.querySelector('dialog[open]'))},{once:true});
  d.showModal();onModalChange(true);focusHeading();return d;
 }
 

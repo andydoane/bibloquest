@@ -66,13 +66,13 @@ test('controller pauses/destroys timers, listeners and live region; never collec
  controller.setPaused('modal',false);for(let i=0;i<50;i++){now+=250;tick()}
  assert.equal(collects,0);controller.destroy();controller.destroy();tick();assert.equal(cleared,1);assert.equal(removed,1);assert.equal(listeners.size,0);
 });
-test('revealed word preserves the source, skips Word Help and accepts only once; stale callbacks are inert',()=>{
- let now=0,tick,award=0,focus=0,seq=0;const timers=new Map();
+for(const reducedMotion of [false,true])test('revealed word preserves text and awards before gem reward; paused/teardown callbacks are inert (reduced motion '+reducedMotion+')',()=>{
+ let now=0,tick,award=0,focus=0,seq=0;const timers=new Map(),durations=new Map();
  const rect={top:20,bottom:40,left:10,right:65,width:55,height:20};
  const viewport={top:0,bottom:200,left:0,right:200,width:200,height:200};
- const win={performance:{now:()=>now},setInterval:fn=>{tick=fn;return 1},clearInterval(){},setTimeout:fn=>{timers.set(++seq,fn);return seq},clearTimeout:id=>timers.delete(id)};
+ const win={performance:{now:()=>now},matchMedia:()=>({matches:reducedMotion}),setInterval:fn=>{tick=fn;return 1},clearInterval(){},setTimeout:(fn,ms)=>{timers.set(++seq,fn);durations.set(seq,ms);return seq},clearTimeout:id=>{timers.delete(id);durations.delete(id)}};
  class Node{
-  constructor(tag,data=''){this.tag=tag;this.data=data;this.children=[];this.handlers={};this.dataset={};this.style={setProperty(){}};this.classes=new Set();this.classList={add:c=>this.classes.add(c),remove:c=>this.classes.delete(c)}}
+  constructor(tag,data=''){this.tag=tag;this.data=data;this.children=[];this.handlers={};this.dataset={};this.style={setProperty(k,v){this[k]=v}};this.classes=new Set();this.classList={add:c=>this.classes.add(c),remove:c=>this.classes.delete(c),toggle:(c,v)=>v?this.classes.add(c):this.classes.delete(c)}}
   get parentElement(){return this.parentNode}
   get textContent(){return this.tag==='#text'?this.data:this.children.map(c=>c.textContent).join('')}
   set textContent(value){this.children=[];this.append(new Node('#text',value))}
@@ -93,12 +93,23 @@ test('revealed word preserves the source, skips Word Help and accepts only once;
  },createRange:()=>({setStart(){},setEnd(){},getClientRects:()=>[rect],getBoundingClientRect:()=>rect})};
  const root=new Node('root');root.ownerDocument=doc;root.getBoundingClientRect=()=>viewport;
  body.ownerDocument=doc;const scroll={getBoundingClientRect:()=>viewport,addEventListener(){},removeEventListener(){},focus(){focus++}};
- const controller=createReadingGems({root,scroll,sections:[{slot:1,body,collected:false}],onCollect:slot=>{assert.equal(slot,1);award++;return true},random:()=>0});
+ const controller=createReadingGems({root,scroll,sections:[{slot:1,body,collected:false}],onCollect:slot=>{assert.equal(slot,1);assert.ok(!root.children.some(c=>c.className==='reading-gem-pop'));award++;return true},random:()=>0});
  for(let i=0;i<3;i++){now+=250;tick()}assert.equal(p.children.length,2);
  now+=250;tick();const word=p.children.find(c=>c.className==='reading-gem-word');
  assert.equal(word.dataset.word,'shepherd');assert.equal(p.textContent,'Goliath shepherd.');assert.equal(help.textContent,'Goliath');
  controller.setPaused('modal',true);word.handlers.click();assert.equal(award,0);assert.ok(!word.classes.has('gem-waving'));
  controller.setPaused('modal',false);doc.activeElement=word;word.handlers.keydown({key:'Enter',preventDefault(){}});
  assert.equal(award,1);assert.equal(focus,1);assert.equal(p.textContent,'Goliath shepherd.');assert.equal(p.children.some(c=>c.className==='reading-gem-word'),false);
- word.handlers.click();assert.equal(award,1);controller.destroy();word.handlers.click();assert.equal(award,1);assert.equal(root.children.length,0);
+ const pop=root.children.find(c=>c.className==='reading-gem-pop');
+ assert.ok(pop);assert.ok(pop.children[0].src.endsWith('/gems/gem-01.png'));
+ assert.equal(pop.style.left,'50%');assert.equal(pop.style.top,'50%');
+ assert.equal(pop.style['--gem-origin-x'],'-62.5px');assert.equal(pop.style['--gem-origin-y'],'-70px');
+ assert.equal(pop.style['--gem-start-scale'],'0.28');
+ const duration=reducedMotion?450:1200;assert.deepEqual([...durations.values()],[duration]);
+ const stale=[...timers.values()][0];now+=100;controller.setPaused('hidden',true);controller.setPaused('modal',true);
+ assert.ok(pop.classes.has('gem-pop-paused'));assert.equal(timers.size,0);stale();assert.ok(root.children.includes(pop));
+ now+=5000;controller.setPaused('hidden',false);assert.ok(pop.classes.has('gem-pop-paused'));assert.equal(timers.size,0);
+ controller.setPaused('modal',false);assert.ok(!pop.classes.has('gem-pop-paused'));assert.deepEqual([...durations.values()],[duration-100]);
+ const late=[...timers.values()][0];
+ word.handlers.click();assert.equal(award,1);controller.destroy();late();word.handlers.click();assert.equal(award,1);assert.equal(root.children.length,0);
 });

@@ -27,6 +27,20 @@ export function devotionalPalette(storyId,override='default'){
 }
 
 
+// Match the shared CSS feedback sizes: min(viewport-width %, unit-height).
+// Used by feedback and reading rewards for safe, app-relative placement.
+export function feedbackDiameter(width,height,preset='recap'){
+ const units=Math.min(height/100,width*.025);
+ return preset==='challenge'?Math.min(width*.66,33*units):Math.min(width*.38,19*units);
+}
+export function feedbackCenter(area,anchor=null,preset='recap'){
+ const diameter=feedbackDiameter(area.width,area.height,preset);
+ const bound=(n,length)=>Math.max(diameter/2,Math.min(length-diameter/2,n));
+ const x=anchor?.width?anchor.left+anchor.width/2-area.left:area.width/2;
+ const y=anchor?.height?anchor.top+anchor.height/2-area.top:area.height/2;
+ return {x:bound(x,area.width),y:bound(y,area.height),diameter};
+}
+
 // Presentation choices are independent of curriculum and the adjustable reading size.
 export function challengeActionColors(background,help=false){
  return {background:background===COLORS.charcoal?(help?COLORS.yellow:COLORS.offWhite):COLORS.charcoal,
