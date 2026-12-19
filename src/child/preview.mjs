@@ -1,3 +1,4 @@
+import {showLordsPrayerInfo,prayerHint} from './prayer-view.mjs';
 import {STORAGE_KEY,STEPS,localDate,validDate,freshProgress,seedTestProgress,readProgress,status,resumeScreen,startDay,dismissInstruction,shouldInstruct,instructionPreference,finishScreen,checkActivity,canReview,reviewScreen,saveTrailStep,markTrailMapSeen,saveTrailTiming,collectFinalKey,treasureEarned,awardTreasure,finishTreasure,bestQuizRecord,recordQuizReplay,collectReadingGem,canCollectReadingGem} from './journey.mjs';
 import {newPresentation,filledPrompt,validateQuestionSessions,nextQuestion,recapKey} from './question-engine.mjs';
 import {questionView} from './question-view.mjs';
@@ -341,19 +342,17 @@ function bite(day){
  poster.classList.toggle('bite-paused',presentationPauses.size>0);card.append(poster);
  app.append(nav({right:'menu'}),icon('bible-bite','bite-icon'),banner("Today's Bible Bite",COLORS.offWhite,COLORS.charcoal,{short:'Bible Bite'}),card,footer('Continue',()=>advance('checklist'),true));
 }
-// Owner-review copy; the six existing representative petition prompts
-// remain sourced from the projection unchanged.
 function openLordsPrayerInfo(){
- const body=el('div','lords-prayer-info');
- body.append(el('p','help-copy','Jesus taught His disciples the Lord’s Prayer to show them how to pray. In BibloQuest, we use one of its six parts each day to guide our prayers.'),el('p','prayer-info-reference','Matthew 6:9–13'));
- dialog('The Lord’s Prayer',body,devotionalModal());
+ showLordsPrayerInfo(dialog,data.lordsPrayerReading,readingPalette(),devotionalModal());
 }
 function plainContent(day,screen){
  const ready=screen==='ready',p=devotionalSurface();contentHeader(ready?'Begin with Prayer':'Prayer Time',ready?'get-ready':'prayer',p.accent,{right:'menu',bannerInk:p.ink});
  const body=el('article','reading-body');let continueTo='checklist';
  body.classList.add('prompt-body',ready?'ready-prompt':'prayer-prompt');
  if(ready){
-  body.append(icon('prayer','prompt-art'),el('p','prompt-copy','Ask God to help you understand and apply his Word.'),banner(day.day===1?'Story Intro':'Last Time',COLORS.charcoal,COLORS.offWhite,{level:2}));
+  body.append(icon('prayer','prompt-art'),el('p','prompt-copy',day.openingPrayer.text));
+  if(day.day!==1)body.append(icon('last-time','prompt-art section-prompt-art'));
+  body.append(banner(day.day===1?'Story Intro':'Last Time',COLORS.charcoal,COLORS.offWhite,{level:2}));
   if(day.day===1)body.append(img('stories/ot55.png','intro-story',data.title));
   const prompt=promptText('p','intro-copy',day.intro.text??day.intro.prompt);body.append(prompt);
   if(day.intro.choices){
@@ -366,7 +365,8 @@ function plainContent(day,screen){
    }else{const group=el('div','question-options recap-options');for(const choice of day.intro.choices)group.append(el('p','preview-choice',choice.text));body.append(group)}
   }
  }else{
-  body.append(promptText('p','prompt-copy',day.prayer),banner("Lord’s Prayer",COLORS.charcoal,COLORS.offWhite,{level:2,onActivate:openLordsPrayerInfo,accessibleLabel:"Lord’s Prayer — learn more"}),el('p','prompt-category',day.lordsPrayer.label),promptText('p','prompt-copy',day.lordsPrayer.prompt));
+  body.append(promptText('p','prompt-copy',day.prayer),icon('lords-prayer','prompt-art section-prompt-art'),banner("Lord’s Prayer",COLORS.charcoal,COLORS.offWhite,{level:2,onActivate:openLordsPrayerInfo,accessibleLabel:"Lord’s Prayer — learn more"}),el('p','prompt-category',day.lordsPrayer.label),promptText('p','prompt-copy petition-copy',day.lordsPrayer.prompt));
+  const hint=prayerHint(day.lordsPrayer,dialog,devotionalModal());if(hint)body.append(hint);
  }
  readPanel(app,body,{continueTo});
 }

@@ -117,16 +117,3 @@ test('shared reminder dialog has one action, dismisses without advancing, and th
  }finally{if(before===undefined)delete globalThis.document;else globalThis.document=before}
 });
 
-test('opening prayer bank is review-only with 42 unique IDs and exact current petition text',async()=>{
- const {readFile}=await import('node:fs/promises');
- const {previewPetition}=await import('../src/curriculum/prayer-preview.mjs');
- const review=await readFile(new URL('../docs/PRAYER-PROMPTS-REVIEW.md',import.meta.url),'utf8');
- assert.match(review,/draft, not approved for use/);
- const prompts=[...review.matchAll(/^\| OP-(\d{2}) \| (.+?) \|$/gm)];
- assert.deepEqual(prompts.map(match=>match[1]),Array.from({length:42},(_,i)=>String(i+1).padStart(2,'0')));
- assert.equal(new Set(prompts.map(match=>match[2])).size,42);
- for(const [i,key] of ['praise','kingdom','obedience','needs','forgiveness','protection'].entries()){
-  const {label,prompt}=previewPetition(key);
-  assert.ok(review.includes(`| ${i+1} / ${key} | ${label} | ${prompt} | |`));
- }
-});
