@@ -7,6 +7,12 @@ export const el=(tag,cls='',text='')=>{const n=document.createElement(tag);if(cl
 export const button=(text,fn,cls='pill')=>{const n=el('button',cls,text);n.type='button';n.addEventListener('click',fn);return n};
 export const img=(path,cls='',alt='')=>{const n=el('img',cls);n.src=assets+path;n.alt=alt;return n};
 export const icon=(name,cls='activity-icon')=>img('activities/'+name+'.png',cls);
+export function bannerTrigger(text,onActivate,accessibleLabel=text){
+ const control=button(text,onActivate,'banner-text banner-trigger');
+ control.setAttribute('aria-haspopup','dialog');
+ control.setAttribute('aria-label',accessibleLabel??text);
+ return control;
+}
 
 // Render layout-only blank lines without changing the source prompt or answer tokens.
 export function renderPromptText(node,text){
@@ -51,9 +57,9 @@ function svg(path,fills,cls=''){
 const currentColor=()=>app.style.getPropertyValue('--theme').trim();
 const mark=(color=currentColor())=>svg(paths[2],wordmarkColors(color),'wordmark');
 function pattern(color){const n=svg(getTablet()?paths[1]:paths[0],{color_background:color},'pattern');n.setAttribute('preserveAspectRatio','xMidYMid slice');return n}
-function banner(text,color,fg=contrastingText(color),{level=1,short=null}={}){
+function banner(text,color,fg=contrastingText(color),{level=1,short=null,onActivate=null,accessibleLabel=null}={}){
  const row=el('h'+level,'banner');row.style.setProperty('--banner',color);row.style.color=fg;
- const label=el('span','banner-text',text);if(short){label.dataset.full=text;label.dataset.short=short}
+ const label=onActivate?bannerTrigger(text,onActivate,accessibleLabel):el('span','banner-text',text);if(short){label.dataset.full=text;label.dataset.short=short}
  const ns='http://www.w3.org/2000/svg',shape=document.createElementNS(ns,'svg');shape.setAttribute('class','banner-shape');shape.setAttribute('aria-hidden','true');shape.setAttribute('preserveAspectRatio','none');
  const left=svg(paths[3],{banner:color}),right=svg(paths[4],{banner:color});const middle=document.createElementNS(ns,'rect');middle.setAttribute('fill',color);shape.append(middle,left,right);row.append(shape,label);
  const fit=()=>{const w=row.clientWidth,h=row.clientHeight;if(!w||!h)return;const cap=Math.min(h,w/2);shape.setAttribute('viewBox',`0 0 ${w} ${h}`);for(const [node,x] of [[left,0],[right,w-cap]]){node.setAttribute('x',x);node.setAttribute('y',0);node.setAttribute('width',cap);node.setAttribute('height',h)}middle.setAttribute('x',Math.max(0,cap-1));middle.setAttribute('y',0);middle.setAttribute('width',Math.max(0,w-2*cap+2));middle.setAttribute('height',h)};
@@ -117,19 +123,17 @@ function setFeedbackPaused(reason,value){
  if(value)feedbackPauses.add(reason);else feedbackPauses.delete(reason);
  feedbackTimer?.setPaused(reason,value);feedbackNode?.classList.toggle('feedback-paused',feedbackPauses.size>0);
 }
-function dialog(title,body,{color=COLORS.green,ink=contrastingText(color),art=null,action='Close',alternateAction=null,instruction=false,onDismiss=null}={}){
+function dialog(title,body,{color=COLORS.green,ink=contrastingText(color),art=null,action='Close',instruction=false,onDismiss=null}={}){
  const d=el('dialog','modal'+(instruction?' instruction':''));d.style.setProperty('--accent',color);
  const card=el('section','modal-card');if(art)card.append(icon(art,'modal-icon'));
  d.style.setProperty('--accent-ink',ink);
  const h=el('h2','modal-heading',title);h.tabIndex=-1;h.setAttribute('autofocus','');
  const content=el('div','modal-content');content.append(body);card.append(h,content);d.setAttribute('aria-label',title);
- const pages=[];let current={title,body,action},dismissedBy='primary';
+ const pages=[];let current={title,body,action};
  const close=button(action,()=>pages.length?popPage():d.close(),'pill modal-action');d.append(card,close);
- const alternate=alternateAction?button(alternateAction,()=>{dismissedBy='alternate';d.close()},'pill light modal-action modal-alternate'):null;
- if(alternate)d.append(alternate);
  function display(page){
   current=page;h.textContent=page.title;d.setAttribute('aria-label',page.title);
-  content.replaceChildren(page.body);close.textContent=page.action;if(alternate)alternate.hidden=pages.length>0;
+  content.replaceChildren(page.body);close.textContent=page.action;
  }
  function focusHeading(){h.focus({preventScroll:true})}
  function popPage(){
@@ -147,7 +151,7 @@ function dialog(title,body,{color=COLORS.green,ink=contrastingText(color),art=nu
  d.addEventListener('cancel',event=>{if(pages.length){event.preventDefault();popPage()}});
  const focus=document.activeElement;const rect=app.getBoundingClientRect();
  d.style.left=(rect.left+rect.width/2)+'px';d.style.top=(rect.top+rect.height/2)+'px';d.style.maxHeight=rect.height*.92+'px';app.append(d);
- d.addEventListener('close',()=>{d.remove();if(focus?.isConnected){if(app.dataset.input==='keyboard')focus.focus({preventScroll:true});else if(document.activeElement===focus)focus.blur()}onDismiss?.(dismissedBy);onModalChange(!!app.querySelector('dialog[open]'))},{once:true});
+ d.addEventListener('close',()=>{d.remove();if(focus?.isConnected){if(app.dataset.input==='keyboard')focus.focus({preventScroll:true});else if(document.activeElement===focus)focus.blur()}onDismiss?.();onModalChange(!!app.querySelector('dialog[open]'))},{once:true});
  d.showModal();onModalChange(true);focusHeading();return d;
 }
 

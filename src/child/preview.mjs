@@ -175,8 +175,7 @@ function continueReading(target){
  const copy=prayer?'Take a moment to talk to God before you move on.':'Take a little time to read and think about what God is saying.';
  dialog(prayer?'Time to Pray':'Take Your Time',el('p','help-copy',copy),{
   ...devotionalModal(),art:prayer?'prayer':screen==='think'?'think':'bible',
-  action:prayer?'Keep Praying':'Keep Reading',alternateAction:'Continue Anyway',
-  onDismiss:choice=>{if(choice==='alternate'&&activityVisit===visit&&active===screen)advance(target)}
+  action:prayer?'Keep Praying':'Keep Reading'
  });
 }
 function advance(target){
@@ -342,6 +341,13 @@ function bite(day){
  poster.classList.toggle('bite-paused',presentationPauses.size>0);card.append(poster);
  app.append(nav({right:'menu'}),icon('bible-bite','bite-icon'),banner("Today's Bible Bite",COLORS.offWhite,COLORS.charcoal,{short:'Bible Bite'}),card,footer('Continue',()=>advance('checklist'),true));
 }
+// Owner-review copy; the six existing representative petition prompts
+// remain sourced from the projection unchanged.
+function openLordsPrayerInfo(){
+ const body=el('div','lords-prayer-info');
+ body.append(el('p','help-copy','Jesus taught His disciples the Lord’s Prayer to show them how to pray. In BibloQuest, we use one of its six parts each day to guide our prayers.'),el('p','prayer-info-reference','Matthew 6:9–13'));
+ dialog('The Lord’s Prayer',body,devotionalModal());
+}
 function plainContent(day,screen){
  const ready=screen==='ready',p=devotionalSurface();contentHeader(ready?'Begin with Prayer':'Prayer Time',ready?'get-ready':'prayer',p.accent,{right:'menu',bannerInk:p.ink});
  const body=el('article','reading-body');let continueTo='checklist';
@@ -360,7 +366,7 @@ function plainContent(day,screen){
    }else{const group=el('div','question-options recap-options');for(const choice of day.intro.choices)group.append(el('p','preview-choice',choice.text));body.append(group)}
   }
  }else{
-  body.append(promptText('p','prompt-copy',day.prayer),banner("Lord’s Prayer",COLORS.charcoal,COLORS.offWhite,{level:2}),el('p','prompt-category',day.lordsPrayer.label),promptText('p','prompt-copy',day.lordsPrayer.prompt));
+  body.append(promptText('p','prompt-copy',day.prayer),banner("Lord’s Prayer",COLORS.charcoal,COLORS.offWhite,{level:2,onActivate:openLordsPrayerInfo,accessibleLabel:"Lord’s Prayer — learn more"}),el('p','prompt-category',day.lordsPrayer.label),promptText('p','prompt-copy',day.lordsPrayer.prompt));
  }
  readPanel(app,body,{continueTo});
 }

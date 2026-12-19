@@ -37,7 +37,7 @@ test('an early tap offers exactly one invitation and never requires waiting, eve
  let now=0;const v=createPacingVisit(10000,{now:()=>now});
  now=1000;assert.equal(v.takeReminder(),true);
  v.setPaused('modal',true);now=15000;assert.equal(v.elapsedMs,1000);v.setPaused('modal',false);
- assert.equal(v.takeReminder(),false);assert.equal(v.elapsedMs,1000); // Continue Anyway or another Continue remains immediate.
+ assert.equal(v.takeReminder(),false);assert.equal(v.elapsedMs,1000); // Closing the invitation and tapping Continue again remains immediate.
  v.destroy();assert.equal(v.takeReminder(),false);
  const next=createPacingVisit(10000,{now:()=>now});assert.equal(next.takeReminder(),true); // a separate visit
 });
@@ -84,13 +84,13 @@ test('gem target uses exactly the Challenge feedback diameter and stays in bound
  }
 });
 
-import {createShell} from '../src/child/ui-shell.mjs';
-test('shared native dialog offers two explicit choices, with Continue Anyway only on alternate dismissal',()=>{
+import {createShell,bannerTrigger} from '../src/child/ui-shell.mjs';
+test('shared reminder dialog has one action, dismisses without advancing, and the next Continue is free',()=>{
  const before=globalThis.document;
  class Node{
-  constructor(tag){this.tag=tag;this.childNodes=[];this.dataset={};this.handlers={};this.style={setProperty(k,v){this[k]=v}};this.open=false;this.isConnected=true}
+  constructor(tag){this.tag=tag;this.childNodes=[];this.dataset={};this.attrs={};this.handlers={};this.style={setProperty(k,v){this[k]=v}};this.open=false;this.isConnected=true}
   append(...nodes){for(const n of nodes){n.parent=this;this.childNodes.push(n)}}
-  setAttribute(){}
+  setAttribute(k,v){this.attrs[k]=v;}
   addEventListener(k,fn){this.handlers[k]=fn}
   getBoundingClientRect(){return {left:0,top:0,width:390,height:844}}
   querySelector(){return this.childNodes.find(n=>n.tag==='dialog'&&n.open)??null}
@@ -104,11 +104,29 @@ test('shared native dialog offers two explicit choices, with Continue Anyway onl
  globalThis.document=doc;
  try{
   const app=doc.createElement('main'),events=[];
-  const shell=createShell({app,onModalChange:value=>events.push(value)});
-  const open=()=>shell.dialog('Take Your Time',doc.createElement('p'),{action:'Keep Reading',alternateAction:'Continue Anyway',onDismiss:reason=>events.push(reason)});
-  let dialog=open();assert.equal(dialog.childNodes[1].textContent,'Keep Reading');assert.equal(dialog.childNodes[2].textContent,'Continue Anyway');
-  dialog.childNodes[1].click();assert.deepEqual(events,[true,'primary',false]);
-  dialog=open();dialog.childNodes[2].click();dialog.childNodes[2].click();
-  assert.deepEqual(events,[true,'primary',false,true,'alternate',false]);assert.equal(app.childNodes.length,0);
+  const shell=createShell({app,onModalChange:value=>events.push(value)}),visit=createPacingVisit(20000,{now:()=>0});
+  let advanced=0;
+  const request=()=>{if(visit.takeReminder())return shell.dialog('Take Your Time',doc.createElement('p'),{action:'Keep Reading',onDismiss:()=>events.push('dismissed')});advanced++};
+  const dialog=request();assert.equal(dialog.childNodes.length,2);assert.equal(dialog.childNodes[1].textContent,'Keep Reading');
+  dialog.childNodes[1].click();assert.deepEqual(events,[true,'dismissed',false]);assert.equal(advanced,0);assert.equal(app.childNodes.length,0);
+  request();assert.equal(advanced,1);
+  let info=0;
+  const trigger=bannerTrigger('Lord’s Prayer',()=>info++,'Lord’s Prayer — learn more');
+  assert.equal(trigger.tag,'button');assert.equal(trigger.type,'button');assert.equal(trigger.textContent,'Lord’s Prayer');
+  assert.equal(trigger.attrs['aria-haspopup'],'dialog');assert.equal(trigger.attrs['aria-label'],'Lord’s Prayer — learn more');trigger.click();assert.equal(info,1);
  }finally{if(before===undefined)delete globalThis.document;else globalThis.document=before}
+});
+
+test('opening prayer bank is review-only with 42 unique IDs and exact current petition text',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const {previewPetition}=await import('../src/curriculum/prayer-preview.mjs');
+ const review=await readFile(new URL('../docs/PRAYER-PROMPTS-REVIEW.md',import.meta.url),'utf8');
+ assert.match(review,/draft, not approved for use/);
+ const prompts=[...review.matchAll(/^\| OP-(\d{2}) \| (.+?) \|$/gm)];
+ assert.deepEqual(prompts.map(match=>match[1]),Array.from({length:42},(_,i)=>String(i+1).padStart(2,'0')));
+ assert.equal(new Set(prompts.map(match=>match[2])).size,42);
+ for(const [i,key] of ['praise','kingdom','obedience','needs','forgiveness','protection'].entries()){
+  const {label,prompt}=previewPetition(key);
+  assert.ok(review.includes(`| ${i+1} / ${key} | ${label} | ${prompt} | |`));
+ }
 });
