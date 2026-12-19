@@ -19,7 +19,9 @@ import {scriptureBody,explanationBody,storyInfoBody,storyReadingBody,readingNavi
 import {gemSlot,addGem,createReadingGems} from './reading-gems.mjs';
 import {STORY_PATHS,storyById,pathById,pathForStory,storyStatus} from './story-catalog.mjs';
 import {catalogHeader,pathView,storyListView,storyDetailView,summaryDialog} from './story-selection.mjs';
+import {isAppTesting,openAppTest,saveAppTest,resetAppTest,canAdvanceAppTest,advanceAppTest} from './app-testing.mjs';
 const appEntry=document.body.dataset.entry==='app';
+const appTesting=isAppTesting(document.body.dataset.entry,location.href);
 const $=id=>document.getElementById(id);
 const app=$('app'),stage=$('stage');
 let gameHost=null,questionFit=null,playEffects=null,trailHost=null,mapView=null,finaleView=null,treasureView=null,readingGemsView=null;
@@ -43,9 +45,10 @@ let selectedPath=STORY_PATHS[0].id,selectedStory=STORY_PATHS[0].storyIds[0],path
 const pathScroll=new Map();
 const state={day:1,progress:0,steps:0,question:0,theme:'default',unlocked:true};
 let mode='visual',saved=null,sandbox=null,visualSnapshot=null,storageWarning='',reviewDay=null,revisiting=false,celebration=null,timer=null;
+let appTest=null,storageBlocked=false;
 const guided=()=>mode!=='visual';
 const progress=()=>mode==='test'?sandbox:saved;
-const today=()=>mode==='test'?$('test-date').value:localDate();
+const today=()=>mode==='test'?$('test-date').value:appTesting?appTest.date:localDate();
 const hasTreasureAccess=()=>guided()?treasureEarned(progress()):state.unlocked;
 function session(q,key=q.id){const p=progress();if(p.questionSessions[key])return p.questionSessions[key];const s=newPresentation(q);saveQuestion(key,s);return s}
 function saveQuestion(key,s){const p=progress();persist({...p,questionSessions:{...p.questionSessions,[key]:s}})}
@@ -53,8 +56,9 @@ function questionsComplete(day,screen,p){if(screen==='ready'&&day.intro.kind==='
 function persist(p){
  if(mode==='test'){sandbox=p;return}
  saved=p;
- if(storageWarning)return;
- try{localStorage.setItem(STORAGE_KEY,JSON.stringify(p))}catch{storageWarning='Progress cannot be saved on this device. Keep this tab open.';showWarning()}
+ if(appTesting)appTest={...appTest,progress:p};
+ if(storageBlocked)return;
+ try{if(appTesting)saveAppTest(localStorage,appTest);else localStorage.setItem(STORAGE_KEY,JSON.stringify(p))}catch{storageBlocked=true;storageWarning=(appTesting?'Testing progress':'Progress')+' cannot be saved on this device. Keep this tab open.';showWarning()}
 }
 function showWarning(){$('progress-warning').textContent=storageWarning;$('progress-warning').hidden=!storageWarning||mode!=='guided'}
 function cancelCelebration(){if(timer!==null)clearTimeout(timer);timer=null;celebration=null}
@@ -158,9 +162,31 @@ function visit(day,step){
  if(!canReview(progress(),day,step))return;
  revisiting=true;go(reviewScreen(step));
 }
+function validSavedQuestions(p){return validateQuestionSessions(data.days[Math.min(5,p.completedDates.length)],p.questionSessions)&&(!p.finaleSession||validFinale(data.days[5].questions,p.finaleSession))}
 function loadSaved(){
  if(saved)return;
- try{saved=readProgress(localStorage.getItem(STORAGE_KEY),data.id);if(!validateQuestionSessions(data.days[Math.min(5,saved.completedDates.length)],saved.questionSessions)||(saved.finaleSession&&!validFinale(data.days[5].questions,saved.finaleSession)))throw Error('Invalid saved question state')}catch{saved=freshProgress(data.id);storageWarning='Saved progress could not be loaded. Original storage has been left untouched; this session is temporary.'}
+ if(appTesting){
+  let opened;
+  try{opened=openAppTest(localStorage,data.id,localDate(),validSavedQuestions)}catch{opened={session:resetAppTest(data.id,localDate()),blocked:true,warning:'Testing progress cannot be loaded on this device. This session is temporary.'}}
+  appTest=opened.session;saved=appTest.progress;storageBlocked=opened.blocked;storageWarning=opened.warning;return;
+ }
+ try{saved=readProgress(localStorage.getItem(STORAGE_KEY),data.id);if(!validSavedQuestions(saved))throw Error('Invalid saved question state')}catch{saved=freshProgress(data.id);storageBlocked=true;storageWarning='Saved progress could not be loaded. Original storage has been left untouched; this session is temporary.'}
+}
+function advanceAppTestDay(){
+ if(!appTesting||!canAdvanceAppTest(appTest))return;
+ appTest=advanceAppTest(appTest);persist(appTest.progress);reviewDay=null;revisiting=false;resume();
+}
+function confirmResetTestJourney(){
+ if(!appTesting)return;
+ const body=el('div','modal-menu');
+ body.append(el('p','help-copy','Start over at Day 1? This clears your testing progress, gems, quiz scores and treasures. Your normal journey will not change.'));
+ const d=dialog('Reset Test Journey?',body,{color:COLORS.red,action:'Cancel'});
+ body.append(button('Reset Test Journey',()=>{
+  d.close();destroyPresentation();cancelCelebration();seenGameInstructions.clear();gamePreferences.clear();
+  replayFinale=null;vaultReadingDay=1;reviewDay=null;revisiting=false;
+  selectedPath=STORY_PATHS[0].id;selectedStory=STORY_PATHS[0].storyIds[0];pathScroll.clear();
+  appTest=resetAppTest(data.id,localDate());storageBlocked=false;storageWarning='';persist(appTest.progress);showWarning();go('welcome');
+ }));
 }
 function changeMode(value){
  if(value===mode)return;
@@ -176,7 +202,7 @@ function changeMode(value){
  go(active);
 }
 const theme=defaultColor=>state.theme==='default'?COLORS[defaultColor]:COLORS[state.theme];
-function menu(){const list=el('div','modal-menu');const d=dialog(guided()?'Quest menu':'Preview navigation',list,{color:COLORS.blue});
+function menu(){const list=el('div','modal-menu');const d=dialog(appTesting?'Testing Journey':guided()?'Quest menu':'Preview navigation',list,{color:COLORS.blue});
  if(active==='treasure-quiz')list.append(button('Back to Treasure',()=>{d.close();go('treasure')}));
  if(guided()){
   list.append(button('Story',()=>{d.close();if(appEntry&&!progress().started&&!progress().completedDates.length)openPaths();else openStory()}),button('Welcome',()=>{d.close();reviewDay=null;revisiting=false;go('welcome')}),button('Treasure Vault',()=>{d.close();reviewDay=null;revisiting=false;go('vault')}));
@@ -185,7 +211,12 @@ function menu(){const list=el('div','modal-menu');const d=dialog(guided()?'Quest
   if(!progress().showInstructions)list.append(button('Show Activity Instructions',()=>{persist(instructionPreference(progress(),true));d.close()}));
   else if(progress().completedDates.length===6)list.append(button('Hide Activity Instructions',()=>{persist(instructionPreference(progress(),false));d.close()}));
   if(['ready','bible','think','challenge','prayer','trail-task'].includes(active))list.append(button(active==='bible'?'Look For':'Activity Instructions',()=>{d.close();instructions(false)}));
-  list.append(button('Reading text size',()=>{d.close();textSize()}));return;
+  list.append(button('Reading text size',()=>{d.close();textSize()}));
+  if(appTesting){
+   if(canAdvanceAppTest(appTest))list.append(button('Advance to Next Day',()=>{d.close();advanceAppTestDay()}));
+   list.append(button('Reset Test Journey',()=>{d.close();confirmResetTestJourney()}));
+  }
+  return;
  }
  for(const [target,label] of [['welcome','Welcome'],['story','Story'],['checklist','Today’s Quest'],['vault','Treasure Vault']])list.append(button(label,()=>{d.close();go(target)}));
  list.append(button('Reading text size',()=>{d.close();textSize()}));
@@ -199,6 +230,7 @@ function welcome(){
  surface(COLORS.blue,'welcome');app.append(nav({logo:false,right:'settings'}));
  const center=el('div','welcome-center');center.append(img('branding/welcome-illustration.png','welcome-art'),mark(),el('h1','welcome-heading',appEntry?'Welcome!':'Welcome back,'));
  if(!appEntry)center.append(el('p','welcome-name','Big Dave!'));
+ if(appTesting)center.append(el('p','testing-journey-label','Testing journey · separate saved progress'));
  const p=guided()?progress():null;
  if(appEntry&&p&&(p.started||p.completedDates.length)&&p.treasureState!=='complete')center.append(button('Continue Story',()=>{storyReturn='welcome';openStory()}));
  center.append(button('Select a Story',()=>appEntry||!guided()?openPaths():openStory(),appEntry&&p&&(p.started||p.completedDates.length)&&p.treasureState!=='complete'?'pill light':'pill'),button('Treasure Vault',()=>go('vault'),'vault-link'));center.lastChild.prepend(icon('treasure'));app.append(center);
@@ -535,7 +567,11 @@ function tomorrow(){
  const finished=guided()?progress().completedDates.length===6:state.day===6;
  center.append(icon(finished?'treasure':'trail','header-art-placeholder'),el('h1','story-title',finished?'Quest Complete!':'See You Tomorrow!'));
  if(finished){center.append(button('View Treasure Vault',()=>go('vault')),button('Back to Story',openStory,'pill light'))}
- else center.append(el('p','prototype-copy','Great work on today’s quest. Your next day unlocks on the following calendar day.'),button('Back to Story',openStory));
+ else{
+  center.append(el('p','prototype-copy','Great work on today’s quest. Your next day unlocks on the following calendar day.'));
+  if(appTesting&&canAdvanceAppTest(appTest))center.append(el('p','testing-journey-label','Testing journey'),button('Advance to Next Day',advanceAppTestDay),button('Back to Story',openStory,'pill light'));
+  else center.append(button('Back to Story',openStory));
+ }
  app.append(center)
 }
 function render(){

@@ -408,3 +408,6 @@ body[data-entry=app] .welcome-center{justify-content:space-evenly;overflow:auto}
 body[data-entry=app] .welcome-center .pill{width:min(96%,calc(36 * var(--u)));font-size:clamp(19px,calc(3.4 * var(--u)),38px)}
 
 #app.catalog-screen{transition:background-color .22s ease-out}
+
+/* Opt-in app QA label; never rendered by the normal journey. */
+.testing-journey-label{color:var(--charcoal);font-weight:800;text-align:center;font-size:clamp(14px,calc(1.8 * var(--u)),22px)}
