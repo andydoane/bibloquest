@@ -177,3 +177,28 @@ Owner quick test after merge/Pages: use Play BibloQuest (QA) or Guided Journey t
 Local: 116 targeted child regressions pass (including `node --test tests/prayer.test.mjs`, 4 focused tests). All 70 prototype asset hashes verified using `node scripts/verify-prototype-assets.mjs`. Changed JS syntax checked. Prayer tests compare all 78 rows exactly with the owner-approved review, all 123 story IDs and consecutive windows, stable selection, null hints/prefix exceptions/counts, 10-country cycle, native reference button same-dialog Back and all three helper links with exact hint text. Full preview integration tests actual approved projection and Matthew canonical verse identity, both icon/module HTTP and static export paths. `npm run test:preview` and `npm run test:site` unavailable locally (Ajv/canonical content not present); actual device/browser rendering not verified; CI pending at commit.
 
 Owner quick test: open Play BibloQuest (QA) or Preview → Guided Journey test clock to choose fresh days (no resetting normal save). On Day 1 Get Ready, opening prompt visible, original Story Intro art retained. Day 2 Get Ready has clock icon above Last Time, no scoring/navigation changes. Prayer Time has Jesus praying artwork over Lord’s Prayer banner, a direct prayer with prefix and drawn blank(s), separate readable hint. Tap Lord’s Prayer → Matthew 6:9–13 → five verses with BSB attribution → Back → Close; no change to activity or progress. Day 3 OT55 has fruit of the Spirit link in the hint; opens nine adjective examples and returns without forced input. Commands link is contextual to 3-1/3-2 in other stories (tested with unit fixtures, not playable until more lessons are approved). Day 6 OT55 protection prompt selects Iran; no blank/hint, short inline definition. Reload/revisit and compare same selected text; verify artwork at narrow phone/iPad and reading sizes, normal prayer pacing/checkoff, final quiz, trail and calendar gate remain unchanged. No My Prayer List, answer entry, or parent data added. Only approved OT55 playable.
+
+
+## D062 — Day 6 and daily completion candidate
+
+Local: `npm run test:preview` executed 118 passing child regressions, with
+one integration-file import failure (missing Ajv). `npm run test:site`
+also failed at import for missing Ajv; `npm ci --ignore-scripts --no-audit
+--no-fund --offline` failed because require-from-string was not cached.
+`node scripts/verify-prototype-assets.mjs` verified all 70 hashes.
+Focused tests cover Day 5/6 order, instruction/pending checkoff and
+save round-trips, prayer review and partial finale, full-week QA clock
+and one-time treasure, actual gem overlays and farewell/QA callbacks.
+Exact-head CI and actual device rendering pending.
+
+Owner: reset **only QA** progress (older Day 6 saves are not supported).
+Play Day 5, then Day 6; after Think/Bible Bite Day 5 enters Challenge
+then Prayer; Day 6 enters Prayer then Final Quiz. Reload at each prayer
+and quiz boundary (including pending checkoff and mid-quiz); completed
+prayer is reviewable, Quiz not replayed here. Finish quiz, Footsteps,
+key and chest; verify one treasure and Vault replay. Days 1–5 show correct
+completed day, path color, actual gems and shared checkmark pop. See You
+Tomorrow returns to Welcome; reopening the waiting screen is static.
+QA Advance to Next Day works only after checkoff and never on Day 6.
+Normal URL retains real-date gate; test phone/iPad, reduced motion and
+short viewport. No normal progress reset is required or performed.

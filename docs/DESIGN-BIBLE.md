@@ -177,7 +177,7 @@ Owner's next milestone is a complete real week on the browser app, selecting and
 The owner can opt in using app.html?testing=1. Keep the actual child UI, navigation, story catalog and complete activity flow; show a discreet Testing journey label on Welcome and the waiting screen, use the shared Settings/menu and confirmation dialog for Reset Test Journey, and show Advance to Next Day on the completed-day waiting screen (also in menu). Only after Days 1–5 are fully checked off can the clock advance; no other skips or date selector. Reset affects the persistent testing copy only; normal app without query has neither test controls nor changed progress.
 
 ## D056 — Post-week owner polish direction (planned, not yet implemented)
-The owner completed a full actual-app week after #44. The [post-week polish plan](POST-WEEK-POLISH.md) is authoritative for the **requested future changes** and their numbered acceptance criteria; when implemented and tested, it supersedes the old child BSB italic display, green devotional accents, fixed combined-review Bible reference, standard question Continue/Check Bible layout, underscore presentation and Day 6 Challenge-before-Prayer layout described earlier. Preserve canonical Bible data and author emphasis, shared shell/visual identity, exact approved curriculum and daily progression. Gentle early-Continue reminders are invitations only, never forced waiting or spiritual scoring. Preserve existing saves (including legacy Day 6), and only integrate owner-approved prayer wording and supplied icon assets. Proposed copy, timing, motion details, layout and compatibility strategy still need review; this entry does not claim those changes are implemented.
+The owner completed a full actual-app week after #44. The [post-week polish plan](POST-WEEK-POLISH.md) is authoritative for the **requested future changes** and their numbered acceptance criteria; when implemented and tested, it supersedes the old child BSB italic display, green devotional accents, fixed combined-review Bible reference, standard question Continue/Check Bible layout, underscore presentation and Day 6 Challenge-before-Prayer layout described earlier. Preserve canonical Bible data and author emphasis, shared shell/visual identity, exact approved curriculum and daily progression. Gentle early-Continue reminders are invitations only, never forced waiting or spiritual scoring. Preserve existing saves (legacy Day 6 exception in D062), and only integrate owner-approved prayer wording and supplied icon assets. Proposed copy, timing, motion details, layout and compatibility strategy still need review; this entry does not claim those changes are implemented.
 
 ## D057 — Reading identity, path accents and combined review (PR #46)
 Implements D056 items 1, 2, 4, 18, 23 for owner review. Child-facing BSB (daily Bible, Check Bible including fallback, rereading) renders publisher-supplied words upright, including publisher italic Psalm title styling; original model, text, ordered selections, gaps, Word Help and Studio publisher formatting unchanged. Author explanation italics stay. Daily Think now charcoal with off-white reading and light Continue, path-themed header/banner, charcoal fades and revised invitation “Read the explanation and consider what God is teaching you through this passage.” Shared devotional accent derives from the active story’s catalog path (OT55 orange), with a developer override; Get Ready, Bible, Think accents, Bible Bite, Prayer, Story Info and combined review share it. Dark path-tinted verse numbers on cream; red uses near-black ink, purple white ink for contrast; no palette redefinition. Daily fixed header unchanged. Combined rereading keeps compact path-colored back/wordmark/Aa nav fixed; Bible art and reference now scroll inside cream Scripture, dark Think has its own art/banner and day navigation remains below. Preserve quiz, trail, treasure themes and all daily and review state.
@@ -203,3 +203,22 @@ On Prayer Time the existing Lord's Prayer ribbon also acts as a native accessibl
 ## D061 — Prayer follow-up (owner approved, PR #50 candidate)
 
 A direct Lord's Prayer is prefixed “Our Father in heaven,”; invitation-style prompts (e.g. praise God for something learned recently) do not use the prefix. Place the optional fill-in guidance beneath the prayer as a smaller but readable line, without old inline parenthetical hints. Use proper singular/plural by actual number of drawn blanks; no input requirement. Keep 6-6's owner-requested inline definition “persecuted (being treated badly).” Make Matthew 6:9–13 in the Lord's Prayer explanation tappable and readable in the shared Bible UI, then close back to the original dialog. The 42 edited opening prompts and 36 expanded petition rows and gap-filling hints are approved editorial text in [PRAYER-PROMPTS-REVIEW.md](PRAYER-PROMPTS-REVIEW.md). Shared optional helper popups for God's commands and fruit of the Spirit are implemented for 3-1, 3-2, 3-4; precise name selection and answered-prayer journaling remain Idea I007, other helper examples I008. Owner-supplied Jesus praying and clock icons use shared sizing; no collection of private prayers in this follow-up.
+
+
+## D062 — Day 6 sequencing and daily completion (owner-approved candidate)
+
+Days 1–5 keep the canonical order. Day 6 swaps Prayer Time before Final
+Quiz (Challenge); checklist, instructions and review use the same order.
+Final Footsteps/key/chest, quiz scoring/help, and Vault remain unchanged.
+For this development update the owner explicitly waives old test-journey
+compatibility; no version migration or automatic reset, and new-version
+save/resume remains required.
+
+Days 1–5 completion follows the owner's mockup: path-colored patterned
+background, shared navigation, existing framed story art with actual reading
+gems, charcoal circle and off-white checkmark using the shared pop on newly
+completed days, shadowed off-white “Day X Complete!”, and one charcoal
+“See You Tomorrow” action to Welcome. No additional artwork, explanatory
+copy or Main Screen button. QA-only Advance to Next Day remains; normal
+calendar gate and separate Day 6 Quest Complete remain. Reduced motion is
+static; exact visual fit subject to device review.

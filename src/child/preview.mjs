@@ -1,5 +1,5 @@
 import {showLordsPrayerInfo,prayerHint} from './prayer-view.mjs';
-import {STORAGE_KEY,STEPS,localDate,validDate,freshProgress,seedTestProgress,readProgress,status,resumeScreen,startDay,dismissInstruction,shouldInstruct,instructionPreference,finishScreen,checkActivity,canReview,reviewScreen,saveTrailStep,markTrailMapSeen,saveTrailTiming,collectFinalKey,treasureEarned,awardTreasure,finishTreasure,bestQuizRecord,recordQuizReplay,collectReadingGem,canCollectReadingGem} from './journey.mjs';
+import {STORAGE_KEY,STEPS,stepsForDay,localDate,validDate,freshProgress,seedTestProgress,readProgress,status,resumeScreen,startDay,dismissInstruction,shouldInstruct,instructionPreference,finishScreen,checkActivity,canReview,reviewScreen,saveTrailStep,markTrailMapSeen,saveTrailTiming,collectFinalKey,treasureEarned,awardTreasure,finishTreasure,bestQuizRecord,recordQuizReplay,collectReadingGem,canCollectReadingGem} from './journey.mjs';
 import {newPresentation,filledPrompt,validateQuestionSessions,nextQuestion,recapKey} from './question-engine.mjs';
 import {questionView} from './question-view.mjs';
 import {questionArea} from './question-area.mjs';
@@ -15,7 +15,7 @@ import {createProgressMap} from './trail/progress-map.mjs';
 import {createTrailDesigner,newTrailDraft} from './trail/designer.mjs';
 import {el,button,img,icon,createShell,loadShellAssets,activeDelay,promptText,renderPromptText} from './ui-shell.mjs';
 import {COLORS,devotionalPalette,ACTIVITIES,SCREENS,TRAILS,tabletLayout,wordmarkColors,completedCircleColor,contrastingText,checklistRowState} from './layout.mjs';
-import {renderChildScripture,scriptureBody,explanationBody,storyInfoBody,storyReadingBody,readingNavigation,framedStory} from './story-review.mjs';
+import {renderChildScripture,scriptureBody,explanationBody,storyInfoBody,storyReadingBody,readingNavigation,framedStory,dailyCompletionBody} from './story-review.mjs';
 import {gemSlot,addGem,createReadingGems} from './reading-gems.mjs';
 import {readingWordCount,pacingThreshold,pacingEligible,createPacingVisit,renderBiteWords} from './reading-engagement.mjs';
 import {STORY_PATHS,storyById,pathById,pathForStory,storyStatus} from './story-catalog.mjs';
@@ -63,7 +63,7 @@ let data,active='welcome',tablet=false,size=1,vaultReadingDay=1;
 let selectedPath=STORY_PATHS[0].id,selectedStory=STORY_PATHS[0].storyIds[0],pathDirection=0,storyReturn='welcome';
 const pathScroll=new Map();
 const state={day:1,progress:0,steps:0,question:0,theme:'default',unlocked:true};
-let mode='visual',saved=null,sandbox=null,visualSnapshot=null,storageWarning='',reviewDay=null,revisiting=false,celebration=null,timer=null;
+let mode='visual',saved=null,sandbox=null,visualSnapshot=null,storageWarning='',reviewDay=null,revisiting=false,celebration=null,timer=null,dailyCompletionPop=false;
 let appTest=null,storageBlocked=false;
 const guided=()=>mode!=='visual';
 const progress=()=>mode==='test'?sandbox:saved;
@@ -199,11 +199,11 @@ function acknowledge(){
  persist(next);celebration={day,steps:p.step+1,index:p.step};
  render();
  const delay=matchMedia('(prefers-reduced-motion: reduce)').matches?150:1000;
- timer=setTimeout(()=>{timer=null;celebration=null;go(p.step===5&&day<6?'tomorrow':resumeScreen(progress()))},delay);
+ timer=setTimeout(()=>{timer=null;celebration=null;dailyCompletionPop=p.step===5&&day<6;go(dailyCompletionPop?'tomorrow':resumeScreen(progress()))},delay);
 }
 function visit(day,step){
  if(!canReview(progress(),day,step))return;
- revisiting=true;go(reviewScreen(step));
+ revisiting=true;go(reviewScreen(day,step));
 }
 function validSavedQuestions(p){return validateQuestionSessions(data.days[Math.min(5,p.completedDates.length)],p.questionSessions)&&(!p.finaleSession||validFinale(data.days[5].questions,p.finaleSession))}
 function loadSaved(){
@@ -294,12 +294,13 @@ function story(){
  center.append(button(label,()=>appEntry&&p?.treasureState==='complete'?go('treasure'):guided()?resume():go('checklist')));
  const days=el('div','day-circles');for(let i=1;i<=6;i++){const b=guided()&&i<=state.progress?button('',()=>{reviewDay=i;revisiting=false;go('checklist')},'day-circle done'):el('span','day-circle '+(i<=state.progress?'done':i===state.progress+1?'current':'future'),i<=state.progress?'':String(i));if(i<=state.progress)b.append(svg('ui/checkmark.svg',{circle:completedCircleColor(currentColor())},'day-check-art'));b.setAttribute('aria-label','Day '+i+(i<=state.progress?' complete':i===state.progress+1?' next':' not complete'));days.append(b)}center.append(days);app.append(center);
 }
-const nextScreens=STEPS;
 function checklist(){
  surface(theme('green'),'checklist');app.append(nav({logo:false}));
  const card=el('section','check-card');card.append(img('stories/ot55.png','check-story',data.title),banner("Today's Quest",COLORS.charcoal,COLORS.offWhite));
  const p=guided()?progress():null,pending=!!(p?.pending&&reviewDay===null&&!celebration);
- ACTIVITIES.forEach(([label,art],i)=>{
+ const nextScreens=stepsForDay(state.day);
+ nextScreens.forEach((activity,i)=>{
+  const [normalLabel,art]=ACTIVITIES[STEPS.indexOf(activity)],label=state.day===6&&activity==='challenge'?'Final Quiz':normalLabel;
   const ready=pending&&i===p.step,done=i<state.steps,reviewable=guided()&&!celebration&&canReview(p,state.day,i);
   const rowState=checklistRowState(i,celebration?.index??state.steps);
   const row=el('div','check-row'+(rowState==='current'?' next':rowState==='upcoming'?' upcoming':''));
@@ -621,16 +622,21 @@ function treasureDiscovery(dev=false){
  treasureView.setPaused('hidden',document.hidden);
 }
 function tomorrow(){
- surface(COLORS.blue,'story');app.append(nav());const center=el('div','story-center');
  const finished=guided()?progress().completedDates.length===6:state.day===6;
- center.append(icon(finished?'treasure':'trail','header-art-placeholder'),el('h1','story-title',finished?'Quest Complete!':'See You Tomorrow!'));
- if(finished){center.append(button('View Treasure Vault',()=>go('vault')),button('Back to Story',openStory,'pill light'))}
- else{
-  center.append(el('p','prototype-copy','Great work on today’s quest. Your next day unlocks on the following calendar day.'));
-  if(appTesting&&canAdvanceAppTest(appTest))center.append(el('p','testing-journey-label','Testing journey'),button('Advance to Next Day',advanceAppTestDay),button('Back to Story',openStory,'pill light'));
-  else center.append(button('Back to Story',openStory));
+ if(finished){
+  surface(COLORS.blue,'story');app.append(nav());const center=el('div','story-center');
+  center.append(icon('treasure','header-art-placeholder'),el('h1','story-title','Quest Complete!'),button('View Treasure Vault',()=>go('vault')),button('Back to Story',openStory,'pill light'));app.append(center);return;
  }
- app.append(center)
+ surface(readingPalette().accent,'story daily-completion');app.append(nav());
+ const day=guided()?progress().completedDates.length:state.day;
+ const {center,check}=dailyCompletionBody(ui,data,day,collectedGems(),{
+  onExit:()=>go('welcome'),onAdvance:appTesting&&canAdvanceAppTest(appTest)?advanceAppTestDay:null
+ });
+ app.append(center);
+ if(dailyCompletionPop||!guided()&&!activityVisit.completionShown){
+  playEffects=createEffects(app);playEffects.animate(check,'pop');
+ }
+ dailyCompletionPop=false;activityVisit.completionShown=true;
 }
 function render(){
  if(!data)return;destroyPresentation();sync();ui.clear();setPresentationPaused('modal',false);const day=data.days[state.day-1];enterActivityVisit(day);
