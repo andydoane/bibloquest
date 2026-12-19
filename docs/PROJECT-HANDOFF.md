@@ -1,40 +1,70 @@
-# BibloQuest — living project handoff
+# BibloQuest — Living Project Handoff
 
-> Read this first after AGENTS.md. Current snapshot, not an append-only journal.
+## Current status — December 19, 2026
 
-## CURRENT — F2e Approved prayer banks and help (2026-12-19 US Eastern)
-- Verified main 9e82cc5b82ec2789be3796f3fff5121156118178: #49 merged, both owner PNGs added directly by owner, exact-main Curriculum, Scripture and Publish development workspace passed. Owner approved the revised prayer recommendations and authorized implementation. No competing open PRs; #50 is the prayer follow-up, next day-six/completion and trail packets now #51/#52 remain separately authorized. Owner controls merge.
-- D031–D037: official palette, Nunito 400/900, responsive fixed headers, owner UI/trails and shared child shell; guided six activity groups and checklist/checkoff, one new day per local date, daily review, saved v1 and isolated visual/test clock. Public Pages development workspace/Review Studio, no session upload/sync. Default main auto publication on owner merge, local preview 4174/review 4173, one playable story OT55, one tab/device, no cross-tab sync/profile support. Invalid saved data left untouched.
-- D038–D042: question engine, approved runtime projection, mandatory Bible Look For, reading/recap/Bible Bite, Check Bible/Word Help, shared feedback, Food Slice modular microgame/Playground, lifecycle/reduced-motion. Owner scoped iPhone feedback and prior CI recorded in PR history.
-- D043–D044: Footsteps 50 alternating steps, owner art, immediate pointer and keyboard, shared settings, single button, save-before-draw, active time, map dots and isolated trail designer; older untimed saves valid. Owner reports working, map calibration/border seams remain tunable.
-- D046–D048: approved ten-question finale, charcoal layout, 30s bonus-only 100 + 10 × whole remaining seconds (max 4,000), independent correct/points, no streak, provisional stars 1/2/3 at 0–7/8–9/10. Tutorial, three eliminations, staggered entrance, timer hide/color, contact-aware motion, animated summary and pending Challenge checkoff, saved finaleSession retained. #37 merged; additional eliminations/audio deferred.
-- D049: final Footsteps key wiggles and is tapped; key IS final Trail checkoff and sixth-date save, directly opens treasure scene; prior days unchanged and map review retained. Pending/earned/complete optional v1 state; legacy complete saves entitled, award saved on second tap before animation, resume without duplicate; Vault shows actual unlocked item. Exact owner SVG ratios, full chest/key/foreground layered PNGs, lower-third key rightward curved path/horizontal insertion, poof/firework, floating white squircle with rays and approved name. Quest Complete and Vault access. Isolated Treasure Discovery & Final key Playground. #38 merged CI passed; owner likes key/chest animation; owner reports full Day 6 through reward worked; further visual polish deferred.
-- D050: Guided journey (test clock) → Start test on day (1–6) → Start selected day. Fresh in-memory prior dates with normal gates, no fabricated answers/scores/treasure; #39 merged.
-- D051: single quiz mode, Bible always available, Check Bible pauses bonus clock. Earned treasure detail, gold Play the Quiz and static Best Score; original and completed replay personal best accuracy/points independently, stars by best accuracy. Partial replay discarded, no journey/award mutation, fallback to selected approved readings for unassigned Bible help; #40 merged and owner tested successfully.
-- D052: Story Info purple button on earned treasure opens Bible header (now path-accented in D057), owner wooden frame, story title/chapter, six numbered reading buttons. Combined selected Scripture and Think About It scroll together; same renderers, Word Help/Aa, Day X of 6, absent endpoint arrows, back to Story Info, Exit Story to treasure. #41 merged, exact-main CI passed, owner tested and reports working.
-- D053: twelve optional reading gems, one per day/section, random eligible visible whole word waves, dotted underline remains until collected; pausing/keyboard/reduced motion, save-before-pop, recover on rereading, idempotent independent awards, exact owner gem geometry/PNG. #42 merged, owner reports working. D054 changes to one active second, with a sub-second wave; no other gem changes.
-- D054: owner requested normal playable web app/PWA priority ahead of Capacitor, six Story Path mockups and all 123 exact catalog titles/IDs. #43 merged, owner tested Day 1. Exports app.html (no developer DOM) beside existing preview.html/Studio from the same shared runtime. Existing localStorage v1 progress reused unchanged; real local date, Continue Story on home, six-day journey and real Vault, no fake profile name or treasures. Browse six configurable paths (19/19/22/19/22/22), swipe/arrows wrap, charcoal header, canonical green/yellow/orange/red/blue/purple, 3:4 covers, path list single-column phone/two-three tablet, restore path/list scroll, individual details. OT55 only begins from validated approved projection, approved Day 1 intro is Summary; 122 placeholders are browsable but Coming Soon, no fabricated Scripture/summaries/references/awards. Active story uses real gem frame/day circles and view treasure after completion. Cover art missing at verified base; use shared Bible icon placeholders; path descriptions/red Path 4 provisional pending owner art/copy. 87 targeted Node tests, 68 manifest hashes and changed module syntax passed. Full test:preview blocked locally by missing ajv, Chromium binary unavailable; exact-main CI passed. No offline/installable PWA or native build, multi-profile/multi-story persistence, authenticated release, or curriculum conversion in this packet.
-- D055 / #44 merged and owner tested through entire week: opt-in actual app at app.html?testing=1, same child runtime and activity gates; persistent separate QA record (bibloquest.app-testing.v1) initially copies valid normal progress, fixed civil date survives reload. Welcome identifies testing; Settings/menu provides Reset Test Journey with confirmation (only test progress, including gems/scores/treasures); See You Tomorrow and menu provide Advance to Next Day only after completing Days 1–5 on simulated date. Advances one civil day and uses ordinary resume, no seeded completion or arbitrary-day/step skip; Day 6 still requires full quiz, trail and treasure. Remove query to return to untouched real calendar/saved journey. Developer preview unchanged. 94 targeted Node tests and 68 artwork hashes passed; full preview blocked locally by absent ajv, exact-main CI passed; owner reported full-week playthrough and supplied feedback (not comprehensive device acceptance).
-- D056 / #45 merged, owner authorized first packet: [Post-week polish plan](POST-WEEK-POLISH.md) maps all 23 observations into six proposed packets #46–51: reading identity/theme/review, shared questions/controls/typography, reading motion and gentle pacing, prayer research/owner editorial inputs and artwork, Day 6 order/waiting screen with safe saved-state compatibility, and trail particles/calibration. Explicit owner decisions vs proposed implementation defaults recorded. No runtime, art or approved content changes in #45; docs coverage checked; exact-main CI passed. Pending owner inputs: two PNG icons, corrected prayer/petition entries, final wording/timing and map calibration.
-- D057 / #46 merged and owner tested: child Scripture displays publisher-supplied italic words upright in daily Bible, both Check Bible help routes and rereading, preserving source run text/offsets, selection, gaps, Word Help and Studio/author italics. Shared devotional palette uses path membership, OT55 orange; tinted darker verse numbers with contrast-tested ink, red/purple contrast variants, theme override retained. Daily Think charcoal/off-white with path header/banner and light Continue; Get Ready/Bible/Bite/Prayer/Story Info/review path accented. Combined rereading keeps only shared nav fixed; Bible art/reference scroll with the cream Scripture, charcoal explanation follows; keyboard focuses new reading heading and day arrows/Exit/gems remain. Think modal invitation revised. No journey/curriculum changes. 97 targeted Node tests and 68 assets verified, changed modules syntax checked; full preview unavailable locally (Ajv/canonical data missing), actual browser/device rendering unverified (Chromium wrapper executable missing), CI pending at commit. Verified main 1SA 17:5–6 marks “he had” as supplied; full preview integration tests actual approved Day 1 DOM text/italics unchanged apart from presentation.
-- Canonical BSB USJ archive SHA-256 f7b2cb30d4cc527532252a2b527eb41de57487d37d4d00a737c9226879e2621f; 66 books, 31,086 nonblank verses, 16 omissions. Review Studio unchanged. F1a inventory 123 listed studies, 738 days, 119 quiz menu IDs + 3 verified unlisted, OT34 missing quiz, 36 prayer prompts; full audit pending.
-- Canonical refs: [design](DESIGN-BIBLE.md), [assets](PROTOTYPE-ASSETS.md), [roadmap](ROADMAP.md), [post-week polish](POST-WEEK-POLISH.md), [architecture](ARCHITECTURE.md), [content](CONTENT-GUIDE.md), [schema](LESSON-SCHEMA.md), [conversion](LESSON-CONVERSION.md), [Scripture](SCRIPTURE-LIBRARY.md), [Review Studio](REVIEW-STUDIO.md), [decisions](DECISION-LOG.md), [ideas](IDEAS.md), [testing](TESTING.md).
+PR #50 is working according to owner testing.
 
-- D058 / #47 merged and owner accepted: automatic daily standard/microgame/Last Time correct advancement after feedback and 500 active ms; retry unchanged; save-before-feedback and resume acknowledgment, multiple independent pause reasons and teardown. No finale timing or scoring change, no checklist skip. Smaller existing Bible art button at bottom left, shared centered Check Answer for explicit-submit and independent right game info; Footsteps shares the footer. Drawn accessible prompt lines, shared relative spacing and subtle correct/incorrect artwork shadow. Workspace Play BibloQuest temporarily goes directly to app.html?testing=1; direct normal URL and independent QA storage unchanged. Combined rereading now has the exact fixed daily rounded header with Bible art, reference and lower content alone scroll. 103 targeted child tests and 68 hashes passed; full integration blocked locally by missing Ajv/canonical data; actual device visuals unverified; CI pending at commit. test:preview now includes targeted suites; exact-main CI passed. No curriculum/art/state schema changes.
+BibloQuest has one approved playable story, OT55 (David and Goliath),
+and a browsable catalog of 123 stories across six configurable paths.
 
-- D059 / #48 merged and owner tested: existing gem cue/awards unchanged, actual saved gem travels from word to shared large Challenge-feedback size at center, shakes and fades (1.2s / 450ms reduced). Bible Bite uses real word/space spans in fitted poster, 55ms stagger bounded 900ms, 310ms pop, static reduced-motion/remount. Optional early Continue invitation for new daily Bible and Think at 5 words/sec bounded 5–45s; dedicated Prayer at 10 active seconds. Exclude metadata, modal/hidden/pagehide/unfocused time, completed review, Check Bible, Get Ready and Bite. Once per in-memory visit; Originally Keep Reading/Praying or Continue Anyway (superseded by D060), no mandatory delay/telemetry/scores/new stored data. Shared active-time helper, resize visit continuity, teardown/active reward delay, existing completion untouched. 112 targeted child tests, 68 exact artwork hashes and syntax checks passed; full local integration unavailable (Ajv/canonical data missing), actual visuals unverified (Chromium binary absent), Exact-main CI passed. No approved curriculum or art change.
+The actual browser app supports six-day guided devotional progression,
+daily calendar gating, saved progress, reading gems, questions, microgames,
+Footsteps, final quiz, treasure discovery, Vault and completed-story review.
 
-- D060 / #49 merged: one-action pacing invitation, close in place and next Continue proceeds immediately, unchanged thresholds. Lord’s Prayer banner opens shared accessible explanation. I006 parent-only stats proposal, no tracking. Review-first prayer bank and owner input pending at that merge; exact-main CI passed.
+PR #50 activated 42 opening prayers, 36 Lord's Prayer prompts, stable
+prompt rotation, separate hints, Scripture and prayer helper popups,
+and the owner-supplied Last Time and Lord's Prayer artwork.
 
-- D061 / #50 candidate: owner-approved 42 opening prompts and 36 Lord’s Prayer prompts, exact [review](PRAYER-PROMPTS-REVIEW.md), direct prayer prefix except 1-6/4-5, separate smaller singular/plural hints and drawn blanks; no response fields. Stable story ID/day selection (any seven consecutive catalog IDs exhaust openings, each six exhaust each petition); country pool current Open Doors 2026, one stable country. Projection uses validated canonical BSB Matthew 6:9–13, shared native modal reference pushPage/Back, child renderer; optional commands/fruit helper links only on 3-1/3-2/3-4. Exact owner Last Time (days 2–6) and Lord’s Prayer art above ribbons, day-one story art retained. I007 My Prayer List/answered prayer and I008 remaining helper ideas documented, no private data, tracking, state, schema, lesson or timing changes. 116 targeted Node tests, 70 manifest SHA-256 checks, module syntax passed. Full local test:preview/test:site blocked by absent Ajv/canonical data; actual browser/device rendering unverified; CI pending at commit.
+## Next tasks
 
-## Next authorized step
-Owner reviews #50 checks, merges if satisfied, waits for Pages. Use Play BibloQuest QA or isolated Guided Journey test clock: inspect opening prompts days 1–6, Last Time icon days 2–6, Lord’s Prayer icon, spoken lines and lower instruction, tap banner → Matthew 6:9–13 → Back to explanation → Close. OT55 Day 3 has fruit helper, Day 6 has country (Iran) and no blank; ensure ordinary prayer/quiz/checkoff/date gates unchanged, reload retains same prompt. Verify phone/iPad and Aa. See F2e.7 TESTING.md. Next separately authorize #51 day order/waiting and #52 trail per post-week plan; no personal prayer list/journal or parent access before dedicated privacy/design scope.
+- Day 6: Prayer Time before the final quiz, with saved-state compatibility.
+- Improve See You Tomorrow.
+- Trail footprint particles and checkpoint/dot calibration tools.
+- Repeat the complete six-day actual-app acceptance test.
+- Then address multiple stories, profile persistence and PWA installation
+  and offline support.
 
-## Open decisions / blockers
-- Original quiz gaps, full manuscript/day/quiz audit, OT21 link anomaly and OT34 missing quiz; exact BSB printing/date, legacy quotation/asset rights, treasure uniqueness and launch quantity.
-- Actual guided mobile/accessibility acceptance, cross-tab/future profile persistence, tablet trail calibration, full prayer-guide import/rotation, treasure detail visual polish/name limit, native stack/minimum OS, audio production, final star-rating polish, onboarding, prayer privacy/backups, Kids category, name clearance, BibloZoo reuse audit. I001 candidate implemented (motion, positioning and owner device acceptance pending), I002 prayer acknowledgment, I003 reading distinction candidate in #46 (owner acceptance pending), I004 prayer blanks and I005 trail animation candidate pending calibration. No distribution/release authorization.
-- Public Studio is not authenticated approval authority; keep private session backups/personal data out of public repo. Owner controls editorial approval and production release.
+See POST-WEEK-POLISH.md for scope. Each implementation packet requires
+owner authorization. Follow DEVELOPMENT-WORKFLOW.md.
 
-## Session restart
-Read AGENTS.md and this file on latest main, inspect open PRs and exact-head CI, resume next authorized packet. Dedicated conversion chat uses current schema, original documents, canonical BSB and conversion guide; only assigned lesson.
+## Important constraints
+
+- Shared child UI shell and existing design tokens.
+- Preserve approved curriculum, canonical BSB and saved progress.
+- One new day per local calendar date.
+- app.html?testing=1 uses isolated QA progress and test clock.
+- Normal app progress must remain untouched by testing tools.
+- No new tracking, prayer records, parent access or authentication
+  without separately approved design and privacy review.
+- Owner controls editorial approval, merging and release.
+
+## Canonical references
+
+- DESIGN-BIBLE.md — confirmed product and visual decisions.
+- ARCHITECTURE.md — modules, state and technical boundaries.
+- ROADMAP.md — development milestones.
+- POST-WEEK-POLISH.md — remaining polish packets.
+- TESTING.md — validation and owner acceptance.
+- DECISION-LOG.md — significant historical decisions.
+- IDEAS.md — future features.
+- PROTOTYPE-ASSETS.md — verified owner assets.
+- CONTENT-GUIDE.md, LESSON-SCHEMA.md, LESSON-CONVERSION.md,
+  SCRIPTURE-LIBRARY.md, REVIEW-STUDIO.md — curriculum workflow.
+
+## Outstanding decisions
+
+- Complete curriculum audit, missing quizzes, OT21 link anomaly,
+  OT34 missing quiz, BSB edition verification and content/asset rights.
+- Mobile and accessibility acceptance, tablet trail calibration,
+  profile persistence, treasure polish, star ratings, audio,
+  onboarding, native platform decisions and launch requirements.
+- Prayer privacy, backups, child safety, parent features, name clearance
+  and BibloZoo reuse audit.
+
+No production distribution is authorized.
+
+## Restarting development
+
+Read AGENTS.md, DEVELOPMENT-WORKFLOW.md and this handoff.
+Verify current repository state when implementing. Continue only the
+owner-authorized task, consulting other documents as necessary.

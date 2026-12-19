@@ -1,9 +1,16 @@
 # BibloQuest — standing agent instructions
 
 ## Start every session here
-1. Confirm repository, current branch, default branch, relevant open PRs and latest merged state.
-2. Read [living handoff](docs/PROJECT-HANDOFF.md) first, then [design bible](docs/DESIGN-BIBLE.md), [roadmap](docs/ROADMAP.md), and the documents relevant to the requested task.
-3. Summarize the current state, the next authorized task, and any blocking decisions. Verify against current repository evidence; do not treat stale chat context as proof.
+
+- Follow [Development Workflow](docs/DEVELOPMENT-WORKFLOW.md).
+- Default to Discussion Mode unless implementation is authorized.
+- For implementation, verify the current repository, relevant branch,
+  open PRs and merged state.
+- Read [PROJECT-HANDOFF.md](docs/PROJECT-HANDOFF.md) and consult the
+  Design Bible, Architecture, Roadmap, Decision Log and Testing
+  documentation as relevant to the task.
+- Prefer targeted reads over loading unrelated documentation and source.
+- Identify the next authorized task and any meaningful blockers.
 
 ## Visual identity
 - For any BibloQuest design, artwork, mockup, or UI work, read the canonical named color palette in [DESIGN-BIBLE.md](docs/DESIGN-BIBLE.md#canonical-color-palette). Unqualified color names in owner instructions refer to those exact hex values (e.g. red is `#ff5a51`); do not substitute CSS named colors, approximate hues, or the superseded D030 palette. Explicit owner overrides take priority. Use the design bible's palette when implementing future shared design tokens.
