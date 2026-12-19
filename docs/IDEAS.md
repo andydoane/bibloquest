@@ -60,3 +60,41 @@ A password-protected parent section could offer a simple view of the child's mos
 - **Privacy and child experience:** parent-configured opt-in; explain plainly what is measured; minimal per-profile local aggregate data, no recorded prayer content, surveillance, external telemetry or hidden uploads. A future parent password/PIN must be designed with actual access boundaries, recovery and profile separation; a client-side UI lock alone is not strong protection. Decide retention/deletion and reset controls with the owner; QA/developer data must be separate. No child-facing scores for reading/prayer, reward gate or new time requirement. Review privacy, consent, accessibility and child safety before implementing anything.
 
 This is a future design packet after owner approval (and alongside profile/state architecture as appropriate), not part of #49's runtime. Keep current non-gating reminder timers ephemeral.
+
+## I007 — My Prayer List and parent-assisted personalization
+
+**Status:** Owner idea, December 19, 2026; planning only. Not approved for runtime, personal-data collection, or a new authentication system.
+
+Give the child a reusable **My Prayer List** in partnership with a parent. A protected parent area (related to I006) can create/edit/remove entries; the Prayer Time screen may offer an optional “Add to My Prayer List” or “Ask a parent to help” action. Reuse entries in compatible Lord's Prayer prompts, not as mandatory written answers. Start with a few entries at a time rather than lengthy onboarding. A sample fictional name demonstrates the pattern: “Our Father in heaven, help Dave understand that they need Jesus to save them from sin.” Make personalized text visually recognizable; allow choosing another person or using the unfilled prompt. With no matching entries, retain the original drawn blank and help hint. Never infer a person's beliefs, generate names, or insert a mismatched role. Prompt selection and chosen name should be stable on revisits unless the family chooses to change it.
+
+Potential parent-curated entries (minimal display name or nickname and optional relevant roles/categories; one person can have several):
+
+| List category | Related petition prompts |
+|---|---|
+| People we pray will come to know Jesus (no assumptions or public labels about beliefs) | 2-2, 2-6, 4-6 |
+| Church members | 2-1, 6-3 |
+| Missionaries our church supports; optional city/country of service (only information safe to share, not precise/sensitive locations) | 2-3 |
+| Church leaders, pastors and teachers | 2-4 |
+| Friends/family who follow Jesus | 2-5 |
+| Friends or family generally | 3-5, 6-5 |
+| Community or national leaders (mayor, governor, president/other appropriate office; name or title, not requiring political views) | 3-6 |
+| People going through a hard time (nickname only; no required reason, health details or diagnosis) | 4-3 |
+| Older church members | 4-4 |
+| Things I need prayer for, and things I'm thankful for (optional family-shared, nonsensitive lists) | 4-1, 4-2 |
+| Answered prayers / thanksgiving: an optional parent-assisted note, date, edit/delete and optionally link to a prior request; 4-5 could invite a text entry below the spoken invitation | 4-5 |
+
+Do not turn reflection prompts (5-1–6, 6-1–2, 1-5) into mandatory or routinely saved confessions, descriptions of wrongdoing, worry/temptation histories, or lists of people who have hurt the child. Keep those blanks for private spoken prayer; no parent dashboard access to private reflections. Children should be encouraged to talk with a safe trusted adult if someone is hurting them, and forgiving never requires staying in an unsafe situation. A future shareable answered-prayer journal needs its own privacy/consent review, with a clear optional “save” action, ability to skip, edit and delete, and clear visibility before entry. No prayer contents appear in I006 time/accuracy stats.
+
+Privacy/design gate: parent opt-in, child-facing explanation, per-profile separation, minimal local data and deletion, no real names required (first name, nickname or role sufficient), no phone/address/contact info or precise location, no cloud upload, ad targeting, telemetry, analytics or public export. Family-curated names/tags represent sensitive personal information, including religious beliefs; avoid unnecessary classifications and detail. Review access boundaries, parental assistance/recovery and shared-device behavior before building; a UI PIN alone is not encryption. Test/dev fixtures must use fictional examples only. No saved answers, personal data, authentication, or journaling added in this planning packet.
+
+## I008 — Prayer helper popups
+
+**Status:** Owner idea, December 19, 2026; planning only except separately authorized text hints.
+
+Use optional tappable links within the lower instruction line, reusing the shared Bible/help modal. These lists are Bible-based examples, not questions or scored suggestions:
+
+- 3-1 / 3-2: “God's commands” popup with child-friendly verbs suitable for the blank, e.g. love your neighbor, honor your father and mother, tell the truth, forgive others, be kind to others; include corresponding Scripture references for editorial review (Matthew 22:37–39; Ephesians 6:1–3; Ephesians 4:25, 32). If the stem uses “by,” use matching gerund/action suggestions or phrase the stem “obeying your command to …”.
+- 3-4: “fruit of the Spirit” popup based on Galatians 5:22–23, with the adjective forms loving, joyful, peaceful, patient, kind, good, faithful, gentle, self-controlled. Keep the biblical list/reference distinct from the suggested grammatical forms.
+- Possible later helpers from other prompts: words that describe God (1-1, 1-2, 6-4), examples of creation (1-3), Bible stories where God showed His power (1-4), and ways to show love to others (3-3). Use owner-reviewed examples and references, no saved responses.
+
+Show only the relevant link(s), no additional mandatory task. Dismiss help to the same prayer; no time requirement or penalty for prayer. The confirmed tappable Matthew 6:9–13 reference in the Lord's Prayer introduction is a separate follow-up UI change, not a future optional content idea.
