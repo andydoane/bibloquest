@@ -447,3 +447,16 @@ body[data-entry=app] .welcome-center .pill{width:min(96%,calc(36 * var(--u)));fo
 .shared-question-text .prompt-blank{border-bottom-width:max(1px,.12em)}
 .ready-prompt .question-interaction,.ready-prompt>.recap-options{margin-bottom:var(--space-section)}
 .ready-prompt .recap-options+.reading-action{padding-top:var(--space-action)}
+
+/* Prayer follow-up: spoken text first, then an optional readable hint.
+   Same shared activity art and banner geometry as other prompt sections. */
+.prompt-body .section-prompt-art{margin:var(--space-section) auto 0}
+.prompt-body .section-prompt-art+.banner{margin-top:calc(1 * var(--u))}
+.prompt-body .petition-copy{font-weight:800;margin-bottom:0}
+.prompt-body .prayer-hint{font-size:max(16px,.82em);line-height:1.4;font-weight:400;margin:var(--space-paragraph) auto 0;text-align:center;text-wrap:pretty}
+.prayer-help-link{display:inline;background:transparent;border:0;padding:.2em .1em;text-decoration:underline;text-underline-offset:.15em;font-weight:800;color:inherit;cursor:pointer;white-space:normal}
+.lords-prayer-info .prayer-info-reference{display:inline-block;min-height:44px;padding:.35em .6em}
+.prayer-helper-list{text-align:left;padding-left:1.3em;margin:var(--space-paragraph) 0 0;font-size:var(--body-size);line-height:1.35}
+.prayer-helper-list li{margin:.55em 0}
+.prayer-helper-reference{display:block;font-size:max(16px,.8em);font-weight:700}
+.prayer-passage-translation{font-size:.7em;color:#555;text-align:center;margin:var(--space-paragraph) 0 0}

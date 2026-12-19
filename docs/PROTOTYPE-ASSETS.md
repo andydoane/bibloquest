@@ -70,3 +70,8 @@ Owner-provided `public/assets/ui/story frame.png` normalized to `public/assets/u
 
 ### Story Path covers and catalog placeholders (D054)
 No path cover PNGs were present on verified main. Reuse the already allowlisted Bible activity icon and irregular story-image-background.svg for placeholders; OT55 uses existing actual story image. Future owner 3:4 PNGs: public/assets/story-paths/path-01.png through path-06.png. Add exact SHA-256 manifest rows and explicit cover mapping in story-catalog.mjs once provided; use the same mechanism for additional story images. Avoid requesting missing image URLs or creating fake treasure art. No new assets/checksum count changes in #43.
+
+### D061 exact owner prayer / recap artwork
+- `activities/lords-prayer.png`: 1212 × 1212 RGBA; owner blob 9614aeb4f0f501b43571a644f5ecb6cecf99ee9a. Above Lord’s Prayer ribbon, shared prompt-art sizing.
+- `activities/last-time.png`: 1254 × 1254 RGBA; owner blob e0178c64d9a52ee74db8d7e387b1391769cfe637. Above Last Time on days 2–6; day-one Story Intro art remains unchanged.
+- Both exact bytes from owner commit 9e82cc5b82ec2789be3796f3fff5121156118178; SHA-256 registered in prototype-assets manifest; HTTP/static copying uses that manifest. No art regenerated.
