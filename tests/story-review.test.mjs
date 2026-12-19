@@ -100,19 +100,16 @@ test('shared child Scripture renderer is also usable for Bible help with the sto
  walk(parent).find(n=>n.attrs.role==='button').click();assert.equal(helps[0].explanation,'A meaning.');
 }));
 
-test('daily completion displays actual gems, completed day, shared checkmark and single farewell action; QA advance is opt-in',()=>withDom(ui=>{
- ui.svg=(path,fills,cls)=>Object.assign(document.createElement('svg'),{path,fills,className:cls});
- const story={id:'ot55',title:'David and Goliath'},gems=[1,4,6];let exits=0,advances=0;
- for(let day=1;day<=5;day++){
-  const {center,check}=dailyCompletionBody(ui,story,day,gems,{onExit:()=>exits++});
-  assert.equal(check.path,'ui/checkmark.svg');assert.deepEqual(check.fills,{circle:COLORS.charcoal,checkmark:COLORS.offWhite});
-  assert.equal(walk(center).find(n=>n.tag==='h1').textContent,'Day '+day+' Complete!');
-  assert.deepEqual(walk(center).filter(n=>n.className==='framed-story-gem').map(n=>n.src.split('/').at(-1)),['gem-01.png','gem-04.png','gem-06.png']);
-  const buttons=walk(center).filter(n=>n.tag==='button');
-  assert.deepEqual(buttons.map(n=>n.textContent),['See You Tomorrow']);buttons[0].click();
- }
- const {center}=dailyCompletionBody(ui,story,5,gems,{onExit:()=>exits++,onAdvance:()=>advances++});
- const buttons=walk(center).filter(n=>n.tag==='button');
- assert.deepEqual(buttons.map(n=>n.textContent),['See You Tomorrow','Advance to Next Day']);buttons[1].click();
- assert.equal(exits,5);assert.equal(advances,1);assert.deepEqual(gems,[1,4,6]);
+test('daily completion displays actual gems, completed day, shared checkmark and single farewell action', () => withDom(ui => {
+    ui.svg = (path, fills, cls) => Object.assign(document.createElement('svg'), { path, fills, className: cls });
+    const story = { id: 'ot55', title: 'David and Goliath' }, gems = [1, 4, 6]; let exits = 0;
+    for (let day = 1; day <= 5; day++) {
+        const { center, check } = dailyCompletionBody(ui, story, day, gems, { onExit: () => exits++ });
+        assert.equal(check.path, 'ui/checkmark.svg'); assert.deepEqual(check.fills, { circle: COLORS.charcoal, checkmark: COLORS.offWhite });
+        assert.equal(walk(center).find(n => n.tag === 'h1').textContent, 'Day ' + day + ' Complete!');
+        assert.deepEqual(walk(center).filter(n => n.className === 'framed-story-gem').map(n => n.src.split('/').at(-1)), ['gem-01.png', 'gem-04.png', 'gem-06.png']);
+        const buttons = walk(center).filter(n => n.tag === 'button');
+        assert.deepEqual(buttons.map(n => n.textContent), ['See You Tomorrow']); buttons[0].click();
+    }
+    assert.equal(exits, 5); assert.deepEqual(gems, [1, 4, 6]);
 }));

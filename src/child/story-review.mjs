@@ -43,13 +43,13 @@ export function framedStory(story,collected=[]){
  return frame;
 }
 // Share the story frame and actual gem slots with the title and review.
-export function dailyCompletionBody(ui,story,day,collected,{onExit,onAdvance=null}){
+export function dailyCompletionBody(ui,story,day,collected,{onExit}){
  const center=el('div','story-center');
  const check=ui.svg('ui/checkmark.svg',{circle:COLORS.charcoal,checkmark:COLORS.offWhite},'daily-completion-check');
  const result=el('div','daily-completion-result');
  result.append(check,el('h1','story-title daily-completion-title','Day '+day+' Complete!'));
  center.append(framedStory(story,collected),result,button('See You Tomorrow',onExit));
- if(onAdvance)center.append(el('p','testing-journey-label','Testing journey'),button('Advance to Next Day',onAdvance,'pill light'));
+ 
  return {center,check};
 }
 export function storyInfoBody(ui,story,onSelect,collected=[],palette=devotionalPalette(story.id)){

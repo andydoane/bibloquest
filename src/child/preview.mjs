@@ -630,7 +630,7 @@ function tomorrow(){
  surface(readingPalette().accent,'story daily-completion');app.append(nav());
  const day=guided()?progress().completedDates.length:state.day;
  const {center,check}=dailyCompletionBody(ui,data,day,collectedGems(),{
-  onExit:()=>go('welcome'),onAdvance:appTesting&&canAdvanceAppTest(appTest)?advanceAppTestDay:null
+  onExit:()=>go('welcome')
  });
  app.append(center);
  if(dailyCompletionPop||!guided()&&!activityVisit.completionShown){
