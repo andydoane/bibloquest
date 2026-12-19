@@ -109,3 +109,17 @@ The common dialog returns to its single-action layout (no alternate advance call
 
 ### D061: shared approved prayer bank
 `prayer-preview.mjs` owns exact reviewed rows and deterministic story ordinal/day rotation independent of Story Path membership, date, replay and saved progress. Any seven consecutive catalog IDs use all 42 opening rows and six consecutive IDs exhaust each petition's six rows. Server projection exposes only selected opening ID/text, petition key/label/ID/prompt/hint/helper and optional selected country, plus exactly canonical MAT 6:9–13 via existing buildReading. No new scripture excerpts in lesson files, schema, new saved fields or prayer tracking. The child `prayer-view.mjs` uses shared native dialog pushPage/Back, child Scripture rendering, and native inline help buttons for the explicit commands/fruit hints. Both HTTP and static builds allowlist the module; registered artwork flows through the exact hash manifest. I007 personalized data/answered prayer and additional I008 helpers require separate design approval.
+
+
+## D062 — Day-aware sequence and daily completion
+
+`stepsForDay(day)` is shared by positional-state validation, activity
+transitions, instructions, review and rendered checklist/navigation. Days
+1–5 retain Challenge before Prayer; Day 6 uses Prayer before Challenge.
+No legacy Day 6 migration per owner; invalid old positional records retain
+the existing non-destructive load fallback. Fresh normal/QA journeys use
+the same order and save/resume. Completion uses shared framedStory, checkmark
+SVG color hooks, effect scope and pop. The day count comes from completed
+dates; the first completion animates after persisted checkoff, waiting-screen
+revisits are static. Welcome and QA advance use existing host routes; no
+new persistence or assets.

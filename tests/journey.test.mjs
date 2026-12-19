@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {freshProgress,seedTestProgress,readProgress,localDate,validDate,status,startDay,finishScreen,checkActivity,resumeScreen,canReview,shouldInstruct,dismissInstruction,instructionPreference,STEPS,saveTrailStep,markTrailMapSeen,saveTrailTiming} from '../src/child/journey.mjs';
+import {freshProgress,seedTestProgress,readProgress,localDate,validDate,status,startDay,finishScreen,checkActivity,resumeScreen,canReview,shouldInstruct,dismissInstruction,instructionPreference,stepsForDay,reviewScreen,saveTrailStep,markTrailMapSeen,saveTrailTiming} from '../src/child/journey.mjs';
 const first='2026-12-13',second='2026-12-14';
 function finish(p,date){
- for(const screen of ['ready','bible','think','bite','challenge','prayer','trail-task','trail']){
+ for(const screen of p.completedDates.length===5?['ready','bible','think','bite','prayer','challenge','trail-task','trail']:['ready','bible','think','bite','challenge','prayer','trail-task','trail']){
   if(screen==='trail-task')for(let i=1;i<=50;i++)p=saveTrailStep(p,i);
   if(screen==='challenge'&&p.completedDates.length===5){assert.equal(finishScreen(p,screen),p);p={...p,finaleSession:{index:10,answers:Array(10).fill({})}}}
   p=finishScreen(p,screen);
@@ -83,7 +83,7 @@ test('final key auto-checks Trail, preserves finale and persists pending chest t
  let p=freshProgress();for(let n=13;n<=17;n++)p=finish(startDay(p,'2026-12-'+n),'2026-12-'+n);
  assert.equal(collectFinalKey(p,'2026-12-18'),p);assert.equal(awardTreasure(p),p);
  p=startDay(p,'2026-12-18');
- for(const screen of ['ready','bible','think','bite','challenge','prayer']){
+ for(const screen of ['ready','bible','think','bite','prayer','challenge']){
   if(screen==='challenge')p={...p,finaleSession:{index:10,answers:Array(10).fill({correct:false,points:0})}};
   p=finishScreen(p,screen);if(p.pending)p=checkActivity(p,'2026-12-18');
  }
@@ -133,7 +133,7 @@ test('seeded Day 6 still requires every normal step and earns treasure only afte
  const date='2027-01-02';
  let p=startDay(seedTestProgress('ot55',6,date),date);
  assert.equal(awardTreasure(p),p);assert.equal(collectFinalKey(p,date),p);
- for(const screen of ['ready','bible','think','bite','challenge','prayer']){
+ for(const screen of ['ready','bible','think','bite','prayer','challenge']){
   if(screen==='challenge'){
    assert.equal(finishScreen(p,screen),p);
    p={...p,finaleSession:{index:10,answers:Array(10).fill({correct:false,points:0})}};
@@ -190,4 +190,43 @@ test('legacy unlocked profile has no fabricated quiz record; completed zero scor
  assert.equal(recordQuizReplay(updated,qs,zero),updated);
  for(const quizBest of [{correct:11,points:4000},{correct:8,points:700},{correct:5,points:2010},{correct:5,points:1501},{correct:5,points:-10}])assert.throws(()=>readProgress(JSON.stringify({...old,quizBest})));
  assert.throws(()=>readProgress(JSON.stringify({...freshProgress(),quizBest:{correct:0,points:0}})));
+});
+
+test('Day 5 and Day 6 share one day-aware order for progression, checkoff, instructions and review',()=>{
+ const date='2027-01-02';
+ for(const day of [5,6]){
+  const expected=day===6?['ready','bible','think','prayer','challenge','trail']:['ready','bible','think','challenge','prayer','trail'];
+  assert.deepEqual(stepsForDay(day),expected);
+  let p=startDay(seedTestProgress('ot55',day,date),date);
+  const reload=()=>{p=readProgress(JSON.stringify(p))};
+  for(let i=0;i<5;i++){
+   const screen=expected[i];
+   reload();assert.equal(p.step,i);assert.equal(resumeScreen(p),screen);assert.ok(shouldInstruct(p));
+   for(let j=0;j<6;j++){
+    assert.equal(reviewScreen(day,j),expected[j]);
+    assert.equal(canReview(p,day,j),j<i&&['ready','bible','think','prayer'].includes(expected[j]));
+   }
+   p=dismissInstruction(p);reload();assert.equal(shouldInstruct(p),false);
+   if(screen==='think'){p=finishScreen(p,'think');reload();assert.equal(resumeScreen(p),'bite')}
+   if(day===6&&screen==='prayer'){
+    assert.equal(finishScreen(p,'challenge'),p);
+    assert.throws(()=>readProgress(JSON.stringify({...p,finaleSession:{index:0,answers:[]}})));
+   }
+   if(day===6&&screen==='challenge'){
+    assert.equal(finishScreen(p,screen),p);
+    p={...p,finaleSession:{index:1,answers:[{}]}};reload();
+    assert.equal(finishScreen(p,screen),p);
+    p={...p,finaleSession:{index:10,answers:Array(10).fill({})}};
+   }
+   p=finishScreen(p,screen==='think'?'bite':screen);reload();
+   assert.equal(resumeScreen(p),'checklist');assert.equal(canReview(p,day,i),false);
+   assert.equal(finishScreen(p,p.screen),p);
+   p=checkActivity(p,date);reload();
+  }
+  assert.equal(resumeScreen(p),'trail-task');
+  assert.ok(canReview(p,day,expected.indexOf('prayer')));
+  assert.ok(!canReview(p,day,expected.indexOf('challenge')));
+  assert.equal(reviewScreen(5,4),'prayer');
+  assert.ok(canReview(p,day-1,4));
+ }
 });

@@ -4,7 +4,9 @@ import {validFinale,finaleComplete,finaleTotals} from './finale/engine.mjs';
 // One active story in this slice. Treasure state belongs to that story.
 export const STORAGE_KEY='bibloquest.guided-prototype.v1';
 export const STEPS=Object.freeze(['ready','bible','think','challenge','prayer','trail']);
-export const REVIEWABLE=Object.freeze([0,1,2,4]);
+const FINAL_STEPS=Object.freeze(['ready','bible','think','prayer','challenge','trail']);
+export const stepsForDay=day=>day===6?FINAL_STEPS:STEPS;
+const REVIEWABLE=Object.freeze(['ready','bible','think','prayer']);
 export const localDate=(date=new Date())=>[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
 export function validDate(value){
  if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
@@ -25,25 +27,26 @@ export function seedTestProgress(storyId,day,date){
  if(!completedDates.every(validDate))throw Error('Not enough preceding calendar dates');
  return {...freshProgress(storyId),completedDates};
 }
-function screens(step){return step===2?['think','bite']:step===5?['trail-task','trail']:[STEPS[step]]}
+function screens(day,step){const activity=stepsForDay(day)[step];return activity==='think'?['think','bite']:activity==='trail'?['trail-task','trail']:[activity]}
+const activeDay=p=>Math.min(6,p.completedDates.length+1);
 export function readProgress(raw,storyId='ot55'){
  if(raw===null||raw===undefined)return freshProgress(storyId);
  const p=JSON.parse(raw);
  if(!p||p.version!==1||p.storyId!==storyId||!Array.isArray(p.completedDates)||p.completedDates.length>6||
  !p.completedDates.every((d,i)=>validDate(d)&&(!i||d>p.completedDates[i-1]))||
- !Number.isInteger(p.step)||p.step<0||p.step>5||!screens(p.step).includes(p.screen)||
+ !Number.isInteger(p.step)||p.step<0||p.step>5||!screens(activeDay(p),p.step).includes(p.screen)||
  !['started','pending','instructed','showInstructions'].every(k=>typeof p[k]==='boolean')||
  (p.questionSessions!==undefined&&(!p.questionSessions||typeof p.questionSessions!=='object'||Array.isArray(p.questionSessions)))||
  (!p.started&&(p.step!==0||p.screen!=='ready'||p.pending||p.instructed||Object.keys(p.questionSessions??{}).length))||
  (p.started&&p.completedDates.length===6)||
- (p.pending&&p.screen!==screens(p.step).at(-1)))throw Error('Unsupported or invalid prototype progress');
+ (p.pending&&p.screen!==screens(activeDay(p),p.step).at(-1)))throw Error('Unsupported or invalid prototype progress');
  const trailSteps=p.trailSteps??(p.screen==='trail'?50:0),trailMapSeen=p.trailMapSeen??(p.pending&&p.screen==='trail');
  if(!Number.isInteger(trailSteps)||trailSteps<0||trailSteps>50||typeof trailMapSeen!=='boolean'||(p.step!==5&&(trailSteps||trailMapSeen))||(p.screen==='trail'&&trailSteps!==50)||(trailMapSeen&&p.screen!=='trail'))throw Error('Invalid saved trail progress');
  const trailFirstFoot=p.trailFirstFoot===undefined?(trailSteps?'left':null):p.trailFirstFoot;
  const trailElapsedMs=p.trailElapsedMs===undefined?(trailSteps?null:0):p.trailElapsedMs;
  if((trailSteps?!['left','right'].includes(trailFirstFoot):trailFirstFoot!==null)||(trailElapsedMs!==null&&(!Number.isFinite(trailElapsedMs)||trailElapsedMs<0))||(!trailSteps&&trailElapsedMs!==0))throw Error('Invalid saved trail timing');
  const finaleSession=p.finaleSession??null;
- if(finaleSession!==null&&(!finaleSession||typeof finaleSession!=='object'||Array.isArray(finaleSession)||p.completedDates.length<5||p.completedDates.length===5&&(!p.started||p.step<3)))throw Error('Invalid saved finale state');
+ if(finaleSession!==null&&(!finaleSession||typeof finaleSession!=='object'||Array.isArray(finaleSession)||p.completedDates.length<5||p.completedDates.length===5&&(!p.started||p.step<stepsForDay(6).indexOf('challenge'))))throw Error('Invalid saved finale state');
  // Legacy six-day completions are entitled to a chest even without a saved finale.
  const treasureState=p.treasureState===undefined?(p.completedDates.length===6?'pending':null):p.treasureState;
  if(p.completedDates.length===6?!['pending','earned','complete'].includes(treasureState):treasureState!==null)throw Error('Invalid saved treasure state');
@@ -69,7 +72,7 @@ export function dismissInstruction(p){
  return {...p,instructed:true};
 }
 export function shouldInstruct(p){
- return p.started&&!p.pending&&!p.instructed&&(p.showInstructions||p.screen==='bible')&&(p.step<5&&p.screen===STEPS[p.step]||p.screen==='trail-task');
+ return p.started&&!p.pending&&!p.instructed&&(p.showInstructions||p.screen==='bible')&&(p.step<5&&p.screen===stepsForDay(activeDay(p))[p.step]||p.screen==='trail-task');
 }
 export function instructionPreference(p,show){
  // Opt-out only after the first complete story. Re-enable anytime.
@@ -79,13 +82,13 @@ export function finishScreen(p,screen){
  if(!p.started||p.pending||p.screen!==screen)return p;
  if(screen==='trail-task'&&p.trailSteps!==50)return p;
  if(screen==='challenge'&&p.completedDates.length===5&&(!p.finaleSession||p.finaleSession.index!==10||p.finaleSession.answers?.length!==10))return p;
- const sequence=screens(p.step);
+ const sequence=screens(activeDay(p),p.step);
  if(screen!==sequence.at(-1))return {...p,screen:sequence[1]};
  return {...p,pending:true};
 }
 export function checkActivity(p,date){
  if(!p.started||!p.pending||status(p,date)!=='resume')return p;
- if(p.step<5)return {...p,step:p.step+1,screen:screens(p.step+1)[0],pending:false,instructed:false};
+ if(p.step<5)return {...p,step:p.step+1,screen:screens(activeDay(p),p.step+1)[0],pending:false,instructed:false};
  return completeTrailDay(p,date);
 }
 function completeTrailDay(p,date){
@@ -127,10 +130,10 @@ export function finishTreasure(p){
  return {...p,treasureState:'complete'};
 }
 export function canReview(p,day,step){
- return Number.isInteger(day)&&day>=1&&day<=6&&REVIEWABLE.includes(step)&&
+ return Number.isInteger(day)&&day>=1&&day<=6&&Number.isInteger(step)&&REVIEWABLE.includes(reviewScreen(day,step))&&
  (day<=p.completedDates.length||(day===p.completedDates.length+1&&p.started&&step<p.step));
 }
-export const reviewScreen=step=>STEPS[step];
+export const reviewScreen=(day,step)=>stepsForDay(day)[step];
 export function canCollectReadingGem(p,day,section){
  return gemSlot(day,section)!==null&&(day<=p.completedDates.length||
   day===p.completedDates.length+1&&p.started&&p.step>=(section==='scripture'?1:2));

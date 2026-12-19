@@ -460,3 +460,10 @@ body[data-entry=app] .welcome-center .pill{width:min(96%,calc(36 * var(--u)));fo
 .prayer-helper-list li{margin:.55em 0}
 .prayer-helper-reference{display:block;font-size:max(16px,.8em);font-weight:700}
 .prayer-passage-translation{font-size:.7em;color:#555;text-align:center;margin:var(--space-paragraph) 0 0}
+
+/* Daily completion reuses the title's centered artwork and shared action. */
+.daily-completion .story-center{overflow:auto;justify-content:space-evenly}
+.daily-completion-result{display:flex;flex:none;flex-direction:column;align-items:center;gap:calc(1.2 * var(--u));width:100%}
+.daily-completion-check{width:calc(12 * var(--u));height:calc(12 * var(--u));flex:none}
+.daily-completion-title{color:var(--off-white);text-shadow:0 .06em .1em var(--charcoal),0 .035em 0 var(--charcoal);-webkit-text-stroke:.025em var(--charcoal);paint-order:stroke fill}
+.daily-completion .pill{flex:none}

@@ -9,7 +9,7 @@ function memory(real=null){
  return {values,writes,getItem:key=>values.get(key)??null,setItem:(key,value)=>{writes.push(key);values.set(key,value)}};
 }
 function finishDay(p,date){
- for(const screen of ['ready','bible','think','bite','challenge','prayer','trail-task','trail']){
+ for(const screen of p.completedDates.length===5?['ready','bible','think','bite','prayer','challenge','trail-task','trail']:['ready','bible','think','bite','challenge','prayer','trail-task','trail']){
   if(screen==='trail-task'){
    for(let i=1;i<=50;i++)p=saveTrailStep(p,i);
    if(p.completedDates.length===5)return collectFinalKey(p,date);

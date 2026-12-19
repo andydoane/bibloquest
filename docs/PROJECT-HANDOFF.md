@@ -2,7 +2,9 @@
 
 ## Current status — December 19, 2026
 
-PR #50 is working according to owner testing.
+PR #50 is working according to owner testing; workflow PR #51 is merged.
+The Day 6 and daily completion candidate branches from main e6b6f7d.
+It is not yet merged or owner/device accepted.
 
 BibloQuest has one approved playable story, OT55 (David and Goliath),
 and a browsable catalog of 123 stories across six configurable paths.
@@ -15,10 +17,24 @@ PR #50 activated 42 opening prayers, 36 Lord's Prayer prompts, stable
 prompt rotation, separate hints, Scripture and prayer helper popups,
 and the owner-supplied Last Time and Lord's Prayer artwork.
 
+## Current candidate — Day 6 and daily completion (D062)
+
+- Days 1–5 unchanged; Day 6 Prayer Time before Final Quiz, using one day-aware
+  order for state transitions, saves, instructions, checklist and review.
+- See You Tomorrow uses the story path background, actual framed story/gems,
+  shared checkmark pop on completion, and a single farewell action to Welcome.
+  QA-only next-day control and separate Quest Complete remain.
+- Owner waived legacy test journey compatibility; use fresh QA progress.
+  No automatic reset; ordinary progress and new-version resume stay protected.
+- Local: 118 child regressions passed; 70 artwork hashes passed. Full preview
+  and site commands attempted but integration imports failed for missing Ajv
+  (offline npm ci lacks require-from-string). Exact-head CI and device checks pending.
+
 ## Next tasks
 
-- Day 6: Prayer Time before the final quiz. Owner confirmed legacy test journey compatibility is not required; preserve save/resume within the new version.
-- Improve See You Tomorrow.
+- Review candidate CI and test Day 5/6 order, refresh around prayer and quiz
+  checkoff, daily completion art/pop, main-screen action, QA vs normal gate,
+  key/chest and Vault; phone/iPad and reduced motion (see TESTING.md).
 - Trail footprint particles and checkpoint/dot calibration tools.
 - Repeat the complete six-day actual-app acceptance test.
 - Then address multiple stories, profile persistence and PWA installation
