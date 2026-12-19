@@ -96,10 +96,10 @@ function answerFeedback(result,anchor,onDone=()=>{},{preset='recap'}={}){
  app.append(node);feedbackNode=node;
  feedbackTimer=setTimeout(()=>{cancelFeedback();onDone()},spec.duration);
 }
-function dialog(title,body,{color=COLORS.green,art=null,action='Close',instruction=false,onDismiss=null}={}){
+function dialog(title,body,{color=COLORS.green,ink=contrastingText(color),art=null,action='Close',instruction=false,onDismiss=null}={}){
  const d=el('dialog','modal'+(instruction?' instruction':''));d.style.setProperty('--accent',color);
  const card=el('section','modal-card');if(art)card.append(icon(art,'modal-icon'));
- d.style.setProperty('--accent-ink',contrastingText(color));
+ d.style.setProperty('--accent-ink',ink);
  const h=el('h2','modal-heading',title);h.tabIndex=-1;h.setAttribute('autofocus','');
  const content=el('div','modal-content');content.append(body);card.append(h,content);d.setAttribute('aria-label',title);
  const pages=[];let current={title,body,action};
@@ -135,9 +135,10 @@ function readPanel(parent,body,{continueTo=null,canContinue=true}={}){
  fadeObserver=new ResizeObserver(fade);fadeObserver.observe(scroll);fadeObserver.observe(body);requestAnimationFrame(fade);
 }
 function updateFade(){const sc=app.querySelector('.reading-scroll');if(sc)sc.dispatchEvent(new Event('scroll'))}
-function contentHeader(title,art,color,{dark=false,right='size',bannerColor=color}={}){
+function contentHeader(title,art,color,{dark=false,right='size',bannerColor=color,bannerInk=contrastingText(bannerColor),compact=false}={}){
  app.classList.add('content-screen');if(dark)app.classList.add('dark-content');
- const top=el('header','content-header');const headBg=el('div','header-bg');headBg.append(pattern(color));top.append(headBg,nav({right}),icon(art,'header-art'),banner(title,bannerColor));app.append(top);return top;
+ const top=el('header','content-header'+(compact?' compact-content-header':''));const headBg=el('div','header-bg');headBg.append(pattern(color));top.append(headBg,nav({right}));
+ if(!compact)top.append(icon(art,'header-art'),banner(title,bannerColor,bannerInk));app.append(top);return top;
 }
 
 function fitShortBanners(){

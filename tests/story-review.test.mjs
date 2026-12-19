@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readingNavigation,STORY_FRAME,storyInfoBody,storyReadingBody,scriptureBody,explanationBody} from '../src/child/story-review.mjs';
+import {readingNavigation,STORY_FRAME,storyInfoBody,storyReadingBody,scriptureBody,explanationBody,renderChildScripture} from '../src/child/story-review.mjs';
 import {freshProgress,treasureEarned} from '../src/child/journey.mjs';
+import {devotionalPalette,COLORS} from '../src/child/layout.mjs';
 import {buildReading} from '../src/scripture/reading.mjs';
 
 test('completed reading navigation hides boundary arrows and rejects invalid days',()=>{
@@ -34,7 +35,7 @@ function withDom(run){
   click(){this.handlers.click?.()}
  }
  const doc={createElement:t=>new Node(t),createTextNode:t=>new Node('#text',t),createDocumentFragment:()=>new Node('#fragment')};
- const ui={banner:(title,_,__,options)=>new Node('h'+options.level,title)};
+ const ui={banner:(title,color,ink,options)=>{const b=new Node('h'+options.level,title);b.color=color;b.ink=ink;return b}};
  globalThis.document=doc;
  try{return run(ui)}finally{if(before===undefined)delete globalThis.document;else globalThis.document=before}
 }
@@ -42,7 +43,7 @@ const walk=n=>[n,...n.childNodes.flatMap(walk)];
 const text=n=>n.textContent+n.childNodes.map(text).join('');
 function fixtureDay(day){
  const index={getVerse:(book,chapter,verse)=>({book,chapter,verse,text:'A word in verse '+verse+'.',omitted:false})};
- const blocks=buildReading(index,[{book:'GEN',chapter:1,startVerse:1,endVerse:1},{book:'GEN',chapter:1,startVerse:3,endVerse:3}]);
+ const blocks=buildReading(index,[{book:'GEN',chapter:1,startVerse:1,endVerse:1},{book:'GEN',chapter:1,startVerse:3,endVerse:3}]).map(b=>b.kind==='verse'&&b.verse===1?{...b,segments:[{paragraph:1,marker:'p',runs:[{text:'A '},{text:'word',style:'add'},{text:' in verse 1.'}]}]}:b);
  return {day,reading:{reference:'Genesis 1:1, 3',blocks},wordHelps:[{book:'GEN',chapter:1,verse:1,start:2,end:6,text:'word',explanation:'A meaning.'}],explanation:[{kind:'paragraph',text:'An explanation.',italics:[{start:3,end:14}]}]};
 }
 test('Story Info shows the supplied frame, title, chapter, six labeled functional days and no invented gems',()=>withDom(ui=>{
@@ -53,18 +54,22 @@ test('Story Info shows the supplied frame, title, chapter, six labeled functiona
  assert.equal(all.find(n=>n.tag==='img').alt,story.title);
  const days=all.filter(n=>n.tag==='button');assert.equal(days.length,6);
  days.forEach((node,i)=>{assert.equal(node.attrs['aria-label'],'Read Day '+(i+1));node.click()});
- assert.deepEqual(selected,[1,2,3,4,5,6]);
+ assert.deepEqual(selected,[1,2,3,4,5,6]);assert.equal(all.find(n=>n.textContent==='Readings').color,COLORS.orange);
 }));
-test('review reuses exact Scripture, gap notation, Word Help, italics and explanation, and dispatches only navigation',()=>withDom(ui=>{
+test('review scrolls its Scripture art/reference, uses upright Scripture and author italics, and dispatches only navigation',()=>withDom(ui=>{
  const selected=[],help=[];let exit=0;
  const day=fixtureDay(3),snapshot=JSON.stringify(day);
- const page=storyReadingBody(ui,day,6,{onSelect:n=>selected.push(n),onExit:()=>exit++,onWordHelp:h=>help.push(h)});
+ const page=storyReadingBody(ui,day,6,{onSelect:n=>selected.push(n),onExit:()=>exit++,onWordHelp:h=>help.push(h),palette:devotionalPalette('ot55')});
  const [scripture,thought,actions]=page.childNodes;
  assert.ok(text(scripture).includes('A word in verse 1.'));assert.ok(text(scripture).includes('A word in verse 3.'));
  assert.ok(!text(scripture).includes('A word in verse 2.'));assert.ok(walk(scripture).some(n=>n.className==='scripture-gap'));
  assert.ok(text(scripture).includes('Berean Standard Bible (BSB)'));
  assert.ok(text(thought).includes('Think About It'));assert.equal(walk(thought).find(n=>n.tag==='em').textContent,'explanation');
- assert.equal(text(scripture.childNodes[0]),text(scriptureBody(day,()=>{})));assert.equal(text(thought.childNodes.at(-1)),text(explanationBody(day)));
+ const [header,reading]=scripture.childNodes;
+ assert.equal(header.className,'story-review-scripture-heading');assert.equal(header.childNodes[0].src.split('/').at(-1),'bible.png');
+ assert.equal(header.childNodes[1].textContent,day.reading.reference);assert.equal(header.childNodes[1].tag,'h1');assert.equal(header.childNodes[1].color,COLORS.orange);
+ assert.equal(thought.childNodes[1].color,COLORS.orange);
+ assert.equal(text(reading),text(scriptureBody(day,()=>{})));assert.ok(!walk(reading).some(n=>n.tag==='em'));assert.ok(walk(reading).some(n=>n.className==='scripture-supplied-upright'));assert.equal(text(thought.childNodes.at(-1)),text(explanationBody(day)));
  const word=walk(scripture).find(n=>n.attrs['role']==='button');word.click();assert.equal(help[0].explanation,'A meaning.');
  const [arrows,exitButton]=actions.childNodes;assert.equal(arrows.childNodes[1].textContent,'Day 3 of 6');
  arrows.childNodes[0].click();arrows.childNodes[2].click();exitButton.click();
@@ -84,4 +89,13 @@ test('frame overlays only the actual saved gems at the supplied centers',()=>wit
  assert.deepEqual(gems.map(g=>g.src.split('/').at(-1)),['gem-01.png','gem-06.png','gem-12.png']);
  assert.deepEqual(gems.map(g=>[g.style.left,g.style.top]),[['50%','7.58%'],['71.43%','86.75%'],['28.86%','13.78%']]);
  assert.ok(gems.every(g=>Math.abs(parseFloat(g.style.width)-14.8675/156.45474*100)<1e-9));
+}));
+
+test('shared child Scripture renderer is also usable for Bible help with the story accent and upright supplied words',()=>withDom(()=>{
+ const day=fixtureDay(1),parent=document.createElement('div'),helps=[];
+ renderChildScripture(parent,day.reading.blocks,{palette:devotionalPalette('ot55'),wordHelps:day.wordHelps,onWordHelp:h=>helps.push(h)});
+ assert.equal(parent.style['--scripture-verse-number-color'],devotionalPalette('ot55').verseInk);
+ assert.ok(!walk(parent).some(n=>n.tag==='em'));
+ assert.ok(text(parent).includes('A word in verse 1.'));
+ walk(parent).find(n=>n.attrs.role==='button').click();assert.equal(helps[0].explanation,'A meaning.');
 }));

@@ -55,12 +55,12 @@ export function readWordHelpSelection(container){
 }
 
 /** Render selected verse runs only. Metadata, gaps and omitted verse numbers are separate. */
-export function renderReading(container, blocks, {wordHelps=[],inlineWordHelps=false,onWordHelp=(help,trigger)=>openWordHelp(container,help,trigger)}={}) {
+export function renderReading(container, blocks, {wordHelps=[],inlineWordHelps=false,publisherItalics=true,onWordHelp=(help,trigger)=>openWordHelp(container,help,trigger)}={}) {
  const doc=container.ownerDocument,fragment=doc.createDocumentFragment();
  let paragraph=null, paragraphId=null;
  const startParagraph=(id=null,marker='p',blank=false)=>{
    paragraph=doc.createElement('p');paragraphId=id;
-   paragraph.className='scripture-paragraph'+(marker==='p'?'':' scripture-'+marker)+(blank?' scripture-stanza':'');
+   paragraph.className='scripture-paragraph'+(marker==='p'?'':' scripture-'+marker)+(blank?' scripture-stanza':'')+(!publisherItalics&&marker==='d'?' scripture-upright':'');
    fragment.append(paragraph);
  };
  const appendNumber=(verse)=>{
@@ -96,7 +96,8 @@ export function renderReading(container, blocks, {wordHelps=[],inlineWordHelps=f
        let node=doc.createTextNode(piece.text);
        verseTextPositions.set(node,{block,offset:position});position+=piece.text.length;
        if(style==='add'||style==='wj'){
-         const el=doc.createElement(style==='add'?'em':'span');el.className='scripture-'+style;el.append(node);node=el;
+         const upright=style==='add'&&!publisherItalics;
+         const el=doc.createElement(style==='add'&&!upright?'em':'span');el.className=upright?'scripture-supplied-upright':'scripture-'+style;el.append(node);node=el;
        }
        if(piece.help){
          const button=doc.createElement(inlineWordHelps?'span':'button');

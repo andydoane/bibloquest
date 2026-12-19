@@ -18,6 +18,8 @@
 .scripture-lf { text-align: start; }
 .scripture-stanza { margin-block-start: .85em; }
 .scripture-add { font-style: italic; }
+/* Child presentation only; source runs and Studio typography remain intact. */
+.scripture-supplied-upright, .scripture-d.scripture-upright { font-style: normal; }
 /* Jesus' speech marker retained; no color-only distinction required. */
 
 .scripture-word-help{display:inline;padding:0;border:0;border-radius:0;background:none;color:inherit;font:inherit;font-weight:inherit;line-height:inherit;cursor:pointer;text-decoration:underline dotted;text-underline-offset:.18em;text-decoration-thickness:.1em}.scripture-word-help:focus-visible{outline:2px solid currentColor;outline-offset:3px}.scripture-help-dialog{max-width:min(90vw,28rem);border:1px solid #829e8c;border-radius:12px;padding:24px;color:#21332e;background:#fff;line-height:1.55}.scripture-help-dialog::backdrop{background:#0006}.scripture-help-dialog p{overflow-wrap:anywhere}.scripture-help-dialog h3{margin:0 0 12px}

@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {once} from 'node:events';
 import {loadPreview,createPreviewServer,reference,storyReference} from '../scripts/preview-server.mjs';
-import {COLORS,ACTIVITIES,TRAILS,tabletLayout,readingSize,wordmarkColors,completedCircleColor,contrastingText,challengeActionColors,largestFittingSize,checklistRowState,answerFeedbackSpec} from '../src/child/layout.mjs';
+import {renderChildScripture} from '../src/child/story-review.mjs';
+import {renderReading} from '../src/scripture/reading.mjs';
+import {COLORS,devotionalPalette,ACTIVITIES,TRAILS,tabletLayout,readingSize,wordmarkColors,completedCircleColor,contrastingText,challengeActionColors,largestFittingSize,checklistRowState,answerFeedbackSpec} from '../src/child/layout.mjs';
 const data=await loadPreview();
 test('exact approved export validates with all six days and selected canonical reading',()=>{
  assert.equal(data.title,'David and Goliath');assert.equal(data.storyReference,'1 Samuel 17');assert.equal(data.days.length,6);
@@ -12,6 +14,23 @@ test('exact approved export validates with all six days and selected canonical r
  assert.ok(!data.days[5].reading.blocks.some(b=>b.verse===51));
  assert.ok(data.days[4].reading.blocks.some(b=>b.verse===46&&b.isExcerpt&&b.omittedAfter));
  assert.ok(!JSON.stringify(data).includes('contentSha256'));
+});
+test('approved OT55 day-one supplied words stay in child Scripture without italic markup',()=>{
+ const blocks=data.days[0].reading.blocks,snapshot=JSON.stringify(blocks);
+ class Node{
+  constructor(tag,value=''){this.tag=tag;this.textContent=value;this.childNodes=[];this.style={setProperty(){}};this.attrs={};}
+  append(...nodes){this.childNodes.push(...nodes)}prepend(...nodes){this.childNodes.unshift(...nodes)}
+  setAttribute(key,value){this.attrs[key]=value}addEventListener(){}replaceChildren(...nodes){this.childNodes=nodes}
+ }
+ const doc={createElement:t=>new Node(t),createTextNode:t=>new Node('#text',t),createDocumentFragment:()=>new Node('#fragment')};
+ const editorial=new Node('div'),child=new Node('div');editorial.ownerDocument=child.ownerDocument=doc;
+ renderReading(editorial,blocks);renderChildScripture(child,blocks,{palette:devotionalPalette(data.id)});
+ const walk=n=>[n,...n.childNodes.flatMap(walk)],flatten=n=>n.textContent+n.childNodes.map(flatten).join('');
+ const before=walk(editorial).filter(n=>n.tag==='em'),upright=walk(child).filter(n=>n.className==='scripture-supplied-upright');
+ assert.ok(before.some(n=>flatten(n)==='he had'),'owner-observed supplied phrase in Day 1');
+ assert.deepEqual(upright.map(flatten),before.map(flatten));
+ assert.ok(!walk(child).some(n=>n.tag==='em'));assert.equal(flatten(child),flatten(editorial));
+ assert.equal(JSON.stringify(blocks),snapshot);
 });
 test('layout tokens and trail overlays are bounded',()=>{
  assert.equal(COLORS.red,'#ff5a51');assert.equal(ACTIVITIES.length,6);

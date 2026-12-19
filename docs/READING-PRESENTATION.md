@@ -20,3 +20,6 @@ F1h: adjacent partial spans of the same verse are one editable selection; multip
 
 ## D039 — Child-facing reference display
 Child reading and Check Bible headers omit the “partial” annotation and coalesce consecutive selected verse numbers (e.g. 1 Samuel 17:41–47 includes retained portions of verse 46; skipping all of 46 displays 17:41–45, 47). Keep authored order and explicit whole-verse gaps; repeated retained portions share a number in reference. No change to exact selected reading blocks, inline ellipses, whole-verse gap markers, Word Help anchors or Studio editorial references.
+
+## D057 — Child display of publisher italics
+The shared renderer retains publisher typography by default for editorial Studio; the child wrapper opts out of publisher italics for Scripture supplied-word runs and Psalm title styling only. Upright supplied spans retain the exact projected text, Word Help pieces, offsets, source formatting metadata, superscripts, gaps, ellipses and attribution. No source/corpus/approved export edits. Author explanation formatting remains independent and italic emphasis is preserved.

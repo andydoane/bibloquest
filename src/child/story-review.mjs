@@ -1,14 +1,18 @@
 import {el,button,img,icon} from './ui-shell.mjs';
 import {GEM_POSITIONS,GEM_WIDTH,gemAsset,validGems} from './reading-gems.mjs';
-import {COLORS} from './layout.mjs';
+import {devotionalPalette} from './layout.mjs';
 import {renderReading} from '../scripture/reading.mjs';
 import {renderExplanation} from '../curriculum/explanation.mjs';
 
 // Reading and explanation use the same approved renderer in both the daily
 // quest and completed-story review. The returned bodies have no progress action.
-export function scriptureBody(day,onWordHelp){
+export function renderChildScripture(container,blocks,{palette=devotionalPalette(),...options}={}){
+ container.style.setProperty('--scripture-verse-number-color',palette.verseInk);
+ renderReading(container,blocks,{...options,inlineWordHelps:true,publisherItalics:false});
+}
+export function scriptureBody(day,onWordHelp,palette){
  const body=el('article','reading-body');
- renderReading(body,day.reading.blocks,{wordHelps:day.wordHelps,onWordHelp,inlineWordHelps:true});
+ renderChildScripture(body,day.reading.blocks,{wordHelps:day.wordHelps,onWordHelp,palette});
  body.append(el('p','translation','Berean Standard Bible (BSB)'));
  return body;
 }
@@ -38,7 +42,7 @@ export function framedStory(story,collected=[]){
  }
  return frame;
 }
-export function storyInfoBody(ui,story,onSelect,collected=[]){
+export function storyInfoBody(ui,story,onSelect,collected=[],palette=devotionalPalette(story.id)){
  const body=el('article','story-info-body');
  const heading=el('div','story-info-title');
  heading.append(el('h2','',story.title),el('p','story-info-reference',story.storyReference));
@@ -48,16 +52,18 @@ export function storyInfoBody(ui,story,onSelect,collected=[]){
   const control=button(String(day),()=>onSelect(day),'story-reading-day');
   control.setAttribute('aria-label','Read Day '+day);grid.append(control);
  }
- readings.append(ui.banner('Readings',COLORS.green,COLORS.charcoal,{level:2}),el('p','story-info-prompt','Tap a day to read it again.'),grid);
+ readings.append(ui.banner('Readings',palette.accent,palette.ink,{level:2}),el('p','story-info-prompt','Tap a day to read it again.'),grid);
  body.append(framedStory(story,collected),heading,readings);return body;
 }
-export function storyReadingBody(ui,day,total,{onSelect,onExit,onWordHelp}){
+export function storyReadingBody(ui,day,total,{onSelect,onExit,onWordHelp,palette=devotionalPalette()}){
  const nav=readingNavigation(day.day,total);
  if(!nav)throw Error('Invalid story reading day');
  const page=el('div','story-review-page');
- const scripture=el('section','story-review-scripture');scripture.append(scriptureBody(day,onWordHelp));
+ const scripture=el('section','story-review-scripture'),heading=el('header','story-review-scripture-heading');
+ heading.append(icon('bible','story-review-bible-icon'),ui.banner(day.reading.reference,palette.accent,palette.ink,{level:1}));
+ scripture.append(heading,scriptureBody(day,onWordHelp,palette));
  const thought=el('section','story-review-think');
- thought.append(icon('think','story-review-think-icon'),ui.banner('Think About It',COLORS.green,COLORS.charcoal,{level:2}),explanationBody(day));
+ thought.append(icon('think','story-review-think-icon'),ui.banner('Think About It',palette.accent,palette.ink,{level:2}),explanationBody(day));
  const actions=el('div','story-review-actions'),arrows=el('div','story-review-navigation');
  function arrow(target,next=false){
   if(target===null){const placeholder=el('span','story-review-arrow-placeholder');placeholder.setAttribute('aria-hidden','true');return placeholder}
