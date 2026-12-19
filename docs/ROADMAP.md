@@ -7,7 +7,7 @@ Use scoped, owner-reviewed PRs and evidence-based phase gates; no date promises.
 | F0 Foundations | Owner accepts documentation, architecture direction and prototype scope. |
 | F1 Content model | Audit sources, pin BSB, define schema/validator and build local Review Studio; owner reviews and approves one complete six-day quest. |
 | F2 Vertical slice | One quest end-to-end in browser: daily checklist, resume, recap, reading, explanation, 2–3 microgame presentations, nugget, prayer, two trail interactions, finale, unlock, vault and replay. Developer-only clock controls. |
-| F3 Native foundation | Capacitor integrated early; same shared codebase, iPhone/iPad real-device smoke, offline assets, safe areas, audio lifecycle and persistent state tested. |
+| F3 Native foundation (after web/PWA milestone) | Capacitor integrated after actual app/PWA acceptance; same shared codebase, iPhone/iPad real-device smoke, offline assets, safe areas, audio lifecycle and persistent state tested. |
 | F4 Core systems | Multi-profile state, one-day gating, robust persistence and migrations, optional prayer records, settings, accessible reading, backup and recovery. |
 | F5 Launch experience | Reusable microgames and trail variants, quiz scoring, consistent art/sound and unique treasure assets; complete launch feature acceptance. |
 | F6 Curriculum | Import in reviewed batches. Validate content, answers, Look For linkage, artwork, references, rights and theological accuracy. Confirm launch quantity and reliable expansion plan. |
@@ -67,8 +67,10 @@ No paid enrollment solely for early local development if not needed. Verify curr
 - F2d.7 / PR #39 (merged; owner played all Day 6 through treasure unlock successfully): choose any fresh starting day in isolated guided test-clock mode. Defer expanded eliminations and audio until the full quest is playable.
 - F2d.8 / PR #40 (merged; owner tested, working): owner-mockup treasure detail, one always-Bible-available quiz replay mode, one independent personal-best record; first finale counts, later completed replays improve it without changing the journey.
 - F2d.9 / PR #41 merged, owner tested: Story Info and combined six-day Scripture/Think About It review with Day X of 6 navigation.
-- F2d.10 / PR #42 candidate: I001 optional collectible reading gems and shared frame; owner PNGs and SVG coordinates, missed gems discoverable in review. Owner-device acceptance next.
+- F2d.10 / PR #42 merged, owner tested: I001 optional collectible reading gems and shared frame; owner PNGs and SVG coordinates, missed gems discoverable in review. One-second cadence requested by owner, bundled in #43.
 - F2d: forgiving trail interaction and progress map, final quiz, exactly-once treasure, Vault detail/replay and read-only completed-story review. One playable six-day OT55 accepted before more curriculum.
-- F3: local iOS/Capacitor integration and real-device tests, then audio/profile expansion as authorized. Decide native foundation details and licensing before distributing anything.
+- F2e / PR #43 candidate (owner authorized): real child web app entry, six configurable Story Paths and full 123-title catalog, approved OT55 playable, other stories browseable Coming Soon, Summary and existing daily/Vault flow; one-second gem cue.
+- Owner priority: complete a real week in the actual web app, not just guided preview. Proposed subsequent packets (scope/numbers subject to owner approval): #44 daily app refinements/resume, #45 profiles and durable story-specific state, #46 multiple playable stories/Vault, #47 PWA install/offline, #48 real-week testing/polish. No full curriculum batch, native build or production release until owner approval.
+- F3 native foundation follows actual browser/PWA milestone (owner changed priority); shared codebase continues to support Capacitor later. Decide native foundation and licensing before distributing anything.
 
 Reading Gems (now after Story Info), prayer acknowledgement (I002), full prayer-prompt rotation, optional journals, and additional lesson artwork remain separately reviewable; do not delay guided flow for cosmetic assets or bulk conversion.

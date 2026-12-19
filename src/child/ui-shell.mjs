@@ -35,7 +35,7 @@ function svg(path,fills,cls=''){
  n.removeAttribute('width');n.removeAttribute('height');n.setAttribute('class',cls);n.setAttribute('aria-hidden','true');n.setAttribute('focusable','false');return n;
 }
 const currentColor=()=>app.style.getPropertyValue('--theme').trim();
-const mark=()=>svg(paths[2],wordmarkColors(currentColor()),'wordmark');
+const mark=(color=currentColor())=>svg(paths[2],wordmarkColors(color),'wordmark');
 function pattern(color){const n=svg(getTablet()?paths[1]:paths[0],{color_background:color},'pattern');n.setAttribute('preserveAspectRatio','xMidYMid slice');return n}
 function banner(text,color,fg=contrastingText(color),{level=1,short=null}={}){
  const row=el('h'+level,'banner');row.style.setProperty('--banner',color);row.style.color=fg;
