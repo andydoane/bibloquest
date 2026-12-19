@@ -1,0 +1,91 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {STORIES,STORY_PATHS,storyById,pathById,pathForStory,stepPath,swipeDirection,storyStatus,storySummary} from '../src/child/story-catalog.mjs';
+import {freshProgress,readProgress,seedTestProgress,startDay,finishScreen,checkActivity,status} from '../src/child/journey.mjs';
+import {COLORS} from '../src/child/layout.mjs';
+import {pathView,storyListView,storyDetailView} from '../src/child/story-selection.mjs';
+
+const lesson={id:'ot55',storyReference:'1 Samuel 17',days:Array.from({length:6},()=>({intro:{text:'David trusts God.'}}))};
+test('owner catalog has exactly 123 unique OT/NT IDs in six ordered paths',()=>{
+ const expected=[['ot',1,19],['ot',20,38],['ot',39,60],['ot',61,79],['nt',1,22],['nt',23,44]];
+ assert.equal(STORIES.length,123);assert.equal(new Set(STORIES.map(s=>s.id)).size,123);
+ assert.deepEqual(STORY_PATHS.map(p=>p.storyIds.length),[19,19,22,19,22,22]);
+ assert.equal(new Set(STORY_PATHS.map(p=>p.color)).size,6);
+ STORY_PATHS.forEach((path,i)=>{
+  assert.ok(COLORS[path.color]);const [prefix,start,end]=expected[i];
+  const ids=Array.from({length:end-start+1},(_,j)=>prefix+String(start+j).padStart(2,'0'));
+  assert.deepEqual(path.storyIds,ids);assert.equal(pathById(path.id),path);assert.ok(ids.every(id=>storyById(id)&&pathForStory(id)===path));
+ });
+ assert.equal(storyById('ot01').title,'God Creates the Universe');
+ assert.equal(storyById('ot55').title,'David and Goliath');
+ assert.equal(pathForStory('ot55').id,'path-03');
+ assert.equal(storyById('nt44').title,'Jesus is Coming Again');
+ assert.equal(storyById('ot80'),null);
+ assert.equal(STORIES.filter(s=>s.artwork).length,1);
+});
+test('path navigation wraps, arbitrary path collections work, and vertical gestures are not swipes',()=>{
+ assert.equal(stepPath('path-01',-1),'path-06');assert.equal(stepPath('path-06',1),'path-01');
+ assert.equal(stepPath('path-03',1),'path-04');assert.equal(stepPath('path-03',-1),'path-02');
+ const changed=[{id:'other'},{id:'path-03'},{id:'new'}];assert.equal(stepPath('path-03',1,changed),'new');
+ assert.equal(swipeDirection(-90,10),1);assert.equal(swipeDirection(70,12),-1);
+ assert.equal(swipeDirection(45,0),0);assert.equal(swipeDirection(80,90),0);
+});
+test('unapproved catalog rows never inherit the active lesson, score, progress or summary',()=>{
+ const p=seedTestProgress('ot55',6,'2026-12-18');
+ const playable=storyById('ot55');
+ assert.equal(STORIES.filter(s=>storyStatus(s,lesson,p)!=='coming-soon').length,1);
+ assert.equal(storyStatus(playable,lesson,freshProgress()),'available');
+ assert.equal(storyStatus(playable,lesson,p),'in-progress');
+ assert.equal(storyStatus(playable,lesson,{...p,completedDates:[...p.completedDates,'2026-12-18']}),'complete');
+ assert.equal(storyStatus(playable,{...lesson,days:[]},p),'coming-soon');
+ assert.equal(storyStatus(storyById('nt01'),lesson,p),'coming-soon');
+ assert.equal(storySummary(storyById('nt01'),lesson),null);assert.equal(storySummary(playable,lesson),'David trusts God.');
+});
+test('existing v1 progress and date gate are unaffected by catalog browsing',()=>{
+ const date='2026-12-18';let p=startDay(freshProgress(),date);p=checkActivity(finishScreen(p,'ready'),date);
+ const serialized=JSON.stringify(p),restored=readProgress(serialized,'ot55');
+ for(const path of STORY_PATHS)for(const id of path.storyIds)storyStatus(storyById(id),lesson,restored);
+ assert.equal(JSON.stringify(restored),serialized);
+ assert.equal(status(restored,date),'resume');assert.equal(restored.screen,'bible');
+});
+test('normal app entry has shared runtime but no developer controls or overrides',async()=>{
+ const html=await readFile(new URL('../app.html',import.meta.url),'utf8');
+ assert.match(html,/data-entry="app"/);assert.match(html,/data-device="auto"/);assert.match(html,/src="\.\/src\/child\/preview.mjs"/);
+ assert.doesNotMatch(html,/id="(?:tools|mode|device|screen|test-date|show-tools|reset-test|playground-controls)"/);
+ const runtime=await readFile(new URL('../src/child/preview.mjs',import.meta.url),'utf8');
+ assert.match(runtime,/if\(appEntry\)\{mode='guided';loadSaved\(\);showWarning\(\);observeApp\(\);render\(\)/);
+ assert.match(runtime,/if\(!appEntry\)\{\s*\$\('playground-controls'\)/);
+});
+function withDom(run){
+ const before=globalThis.document;
+ class Node{
+  constructor(tag){this.tag=tag;this.children=[];this.dataset={};this.attrs={};this.handlers={};this.classList={add:cls=>{this.className=(this.className??'')+' '+cls}}}
+  append(...children){this.children.push(...children)}
+  setAttribute(k,v){this.attrs[k]=v}
+  addEventListener(k,fn){this.handlers[k]=fn}
+  click(){if(!this.disabled)this.handlers.click?.()}
+ }
+ globalThis.document={createElement:tag=>new Node(tag)};
+ const ui={banner:(title)=>{const n=new Node('h1');n.textContent=title;return n},svg:()=>new Node('svg'),dialog:(title,body)=>{dialogs.push({title,body})}};
+ const dialogs=[];
+ try{return run(ui,dialogs)}finally{if(before===undefined)delete globalThis.document;else globalThis.document=before}
+}
+test('story cards and carousel controls dispatch navigation; unavailable story has disabled begin and honest summary',()=>withDom((ui,dialogs)=>{
+ const selection=[],paths=[];
+ const view=pathView(ui,pathById('path-01'),{onPath:(id,delta)=>paths.push([id,delta]),onOpen:id=>selection.push(id)});
+ const [title,cover,arrows]=view.children;
+ assert.equal(title.textContent,'Story Path 1');cover.click();arrows.children[0].click();arrows.children[1].click();
+ assert.deepEqual(selection,['path-01']);assert.deepEqual(paths,[['path-06',-1],['path-02',1]]);
+ const list=storyListView(ui,pathById('path-03'),{lesson,progress:freshProgress(),onSelect:id=>selection.push(id),onScroll:()=>{}});
+ const cards=list.children[1].children;assert.equal(cards.length,22);
+ cards[16].click();assert.equal(selection.at(-1),'ot55');assert.match(cards[16].attrs['aria-label'],/OT 55 David and Goliath/);
+ let begins=0;
+ const unavailable=storyDetailView(ui,storyById('nt01'),{lesson,progress:freshProgress(),color:COLORS.blue,onBegin:()=>begins++});
+ assert.equal(unavailable.children.at(-1).textContent,'Coming Soon');unavailable.children.at(-1).click();
+ unavailable.children.at(-2).click();assert.equal(dialogs[0].body.textContent,'A summary will be available when this story is ready.');
+ assert.equal(begins,0);
+ const available=storyDetailView(ui,storyById('ot55'),{lesson,progress:freshProgress(),color:COLORS.orange,onBegin:()=>begins++});
+ available.children.at(-2).click();assert.equal(dialogs[1].body.textContent,'David trusts God.');
+ available.children.at(-1).click();assert.equal(begins,1);
+}));

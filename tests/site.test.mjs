@@ -21,12 +21,14 @@ test('portable SHA-256 matches Node for UTF8, boundaries and exact approved cont
 test('static workspace uses shared validator, reading and approval; only fetches static Scripture',async t=>{
  const parent=await mkdtemp(join(tmpdir(),'bibloquest-pages-'));t.after(()=>rm(parent,{recursive:true,force:true}));
  const out=await buildSite(parent);
- assert.deepEqual((await readdir(out)).sort(),['.nojekyll','THIRD-PARTY-LICENSES','api','content','index.html','preview.html','public','review.html','src']);
+ assert.deepEqual((await readdir(out)).sort(),['.nojekyll','THIRD-PARTY-LICENSES','api','app.html','content','index.html','preview.html','public','review.html','src']);
  assert.deepEqual(await readdir(join(out,'content')),['scripture']);
  assert.equal((await readdir(join(out,'content/scripture/usj-candidate'))).length,67);
- for(const path of ['index.html','preview.html','review.html']){
+ for(const path of ['index.html','app.html','preview.html','review.html']){
   const html=await readFile(join(out,path),'utf8');assert.ok(!/\b(?:src|href)="\//.test(html),path);
  }
+ assert.match(await readFile(join(out,'index.html'),'utf8'),/href="\.\/app\.html"/);
+ assert.doesNotMatch(await readFile(join(out,'app.html'),'utf8'),/id="(?:tools|test-controls|visual-controls)"/);
  const {validate,preview}=await loadReviewServices();
  const originalFetch=globalThis.fetch;const requests=[];
  globalThis.fetch=async (url,options)=>{

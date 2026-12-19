@@ -50,9 +50,9 @@ test('candidate offsets preserve whole visible words and skip partial tokens, co
  assert.deepEqual(wordMatches('shepherd','a','b'),[]);
  assert.deepEqual(wordMatches('David and Goliath').map(w=>w.word),['David','Goliath']);
 });
-test('cue clock counts only active visibility and repeats after ten seconds',()=>{
- const clock=cueClock();assert.equal(clock.tick(9999,true),false);assert.equal(clock.tick(100000,false),false);
- assert.equal(clock.tick(1,true),true);assert.equal(clock.tick(9999,true),false);assert.equal(clock.tick(1,true),true);
+test('cue clock counts only active visibility and repeats every active second',()=>{
+ const clock=cueClock();assert.equal(clock.tick(999,true),false);assert.equal(clock.tick(100000,false),false);
+ assert.equal(clock.tick(1,true),true);assert.equal(clock.tick(999,true),false);assert.equal(clock.tick(1,true),true);
 });
 test('controller pauses/destroys timers, listeners and live region; never collects without a word',()=>{
  let tick,cleared=0,removed=0,now=0,collects=0;const listeners=new Map();
@@ -94,7 +94,7 @@ test('revealed word preserves the source, skips Word Help and accepts only once;
  const root=new Node('root');root.ownerDocument=doc;root.getBoundingClientRect=()=>viewport;
  body.ownerDocument=doc;const scroll={getBoundingClientRect:()=>viewport,addEventListener(){},removeEventListener(){},focus(){focus++}};
  const controller=createReadingGems({root,scroll,sections:[{slot:1,body,collected:false}],onCollect:slot=>{assert.equal(slot,1);award++;return true},random:()=>0});
- for(let i=0;i<39;i++){now+=250;tick()}assert.equal(p.children.length,2);
+ for(let i=0;i<3;i++){now+=250;tick()}assert.equal(p.children.length,2);
  now+=250;tick();const word=p.children.find(c=>c.className==='reading-gem-word');
  assert.equal(word.dataset.word,'shepherd');assert.equal(p.textContent,'Goliath shepherd.');assert.equal(help.textContent,'Goliath');
  controller.setPaused('modal',true);word.handlers.click();assert.equal(award,0);assert.ok(!word.classes.has('gem-waving'));

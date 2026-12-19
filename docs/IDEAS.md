@@ -4,10 +4,10 @@ A living collection of owner suggestions and potential enhancements to revisit a
 
 ## I001 — Hidden reading gems
 
-**Status:** Owner-approved direction December 18, 2026; #42 candidate implements D053; owner device review pending.
+**Status:** Owner-approved direction December 18, 2026; #42 merged and owner tested working; #43 shortens cadence per owner request.
 
 ### Owner's concept
-A randomly chosen word in the Bible reading gently moves in place (for example, its letters rise and fall in succession like a sine wave passing through them). The effect happens approximately every ten seconds. Tapping the word produces a colored gem. There are two discoverable gems per devotional day: one in the Bible reading and one in the explanation. Collected gems are shown on that story's title screen each day and in its Treasure Vault detail page. This is a small reward for attentive reading rather than skipping the text. A six-day story therefore offers up to twelve gems.
+A randomly chosen word in the Bible reading gently moves in place (for example, its letters rise and fall in succession like a sine wave passing through them). Originally approximately every ten seconds; owner revised to once per second after testing #42. Tapping the word produces a colored gem. There are two discoverable gems per devotional day: one in the Bible reading and one in the explanation. Collected gems are shown on that story's title screen each day and in its Treasure Vault detail page. This is a small reward for attentive reading rather than skipping the text. A six-day story therefore offers up to twelve gems.
 
 ### Owner-specified frame composition (December 13, 2026)
 - Reusable wooden frame height = story image height × 1.34.
@@ -23,7 +23,7 @@ A randomly chosen word in the Bible reading gently moves in place (for example, 
 - Use the owner-proposed twelve-slot wooden frame on the story title screen and corresponding Vault detail; exact coordinates, color variety, visual assets and collection state remain open.
 
 ### Prototype defaults and open questions
-Owner confirmed missed gems are discoverable on revisiting completed readings and Think About It; previously collected words remain normal in both modes. Candidate chooses a random eligible visible word after about ten active seconds; retains it during the screen visit with a persistent dotted underline, repeats each ten visible seconds. Reduced motion keeps the static cue; button label and keyboard activation provide an accessible equivalent. Tune first-cue delay and visual polish after feedback. Does the feature encourage thoughtful reading without encouraging scanning solely for rewards? No claim that it measures comprehension. Test the interaction with actual lesson text and owner feedback before making it part of the child experience.
+Owner confirmed missed gems are discoverable on revisiting completed readings and Think About It; previously collected words remain normal in both modes. Implementation chooses a random eligible visible word after about one active second (D054); retains it during the screen visit with a persistent dotted underline, repeats each visible second. Reduced motion keeps the static cue; button label and keyboard activation provide an accessible equivalent. Tune first-cue delay and visual polish after feedback. Does the feature encourage thoughtful reading without encouraging scanning solely for rewards? No claim that it measures comprehension. Test the interaction with actual lesson text and owner feedback before making it part of the child experience.
 
 ### Timing
 Implement after completed-story review once its shared reading renderer is stable. No gem gate for any activity or reward.

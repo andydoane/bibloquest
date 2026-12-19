@@ -5,7 +5,7 @@ export const GEM_POSITIONS=Object.freeze([
  [49.97,93.49],[28.57,86.75],[12.88,71.22],[6.78,50],[12.88,28.78],[28.86,13.78]
 ].map(Object.freeze));
 export const GEM_WIDTH=14.8675/156.45474;
-export const GEM_CUE_MS=10000;
+export const GEM_CUE_MS=1000;
 export function gemSlot(day,section){
  return Number.isInteger(day)&&day>=1&&day<=6&&['scripture','explanation'].includes(section)?(day-1)*2+(section==='scripture'?1:2):null;
 }
@@ -94,7 +94,7 @@ export function createReadingGems({root,scroll,sections,onCollect,random=Math.ra
  function pulse(s){
   clearWave(s);if(!s.word)return;
   s.word.classList.add('gem-waving');
-  s.waveTimer=win.setTimeout(()=>clearWave(s),1600);
+  s.waveTimer=win.setTimeout(()=>clearWave(s),900);
  }
  function tick(){
   const now=win.performance.now(),dt=Math.min(350,Math.max(0,now-last));last=now;
