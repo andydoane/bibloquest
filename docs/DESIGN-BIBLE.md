@@ -1,5 +1,29 @@
 # BibloQuest — design bible
 
+## Reading this document
+
+This document is the canonical reference for approved product
+and visual requirements.
+
+It also preserves requirements and decisions established during
+earlier development phases. Later explicitly approved revisions
+supersede conflicting earlier requirements.
+
+Consult the relevant later decisions when historical descriptions
+appear inconsistent. Do not interpret an earlier prototype
+limitation as a current product requirement.
+
+ARCHITECTURE.md describes implemented behavior.
+PROJECT-HANDOFF.md describes current development status.
+DECISION-LOG.md records significant decision rationale.
+
+Implementation behavior does not independently redefine approved
+requirements. If the source and approved requirements disagree,
+identify the discrepancy and obtain owner direction when needed.
+
+Proposed features and unresolved questions are not approved
+implementation requirements.
+
 ## Mission and identity
 BibloQuest is an Eat Your Bible companion to BibloZoo. BibloZoo helps children memorize Scripture; BibloQuest helps children develop daily devotional habits and biblical literacy. The adventure is a treasure hunt through God's Word; collectible biblical objects are reminders of what was learned, not the real spiritual treasure. Psalm 119:162 is a proposed thematic anchor. The existing Bite by Bite devotionals are the curriculum and authoritative source of the author's explanations.
 

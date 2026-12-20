@@ -1,0 +1,328 @@
+# BibloQuest Project Map
+
+A task-oriented index for focused development sessions.
+
+Use this document to identify relevant source files,
+documentation, dependencies and tests without repeatedly
+investigating the entire repository.
+
+This is a navigation reference, not a substitute for
+inspecting the source before proposing or implementing changes.
+
+## Start here
+
+| Document | Responsibility |
+| --- | --- |
+| ../AGENTS.md | Agent instructions and safeguards |
+| PROJECT-MAP.md | Where to look |
+| PROJECT-HANDOFF.md | Current status and outstanding work |
+| ARCHITECTURE.md | How the application works |
+| DESIGN-BIBLE.md | Product and visual requirements |
+| DEVELOPMENT-WORKFLOW.md | Collaboration and implementation |
+| TESTING.md | Validation and acceptance |
+| DECISION-LOG.md | Historical decision rationale |
+| INSTANT-READINESS-AUDIT.md | Supporting investigation |
+
+Read AGENTS.md first.
+
+Consult the relevant project map entries and current handoff.
+Read only the architecture, design and testing sections
+necessary for the task.
+
+Collect the primary source files first.
+Expand collection when actual dependencies require it.
+
+Do not assume this index is exhaustive.
+
+## Application entry points
+
+| Entry point | Purpose |
+| --- | --- |
+| app.html | Actual child application |
+| preview.html | Child Preview and Developer Playground |
+| review.html | Review Studio |
+| site-index.html | Developer Workspace |
+| src/child/preview.mjs | Shared child application controller |
+| scripts/preview-server.mjs | Local preview and runtime preparation |
+| scripts/review-server.mjs | Local curriculum services |
+| scripts/build-preview.mjs | Static child application export |
+| scripts/build-site.mjs | Complete workspace export |
+
+## Task-to-source lookup
+
+In the following tables:
+
+- Child paths are relative to src/child/.
+- Curriculum paths are relative to src/curriculum/.
+- Scripture paths are relative to src/scripture/.
+- Review paths are relative to src/review/.
+- Test names refer to tests/NAME.test.mjs.
+
+Primary files are starting points.
+Related files are conditional investigation targets.
+
+### Shared UI and navigation
+
+| Task | Primary child files | Related child files | Tests |
+| --- | --- | --- | --- |
+| Buttons, banners, menus | ui-shell.mjs, preview.css | layout.mjs | preview |
+| Dialogs and reading panels | ui-shell.mjs, preview.css | active-time.mjs | preview |
+| Palette and themes | layout.mjs, preview.css | story-catalog.mjs | preview |
+| Phone/tablet layout | layout.mjs, preview.css | ui-shell.mjs | preview |
+| Question sizing | question-area.mjs, preview.css | question-view.mjs | preview, question-engine |
+| Shared animations | effects/effects.mjs, effects/effects.css | preview.css, ui-shell.mjs | preview |
+| Back and Continue behavior | preview.mjs | journey.mjs, ui-shell.mjs | preview, journey |
+| Daily completion screen | story-review.mjs, preview.mjs, preview.css | journey.mjs | preview, journey |
+
+Reference: ARCHITECTURE.md, Shared presentation and
+Navigation and activity lifecycle.
+
+Use DESIGN-BIBLE.md for appearance and product behavior.
+
+### Progression and persistence
+
+| Task | Primary child files | Related child files | Tests |
+| --- | --- | --- | --- |
+| Daily activity order | journey.mjs | preview.mjs | journey, preview |
+| Calendar restrictions | journey.mjs | app-testing.mjs, preview.mjs | journey, app-testing |
+| Checklist completion | journey.mjs, preview.mjs | ui-shell.mjs | journey, preview |
+| Save and restore | journey.mjs, preview.mjs | Activity state engines | journey, app-testing, preview |
+| QA isolation | app-testing.mjs, preview.mjs | journey.mjs | app-testing, journey |
+| Pause-aware timing | active-time.mjs | Relevant activity host | reading-engagement, affected activity |
+| Instruction preferences | journey.mjs, preview.mjs | Activity instructions | journey, preview |
+
+Reference: ARCHITECTURE.md, Devotional progression
+and Persistence and restoration.
+
+Navigation, progression and persistence are separate
+responsibilities. Inspect their integration when changing
+activity completion or saved state.
+
+### Stories, Scripture and reading
+
+| Task | Primary files | Related files | Tests |
+| --- | --- | --- | --- |
+| Story paths and availability | Child: story-catalog.mjs | Child: story-selection.mjs | story-catalog |
+| Story selection screens | Child: story-selection.mjs | Child: preview.mjs | story-catalog, preview |
+| Completed-story review | Child: story-review.mjs | Child: journey.mjs, preview.mjs | story-review, journey |
+| Scripture rendering | Scripture: reading.mjs, reading.css | Child: ui-shell.mjs | reading, preview |
+| Word Helps | Scripture: word-helps.mjs | Curriculum: scripture-links.mjs | reading, curriculum |
+| Scripture resolution | Scripture: structured.mjs, bsb.mjs | Scripture: usj.mjs | structured, bsb, usj |
+| Reading reminders | Child: reading-engagement.mjs | Child: active-time.mjs, preview.mjs | reading-engagement |
+| Hidden gems | Child: reading-gems.mjs | Child: journey.mjs, preview.css | reading-gems, journey |
+| Gem arrangement | Child: reading-gems.mjs, story-review.mjs | Child: preview.css | reading-gems, story-review |
+
+References: READING-PRESENTATION.md, SCRIPTURE-LIBRARY.md,
+and the Curriculum and Scripture and Rewards architecture sections.
+
+Reading engagement and hidden-gem timing are separate systems.
+
+### Questions, Challenge and prayer
+
+| Task | Primary files | Related files | Tests |
+| --- | --- | --- | --- |
+| Answer evaluation | Child: question-engine.mjs | Curriculum: questions.mjs | question-engine, curriculum |
+| Question presentation | Child: question-view.mjs, question-area.mjs | Child: preview.css | preview, question-engine |
+| Answer feedback | Child: ui-shell.mjs, layout.mjs | Child: effects/ | preview |
+| Question format limits | Curriculum: question-limits.mjs | Curriculum: questions.mjs, schema | curriculum |
+| Challenge game selection | Child: microgames/registry.mjs | Child: microgames/host.mjs | microgames |
+| Food Slice mechanics | Child: microgames/food-slice/ | Child: microgames/host.mjs | microgames |
+| New Challenge game | Child: microgames/registry.mjs, host.mjs | Child: preview.mjs, build registration | microgames, preview, site |
+| Prayer presentation | Child: prayer-view.mjs | Child: preview.mjs, ui-shell.mjs | prayer |
+| Shared prayer content | Curriculum: prayer-preview.mjs | Child: prayer-view.mjs | prayer, curriculum |
+
+Reference: ARCHITECTURE.md, Questions and interactive
+activities.
+
+Preserve host lifecycle and accepted-answer safeguards.
+
+### Trails and maps
+
+| Task | Primary child files | Related child files | Tests |
+| --- | --- | --- | --- |
+| Accepted steps and timing | trail/host.mjs | journey.mjs | trail, journey |
+| Footsteps movement | trail/footsteps/game.mjs | trail/footsteps/game.css | trail |
+| Footsteps controls | trail/controls.mjs | trail/footsteps/game.mjs | trail |
+| Dirt particles | effects/effects.css, effects/effects.mjs | trail/footsteps/game.mjs | trail |
+| Checkpoint positions | layout.mjs | trail/progress-map.mjs | trail |
+| Ordered map dots | trail/coordinates.mjs | trail/progress-map.mjs | trail |
+| Map animation | trail/progress-map.mjs | effects/ | trail |
+| Trail Designer | trail/designer.mjs | layout.mjs, trail/coordinates.mjs | trail |
+| New trail activity | trail/registry.mjs, trail/host.mjs | preview.mjs, journey.mjs | trail, journey, preview |
+
+Reference: ARCHITECTURE.md, Trail system.
+
+Use Trail Designer for temporary calibration drafts.
+Apply owner-approved coordinates separately.
+
+Phone and tablet artwork have separate geometry.
+
+### Finale and treasure
+
+| Task | Primary child files | Related child files | Tests |
+| --- | --- | --- | --- |
+| Quiz scoring and stars | finale/engine.mjs | journey.mjs | finale, journey |
+| Quiz layout and results | finale/view.mjs, finale/finale.css | layout.mjs, ui-shell.mjs | finale, preview |
+| Quiz elimination mechanics | finale/eliminations/ | finale/engine.mjs | finale |
+| Quiz personal bests | journey.mjs | finale/engine.mjs, preview.mjs | journey, finale |
+| Final key entitlement | journey.mjs | trail/footsteps/game.mjs, preview.mjs | journey, trail |
+| Treasure unlocking | treasure/view.mjs | treasure/geometry.mjs, discovery.css | treasure |
+| Treasure ownership | journey.mjs | preview.mjs | journey, treasure |
+| Treasure Vault | preview.mjs, preview.css | story-review.mjs, journey.mjs | preview, journey |
+| Vault quiz replay | preview.mjs | finale/, journey.mjs | finale, journey |
+
+References: ARCHITECTURE.md, Rewards; FINALE-PLAN.md
+for relevant historical planning.
+
+Preserve the original finale session during quiz replay.
+Reward ownership must not depend on animation completion.
+
+## Curriculum and Review Studio
+
+| Task | Primary files | Tests |
+| --- | --- | --- |
+| Lesson structure | schemas/lesson-v1.schema.json | curriculum |
+| Semantic validation | src/curriculum/validate-core.mjs, validate.mjs | curriculum |
+| Editorial review | src/curriculum/editorial.mjs | curriculum, review |
+| Answer evidence | src/curriculum/answer-support.mjs | curriculum |
+| Approval integrity | src/curriculum/approval.mjs, sha256.mjs | curriculum, review |
+| Explanation content | src/curriculum/explanation.mjs | curriculum |
+| Trail theme definitions | src/curriculum/trails.mjs | curriculum |
+| Studio workflow | src/review/studio.mjs | review |
+| Structured editing | src/review/editor.mjs | review |
+| Session import/export | src/review/session.mjs | review |
+| Review decisions | src/review/review-state.mjs | review |
+| Scripture previews | src/review/reading-service.mjs | review, reading |
+| Local services | src/review/transport.mjs, scripts/review-server.mjs | review |
+| Static services | src/review/browser-transport.mjs | site, curriculum |
+| Studio styling | src/review/studio.css | review, manual |
+
+References: CONTENT-GUIDE.md, LESSON-SCHEMA.md,
+LESSON-CONVERSION.md and REVIEW-STUDIO.md.
+
+Preserve explicit owner approval and canonical Scripture.
+Consider both Node.js and browser validation environments.
+
+## Content and artwork
+
+| Location | Responsibility |
+| --- | --- |
+| content/lessons/ | Authored lesson drafts |
+| content/reviews/ | Editorial review material |
+| content/approved/ | Approved lesson artifacts |
+| content/scripture/active.json | Active Scripture configuration |
+| content/scripture/bsb/ | Historical BSB snapshot |
+| content/scripture/usj-candidate/ | USJ source and structured books |
+| examples/ | Synthetic lesson fixture |
+| public/assets/activities/ | Activity icons and chest artwork |
+| public/assets/backgrounds/ | Responsive background patterns |
+| public/assets/branding/ | Logo and welcome artwork |
+| public/assets/fonts/ | Font assets and license |
+| public/assets/gems/ | Gem artwork |
+| public/assets/quiz/ | Quiz elimination artwork |
+| public/assets/stories/ | Story artwork |
+| public/assets/trail-games/ | Footsteps scenery and prints |
+| public/assets/trails/ | Trail maps and markers |
+| public/assets/treasures/ | Collectible artwork |
+| public/assets/ui/ | Shared interface artwork |
+| docs/prototype-assets.sha256 | Registered artwork integrity |
+
+Consult PROTOTYPE-ASSETS.md for artwork requirements.
+
+Do not regenerate integrity manifests merely to bypass
+unexpected verification failures.
+
+## Developer tool selection
+
+| Task | Preferred environment |
+| --- | --- |
+| Screen layout and typography | Visual Preview |
+| Question text fitting | Question Playground |
+| Challenge mechanics | Microgame Playground |
+| Shared animations | Effects Playground |
+| Footsteps mechanics | Trail Activity Playground |
+| Map calibration | Trail Designer |
+| Quiz eliminations | Quiz Elimination Playground |
+| Score presentation | Quiz Results Playground |
+| Chest unlocking | Treasure Discovery Playground |
+| Specific devotional day | Developer test clock |
+| Complete journey | app.html?testing=1 |
+| Persistent QA restoration | app.html?testing=1 |
+| Real calendar restrictions | Normal app |
+| Curriculum editing | Review Studio |
+| Explicit lesson approval | Review Studio |
+| Deployed experience | Normal deployed app |
+
+Normal app and preview.html?journey=1 share normal journey
+storage on the same origin.
+
+Actual App Testing uses separate persistent QA storage.
+Playground and developer test-clock state are temporary.
+
+## Build and deployment lookup
+
+| Task | Files |
+| --- | --- |
+| Runtime content preparation | scripts/preview-server.mjs |
+| Local runtime registration | scripts/preview-server.mjs |
+| Static runtime registration | scripts/build-preview.mjs |
+| Complete workspace export | scripts/build-site.mjs |
+| Workspace layout | site-index.html, src/child/workspace.css |
+| Curriculum verification | scripts/validate-curriculum.mjs |
+| Artwork verification | scripts/verify-prototype-assets.mjs |
+| Scripture verification | scripts/verify-bsb.mjs |
+| USJ verification | scripts/audit-bsb-usj.mjs |
+| Curriculum CI | .github/workflows/curriculum.yml |
+| Scripture CI | .github/workflows/scripture.yml |
+| Pages deployment | .github/workflows/pages.yml |
+| Development commands | package.json |
+
+New runtime modules may require both local server and
+static build registration.
+
+Current runtime preparation is specifically bound to OT55.
+
+loadPreview() in scripts/preview-server.mjs loads
+content/approved/ot55.json and verifies its expected export
+hash, curriculum validity and approved editorial status.
+
+Additional approved files alone do not register playable stories.
+Runtime loading, integrity verification, story artwork,
+identity and persistence require coordinated consideration.
+
+## Testing quick reference
+
+Individual tests:
+node --test tests/NAME.test.mjs
+
+Grouped checks:
+
+| Command | Scope |
+| --- | --- |
+| npm run test:preview | Child application regression |
+| npm run test:curriculum | Curriculum regression |
+| npm run test:review | Review Studio regression |
+| npm run test:site | Static workspace regression |
+| npm run validate:curriculum | Authored lesson validation |
+| npm run build:preview | Static preview export |
+| npm run build:site | Complete workspace export |
+
+Choose tests according to affected behavior and dependencies.
+Consult TESTING.md for detailed requirements.
+
+Automated tests do not replace relevant device acceptance.
+
+## Development use
+
+1. Establish the requested change and acceptance criteria.
+2. Locate primary files using this map.
+3. Inspect relevant source and documentation.
+4. Expand investigation only as necessary.
+5. Agree on a manageable implementation scope.
+6. Follow DEVELOPMENT-WORKFLOW.md.
+7. Execute appropriate validation and report actual results.
+
+Do not implement changes solely from this map.
+
+If a module is moved, renamed or assigned a different
+responsibility, update the affected map entries.

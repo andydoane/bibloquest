@@ -2,8 +2,12 @@
 
 ## Current status — December 19, 2026
 
-PRs #50, #51 and #52 are merged. Subsequent Local Edits refine the
-daily completion layout and navigation. Full six-day acceptance is pending.
+PRs #50 through #53 are reported merged. Subsequent Local Edits
+refine daily completion layout, navigation and Footsteps particles.
+Verify the current repository and deployment state before implementation.
+
+The project is in post-week polish and acceptance. Full six-day
+acceptance of the current implementation remains pending.
 
 BibloQuest has one approved playable story, OT55 (David and Goliath),
 and a browsable catalog of 123 stories across six configurable paths.
@@ -18,8 +22,9 @@ and the owner-supplied Last Time and Lord's Prayer artwork.
 
 ## Latest implementation — Trail interaction and calibration (D063)
 
-Candidate branch based on merged main `cec0a9f`; no open PR at start.
-Owner authorized a focused PR for D056 items 11/13, not a merged release.
+PR #53 implemented the focused D056 items 11/13.
+The owner subsequently tested the functionality locally.
+This does not establish production release authorization.
 
 - Footsteps emits five short circular brown particles at each accepted new
   footprint, in the moving world using shared effects. No change to the
@@ -29,10 +34,12 @@ Owner authorized a focused PR for D056 items 11/13, not a merged release.
   as well as ordered dots: tap, drag, numeric coordinates, .001 nudges,
   undo/delete/clear/reset, runtime preview and copy/selectable JSON export.
   Separate in-memory drafts; no journey or committed coordinate changes.
-- Local: 9 trail tests and all 122 executable preview tests passed; the
-  preview integration suite and site suite could not load Ajv. Offline
-  npm ci was blocked by uncached require-from-string. All 70 asset hashes
-  passed. Full CI and real device visuals/pointer interactions pending.
+- Historical PR #53 validation: 9 trail tests and 122 executable preview
+  tests passed; all 70 asset hashes passed. Integration and site tests
+  were blocked in the implementation environment by unavailable Ajv
+  dependencies. These are historical results and limitations, not
+  confirmed current blockers in the owner's environment.
+- Current CI status has not been independently verified.
 - D062: owner verified daily completion layout/navigation on iPhone.
   Remaining Day 5/6 sequencing and full six-day acceptance still pending.
 
@@ -43,29 +50,52 @@ Owner authorized a focused PR for D056 items 11/13, not a merged release.
   plan manageable steps, apply validated scripts, test and review.
 - Owner-managed incremental changes may occur directly on main.
 - Owner controls commits and pushes; scripts never perform these actions.
-- Escalate to Medium or High only when additional reasoning is needed.
+- Recommend escalation only for a specific obstacle that smaller tasks cannot reasonably resolve, and obtain owner approval.
 - Follow DEVELOPMENT-WORKFLOW.md for script safety and rollback.
 
 ## Latest owner feedback
 
-- PR #53 trail functionality is available in the owner's local clone.
+- PR #53 trail functionality was tested in the owner's local clone.
 - Footsteps dirt particles increased from .45 u to 1.125 u diameter
   and from 2 u to 3 u travel. Owner tested and accepted the adjustment.
 - Trail Designer dot placement works. Day switching and export workflow
   need clarification or improvement before detailed calibration.
 
+## Documentation readiness
+
+The Instant Readiness Audit established current-state architecture,
+task-specific source lookup, dependency guidance, documentation
+maintenance rules and proportional validation procedures.
+
+A fresh Instant chat passed the documentation-assisted planning
+test across six development scenarios of increasing complexity.
+
+Use PROJECT-MAP.md to identify relevant source files and tests.
+The audit is a historical investigation record, not required
+routine reading. Final documentation review and commit remain
+owner-managed.
+
 ## Next tasks
 
-- Complete remaining D062 acceptance checks: Day 5/6 order, refresh around
-  prayer and quiz checkoff, QA vs normal calendar gate, key/chest and Vault,
-  iPad layout and reduced motion (see TESTING.md).
-- Review candidate CI; owner checks particles and calibrates both map
-  variants in Developer Playground (see POST-WEEK-POLISH.md and TESTING.md).
-  Export both JSON variants before refresh and supply them for a separate
-  coordinate-only update.
-- Repeat the complete six-day actual-app acceptance test.
-- Then address multiple stories, profile persistence and PWA installation
-  and offline support.
+1. Resolve Trail Designer usability questions, particularly day
+   switching and exporting all six segments for each artwork variant.
+2. Calibrate phone and tablet trail coordinates. Export both JSON
+   variants before refresh and supply them for a separate
+   coordinate-only update.
+3. Complete remaining D062 acceptance checks: Day 5/6 order,
+   refresh around prayer and quiz checkoff, QA versus normal
+   calendar gating, key/chest and Vault, iPad and reduced motion.
+4. Verify relevant automated validation and current CI status.
+5. Repeat complete six-day Actual App Testing acceptance without
+   skipping required activities. Address discovered defects.
+6. Coordinate multi-story and child-profile persistence planning
+   before implementing either foundational storage change.
+7. Introduce another playable story through approved curriculum,
+   runtime registration, artwork and persistence work.
+8. Continue toward PWA installation and offline readiness.
+
+The Footsteps particle adjustment is owner-accepted and does not
+require another implementation packet unless new feedback arises.
 
 See POST-WEEK-POLISH.md for scope. Each implementation packet requires
 owner authorization. Follow DEVELOPMENT-WORKFLOW.md.
@@ -85,6 +115,7 @@ owner authorization. Follow DEVELOPMENT-WORKFLOW.md.
 
 - DESIGN-BIBLE.md — confirmed product and visual decisions.
 - ARCHITECTURE.md — modules, state and technical boundaries.
+- PROJECT-MAP.md — task-specific source and test lookup.
 - ROADMAP.md — development milestones.
 - POST-WEEK-POLISH.md — remaining polish packets.
 - TESTING.md — validation and owner acceptance.
@@ -109,5 +140,8 @@ No production distribution is authorized.
 ## Restarting development
 
 Read AGENTS.md, DEVELOPMENT-WORKFLOW.md and this handoff.
-Verify current repository state when implementing. Continue only the
-owner-authorized task, consulting other documents as necessary.
+Use PROJECT-MAP.md to identify relevant implementation files.
+Consult architecture, design and testing references selectively.
+
+Verify current repository state when implementing. Continue only
+the owner-authorized task. Prefer Instant and manageable increments.

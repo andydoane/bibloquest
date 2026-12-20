@@ -1,5 +1,120 @@
 # Testing and acceptance
 
+## Current-state validation reference
+
+Use this section for routine development validation.
+PROJECT-MAP.md identifies task-specific source files and tests.
+
+The historical records below preserve earlier acceptance
+requirements, test results and development milestones.
+They do not establish current CI or deployment status.
+
+### Select validation according to impact
+
+| Scope | Typical validation |
+| --- | --- |
+| Localized visual adjustment | Relevant targeted tests and owner-device checks |
+| Shared UI change | Preview regression tests and representative screen checks |
+| Activity mechanics | Activity-specific tests, host integration and Playground checks |
+| Progression or persistence | Journey, App Testing and preview regression tests |
+| Curriculum or Scripture | Relevant validation and canonical content checks |
+| Runtime registration or build | Integration tests, site tests and static build |
+| Foundational architecture | Coordinated targeted, regression, restoration and device acceptance |
+
+These are investigation starting points, not fixed test matrices.
+Expand validation when actual dependencies require it.
+
+### Development commands
+
+Run commands from the repository root.
+
+| Purpose | Command |
+| --- | --- |
+| Targeted trail tests | node --test tests/trail.test.mjs |
+| Targeted progression tests | node --test tests/journey.test.mjs |
+| Targeted QA isolation tests | node --test tests/app-testing.test.mjs |
+| Child application regression | npm run test:preview |
+| Curriculum validation | npm run validate:curriculum |
+| Curriculum tests | npm run test:curriculum |
+| Review Studio tests | npm run test:review |
+| Static site tests | npm run test:site |
+| Static child application build | npm run build:preview |
+| Complete workspace build | npm run build:site |
+| Artwork integrity | node scripts/verify-prototype-assets.mjs |
+| BSB integrity | node scripts/verify-bsb.mjs |
+| USJ archive verification | node scripts/audit-bsb-usj.mjs content/scripture/usj-candidate/source.zip --verify |
+| Local Child Preview | npm run preview |
+| Local Review Studio | npm run review |
+
+Use other targeted test files identified by PROJECT-MAP.md.
+
+The package configuration does not currently define a generic
+npm test command.
+
+When dependencies need installation, use the repository lockfile
+and the established CI installation command:
+
+    npm ci --ignore-scripts --no-audit --no-fund
+
+Report dependency or environment failures accurately.
+Do not describe blocked tests as passing.
+
+### Developer testing environments
+
+| Environment | Appropriate use |
+| --- | --- |
+| Visual Preview | Screen appearance, text fitting and responsive layout |
+| Developer Playground | Individual games, effects and activity mechanics |
+| Developer test clock | Day-specific guided behavior using temporary state |
+| Trail Designer | Phone/tablet coordinate calibration and export |
+| Actual App Testing | Persistent isolated six-day acceptance and restoration |
+| Normal application | Real calendar behavior and actual child experience |
+| Review Studio | Curriculum editing, validation and approval |
+
+Actual App Testing uses app.html?testing=1.
+
+Guided Preview shares normal journey storage on the same browser
+origin. Do not assume every developer environment is isolated.
+
+### Owner-device acceptance
+
+Choose relevant checks for the affected behavior:
+
+- Phone and tablet layout, including long text.
+- Touch targets, keyboard interaction and accessibility.
+- Animation and reduced-motion behavior.
+- Modal pause, resume and navigation cleanup.
+- Refresh and interrupted-activity restoration.
+- Calendar restrictions and QA isolation.
+- Duplicate completion and reward prevention.
+
+Use Actual App Testing for complete accelerated devotional
+acceptance without skipping required activities.
+
+Use the normal application for real local-calendar checks.
+
+Consult PROJECT-HANDOFF.md for outstanding acceptance work.
+
+### Evidence and deployment
+
+Distinguish:
+
+- Static source inspection.
+- Executed local tests and builds.
+- GitHub Actions results.
+- Successful deployment.
+- Owner-device acceptance.
+- Explicit release authorization.
+
+Record exact commands, results and limitations.
+
+The Pages workflow performs its own validation and build.
+A successful local test does not establish successful CI,
+deployment or owner acceptance.
+
+Documentation-only changes normally require document review
+and git diff --check rather than application regression tests.
+
 ## Baseline
 Scripture Node tests and initial GitHub Actions workflow in PR #7: .github/workflows/scripture.yml runs historical TSV verification, reproducible USJ archive/66-book/comparison verification and 22 Node test cases on ubuntu-latest and windows-latest. Trigger pull_request, main push, workflow_dispatch; read-only contents permission; no deployment. Check exact head on PR Checks tab before merging; no runtime app yet. F1e adds curriculum validation CI on Linux and Windows.
 

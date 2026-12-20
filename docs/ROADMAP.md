@@ -1,6 +1,62 @@
 # Development roadmap
 
-Use scoped, owner-reviewed PRs and evidence-based phase gates; no date promises. Content production, artwork and licensing may proceed in parallel after schema stabilization.
+Use scoped, owner-reviewed development increments and evidence-based
+phase gates; no date promises. Follow DEVELOPMENT-WORKFLOW.md.
+Content production, artwork and licensing may proceed in parallel
+after schema stabilization.
+
+## Current development direction
+
+BibloQuest has an implemented single-story browser application.
+OT55 is the approved playable story. Post-week polish and full
+acceptance of the current implementation remain the immediate focus.
+
+| Priority | Milestone |
+| --- | --- |
+| 1 | Resolve Trail Designer usability and export questions |
+| 2 | Calibrate both trail artwork variants |
+| 3 | Complete six-day acceptance and address discovered defects |
+| 4 | Coordinate multi-story and profile persistence architecture |
+| 5 | Implement approved foundational changes in manageable increments |
+| 6 | Introduce a second approved playable story |
+| 7 | Continue PWA installation and offline readiness |
+| 8 | Consider native platform development after web/PWA acceptance |
+
+PROJECT-HANDOFF.md is the authoritative current status and next-task
+reference. POST-WEEK-POLISH.md provides detailed polish requirements.
+
+### Coordinated persistence planning
+
+Plan multi-story and child-profile ownership together before
+implementing either foundational persistence change.
+
+The planning milestone should consider:
+
+- Stable story and profile identities.
+- Ownership of journeys, gems, quiz records and treasures.
+- Calendar restrictions across stories and profiles.
+- Whether multiple unfinished stories are permitted.
+- Profile-specific versus application-wide preferences.
+- Non-destructive migration of existing progress.
+- Safe profile and story switching.
+- Actual App Testing isolation.
+- Storage validation and failure recovery.
+
+This is a planning recommendation, not an approved storage schema
+or authorization to implement these features.
+
+Resolve outstanding product decisions with the owner before
+implementation. Prefer coordinated increments that avoid
+unnecessary repeated storage migrations.
+
+## Historical phase and packet roadmap
+
+The following records preserve the original development phases,
+implementation packets and planning milestones.
+
+Historical candidate statuses and anticipated PR numbers may have
+been superseded. They are not commitments or current task assignments.
+Consult the current handoff before resuming development.
 
 | Phase | Deliverable / exit gate |
 |---|---|

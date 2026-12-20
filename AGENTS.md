@@ -4,13 +4,41 @@
 
 - Follow [Development Workflow](docs/DEVELOPMENT-WORKFLOW.md).
 - Default to Discussion Mode unless implementation is authorized.
+- Consult [PROJECT-MAP.md](docs/PROJECT-MAP.md) to locate relevant
+  source files, documentation and tests.
+- Read [PROJECT-HANDOFF.md](docs/PROJECT-HANDOFF.md) for current status.
+- Consult relevant current-state sections of
+  [ARCHITECTURE.md](docs/ARCHITECTURE.md), including cross-system
+  dependencies when applicable.
+- Consult the Design Bible, Testing, Roadmap, Decision Log and
+  specialized documentation according to the task.
 - For implementation, verify the current repository, relevant branch,
-  open PRs and merged state.
-- Read [PROJECT-HANDOFF.md](docs/PROJECT-HANDOFF.md) and consult the
-  Design Bible, Architecture, Roadmap, Decision Log and Testing
-  documentation as relevant to the task.
-- Prefer targeted reads over loading unrelated documentation and source.
-- Identify the next authorized task and any meaningful blockers.
+  open PRs and merged state. Obtain owner confirmation when direct
+  verification is unavailable.
+- Identify the next authorized task and meaningful blockers.
+
+## Instant-first development
+
+- Prefer Instant for discussion, planning, diagnosis and implementation.
+  Architectural complexity alone does not require higher reasoning.
+- Divide substantial tasks into manageable, coordinated increments.
+  Preserve overall architectural intent and acceptance criteria.
+- Recommend higher reasoning only for a specific obstacle that cannot
+  reasonably be resolved through smaller tasks. Explain the obstacle
+  and obtain owner approval before escalating.
+- Use the Project Map to identify primary source files. Collect those
+  first and expand investigation only when dependencies require it.
+- Provide ready-to-paste PowerShell collection and implementation
+  commands for Scripted Local Development.
+- Inspect current source before proposing exact edits. Documentation
+  and previous findings guide investigation but do not replace it.
+- Identify authoritative components and relevant persistence,
+  lifecycle, validation and deployment implications.
+- Keep localized changes localized. Do not turn every small change
+  into a complete architectural review.
+- Avoid repeatedly reading unchanged files, collecting unrelated
+  source, or unnecessarily repeating plans and findings.
+- Preserve development quality and safeguards while conserving usage.
 
 ## Visual identity
 - For any BibloQuest design, artwork, mockup, or UI work, read the canonical named color palette in [DESIGN-BIBLE.md](docs/DESIGN-BIBLE.md#canonical-color-palette). Unqualified color names in owner instructions refer to those exact hex values (e.g. red is `#ff5a51`); do not substitute CSS named colors, approximate hues, or the superseded D030 palette. Explicit owner overrides take priority. Use the design bible's palette when implementing future shared design tokens.
@@ -35,5 +63,31 @@
 - Preserve future product ideas in [IDEAS.md](docs/IDEAS.md); an idea entry is not authorization to implement. Keep confirmed decisions in the design bible and decision log.
 - No speculative feature expansion. The daily sequence, one-new-day limit, and completed-story vault are the core product. Discuss substantial scope, theological, privacy or architecture changes with the owner.
 
+## Documentation maintenance
+
+- Follow the Documentation section of
+  [DEVELOPMENT-WORKFLOW.md](docs/DEVELOPMENT-WORKFLOW.md).
+- Review documentation impact after each implementation increment.
+  Update only affected references within the authorized scope.
+- Maintain accurate current-state descriptions and source/test
+  references rather than repeatedly appending corrections.
+- Preserve existing handoff and significant-decision obligations.
+- Distinguish implemented behavior from approved product requirements.
+  Identify discrepancies rather than silently redefining requirements.
+- Use completed investigation records selectively, not as mandatory
+  reading for routine development.
+
 ## Validation
-Follow [TESTING.md](docs/TESTING.md). Report exact commands/results and what was not tested. For UI, provide concrete owner-device checks. Do not infer a full test matrix from a narrow positive report. 
+
+- Follow [TESTING.md](docs/TESTING.md).
+- Use the Project Map to identify relevant tests.
+- Select validation according to risk and affected dependencies,
+  not simply the number of changed lines.
+- Use targeted tests for focused changes and broader integration,
+  regression and build checks when warranted.
+- Use existing isolated QA and developer tools.
+- Report exact commands, results and what was not tested.
+- For UI, provide concrete owner-device checks.
+- Distinguish local validation, CI, deployment, owner acceptance
+  and release authorization.
+- Do not infer a full test matrix from a narrow positive report.

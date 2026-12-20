@@ -15,7 +15,7 @@ commands and test on physical devices.
 
 Brainstorm, review designs, develop content, diagnose issues and plan
 features. No repository modifications or PRs without authorization.
-Prefer Instant reasoning for routine discussion.
+Prefer Instant for discussion, diagnosis and planning, including architectural planning.
 
 ### Scripted Local Development — preferred implementation method
 
@@ -72,8 +72,13 @@ Use when Scripted Local Development is insufficient or when the owner
 prefers automated implementation. Consider this mode for complex
 architecture, persistence, progression and difficult bugs.
 
-Prefer Medium reasoning when escalation is necessary. Reserve High
-or higher reasoning for tasks whose complexity or risk warrants it.
+Automated PR development does not automatically require higher
+reasoning effort. Prefer Instant and manageable increments.
+
+Recommend escalation only when a specific obstacle cannot
+reasonably be resolved through smaller tasks. Explain the obstacle,
+recommend the lowest sufficient reasoning level and obtain owner
+approval before escalating.
 
 Finalize important decisions before implementation. Make focused changes,
 reuse shared components, preserve compatibility and run relevant tests.
@@ -92,8 +97,10 @@ Owner testing does not replace necessary automated logic tests.
 ## Usage efficiency
 
 - Default to Instant for discussion, planning and local implementation.
-- Prefer the lowest reasoning level sufficient for reliable work.
-- Recommend a higher level only when complexity or risk justifies it.
+- Architectural complexity alone does not justify escalation.
+- Prefer smaller, coordinated tasks before higher reasoning.
+- Explain any specific obstacle and obtain owner approval before
+  escalating, consistent with AGENTS.md.
 - Classify substantial tasks by mode and scope, not every follow-up.
 - Read relevant sections and files rather than entire repositories.
 - Avoid repeatedly retrieving unchanged files during a session.
@@ -108,14 +115,155 @@ Owner testing does not replace necessary automated logic tests.
 
 ## Documentation
 
-AGENTS.md and PROJECT-HANDOFF.md are the starting point for implementation
-sessions. Consult other canonical documents as relevant to the task.
+Documentation should make future development easier without
+creating unnecessary maintenance or context consumption.
 
-Keep the handoff a concise current snapshot. Update affected documentation
-proportionally; do not repeat decisions across numerous documents.
-Preserve significant decisions in canonical documents and history in Git.
+### Selective reading
 
-Use IDEAS.md for future features. An idea is not authorization to implement.
+Read AGENTS.md first.
+
+Use PROJECT-MAP.md to locate relevant source files,
+documentation and tests.
+
+Consult PROJECT-HANDOFF.md for current development status.
+
+Read relevant sections of ARCHITECTURE.md, DESIGN-BIBLE.md
+and TESTING.md according to the task.
+
+Use the current-state architecture and dependency reference
+to identify affected systems during planning.
+
+Consult historical documentation only when its rationale
+or implementation details are relevant.
+
+Do not require a complete documentation reread for every
+development task.
+
+Documentation guides investigation but does not replace
+inspection of current source code.
+
+### Documentation responsibilities and update triggers
+
+| Document | Responsibility | Update when |
+| --- | --- | --- |
+| AGENTS.md | Standing agent instructions | Instructions or safeguards change |
+| PROJECT-MAP.md | Task-to-source and test lookup | Paths, responsibilities or test references change |
+| ARCHITECTURE.md | Implemented system behavior | Interfaces, behavior or dependencies change |
+| DESIGN-BIBLE.md | Approved product and visual requirements | Requirements change |
+| TESTING.md | Validation and acceptance guidance | Procedures or acceptance requirements change |
+| PROJECT-HANDOFF.md | Current development status | Meaningful milestones, blockers or status change |
+| DECISION-LOG.md | Significant decision rationale | Significant decisions are made |
+| DEVELOPMENT-WORKFLOW.md | Collaboration and implementation process | Development procedures change |
+| IDEAS.md | Future product ideas | Ideas need recording |
+
+Specialized curriculum, Scripture, artwork and editorial
+documents remain authoritative within their respective scopes.
+
+An idea is not authorization to implement.
+
+### Maintenance principles
+
+- Update only documentation affected by the change.
+- Maintain one authoritative location for each type of information.
+- Replace outdated current-state descriptions rather than
+  repeatedly appending corrections.
+- Reference other documents instead of duplicating lengthy material.
+- Preserve significant decisions and useful historical rationale.
+- Use Git history for superseded implementation details.
+- Clearly distinguish implemented behavior, approved requirements,
+  proposed features and unresolved questions.
+- Do not silently remove unresolved blockers.
+- Keep source paths and test references accurate.
+- Do not document unverified behavior as established fact.
+
+Source code establishes actual implementation behavior.
+Canonical product documents establish approved requirements.
+
+If implementation and requirements disagree, identify the
+discrepancy and consult the owner when a decision is needed.
+Do not silently redefine requirements to match the code.
+
+### Proportional maintenance
+
+Small visual adjustments and isolated bug fixes may require
+no durable documentation changes when existing descriptions
+and requirements remain accurate.
+
+Examples of changes requiring investigation:
+
+| Change | Likely affected documentation |
+| --- | --- |
+| Isolated CSS correction | None unless requirements change |
+| Source module rename | Project Map |
+| Shared UI interface change | Architecture, Project Map |
+| Devotional activity order | Architecture, Design Bible, Testing |
+| New Challenge game | Project Map, Architecture, Testing |
+| Persistence redesign | Architecture, Testing, Decision Log |
+| New playable story | Architecture, Project Map, Testing |
+| Approved visual requirement | Design Bible |
+| Development workflow change | Development Workflow, Agent Instructions as applicable |
+
+These examples are conditional, not mandatory update sets.
+
+Existing handoff and significant-decision requirements
+continue to apply.
+
+### Implementation review
+
+At the end of each implementation increment, determine
+whether documentation remains accurate.
+
+For an isolated change, a brief conclusion is sufficient:
+
+Documentation impact: None. Existing references remain accurate.
+
+When documentation changes are needed, identify the affected
+documents and update the relevant passages within the
+authorized implementation scope.
+
+Do not automatically expand a small implementation task
+into a comprehensive documentation review.
+
+If a documentation correction is outside the authorized
+scope, identify it for a subsequent owner-approved task.
+
+### Project handoff
+
+Update PROJECT-HANDOFF.md in every Automated PR and at
+meaningful local development milestones.
+
+Keep the handoff a concise current snapshot containing:
+
+- Current development phase and verified repository status.
+- Recently completed meaningful changes.
+- Actual validation results and limitations.
+- Outstanding owner acceptance.
+- Current blockers.
+- Next recommended task.
+
+Replace outdated status rather than repeatedly appending
+development history.
+
+Distinguish local validation, CI, deployment, owner acceptance
+and release authorization.
+
+Never infer acceptance or successful validation.
+
+### Completed investigation records
+
+INSTANT-READINESS-AUDIT.md records the investigation that
+established the current architecture and project map.
+
+Maintain its tracker until the audit is complete.
+
+After completion, retain it as a historical investigation
+record rather than an actively maintained architecture guide.
+
+Future implementation changes should update the appropriate
+canonical documents, not rewrite completed audit findings.
+
+Consult the audit selectively when deeper historical
+investigation details are useful.
 
 ## Quality and review
 
