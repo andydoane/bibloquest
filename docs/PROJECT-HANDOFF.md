@@ -4,7 +4,10 @@
 
 PRs #50 through #53 are reported merged. Subsequent Local Edits
 refine daily completion layout, navigation and Footsteps particles.
-Verify the current repository and deployment state before implementation.
+Current candidate base: main at 73646582b2bc3c6267195211ac36c6bf35d54956.
+The last two diagnostic commits caused preview CI to fail; the
+publication workflow for the latter skipped deployment. The R01
+correction is an Automated PR candidate, not merged or device-accepted.
 
 The project is in post-week polish and acceptance. Full six-day
 acceptance of the current implementation remains pending.
@@ -20,7 +23,25 @@ PR #50 activated 42 opening prayers, 36 Lord's Prayer prompts, stable
 prompt rotation, separate hints, Scripture and prayer helper popups,
 and the owner-supplied Last Time and Lord's Prayer artwork.
 
-## Latest implementation — Trail interaction and calibration (D063)
+## Latest implementation candidate — R01 reading-gem scroll stability
+
+- Owner observed an initial cue shift on physical iPhone even after the
+  white-space CSS correction passed Brave simulation.
+- Remove temporary diagnostics and prepare neutral whole-word wrappers
+  at mount. First/repeated cues and collection leave the inline DOM
+  intact; teardown restores the original text. Only currently visible
+  single-line words can be chosen; Word Help, awards, keyboard, and
+  reduced motion remain supported.
+- Local Node validation: 40 passed across reading-gems, journey,
+  reading-engagement and story-review. Full preview/site CI pending;
+  local Chromium smoke test could not start (browser binary unavailable).
+  No actual iPhone verification; the precise layout mechanism remains
+  unconfirmed.
+- Owner reviews PR and waits for green CI before merging. After Pages
+  deployment, follow the R01 checks in POST-WEEK-POLISH.md on iPhone.
+  Keep R01 open until device acceptance; R02–R05 remain pending.
+
+## Previous implementation — Trail interaction and calibration (D063)
 
 PR #53 implemented the focused D056 items 11/13.
 The owner subsequently tested the functionality locally.
@@ -85,8 +106,9 @@ owner-managed.
 
 ## Next tasks
 
-1. Use the living completion tracker in POST-WEEK-POLISH.md
-   to verify the original 23 observations and record acceptance.
+1. Verify R01 on physical iPhone after the candidate PR passes CI and
+   deploys; then address R02–R05 in POST-WEEK-POLISH.md. Record
+   acceptance of the original 23 observations separately.
 2. Complete remaining D062 acceptance checks: Day 5/6 order,
    refresh around prayer and quiz checkoff, QA versus normal
    calendar gating, key/chest and Vault, iPad and reduced motion.

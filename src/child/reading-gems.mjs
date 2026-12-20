@@ -34,22 +34,43 @@ export function cueClock(period=GEM_CUE_MS){
 function visible(rect,viewport){
  return rect.width>0&&rect.height>0&&rect.top>=viewport.top+4&&rect.bottom<=viewport.bottom-4&&rect.left>=viewport.left&&rect.right<=viewport.right;
 }
-function candidates(body,viewport){
- const doc=body.ownerDocument,result=[];
+// Prepare neutral inline controls synchronously when the reading panel mounts,
+// before the user can scroll. Preserve the original text and inline formatting.
+function prepareCandidates(body){
+ const doc=body.ownerDocument,result=[],plans=[],seen=new Set();
  for(const p of body.querySelectorAll('.scripture-paragraph,.explanation-paragraph,.explanation-poetry,.explanation-listItem,.explanation-quotation')){
   const walker=doc.createTreeWalker(p,4),nodes=[];
   while(walker.nextNode())nodes.push(walker.currentNode);
   for(let i=0;i<nodes.length;i++){
    const node=nodes[i];
-   if(node.parentElement.closest('sup,[role=button],button,a,.scripture-sr-only,.scripture-word-help'))continue;
+   if(seen.has(node)||node.parentElement.closest('sup,[role=button],button,a,.scripture-sr-only,.scripture-word-help'))continue;
+   seen.add(node);
    const before=nodes[i-1]?.data.slice(-1)??'',after=nodes[i+1]?.data[0]??'';
-   for(const match of wordMatches(node.data,before,after)){
-    const range=doc.createRange();range.setStart(node,match.start);range.setEnd(node,match.end);
-    if(range.getClientRects().length===1&&visible(range.getBoundingClientRect(),viewport))result.push({node,...match});
-   }
+   plans.push({node,matches:wordMatches(node.data,before,after)});
   }
  }
+ // Record all offsets before splitting, then work right-to-left in each node.
+ // Keep the returned candidates in reading order for deterministic selection.
+ for(const {node,matches} of plans){
+  const words=[];
+  for(const {start,end,word} of matches.reverse()){
+   const control=doc.createElement('span'),plain=doc.createElement('span'),wave=doc.createElement('span');
+   control.className='reading-gem-candidate';control.dataset.word=word;
+   plain.className='reading-gem-text';plain.textContent=word;
+   wave.className='reading-gem-letters';wave.setAttribute('aria-hidden','true');
+   for(const [i,letter] of Array.from(word).entries()){
+    const part=doc.createElement('span');part.dataset.letter=letter;part.style.setProperty('--letter',String(i));wave.append(part);
+   }
+   control.append(plain,wave);
+   node.splitText(end);const selected=node.splitText(start);selected.replaceWith(control);
+   words.push(control);
+  }
+  result.push(...words.reverse());
+ }
  return result;
+}
+function visibleWord(word,viewport){
+ return word.getClientRects().length===1&&visible(word.getBoundingClientRect(),viewport);
 }
 
 // Host owns storage and screen lifecycle. This controller never gates reading,
@@ -57,13 +78,28 @@ function candidates(body,viewport){
 // means the host has already accepted and persisted the award.
 export function createReadingGems({root,scroll,sections,onCollect,random=Math.random}){
  const doc=root.ownerDocument,win=doc.defaultView,paused=new Set(doc.hidden?['hidden']:[]);
- const slots=sections.filter(s=>s.body&&!s.collected).map(s=>({...s,clock:cueClock(),word:null,done:false}));
+ const slots=sections.filter(s=>s.body&&!s.collected).map(s=>({...s,clock:cueClock(),candidates:prepareCandidates(s.body),word:null,done:false}));
  const effects=new Set();let destroyed=false,last=win.performance.now(),lastScroll=-Infinity;
  const status=doc.createElement('div');status.className='reading-gem-status';status.setAttribute('role','status');root.append(status);
  function clearWave(s){s.word?.classList.remove('gem-waving');if(s.waveTimer!==undefined)win.clearTimeout(s.waveTimer);s.waveTimer=undefined}
- function restore(s){
+ function deactivate(s){
   clearWave(s);
-  if(s.word){const text=doc.createTextNode(s.word.dataset.word);const parent=s.word.parentNode;s.word.replaceWith(text);parent?.normalize();s.word=null}
+  if(s.word){
+   s.release?.();s.release=null;
+   s.word.classList.remove('reading-gem-word');
+   for(const name of ['tabindex','role','aria-label'])s.word.removeAttribute(name);
+   s.word=null;
+  }
+ }
+ function restore(s){
+  deactivate(s);
+  const parents=new Set();
+  for(const word of s.candidates){
+   const parent=word.parentNode;
+   if(parent){word.replaceWith(doc.createTextNode(word.dataset.word));parents.add(parent)}
+  }
+  for(const parent of parents)parent.normalize();
+  s.candidates=[];
  }
  function celebrate(slot,rect){
   const area=root.getBoundingClientRect(),wrap=doc.createElement('div'),art=doc.createElement('img');
@@ -84,24 +120,20 @@ export function createReadingGems({root,scroll,sections,onCollect,random=Math.ra
   effect.timer.start(reduced?450:1200);
   status.textContent='You found a '+(slot%2?'Bible reading':'Think About It')+' gem!';
  }
- function reveal(s,match){
-  const {node,start,end,word}=match,control=doc.createElement('span'),plain=doc.createElement('span'),wave=doc.createElement('span');
-  control.className='reading-gem-word';control.dataset.word=word;control.tabIndex=0;control.setAttribute('role','button');control.setAttribute('aria-label',word+' — hidden gem');
-  plain.className='reading-gem-text';plain.textContent=word;
-  wave.className='reading-gem-letters';wave.setAttribute('aria-hidden','true');
-  for(const [i,letter] of Array.from(word).entries()){
-   const part=doc.createElement('span');part.dataset.letter=letter;part.style.setProperty('--letter',String(i));wave.append(part);
-  }
-  control.append(plain,wave);
-  const accept=()=>{
-   if(destroyed||paused.size||s.done||!onCollect(s.slot))return;
-   const rect=control.getBoundingClientRect(),focused=doc.activeElement===control;s.done=true;restore(s);if(focused)scroll.focus({preventScroll:true});celebrate(s.slot,rect);
-  };
-  control.addEventListener('click',accept);
-  control.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();accept()}});
-  node.splitText(end);const selected=node.splitText(start);selected.replaceWith(control);
-  // Leave surrounding text and all existing formatting/Word Help intact.
+ function reveal(s,control){
+  // The first cue changes paint and accessibility only, never the text tree.
+  control.classList.add('reading-gem-word');control.tabIndex=0;control.setAttribute('role','button');control.setAttribute('aria-label',control.dataset.word+' — hidden gem');
   s.word=control;
+  const accept=()=>{
+   if(destroyed||paused.size||s.done||s.word!==control||!onCollect(s.slot))return;
+   const rect=control.getBoundingClientRect(),focused=doc.activeElement===control;s.done=true;
+   if(focused)scroll.focus({preventScroll:true});
+   deactivate(s);celebrate(s.slot,rect);
+  };
+  const keydown=event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();accept()}};
+  control.addEventListener('click',accept);
+  control.addEventListener('keydown',keydown);
+  s.release=()=>{control.removeEventListener('click',accept);control.removeEventListener('keydown',keydown)};
  }
  function pulse(s){
   clearWave(s);if(!s.word)return;
@@ -116,45 +148,11 @@ export function createReadingGems({root,scroll,sections,onCollect,random=Math.ra
    if(s.done)continue;
    const rect=s.body.getBoundingClientRect();
    const inView=rect.bottom>viewport.top+12&&rect.top<viewport.bottom-12;
-   if(!s.clock.tick(dt,inView&&(!s.word||visible(s.word.getBoundingClientRect(),viewport))))continue;
+   if(!s.clock.tick(dt,inView&&(!s.word||visibleWord(s.word,viewport))))continue;
    if(!s.word){
-    const eligible=candidates(s.body,viewport);
+    const eligible=s.candidates.filter(word=>visibleWord(word,viewport));
     if(!eligible.length)continue;
-    const match=eligible[Math.floor(random()*eligible.length)];
-
-    // TEMPORARY R01 DIAGNOSTIC
-    const paragraph=match.node.parentElement.closest('.scripture-paragraph,.explanation-paragraph,.explanation-poetry,.explanation-listItem,.explanation-quotation');
-    const rows=[];
-    const panel=doc.createElement('pre');
-    panel.setAttribute('aria-hidden','true');
-    panel.style.cssText='position:absolute;top:2px;left:2px;z-index:99999;background:#000e;color:#fff;font:10px/1.4 monospace;padding:5px;margin:0;pointer-events:none;white-space:pre;';
-    root.append(panel);
-
-    const sample=label=>{
-     if(destroyed)return;
-     const round=n=>Math.round(n*100)/100;
-     rows.push([
-      label,
-      round(scroll.scrollTop),
-      scroll.scrollHeight,
-      scroll.clientHeight,
-      paragraph ? round(paragraph.getBoundingClientRect().height) : 'N/A'
-     ].join(' | '));
-     panel.textContent='R01: '+match.word+'\nStage | Top | Total | View | Para\n'+rows.join('\n');
-    };
-
-    sample('Before');
-    reveal(s,match);
-    sample('Wrapped');
-    pulse(s);
-    sample('Wave');
-    win.requestAnimationFrame(()=>{
-     sample('Frame 1');
-     win.requestAnimationFrame(()=>sample('Frame 2'));
-    });
-    win.setTimeout(()=>sample('100ms'),100);
-    win.setTimeout(()=>sample('500ms'),500);
-    continue;
+    reveal(s,eligible[Math.floor(random()*eligible.length)]);
    }
    pulse(s);
   }

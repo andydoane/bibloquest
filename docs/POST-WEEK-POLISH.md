@@ -75,7 +75,7 @@ and indicated that everything else encountered was working as designed.
 
 | ID | Refinement | Status |
 |---|---|---|
-| R01 | Prevent gem-word activation from shifting reading position | Implemented; simulator and automated tests passed; iPhone verification pending |
+| R01 | Prevent gem-word activation from shifting reading position | Candidate correction; targeted Node tests passed; CI and iPhone verification pending |
 | R02 | Preserve Last Time question text after correct answers | Pending |
 | R03 | Set Challenge Check Bible button color to #ffc751 | Pending |
 | R04 | Simplify Fruit of the Spirit helper list | Pending |
@@ -83,14 +83,25 @@ and indicated that everything else encountered was working as designed.
 
 #### R01 - Gem-word scroll stability
 
-- Initial gem-word activation caused a small scroll shift at the
-  bottom of the reading panel.
-- No shift was reproduced halfway down or on subsequent animations.
-- Changed gem-word CSS from white-space:nowrap to white-space:inherit.
-- Owner confirmed successful testing in Brave mobile simulation.
-- Targeted reading-gem tests and full preview tests passed.
-- Physical iPhone verification remains pending.
-- The precise browser layout mechanism has not been conclusively established.
+- Initial gem-word activation caused a small shift at the bottom of the
+  reading panel, but not halfway down or during subsequent pulses.
+- Inheriting white-space passed Brave simulation but did not resolve the
+  physical iPhone behavior. Temporary diagnostics then failed preview CI
+  because of assumptions about the test DOM; they are removed in this
+  candidate.
+- Candidate correction: prepare neutral inline words and decorative
+  letter overlays at mount, select a currently visible single-line word
+  at cue time, and toggle paint/interaction without replacing text during
+  cue or collection. Preserve eligibility, Word Help, reduced motion,
+  gem persistence and teardown. The exact iPhone mechanism is unconfirmed.
+- Targeted gem, journey, reading-engagement and story-review Node suites:
+  40 passed. Full preview/site CI and real-device acceptance pending.
+- Owner: open uncollected Bible and Think About It readings in isolated
+  testing mode on iPhone; immediately scroll to the bottom and release,
+  wait for first and repeated cues, then collect. Repeat at mid-scroll
+  and with enlarged reading size. Content and Continue must not shift;
+  verify Word Help, normal text selection, keyboard/reduced motion and
+  completed-story review where available. Keep R01 open until accepted.
 
 #### Remaining refinement requirements
 
