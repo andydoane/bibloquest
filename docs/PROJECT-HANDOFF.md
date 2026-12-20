@@ -36,6 +36,24 @@ Owner authorized a focused PR for D056 items 11/13, not a merged release.
 - D062: owner verified daily completion layout/navigation on iPhone.
   Remaining Day 5/6 sequencing and full six-day acceptance still pending.
 
+## Current development workflow (D064)
+
+- Default to Instant and Scripted Local Development.
+- Discuss scope, collect source files using PowerShell ZIP commands,
+  plan manageable steps, apply validated scripts, test and review.
+- Owner-managed incremental changes may occur directly on main.
+- Owner controls commits and pushes; scripts never perform these actions.
+- Escalate to Medium or High only when additional reasoning is needed.
+- Follow DEVELOPMENT-WORKFLOW.md for script safety and rollback.
+
+## Latest owner feedback
+
+- PR #53 trail functionality is available in the owner's local clone.
+- Footsteps dirt particles increased from .45 u to 1.125 u diameter
+  and from 2 u to 3 u travel. Owner tested and accepted the adjustment.
+- Trail Designer dot placement works. Day switching and export workflow
+  need clarification or improvement before detailed calibration.
+
 ## Next tasks
 
 - Complete remaining D062 acceptance checks: Day 5/6 order, refresh around
