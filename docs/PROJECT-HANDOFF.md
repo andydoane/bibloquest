@@ -14,8 +14,19 @@ All five refinements are implemented and accepted on physical
 iPhone. The owner confirmed R02-R05 passed on 2026-12-20.
 No known playthrough refinement defects remain.
 
-The project is in post-week polish and acceptance. Full six-day
-acceptance of the current implementation remains pending.
+Post-week polish is complete and owner-accepted as of
+December 20, 2026. The owner completed two full six-day
+playthroughs and concluded that a third is unnecessary.
+All 23 original observations are implemented and all five
+additional refinements are accepted on physical iPhone.
+No known owner-reported playthrough defects remain.
+
+Unconfirmed supplementary validation remains on the
+pre-release backlog, not as a blocker to development.
+
+The next milestone is coordinated multi-story and
+child-profile persistence architecture planning.
+No foundational implementation is authorized yet.
 
 BibloQuest has one approved playable story, OT55 (David and Goliath),
 and a browsable catalog of 123 stories across six configurable paths.
@@ -97,7 +108,9 @@ This does not establish production release authorization.
   confirmed current blockers in the owner's environment.
 - Owner confirmed green GitHub Actions after the trail regression fix.
 - D062: owner verified daily completion layout/navigation on iPhone.
-  Remaining Day 5/6 sequencing and full six-day acceptance still pending.
+  Overall full-week acceptance is now complete by owner decision.
+  Individual sequencing verification remains on the supplementary
+  validation backlog where not explicitly recorded.
 
 ## Current development workflow (D064 and D065)
 
@@ -148,21 +161,22 @@ owner-managed.
 
 ## Next tasks
 
-1. All five additional refinements are accepted on iPhone.
-   Complete the remaining acceptance checks in a consolidated
-   final testing pass. Record acceptance of the original 23
-   observations separately and address only discovered defects.
-2. Complete remaining D062 acceptance checks: Day 5/6 order,
-   refresh around prayer and quiz checkoff, QA versus normal
-   calendar gating, key/chest and Vault, iPad and reduced motion.
-3. Complete a fresh six-day Actual App Testing acceptance pass
-   without skipping required activities. Address discovered defects
-   and close the post-week polish milestone.
-4. Coordinate multi-story and child-profile persistence planning
-   before implementing either foundational storage change.
-5. Introduce another playable story through approved curriculum,
+1. Inspect the current story, journey and persistence architecture.
+   Coordinate multi-story and child-profile requirements before
+   implementing either foundational storage change.
+2. Resolve product decisions with the owner and establish a
+   non-destructive migration and validation plan.
+3. Implement approved foundational changes in manageable,
+   owner-authorized increments.
+4. Introduce another playable story through approved curriculum,
    runtime registration, artwork and persistence work.
-6. Continue toward PWA installation and offline readiness.
+5. Continue toward PWA installation and offline readiness.
+6. Revisit deferred supplementary validation during relevant
+   development and pre-release testing.
+
+Post-week polish and full-week owner acceptance are complete.
+No third full-week playthrough is required at this milestone.
+See POST-WEEK-POLISH.md for retained supplementary checks.
 
 The Footsteps particle adjustment is owner-accepted and does not
 require another implementation packet unless new feedback arises.

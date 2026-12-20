@@ -2,6 +2,30 @@
 
 **Status:** Proposed implementation order; owner completed a full OT55 week in the actual web app with #44 testing controls and supplied 23 numbered observations on 2026-12-18. This document captures the requested outcomes, proposed defaults and acceptance checks. PR #45 is documentation only; future PR numbers are planning slots, not commitments. Each implementation packet requires owner authorization and review. Preserve the real daily journey, approved curriculum and one-day limit; no additional testing skips. No launch or native build authorization.
 
+## Milestone closure - December 20, 2026
+
+**Current status: Complete; owner accepted.**
+
+The owner confirmed completion of two full six-day
+playthroughs and reported no remaining issues requiring
+a third full-week playthrough.
+
+- All 23 original observations have recorded implementations.
+- All five additional refinements are accepted on physical iPhone.
+- The latest local preview regression suite passed 247/247 tests.
+- No known owner-reported playthrough defects remain.
+- The owner explicitly concluded full-week acceptance testing.
+
+Overall milestone acceptance does not establish that every
+individual device, accessibility or recovery scenario was tested.
+Unconfirmed supplementary checks remain on the pre-release
+validation backlog rather than blocking further development.
+
+The next development milestone is coordinated multi-story
+and child-profile persistence architecture planning.
+
+No production release or native build is authorized.
+
 ## Living completion tracker
 
 Last updated: 2026-12-20.
@@ -17,11 +41,16 @@ Status definitions:
 - Accepted: owner testing and acceptance are recorded.
 - Pending: specific acceptance or verification remains outstanding.
 
-Automated validation: all 241 local preview tests passed following
-the trail calibration regression fix. The owner subsequently
-confirmed green Curriculum verification and Publish development
-workspace GitHub Actions. These suite-level results do not establish
-individual device acceptance for every item.
+Automated validation: the latest local preview regression suite
+passed all 247 tests following Packet C. Earlier trail calibration
+validation passed 241 tests and the owner confirmed green
+Curriculum verification and Publish development workspace actions
+at that milestone. Suite-level results do not establish individual
+device acceptance for every item.
+
+The owner has accepted the overall polish milestone.
+The table retains individual acceptance evidence where recorded;
+missing individual records are not outstanding known defects.
 
 | # | Requested improvement | Implementation | Owner acceptance |
 |---:|---|---|---|
@@ -132,31 +161,37 @@ All five acceptance refinements are implemented and accepted.
 On 2026-12-20 the owner confirmed R02-R05 passed the
 combined physical iPhone acceptance session.
 R01 was previously accepted on iPhone.
-Broader acceptance checks remain open.
+Overall full-week acceptance is complete by owner decision.
 
-### Remaining acceptance checklist
+### Milestone acceptance
 
-- [ ] Confirm Day 5 standard activity sequence.
-- [ ] Confirm Day 6 prayer precedes the final quiz.
-- [ ] Verify refresh and resume around prayer and quiz checkoff.
-- [ ] Verify normal calendar gating and isolated QA progression.
-- [ ] Verify final key, chest discovery and Vault restoration.
-- [ ] Verify completed-story review.
-- [ ] Verify iPad layout.
-- [ ] Verify reduced-motion behavior.
-- [ ] Complete a fresh six-day Actual App Testing playthrough
-  without skipping required activities.
-- [ ] Record owner acceptance or specific defects for each
-  original observation not yet accepted.
-- [ ] Close the post-week polish milestone after acceptance.
+- [x] Owner completed two full six-day playthroughs.
+- [x] Implement all 23 original observations.
+- [x] Implement and accept R01-R05 on physical iPhone.
+- [x] Pass the latest 247-test preview regression suite.
+- [x] Obtain owner approval to conclude full-week testing.
+- [x] Close the post-week polish milestone.
 
-The original December 18 playthrough generated the 23 observations.
-The fresh acceptance playthrough is a separate validation of the
-implementation after those observations were addressed.
+A third full-week playthrough is not required unless a
+subsequent defect or foundational change warrants one.
 
-Update this tracker when the owner confirms an item or identifies
-a defect. Record only checks actually performed. Keep the project
-handoff synchronized with the next outstanding milestone.
+### Deferred supplementary validation
+
+The following checks are retained where individual verification
+has not been explicitly recorded. They are not known defects
+or blockers to the next development milestone.
+
+- [ ] Explicit Day 5 and Day 6 activity sequence verification.
+- [ ] Refresh and resume around prayer and quiz checkoff.
+- [ ] Normal calendar gating and isolated QA progression.
+- [ ] Final key, chest discovery and Vault restoration.
+- [ ] Completed-story review.
+- [ ] iPad layout.
+- [ ] Reduced-motion behavior.
+- [ ] Individual regression checks where appropriate.
+
+Revisit relevant checks during future development and
+pre-release validation. Record only checks actually performed.
 
 ## Implementation packets
 

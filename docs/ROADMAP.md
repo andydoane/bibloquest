@@ -8,19 +8,29 @@ after schema stabilization.
 ## Current development direction
 
 BibloQuest has an implemented single-story browser application.
-OT55 is the approved playable story. Post-week polish and full
-acceptance of the current implementation remain the immediate focus.
+OT55 is the approved playable story. Post-week polish is complete
+and owner-accepted as of December 20, 2026.
+
+Completed milestones include Trail Designer usability and export,
+calibration of both trail artwork variants, two full six-day
+playthroughs, all 23 original improvements and acceptance of
+all five additional refinements.
+
+The immediate focus is coordinated multi-story and child-profile
+persistence architecture planning.
 
 | Priority | Milestone |
 | --- | --- |
-| 1 | Resolve Trail Designer usability and export questions |
-| 2 | Calibrate both trail artwork variants |
-| 3 | Complete six-day acceptance and address discovered defects |
-| 4 | Coordinate multi-story and profile persistence architecture |
-| 5 | Implement approved foundational changes in manageable increments |
-| 6 | Introduce a second approved playable story |
-| 7 | Continue PWA installation and offline readiness |
-| 8 | Consider native platform development after web/PWA acceptance |
+| 1 | Coordinate multi-story and profile persistence architecture |
+| 2 | Resolve product decisions and establish a safe migration plan |
+| 3 | Implement approved foundational changes in manageable increments |
+| 4 | Introduce a second approved playable story |
+| 5 | Continue PWA installation and offline readiness |
+| 6 | Complete broader accessibility, device and release validation |
+| 7 | Consider native platform development after web/PWA acceptance |
+
+Unconfirmed supplementary checks from post-week polish remain
+on the validation backlog. They do not block architecture planning.
 
 PROJECT-HANDOFF.md is the authoritative current status and next-task
 reference. POST-WEEK-POLISH.md provides detailed polish requirements.
