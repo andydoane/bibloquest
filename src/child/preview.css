@@ -364,12 +364,14 @@ button.day-circle{padding:0;border:0;font:inherit;cursor:pointer}
 /* Reading gems: genuine text stays in flow; the wave is decorative only. */
 .framed-story-gem{position:absolute;transform:translate(-50%,-50%);height:auto;object-fit:contain;pointer-events:none}
 .story-center .framed-story{width:min(88%,calc(39 * var(--u)),43cqh);max-width:none}
-#app .reading-gem-word{position:relative;white-space:inherit;cursor:pointer;text-decoration:underline dotted;text-underline-offset:.16em;text-decoration-thickness:1px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#app .reading-gem-candidate{position:relative;white-space:inherit}
+#app .reading-gem-word{cursor:pointer;text-decoration:underline dotted;text-underline-offset:.16em;text-decoration-thickness:1px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .reading-gem-word:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:3px}
-.reading-gem-letters{display:none;position:absolute;inset:0;pointer-events:none;text-decoration:none;justify-content:space-between;align-items:baseline}
+.reading-gem-letters{display:flex;visibility:hidden;position:absolute;inset:0;pointer-events:none;text-decoration:none;justify-content:space-between;align-items:baseline}
 .reading-gem-word.gem-waving .reading-gem-text{color:transparent}
-.reading-gem-word.gem-waving .reading-gem-letters{display:flex}
-.reading-gem-letters>span{display:inline-block;animation:reading-gem-wave 530ms ease-in-out both;animation-delay:min(calc(var(--letter)*30ms),280ms)}
+.reading-gem-word.gem-waving .reading-gem-letters{visibility:visible}
+.reading-gem-letters>span{display:inline-block}
+.reading-gem-word.gem-waving .reading-gem-letters>span{animation:reading-gem-wave 530ms ease-in-out both;animation-delay:min(calc(var(--letter)*30ms),280ms)}
 .reading-gem-letters>span::before{content:attr(data-letter)}
 @keyframes reading-gem-wave{0%,100%{transform:translateY(0)}35%{transform:translateY(-.17em)}65%{transform:translateY(.07em)}}
 .reading-gem-pop{position:absolute;z-index:30;pointer-events:none;width:var(--challenge-feedback-size);aspect-ratio:1;transform:translate(-50%,-50%)}
@@ -388,7 +390,7 @@ button.day-circle{padding:0;border:0;font:inherit;cursor:pointer}
 .reading-gem-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(prefers-reduced-motion:reduce){
  .reading-gem-word.gem-waving .reading-gem-text{color:inherit}
- .reading-gem-word.gem-waving .reading-gem-letters{display:none}
+ .reading-gem-word.gem-waving .reading-gem-letters{visibility:hidden}
  .reading-gem-pop img{animation:none}
 }
 
