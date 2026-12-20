@@ -2,9 +2,8 @@
 
 ## Current status — December 19, 2026
 
-PR #50 is working according to owner testing; workflow PR #51 is merged.
-The Day 6 and daily completion candidate branches from main e6b6f7d.
-It is not yet merged or owner/device accepted.
+PRs #50, #51 and #52 are merged. Subsequent Local Edits refine the
+daily completion layout and navigation. Full six-day acceptance is pending.
 
 BibloQuest has one approved playable story, OT55 (David and Goliath),
 and a browsable catalog of 123 stories across six configurable paths.
@@ -17,24 +16,32 @@ PR #50 activated 42 opening prayers, 36 Lord's Prayer prompts, stable
 prompt rotation, separate hints, Scripture and prayer helper popups,
 and the owner-supplied Last Time and Lord's Prayer artwork.
 
-## Current candidate — Day 6 and daily completion (D062)
+## Latest implementation — Day 6 and daily completion (D062)
 
 - Days 1–5 unchanged; Day 6 Prayer Time before Final Quiz, using one day-aware
   order for state transitions, saves, instructions, checklist and review.
 - See You Tomorrow uses the story path background, actual framed story/gems,
   shared checkmark pop on completion, and a single farewell action to Welcome.
-  QA-only next-day control and separate Quest Complete remain.
+  Shared heading typography uses off-white without outline or shadow.
+  The screen fits without scrolling. QA-only Advance to Next Day is
+  available through the hamburger menu. Quest Complete remains separate.
+- Daily completion is a celebration, not a regular navigation destination.
+  During the waiting period, the Story Title screen displays noninteractive
+  "Day X Complete!" text using shared story-title typography. Summary and
+  completed day review remain available. Continue Story returns when the
+  next day becomes available. Calendar gating and treasure access remain unchanged.
 - Owner waived legacy test journey compatibility; use fresh QA progress.
   No automatic reset; ordinary progress and new-version resume stay protected.
-- Local: 118 child regressions passed; 70 artwork hashes passed. Full preview
-  and site commands attempted but integration imports failed for missing Ajv
-  (offline npm ci lacks require-from-string). Exact-head CI and device checks pending.
+- Local: all 233 preview regression tests passed. Earlier verification
+  passed all 70 artwork hashes.
+- Owner verified the revised daily completion layout and navigation on iPhone.
+  Remaining device and full six-day acceptance checks are pending.
 
 ## Next tasks
 
-- Review candidate CI and test Day 5/6 order, refresh around prayer and quiz
-  checkoff, daily completion art/pop, main-screen action, QA vs normal gate,
-  key/chest and Vault; phone/iPad and reduced motion (see TESTING.md).
+- Complete remaining D062 acceptance checks: Day 5/6 order, refresh around
+  prayer and quiz checkoff, QA vs normal calendar gate, key/chest and Vault,
+  iPad layout and reduced motion (see TESTING.md).
 - Trail footprint particles and checkpoint/dot calibration tools.
 - Repeat the complete six-day actual-app acceptance test.
 - Then address multiple stories, profile persistence and PWA installation

@@ -118,7 +118,8 @@ function catalogDetail(){
 }
 function resume(){
  const p=progress(),date=today(),st=status(p,date);
- if(st==='waiting'||st==='finished'){go(st==='finished'?resumeScreen(p):'tomorrow');return}
+  if (st === 'waiting') { openStory(); return }
+  if (st === 'finished') { go(resumeScreen(p)); return }
  const next=startDay(p,date);if(next!==p)persist(next);
  reviewDay=null;revisiting=false;go(resumeScreen(progress()));
 }
@@ -290,8 +291,14 @@ function story(){
  center.append(art,el('h1','story-title',data.title));
  if(appEntry)center.append(el('p','catalog-detail-reference',data.storyReference),button('Summary',()=>summaryDialog(ui,storyById(data.id),data,COLORS[path.color]),'pill light'));
  const p=guided()?progress():null;
- const label=guided()?(status(p,today())==='finished'?(p.treasureState==='complete'?(appEntry?'View Treasure':'Quest Complete'):p.treasureState==='earned'?'View Treasure':'Discover Treasure'):status(p,today())==='waiting'?'See You Tomorrow':p.started||state.progress>0?(appEntry?'Continue Story':'Continue Quest'):(appEntry?'Begin Story':'Begin Quest')):state.progress===0?'Begin Quest':'Continue Quest';
- center.append(button(label,()=>appEntry&&p?.treasureState==='complete'?go('treasure'):guided()?resume():go('checklist')));
+  const st = guided() ? status(p, today()) : null;
+  if (st === 'waiting') {
+    center.append(el('p', 'story-title', 'Day ' + p.completedDates.length + ' Complete!'));
+  } else {
+    const label = guided() ? (st === 'finished' ? (p.treasureState === 'complete' ? (appEntry ? 'View Treasure' : 'Quest Complete') : p.treasureState === 'earned' ? 'View Treasure' : 'Discover Treasure') : p.started || state.progress > 0 ? (appEntry ? 'Continue Story' : 'Continue Quest') : (appEntry ? 'Begin Story' : 'Begin Quest')) : state.progress === 0 ? 'Begin Quest' : 'Continue Quest';
+    center.append(button(label, () => appEntry && p?.treasureState === 'complete' ? go('treasure') : guided() ? resume() : go('checklist')));
+  }
+ 
  const days=el('div','day-circles');for(let i=1;i<=6;i++){const b=guided()&&i<=state.progress?button('',()=>{reviewDay=i;revisiting=false;go('checklist')},'day-circle done'):el('span','day-circle '+(i<=state.progress?'done':i===state.progress+1?'current':'future'),i<=state.progress?'':String(i));if(i<=state.progress)b.append(svg('ui/checkmark.svg',{circle:completedCircleColor(currentColor())},'day-check-art'));b.setAttribute('aria-label','Day '+i+(i<=state.progress?' complete':i===state.progress+1?' next':' not complete'));days.append(b)}center.append(days);app.append(center);
 }
 function checklist(){
