@@ -18,7 +18,7 @@
 @media(prefers-reduced-motion:reduce){.effect-instance{display:none}}
 
 /* Small dirt burst, centered on a footprint in its own moving effect scope. */
-.effect-instance.effect-dirt{--spark-distance:calc(2 * var(--u));animation-duration:.35s}
-.effect-dirt .shared-spark{width:calc(.45 * var(--u));height:calc(.45 * var(--u));margin:calc(-.225 * var(--u));background:#df9758;animation-duration:.35s}
+.effect-instance.effect-dirt{--spark-distance:calc(3 * var(--u));animation-duration:.35s}
+.effect-dirt .shared-spark{width:calc(1.125 * var(--u));height:calc(1.125 * var(--u));margin:calc(-.5625 * var(--u));background:#df9758;animation-duration:.35s}
 .effect-dirt .shared-spark:nth-child(odd){background:#965b35}
 @media(prefers-reduced-motion:reduce){.effect-dirt .shared-spark{animation:none}}
