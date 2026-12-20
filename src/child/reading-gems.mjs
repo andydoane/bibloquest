@@ -117,7 +117,45 @@ export function createReadingGems({root,scroll,sections,onCollect,random=Math.ra
    const rect=s.body.getBoundingClientRect();
    const inView=rect.bottom>viewport.top+12&&rect.top<viewport.bottom-12;
    if(!s.clock.tick(dt,inView&&(!s.word||visible(s.word.getBoundingClientRect(),viewport))))continue;
-   if(!s.word){const eligible=candidates(s.body,viewport);if(!eligible.length)continue;reveal(s,eligible[Math.floor(random()*eligible.length)])}
+   if(!s.word){
+    const eligible=candidates(s.body,viewport);
+    if(!eligible.length)continue;
+    const match=eligible[Math.floor(random()*eligible.length)];
+
+    // TEMPORARY R01 DIAGNOSTIC
+    const paragraph=match.node.parentElement.closest('.scripture-paragraph,.explanation-paragraph,.explanation-poetry,.explanation-listItem,.explanation-quotation');
+    const rows=[];
+    const panel=doc.createElement('pre');
+    panel.setAttribute('aria-hidden','true');
+    panel.style.cssText='position:absolute;top:2px;left:2px;z-index:99999;background:#000e;color:#fff;font:10px/1.4 monospace;padding:5px;margin:0;pointer-events:none;white-space:pre;';
+    root.append(panel);
+
+    const sample=label=>{
+     if(destroyed)return;
+     const round=n=>Math.round(n*100)/100;
+     rows.push([
+      label,
+      round(scroll.scrollTop),
+      scroll.scrollHeight,
+      scroll.clientHeight,
+      round(paragraph.getBoundingClientRect().height)
+     ].join(' | '));
+     panel.textContent='R01: '+match.word+'\nStage | Top | Total | View | Para\n'+rows.join('\n');
+    };
+
+    sample('Before');
+    reveal(s,match);
+    sample('Wrapped');
+    pulse(s);
+    sample('Wave');
+    win.requestAnimationFrame(()=>{
+     sample('Frame 1');
+     win.requestAnimationFrame(()=>sample('Frame 2'));
+    });
+    win.setTimeout(()=>sample('100ms'),100);
+    win.setTimeout(()=>sample('500ms'),500);
+    continue;
+   }
    pulse(s);
   }
  }
