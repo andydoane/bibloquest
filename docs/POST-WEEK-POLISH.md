@@ -68,6 +68,40 @@ Do not interpret missing acceptance records as known defects.
   current coordinates instead of assuming the original calibration.
 - Owner visually accepted the calibrated trail.
 
+### Acceptance refinements
+
+The owner reported five refinements during acceptance testing
+and indicated that everything else encountered was working as designed.
+
+| ID | Refinement | Status |
+|---|---|---|
+| R01 | Prevent gem-word activation from shifting reading position | Implemented; simulator and automated tests passed; iPhone verification pending |
+| R02 | Preserve Last Time question text after correct answers | Pending |
+| R03 | Set Challenge Check Bible button color to #ffc751 | Pending |
+| R04 | Simplify Fruit of the Spirit helper list | Pending |
+| R05 | Display only the current day's trail dot segment | Pending |
+
+#### R01 - Gem-word scroll stability
+
+- Initial gem-word activation caused a small scroll shift at the
+  bottom of the reading panel.
+- No shift was reproduced halfway down or on subsequent animations.
+- Changed gem-word CSS from white-space:nowrap to white-space:inherit.
+- Owner confirmed successful testing in Brave mobile simulation.
+- Targeted reading-gem tests and full preview tests passed.
+- Physical iPhone verification remains pending.
+- The precise browser layout mechanism has not been conclusively established.
+
+#### Remaining refinement requirements
+
+- R02: Keep Last Time question text unchanged after a correct answer.
+  Preserve validation, progress and automatic advancement.
+- R03: Use #ffc751 for the Challenge Check Bible corner button.
+- R04: Fruit of the Spirit list must contain only Loving, Joyful,
+  Peaceful, Patient, Kind, Good, Faithful, Gentle and Self-controlled.
+- R05: Show only the current day's animated trail dot segment.
+  Preserve checkpoint indicators, chest and calibrated coordinates.
+
 ### Remaining acceptance checklist
 
 - [ ] Confirm Day 5 standard activity sequence.
