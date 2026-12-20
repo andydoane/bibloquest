@@ -16,3 +16,9 @@
 @keyframes effect-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
 [data-game-paused=true] *,[data-game-paused=true] *::before,[data-game-paused=true] *::after{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){.effect-instance{display:none}}
+
+/* Small dirt burst, centered on a footprint in its own moving effect scope. */
+.effect-instance.effect-dirt{--spark-distance:calc(2 * var(--u));animation-duration:.35s}
+.effect-dirt .shared-spark{width:calc(.45 * var(--u));height:calc(.45 * var(--u));margin:calc(-.225 * var(--u));background:#df9758;animation-duration:.35s}
+.effect-dirt .shared-spark:nth-child(odd){background:#965b35}
+@media(prefers-reduced-motion:reduce){.effect-dirt .shared-spark{animation:none}}
