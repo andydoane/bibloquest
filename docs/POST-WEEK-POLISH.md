@@ -76,9 +76,9 @@ and indicated that everything else encountered was working as designed.
 | ID | Refinement | Status |
 |---|---|---|
 | R01 | Prevent gem-word activation from shifting reading position | Accepted; owner reports PR #54 working on iPhone |
-| R02 | Preserve Last Time question text after correct answers | Pending |
-| R03 | Set Challenge Check Bible button color to #ffc751 | Pending |
-| R04 | Simplify Fruit of the Spirit helper list | Pending |
+| R02 | Preserve Last Time question text after correct answers | Locally accepted; iPhone verification pending |
+| R03 | Set Challenge Check Bible button color to #ffc751 | Locally accepted; iPhone verification pending |
+| R04 | Simplify Fruit of the Spirit helper list | Locally accepted; iPhone verification pending |
 | R05 | Display only the current day's trail dot segment | Pending |
 
 #### R01 - Gem-word scroll stability

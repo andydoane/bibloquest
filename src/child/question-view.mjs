@@ -2,7 +2,7 @@ import {el,button,renderPromptText} from './ui-shell.mjs';
 import {answerFeedbackSpec} from './layout.mjs';
 import {choose,submit,completeAnswer,filledPrompt} from './question-engine.mjs';
 // Basic untimed fallback presentation, using shared UI controls.
-export function questionView(q,initial,onUpdate,{onSolved=()=>{},onFeedback=(result,anchor,done)=>done(),promptNode=null,onSubmitAction=null}={}){
+export function questionView(q,initial,onUpdate,{onSolved=()=>{},onFeedback=(result,anchor,done)=>done(),promptNode=null,onSubmitAction=null,preservePrompt=false}={}){
  let s=initial,busy=false,generation=0;const root=el('div','question-interaction'),controls=el('div','question-controls'),feedback=el('p','question-feedback');
  feedback.setAttribute('role','status');feedback.setAttribute('aria-live','polite');root.append(controls,feedback);
  const immediate=['recap','multipleChoice','singleWordChoice','fillBlank','trueFalse'].includes(q.kind);
@@ -19,7 +19,7 @@ export function questionView(q,initial,onUpdate,{onSolved=()=>{},onFeedback=(res
  }
  function draw(focusKey){
   controls.replaceChildren();const locked=s.result==='correct';
-  if(promptNode)renderPromptText(promptNode,filledPrompt(q,s));
+  if(promptNode&&!preservePrompt)renderPromptText(promptNode,filledPrompt(q,s));
   const make=(label,key,fn,selected=false)=>{
    const b=button(label,fn,'pill question-choice');b.dataset.key=key;b.disabled=locked;
    if(selected)b.classList.add('selected');if(!immediate)b.setAttribute('aria-pressed',String(selected));
@@ -58,5 +58,6 @@ export function questionView(q,initial,onUpdate,{onSolved=()=>{},onFeedback=(res
   if(feedback.textContent!==announcement)feedback.textContent=announcement;
   if(!busy&&focusKey&&root.closest('#app')?.dataset.input!=='pointer'){const target=[...controls.querySelectorAll('[data-key]')].find(x=>x.dataset.key===focusKey);if(target&&!target.disabled)target.focus({preventScroll:true});else if(locked){feedback.tabIndex=-1;feedback.focus({preventScroll:true})}}
  }
+ if(promptNode&&preservePrompt)renderPromptText(promptNode,q.prompt);
  draw();return root;
 }

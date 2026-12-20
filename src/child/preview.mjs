@@ -368,7 +368,7 @@ function plainContent(day,screen){
    else if(guided()){
     const s=session(day.intro,recapKey);continueTo=null;
     const solved=()=>scheduleCorrectAdvance(()=>advance('checklist'));
-    body.append(questionView(day.intro,s,next=>saveQuestion(recapKey,next),{promptNode:prompt,onFeedback:answerFeedback,onSolved:correct=>{if(correct)solved();updateFade()}}));
+    body.append(questionView(day.intro,s,next=>saveQuestion(recapKey,next),{promptNode:prompt,preservePrompt:true,onFeedback:answerFeedback,onSolved:correct=>{if(correct)solved();updateFade()}}));
     if(s.result==='correct')solved();
    }else{const group=el('div','question-options recap-options');for(const choice of day.intro.choices)group.append(el('p','preview-choice',choice.text));body.append(group)}
   }

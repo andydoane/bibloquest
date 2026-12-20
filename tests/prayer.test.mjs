@@ -71,7 +71,14 @@ test('reference opens a page in the same modal, helper link preserves exact hint
    const hint=prayerHint(row,dialog,{});assert.equal(flatten(hint),row.hint);
    const trigger=hint.childNodes[1];assert.equal(trigger.type,'button');assert.equal(trigger.attrs['aria-haspopup'],'dialog');trigger.click();
    const info=dialogs.at(-1);assert.equal(info.title,helper==='fruit'?'Fruit of the Spirit':'God’s Commands');
-   assert.match(flatten(info.body),helper==='fruit'?/Self-control — Self-controlled/:helper==='commands-action'?/Loving your neighbor/:/Love your neighbor/);
+   if(helper==='fruit'){
+    const list=info.body.childNodes.find(node=>node.tag==='ul');
+    assert.ok(list);
+    assert.ok(list.childNodes.every(node=>node.tag==='li'));
+    assert.deepEqual(list.childNodes.map(flatten),['Loving','Joyful','Peaceful','Patient','Kind','Good','Faithful','Gentle','Self-controlled']);
+   }else{
+    assert.match(flatten(info.body),helper==='commands-action'?/Loving your neighbor/:/Love your neighbor/);
+   }
   }
   assert.equal(prayerHint({hint:null},dialog,{}),null);
   assert.equal(prayerHelpContent('invalid'),null);

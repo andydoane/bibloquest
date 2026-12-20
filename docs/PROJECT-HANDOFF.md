@@ -7,6 +7,8 @@ refine daily completion layout, navigation and Footsteps particles.
 The owner reports PR #54 working on iPhone. R01 is accepted.
 The earlier diagnostic failures are superseded by the correction.
 D065 refines the Instant-first development workflow.
+Packet B (R02-R04) passed all 243 preview tests and
+owner local acceptance. iPhone verification remains pending.
 
 The project is in post-week polish and acceptance. Full six-day
 acceptance of the current implementation remains pending.
@@ -37,7 +39,26 @@ and the owner-supplied Last Time and Lord's Prayer artwork.
 - Owner subsequently confirmed PR #54 working on iPhone.
   R01 is accepted; the precise browser layout mechanism remains
   unconfirmed. No broader device acceptance is inferred.
-- R02–R05 remain pending.
+- R01 requires no further implementation.
+- R05 remains pending.
+
+## Latest local implementation - Packet B (R02-R04)
+
+- R02 preserves the original Last Time prompt nodes during
+  answer feedback, while retaining validation, saved progress
+  and automatic advancement.
+- Ordinary fill-blank questions and completed-story review
+  retain their existing behavior.
+- R03 applies canonical yellow (#ffc751) to the Challenge
+  Check Bible corner button.
+- R04 displays only the nine approved descriptive qualities
+  in the Fruit of the Spirit helper.
+- Regression coverage verifies stable Last Time prompt nodes
+  and the exact nine-item helper list.
+- Owner reports 243/243 preview tests passed.
+- Owner locally accepted all three refinements, including
+  the Fruit of the Spirit helper on OT55 Day 3.
+- Physical iPhone verification remains pending.
 
 ## Previous implementation — Trail interaction and calibration (D063)
 
@@ -111,8 +132,8 @@ owner-managed.
 
 ## Next tasks
 
-1. Implement Packet B (R02–R04) using the improved Instant workflow,
-   followed by Packet C (R05), subject to owner authorization.
+1. Commit and verify Packet B (R02-R04) on iPhone.
+   Implement Packet C (R05) subject to owner authorization.
    R01 is accepted. Record acceptance of the original 23
    observations separately.
 2. Complete remaining D062 acceptance checks: Day 5/6 order,

@@ -23,12 +23,12 @@ const commands=[
  ['Forgive others','Forgiving others','Ephesians 4:32'],
  ['Be kind to others','Being kind to others','Ephesians 4:32']
 ];
-const fruit=[['Love','Loving'],['Joy','Joyful'],['Peace','Peaceful'],['Patience','Patient'],['Kindness','Kind'],['Goodness','Good'],['Faithfulness','Faithful'],['Gentleness','Gentle'],['Self-control','Self-controlled']];
+const fruit=['Loving','Joyful','Peaceful','Patient','Kind','Good','Faithful','Gentle','Self-controlled'];
 export function prayerHelpContent(helper){
  if(helper==='fruit'){
   const body=el('div','prayer-helper-content');
   body.append(el('p','prayer-helper-reference','Galatians 5:22–23'),el('p','help-copy','Choose a word to describe the kind of person you want God to help you become.'));
-  const list=el('ul','prayer-helper-list');for(const [term,word] of fruit)list.append(el('li','',term+' — '+word));body.append(list);
+  const list=el('ul','prayer-helper-list');for(const word of fruit)list.append(el('li','',word));body.append(list);
   return {title:'Fruit of the Spirit',body};
  }
  if(helper==='commands'||helper==='commands-action'){

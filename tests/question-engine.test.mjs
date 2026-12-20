@@ -90,6 +90,30 @@ test('recap and fill-blank use the drawn line, save first, show feedback, then n
   select('b');finish();finish();assert.equal(calls.at(-1),'solved:true');assert.equal(calls.filter(x=>x==='solved:true').length,1);assert.equal(calls.filter(x=>x==='save:correct').length,1);
  }
 }));
+test('active Last Time preserves the original prompt through retry, correct feedback and resume',()=>withDom(doc=>{
+ const q={kind:'recap',prompt:'___ trusted God.',choices,correctChoiceId:'a'},p=doc.createElement('p'),calls=[];let finish,state;
+ const root=questionView(q,newPresentation(q),next=>{state=next;calls.push('save:'+next.result)},{promptNode:p,preservePrompt:true,onFeedback:(result,anchor,done)=>{calls.push('feedback:'+result);finish=done},onSolved:yes=>calls.push('solved:'+yes)});
+ const originalNodes=[...p.childNodes];
+ const unchanged=()=>{
+  assert.equal(p.childNodes.length,originalNodes.length);
+  for(const [i,node] of originalNodes.entries())assert.equal(p.childNodes[i],node);
+  assert.equal(p.childNodes[0].className,'prompt-blank');
+ };
+ const select=id=>walk(root).find(n=>n.dataset.key===id).click();
+ unchanged();
+ select('b');unchanged();
+ assert.deepEqual(calls,['save:retry','feedback:retry']);
+ finish();unchanged();
+ select('a');unchanged();
+ assert.deepEqual(calls.slice(-2),['save:correct','feedback:correct']);
+ assert.equal(state.result,'correct');
+ finish();finish();unchanged();
+ assert.equal(calls.filter(x=>x==='solved:true').length,1);
+ assert.equal(calls.filter(x=>x==='save:correct').length,1);
+ const resumed=doc.createElement('p');
+ questionView(q,state,()=>{throw new Error('Unexpected save')},{promptNode:resumed,preservePrompt:true});
+ assert.equal(resumed.childNodes[0].className,'prompt-blank');
+}));
 test('shared footer centers one submit action with independently disabled Bible/info controls',()=>withDom(doc=>{
  const app=doc.createElement('main');app.style.setProperty('--theme','#333333');
  const shell=createShell({app,getTablet:()=>false,getSize:()=>1});let helped=0,infoed=0,submitted=0;
