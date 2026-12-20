@@ -1,6 +1,6 @@
 # BibloQuest — Living Project Handoff
 
-## Current status — December 19, 2026
+## Current status — December 20, 2026
 
 PRs #50 through #53 are reported merged. Subsequent Local Edits
 refine daily completion layout, navigation and Footsteps particles.
@@ -58,8 +58,16 @@ This does not establish production release authorization.
 - PR #53 trail functionality was tested in the owner's local clone.
 - Footsteps dirt particles increased from .45 u to 1.125 u diameter
   and from 2 u to 3 u travel. Owner tested and accepted the adjustment.
-- Trail Designer dot placement works. Day switching and export workflow
-  need clarification or improvement before detailed calibration.
+- Trail Designer calibration and export workflow completed successfully.
+- Phone trail calibrated with 32 dots across six daily segments.
+- Tablet trail calibrated with 36 dots across six daily segments.
+- Existing checkpoint and chest positions retained.
+- Owner visually tested and accepted the calibrated trail.
+- Initial CI failures were caused by a regression test assuming the
+  previous first-dot position. The test now derives its starting
+  position from the current coordinates.
+- All 241 local preview tests passed after the test correction.
+- Fresh GitHub Actions results remain pending.
 
 ## Documentation readiness
 
@@ -77,22 +85,17 @@ owner-managed.
 
 ## Next tasks
 
-1. Resolve Trail Designer usability questions, particularly day
-   switching and exporting all six segments for each artwork variant.
-2. Calibrate phone and tablet trail coordinates. Export both JSON
-   variants before refresh and supply them for a separate
-   coordinate-only update.
-3. Complete remaining D062 acceptance checks: Day 5/6 order,
+1. Confirm successful GitHub Actions after the trail regression fix.
+2. Complete remaining D062 acceptance checks: Day 5/6 order,
    refresh around prayer and quiz checkoff, QA versus normal
    calendar gating, key/chest and Vault, iPad and reduced motion.
-4. Verify relevant automated validation and current CI status.
-5. Repeat complete six-day Actual App Testing acceptance without
+3. Repeat complete six-day Actual App Testing acceptance without
    skipping required activities. Address discovered defects.
-6. Coordinate multi-story and child-profile persistence planning
+4. Coordinate multi-story and child-profile persistence planning
    before implementing either foundational storage change.
-7. Introduce another playable story through approved curriculum,
+5. Introduce another playable story through approved curriculum,
    runtime registration, artwork and persistence work.
-8. Continue toward PWA installation and offline readiness.
+6. Continue toward PWA installation and offline readiness.
 
 The Footsteps particle adjustment is owner-accepted and does not
 require another implementation packet unless new feedback arises.
@@ -129,7 +132,7 @@ owner authorization. Follow DEVELOPMENT-WORKFLOW.md.
 
 - Complete curriculum audit, missing quizzes, OT21 link anomaly,
   OT34 missing quiz, BSB edition verification and content/asset rights.
-- Mobile and accessibility acceptance, tablet trail calibration,
+- Mobile and accessibility acceptance,
   profile persistence, treasure polish, star ratings, audio,
   onboarding, native platform decisions and launch requirements.
 - Prayer privacy, backups, child safety, parent features, name clearance
