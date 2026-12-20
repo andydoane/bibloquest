@@ -2,6 +2,96 @@
 
 **Status:** Proposed implementation order; owner completed a full OT55 week in the actual web app with #44 testing controls and supplied 23 numbered observations on 2026-12-18. This document captures the requested outcomes, proposed defaults and acceptance checks. PR #45 is documentation only; future PR numbers are planning slots, not commitments. Each implementation packet requires owner authorization and review. Preserve the real daily journey, approved curriculum and one-day limit; no additional testing skips. No launch or native build authorization.
 
+## Living completion tracker
+
+Last updated: 2026-12-20.
+
+This tracker is the current status reference for the owner's original
+23 observations. The implementation packets below preserve the
+original requirements, follow-up decisions and acceptance criteria.
+Their proposed PR numbers are historical planning references.
+
+Status definitions:
+
+- Implemented: implementation is recorded in project history.
+- Accepted: owner testing and acceptance are recorded.
+- Pending: specific acceptance or verification remains outstanding.
+
+Automated validation: all 241 local preview tests passed following
+the trail calibration regression fix. The owner subsequently
+confirmed green Curriculum verification and Publish development
+workspace GitHub Actions. These suite-level results do not establish
+individual device acceptance for every item.
+
+| # | Requested improvement | Implementation | Owner acceptance |
+|---:|---|---|---|
+| 1 | Upright BSB text in child-facing reading | Implemented | Not recorded |
+| 2 | Charcoal Think About It background | Implemented | Not recorded |
+| 3 | Expanded opening prayer bank | Implemented: 42 prompts | Wording approved; runtime acceptance not recorded |
+| 4 | Story-path reading colors | Implemented | Not recorded |
+| 5 | Gem pop, enlargement and shake | Implemented | Not recorded |
+| 6 | Gentle reading and prayer pacing reminders | Implemented | Not recorded |
+| 7 | Bible Bite cascading words | Implemented | Not recorded |
+| 8 | Automatic advance after correct answers | Implemented | Not recorded |
+| 9 | Small corner Check Bible button | Implemented | Not recorded |
+| 10 | Lord's Prayer artwork and explanation | Implemented | Not recorded |
+| 11 | Brown Footsteps particles | Implemented | Accepted |
+| 12 | Vertically aligned corner controls | Implemented | Not recorded |
+| 13 | Trail alignment tool and calibration | Implemented | Accepted |
+| 14 | Daily completion screen | Implemented | Accepted on iPhone; iPad pending |
+| 15 | Improved shared spacing | Implemented | Not recorded |
+| 16 | Last Time artwork | Implemented | Not recorded |
+| 17 | Drawn lines instead of underscores | Implemented | Not recorded |
+| 18 | Think About It introduction wording | Implemented | Not recorded |
+| 19 | Centered Check Answer button | Implemented | Not recorded |
+| 20 | Correct/incorrect artwork shadows | Implemented | Not recorded |
+| 21 | Revised Lord's Prayer entries | Implemented: 36 prompts | Wording approved; runtime acceptance not recorded |
+| 22 | Day 6 prayer before final quiz | Implemented | Pending |
+| 23 | Scrolling Scripture reference in rereading | Implemented | Not recorded |
+
+### Implementation summary
+
+All 23 original requests have recorded implementations.
+No additional implementation is currently identified from the
+original list unless acceptance testing reveals a defect.
+
+Owner acceptance is tracked separately from implementation.
+Do not interpret missing acceptance records as known defects.
+
+### Accepted follow-up adjustments
+
+- Footsteps particles: 1.125 u diameter and 3 u travel.
+- Phone trail: 32 calibrated dots across six segments.
+- Tablet trail: 36 calibrated dots across six segments.
+- Existing checkpoint and chest positions retained.
+- Trail regression test derives the drag starting position from
+  current coordinates instead of assuming the original calibration.
+- Owner visually accepted the calibrated trail.
+
+### Remaining acceptance checklist
+
+- [ ] Confirm Day 5 standard activity sequence.
+- [ ] Confirm Day 6 prayer precedes the final quiz.
+- [ ] Verify refresh and resume around prayer and quiz checkoff.
+- [ ] Verify normal calendar gating and isolated QA progression.
+- [ ] Verify final key, chest discovery and Vault restoration.
+- [ ] Verify completed-story review.
+- [ ] Verify iPad layout.
+- [ ] Verify reduced-motion behavior.
+- [ ] Complete a fresh six-day Actual App Testing playthrough
+  without skipping required activities.
+- [ ] Record owner acceptance or specific defects for each
+  original observation not yet accepted.
+- [ ] Close the post-week polish milestone after acceptance.
+
+The original December 18 playthrough generated the 23 observations.
+The fresh acceptance playthrough is a separate validation of the
+implementation after those observations were addressed.
+
+Update this tracker when the owner confirms an item or identifies
+a defect. Record only checks actually performed. Keep the project
+handoff synchronized with the next outstanding milestone.
+
 ## Implementation packets
 
 | Proposed PR | Focus | Owner feedback numbers |

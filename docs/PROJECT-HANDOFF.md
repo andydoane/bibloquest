@@ -39,7 +39,7 @@ This does not establish production release authorization.
   were blocked in the implementation environment by unavailable Ajv
   dependencies. These are historical results and limitations, not
   confirmed current blockers in the owner's environment.
-- Current CI status has not been independently verified.
+- Owner confirmed green GitHub Actions after the trail regression fix.
 - D062: owner verified daily completion layout/navigation on iPhone.
   Remaining Day 5/6 sequencing and full six-day acceptance still pending.
 
@@ -67,7 +67,7 @@ This does not establish production release authorization.
   previous first-dot position. The test now derives its starting
   position from the current coordinates.
 - All 241 local preview tests passed after the test correction.
-- Fresh GitHub Actions results remain pending.
+- Owner confirmed both Curriculum verification and Publish development workspace passed.
 
 ## Documentation readiness
 
@@ -85,12 +85,14 @@ owner-managed.
 
 ## Next tasks
 
-1. Confirm successful GitHub Actions after the trail regression fix.
+1. Use the living completion tracker in POST-WEEK-POLISH.md
+   to verify the original 23 observations and record acceptance.
 2. Complete remaining D062 acceptance checks: Day 5/6 order,
    refresh around prayer and quiz checkoff, QA versus normal
    calendar gating, key/chest and Vault, iPad and reduced motion.
-3. Repeat complete six-day Actual App Testing acceptance without
-   skipping required activities. Address discovered defects.
+3. Complete a fresh six-day Actual App Testing acceptance pass
+   without skipping required activities. Address discovered defects
+   and close the post-week polish milestone.
 4. Coordinate multi-story and child-profile persistence planning
    before implementing either foundational storage change.
 5. Introduce another playable story through approved curriculum,
@@ -120,7 +122,7 @@ owner authorization. Follow DEVELOPMENT-WORKFLOW.md.
 - ARCHITECTURE.md — modules, state and technical boundaries.
 - PROJECT-MAP.md — task-specific source and test lookup.
 - ROADMAP.md — development milestones.
-- POST-WEEK-POLISH.md — remaining polish packets.
+- POST-WEEK-POLISH.md — living tracker for all 23 original observations, acceptance checklist and historical implementation requirements.
 - TESTING.md — validation and owner acceptance.
 - DECISION-LOG.md — significant historical decisions.
 - IDEAS.md — future features.
