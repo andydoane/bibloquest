@@ -10,8 +10,9 @@ D065 refines the Instant-first development workflow.
 Packet B (R02-R04) passed all 243 preview tests and
 owner local acceptance. Packet C (R05) passed all 247
 preview tests and owner Day 4 local visual acceptance.
-All five refinements are implemented. Physical iPhone
-verification of R02-R05 remains pending.
+All five refinements are implemented and accepted on physical
+iPhone. The owner confirmed R02-R05 passed on 2026-12-20.
+No known playthrough refinement defects remain.
 
 The project is in post-week polish and acceptance. Full six-day
 acceptance of the current implementation remains pending.
@@ -43,9 +44,9 @@ and the owner-supplied Last Time and Lord's Prayer artwork.
   R01 is accepted; the precise browser layout mechanism remains
   unconfirmed. No broader device acceptance is inferred.
 - R01 requires no further implementation.
-- R02-R05 are locally accepted; iPhone verification remains pending.
+- R02-R05 are accepted locally and on physical iPhone.
 
-## Latest local implementation - Packet C (R05)
+## Latest accepted implementation - Packet C (R05)
 
 - The Trail Progress Map displays only the current day's dot segment.
 - Earlier segments remain hidden throughout the animation.
@@ -55,9 +56,9 @@ and the owner-supplied Last Time and Lord's Prayer artwork.
 - Targeted trail tests: 11/11 passed.
 - Full preview regression suite: 247/247 passed.
 - Owner confirmed successful Day 4 local visual acceptance.
-- Physical iPhone verification remains pending.
+- Owner confirmed successful physical iPhone verification.
 
-## Latest local implementation - Packet B (R02-R04)
+## Accepted implementation - Packet B (R02-R04)
 
 - R02 preserves the original Last Time prompt nodes during
   answer feedback, while retaining validation, saved progress
@@ -73,7 +74,7 @@ and the owner-supplied Last Time and Lord's Prayer artwork.
 - Owner reports 243/243 preview tests passed.
 - Owner locally accepted all three refinements, including
   the Fruit of the Spirit helper on OT55 Day 3.
-- Physical iPhone verification remains pending.
+- Owner confirmed all three refinements passed on physical iPhone.
 
 ## Previous implementation — Trail interaction and calibration (D063)
 
@@ -147,10 +148,10 @@ owner-managed.
 
 ## Next tasks
 
-1. Complete owner review, commit and publication of Packet C.
-   Verify R02-R05 on iPhone in one acceptance session.
-   R01 is accepted. Record acceptance of the original 23
-   observations separately.
+1. All five additional refinements are accepted on iPhone.
+   Complete the remaining acceptance checks in a consolidated
+   final testing pass. Record acceptance of the original 23
+   observations separately and address only discovered defects.
 2. Complete remaining D062 acceptance checks: Day 5/6 order,
    refresh around prayer and quiz checkoff, QA versus normal
    calendar gating, key/chest and Vault, iPad and reduced motion.

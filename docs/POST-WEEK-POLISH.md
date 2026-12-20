@@ -76,10 +76,10 @@ and indicated that everything else encountered was working as designed.
 | ID | Refinement | Status |
 |---|---|---|
 | R01 | Prevent gem-word activation from shifting reading position | Accepted; owner reports PR #54 working on iPhone |
-| R02 | Preserve Last Time question text after correct answers | Locally accepted; iPhone verification pending |
-| R03 | Set Challenge Check Bible button color to #ffc751 | Locally accepted; iPhone verification pending |
-| R04 | Simplify Fruit of the Spirit helper list | Locally accepted; iPhone verification pending |
-| R05 | Display only the current day's trail dot segment | Locally accepted on Day 4; iPhone verification pending |
+| R02 | Preserve Last Time question text after correct answers | Accepted locally and on iPhone |
+| R03 | Set Challenge Check Bible button color to #ffc751 | Accepted locally and on iPhone |
+| R04 | Simplify Fruit of the Spirit helper list | Accepted locally and on iPhone |
+| R05 | Display only the current day's trail dot segment | Accepted locally and on iPhone |
 
 #### R01 - Gem-word scroll stability
 
@@ -106,7 +106,7 @@ and indicated that everything else encountered was working as designed.
 - R01 accepted on 2026-12-20. Development workflow lessons
   are recorded in D065.
 
-#### Remaining refinement requirements
+#### Accepted refinement requirements
 
 - R02: Keep Last Time question text unchanged after a correct answer.
   Preserve validation, progress and automatic advancement.
@@ -126,10 +126,12 @@ and indicated that everything else encountered was working as designed.
 - No changes to saved journey progress or Footsteps mechanics.
 - All 11 targeted trail tests and 247 preview tests passed.
 - Owner confirmed successful local visual testing on Day 4.
-- Physical iPhone verification remains pending.
+- Owner confirmed successful physical iPhone verification.
 
-All five acceptance refinements are implemented.
-R01 is accepted on iPhone; R02-R05 are locally accepted.
+All five acceptance refinements are implemented and accepted.
+On 2026-12-20 the owner confirmed R02-R05 passed the
+combined physical iPhone acceptance session.
+R01 was previously accepted on iPhone.
 Broader acceptance checks remain open.
 
 ### Remaining acceptance checklist
