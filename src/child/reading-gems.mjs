@@ -138,7 +138,7 @@ export function createReadingGems({root,scroll,sections,onCollect,random=Math.ra
       round(scroll.scrollTop),
       scroll.scrollHeight,
       scroll.clientHeight,
-      round(paragraph.getBoundingClientRect().height)
+      paragraph ? round(paragraph.getBoundingClientRect().height) : 'N/A'
      ].join(' | '));
      panel.textContent='R01: '+match.word+'\nStage | Top | Total | View | Para\n'+rows.join('\n');
     };
