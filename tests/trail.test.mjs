@@ -146,9 +146,12 @@ test('designer pointer tap, drag and cancel edit only the selected draft, preser
  assert.equal(draft.phone.segments[0].length,count+1);
  assert.deepEqual(draft.phone.segments[0].at(-1),[.2,.3]);
  m=scene();let dot=m.find('designer-dot')[0],original=draft.phone.segments[0][0];
- m.listeners.pointerdown(event(dot,42,98.5));m.listeners.pointermove(event(dot,52,88.5));m.listeners.pointerup(event(dot,52,88.5));
- assert.deepEqual(draft.phone.segments[0][0],[.52,.885]);assert.equal(draft.phone.segments[0].length,count+1);
- m=scene();dot=m.find('designer-dot')[0];m.listeners.pointerdown(event(dot,52,88.5));m.listeners.pointermove(event(dot,80,90));m.listeners.pointercancel(event(dot,80,90));
- assert.deepEqual(draft.phone.segments[0][0],[.52,.885]);assert.deepEqual(TRAIL_DOTS.phone[0][0],original);
+ const startX=original[0]*100,startY=original[1]*100;
+ const targetX=52,targetY=88.5;
+ const expected=[.52,.885];
+ m.listeners.pointerdown(event(dot,startX,startY));m.listeners.pointermove(event(dot,targetX,targetY));m.listeners.pointerup(event(dot,targetX,targetY));
+ assert.deepEqual(draft.phone.segments[0][0],expected);assert.equal(draft.phone.segments[0].length,count+1);
+ m=scene();dot=m.find('designer-dot')[0];m.listeners.pointerdown(event(dot,targetX,targetY));m.listeners.pointermove(event(dot,80,90));m.listeners.pointercancel(event(dot,80,90));
+ assert.deepEqual(draft.phone.segments[0][0],expected);assert.deepEqual(TRAIL_DOTS.phone[0][0],original);
  view.destroy();assert.equal(root.children.length,0);
 });
