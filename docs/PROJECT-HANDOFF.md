@@ -8,7 +8,10 @@ The owner reports PR #54 working on iPhone. R01 is accepted.
 The earlier diagnostic failures are superseded by the correction.
 D065 refines the Instant-first development workflow.
 Packet B (R02-R04) passed all 243 preview tests and
-owner local acceptance. iPhone verification remains pending.
+owner local acceptance. Packet C (R05) passed all 247
+preview tests and owner Day 4 local visual acceptance.
+All five refinements are implemented. Physical iPhone
+verification of R02-R05 remains pending.
 
 The project is in post-week polish and acceptance. Full six-day
 acceptance of the current implementation remains pending.
@@ -40,7 +43,19 @@ and the owner-supplied Last Time and Lord's Prayer artwork.
   R01 is accepted; the precise browser layout mechanism remains
   unconfirmed. No broader device acceptance is inferred.
 - R01 requires no further implementation.
-- R05 remains pending.
+- R02-R05 are locally accepted; iPhone verification remains pending.
+
+## Latest local implementation - Packet C (R05)
+
+- The Trail Progress Map displays only the current day's dot segment.
+- Earlier segments remain hidden throughout the animation.
+- Static and reduced-motion maps show only the reached day's segment.
+- Checkpoints, chest, calibrated coordinates and saved progress
+  remain unchanged.
+- Targeted trail tests: 11/11 passed.
+- Full preview regression suite: 247/247 passed.
+- Owner confirmed successful Day 4 local visual acceptance.
+- Physical iPhone verification remains pending.
 
 ## Latest local implementation - Packet B (R02-R04)
 
@@ -132,8 +147,8 @@ owner-managed.
 
 ## Next tasks
 
-1. Commit and verify Packet B (R02-R04) on iPhone.
-   Implement Packet C (R05) subject to owner authorization.
+1. Complete owner review, commit and publication of Packet C.
+   Verify R02-R05 on iPhone in one acceptance session.
    R01 is accepted. Record acceptance of the original 23
    observations separately.
 2. Complete remaining D062 acceptance checks: Day 5/6 order,

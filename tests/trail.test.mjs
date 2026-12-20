@@ -111,8 +111,38 @@ test('map renderer and preview use draft checkpoint/chest and ordered dot center
  assert.equal(mapScene('tablet').markers[5].style.left,'62%');
  const preview=createProgressMap({variant:'tablet',previous:5,reached:6,animate:true,...editor.data});
  preview.start();assert.equal(preview.scene.find('chest')[0].style.left,'25%');
- assert.equal(preview.scene.find('trail-dot').filter(n=>!n.hidden).length,editor.data.segments.flat().length);
+ assert.equal(preview.scene.find('trail-dot').filter(n=>!n.hidden).length,editor.data.segments[5].length);
  preview.destroy();
+});
+test('progress map displays only the current segment on every day and layout',t=>{
+ const {motion}=fakeTrailDom(t);
+ for(const variant of ['phone','tablet']){
+  for(const reduced of [false,true]){
+   motion.matches=reduced;
+   for(let reached=0;reached<=6;reached++){
+    let done=0;
+    const view=createProgressMap({variant,previous:reduced?Math.max(0,reached-1):reached,reached,animate:reduced,onDone:()=>done++});
+    view.start();
+    const visible=view.scene.find('trail-dot').filter(n=>!n.hidden);
+    const expected=TRAIL_DOTS[variant][reached-1]??[];
+    assert.deepEqual(visible.map(n=>[n.style.left,n.style.top]),expected.map(([x,y])=>[x*100+'%',y*100+'%']));
+    const markers=view.scene.find('trail-marker');
+    assert.equal(markers.length,6);
+    assert.equal(markers[5].classList.contains('reached'),reached===6);
+    assert.equal(done,1);
+    view.start();assert.equal(done,1);
+    view.destroy();
+   }
+  }
+ }
+});
+test('animated progress map starts without earlier dots',t=>{
+ const {motion}=fakeTrailDom(t);motion.matches=false;
+ for(const variant of ['phone','tablet']){
+  const view=createProgressMap({variant,previous:3,reached:4,animate:true});
+  assert.equal(view.scene.find('trail-dot').filter(n=>!n.hidden).length,0);
+  view.destroy();
+ }
 });
 test('accepted new prints spawn centered bounded dirt particles; restore, wrong press, pause and teardown do not',t=>{
  const {root,motion,Node}=fakeTrailDom(t);

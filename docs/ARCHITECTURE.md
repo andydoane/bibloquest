@@ -265,6 +265,13 @@ trail/coordinates.mjs.
 Phone and tablet artwork have separate normalized checkpoint
 coordinates and ordered dot segments.
 
+The progress map displays only the current reached day's dot
+segment. Earlier and future segments remain hidden. Animated
+maps reveal only the current segment; static and reduced-motion
+maps display that segment immediately. Checkpoint completion
+indicators, chest and calibrated coordinates remain independent
+of dot visibility.
+
 The progress map presents journey progress; it does not
 independently award devotional completion.
 

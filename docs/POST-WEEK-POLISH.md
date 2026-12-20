@@ -79,7 +79,7 @@ and indicated that everything else encountered was working as designed.
 | R02 | Preserve Last Time question text after correct answers | Locally accepted; iPhone verification pending |
 | R03 | Set Challenge Check Bible button color to #ffc751 | Locally accepted; iPhone verification pending |
 | R04 | Simplify Fruit of the Spirit helper list | Locally accepted; iPhone verification pending |
-| R05 | Display only the current day's trail dot segment | Pending |
+| R05 | Display only the current day's trail dot segment | Locally accepted on Day 4; iPhone verification pending |
 
 #### R01 - Gem-word scroll stability
 
@@ -115,6 +115,22 @@ and indicated that everything else encountered was working as designed.
   Peaceful, Patient, Kind, Good, Faithful, Gentle and Self-controlled.
 - R05: Show only the current day's animated trail dot segment.
   Preserve checkpoint indicators, chest and calibrated coordinates.
+
+#### Packet C - R05 trail progress map
+
+- Only the current day's dot segment is displayed.
+- Earlier segments remain hidden before, during and after animation.
+- Static and reduced-motion maps show only the reached day's segment.
+- Checkpoint completion indicators, chest and calibrated coordinates
+  remain unchanged.
+- No changes to saved journey progress or Footsteps mechanics.
+- All 11 targeted trail tests and 247 preview tests passed.
+- Owner confirmed successful local visual testing on Day 4.
+- Physical iPhone verification remains pending.
+
+All five acceptance refinements are implemented.
+R01 is accepted on iPhone; R02-R05 are locally accepted.
+Broader acceptance checks remain open.
 
 ### Remaining acceptance checklist
 

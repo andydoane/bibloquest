@@ -21,11 +21,12 @@ export function createProgressMap({variant,previous,reached,animate=false,onDone
  const shouldAnimate=animate&&!motion.matches&&reached>previous;
  let disposed=false,paused=false,timer=null,index=0,finished=false,started=false;
  const effects=createEffects(scene),reasons=new Set();
- dots.forEach((group,i)=>group.forEach(d=>{d.hidden=i>=(shouldAnimate?previous:reached)}));
+ const currentSegment=reached-1;
+ dots.forEach((group,i)=>group.forEach(d=>{d.hidden=shouldAnimate||i!==currentSegment}));
  markers.forEach((_,i)=>marker(i,i<(shouldAnimate?previous:reached)));
- const queue=shouldAnimate?dots.slice(previous,reached).flat():[];
+ const queue=shouldAnimate?(dots[currentSegment]??[]):[];
  function finish(){
-  if(disposed||finished)return;finished=true;dots.forEach((group,i)=>group.forEach(d=>{d.hidden=i>=reached}));
+  if(disposed||finished)return;finished=true;dots.forEach((group,i)=>group.forEach(d=>{d.hidden=i!==currentSegment}));
   markers.forEach((_,i)=>marker(i,i<reached));
   if(shouldAnimate&&!motion.matches&&reached>0){const m=markers[reached-1];emitBurst(m);effects.animate(m.firstElementChild,'pop')}
   onDone();
