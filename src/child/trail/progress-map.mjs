@@ -1,13 +1,13 @@
 import {el,img,icon} from '../ui-shell.mjs';
 import {TRAILS} from '../layout.mjs';
-import {TRAIL_DOTS,normalizedPoint} from './coordinates.mjs';
+import {TRAIL_DOTS} from './coordinates.mjs';
 import {createEffects,emitBurst} from '../effects/effects.mjs';
-export function mapScene(variant,segments=TRAIL_DOTS[variant]){
+export function mapScene(variant,segments=TRAIL_DOTS[variant],points=TRAILS[variant].points){
  const t=TRAILS[variant],scene=el('div','trail-scene');scene.style.setProperty('--ratio',t.ratio);scene.style.setProperty('--marker-width',t.markerWidth+'%');scene.style.setProperty('--chest-width',t.chestWidth+'%');
  scene.append(img('trails/'+t.file,'trail-image','Countryside trail'));
  function at(node,[x,y]){node.style.left=x*100+'%';node.style.top=y*100+'%';scene.append(node);return node}
  const dots=segments.map(segment=>segment.map(point=>at(el('span','trail-dot'),point)));
- const markers=t.points.map((point,i)=>at(el('div','trail-marker'+(i===5?' chest':'')),point));
+ const markers=points.map((point,i)=>at(el('div','trail-marker'+(i===5?' chest':'')),point));
  function marker(i,complete){
   const m=markers[i];m.replaceChildren();m.setAttribute('aria-label',i===5?'Treasure destination':'Day '+(i+1)+(complete?' complete':' incomplete'));
   if(i===5){m.append(icon('treasure'));if(complete)m.classList.add('reached');else m.classList.remove('reached')}
@@ -15,8 +15,8 @@ export function mapScene(variant,segments=TRAIL_DOTS[variant]){
  }
  return {scene,dots,markers,marker};
 }
-export function createProgressMap({variant,previous,reached,animate=false,onDone=()=>{},segments=TRAIL_DOTS[variant]}){
- const {scene,dots,markers,marker}=mapScene(variant,segments);
+export function createProgressMap({variant,previous,reached,animate=false,onDone=()=>{},segments=TRAIL_DOTS[variant],points=TRAILS[variant].points}){
+ const {scene,dots,markers,marker}=mapScene(variant,segments,points);
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  const shouldAnimate=animate&&!motion.matches&&reached>previous;
  let disposed=false,paused=false,timer=null,index=0,finished=false,started=false;

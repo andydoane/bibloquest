@@ -202,3 +202,31 @@ Tomorrow returns to Welcome; reopening the waiting screen is static.
 QA Advance to Next Day works only after checkoff and never on Day 6.
 Normal URL retains real-date gate; test phone/iPad, reduced motion and
 short viewport. No normal progress reset is required or performed.
+
+## D063 — Footstep particles and Trail Designer calibration
+
+Local: `node --test tests/trail.test.mjs` (9 passed), `npm run test:preview`
+(122 passed, preview integration suite failed to load Ajv),
+`npm run test:site` (blocked by missing Ajv), `node scripts/verify-prototype-assets.mjs`
+(70 exact hashes passed). Offline npm ci blocked by uncached require-from-string.
+CI and owner device acceptance pending.
+
+Owner: Preview → Developer Playground → Trail Activities, Start 0 then 25
+and 49. Alternate L/R, deliberately repeat one side, try the single-button
+setting and rapid presses. Five tiny brown particles should travel with each
+new print, then fade; wrong presses and restored prints remain still. Pause
+or leave mid-burst, reopen, and verify no stale sparks. Finish at 50: normal
+arrival celebration, time and Continue/key unchanged. Enable reduced motion:
+no dirt sparks; steps still count.
+
+Trail Designer: choose Phone / iPad and each Segment (1–6). Dots mode:
+append by tapping blank path; drag a numbered dot, verify its index stays
+unchanged; select it and edit X/Y or nudge using the arrow buttons/keys
+(.001). Try boundaries 0 and 1. Delete, Clear dots, Undo, Reset segment;
+reset restores both checkpoint and ordered dots. Checkpoint mode: drag/tap
+to move the current marker, including chest on 6. Preview plays runtime dots
+in order and reveals the moved checkpoint; Edit returns to draft. Switch
+segments and variants to verify independent drafts and undo; export each
+variant (six points and six dot arrays), copy/select text and send the two
+JSON exports for approval. Refresh discards drafts, original app maps and
+normal/QA progress remain unchanged. Test mouse and touch, phone and tablet.

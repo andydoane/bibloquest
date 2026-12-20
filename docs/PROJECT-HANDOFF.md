@@ -16,33 +16,35 @@ PR #50 activated 42 opening prayers, 36 Lord's Prayer prompts, stable
 prompt rotation, separate hints, Scripture and prayer helper popups,
 and the owner-supplied Last Time and Lord's Prayer artwork.
 
-## Latest implementation — Day 6 and daily completion (D062)
+## Latest implementation — Trail interaction and calibration (D063)
 
-- Days 1–5 unchanged; Day 6 Prayer Time before Final Quiz, using one day-aware
-  order for state transitions, saves, instructions, checklist and review.
-- See You Tomorrow uses the story path background, actual framed story/gems,
-  shared checkmark pop on completion, and a single farewell action to Welcome.
-  Shared heading typography uses off-white without outline or shadow.
-  The screen fits without scrolling. QA-only Advance to Next Day is
-  available through the hamburger menu. Quest Complete remains separate.
-- Daily completion is a celebration, not a regular navigation destination.
-  During the waiting period, the Story Title screen displays noninteractive
-  "Day X Complete!" text using shared story-title typography. Summary and
-  completed day review remain available. Continue Story returns when the
-  next day becomes available. Calendar gating and treasure access remain unchanged.
-- Owner waived legacy test journey compatibility; use fresh QA progress.
-  No automatic reset; ordinary progress and new-version resume stay protected.
-- Local: all 233 preview regression tests passed. Earlier verification
-  passed all 70 artwork hashes.
-- Owner verified the revised daily completion layout and navigation on iPhone.
-  Remaining device and full six-day acceptance checks are pending.
+Candidate branch based on merged main `cec0a9f`; no open PR at start.
+Owner authorized a focused PR for D056 items 11/13, not a merged release.
+
+- Footsteps emits five short circular brown particles at each accepted new
+  footprint, in the moving world using shared effects. No change to the
+  walking count, timing, resume, key or arrival celebration. Bounded to
+  four bursts, cleared on pause/exit, suppressed for reduced motion.
+- Developer Playground → Trail Designer now edits checkpoints and chest,
+  as well as ordered dots: tap, drag, numeric coordinates, .001 nudges,
+  undo/delete/clear/reset, runtime preview and copy/selectable JSON export.
+  Separate in-memory drafts; no journey or committed coordinate changes.
+- Local: 9 trail tests and all 122 executable preview tests passed; the
+  preview integration suite and site suite could not load Ajv. Offline
+  npm ci was blocked by uncached require-from-string. All 70 asset hashes
+  passed. Full CI and real device visuals/pointer interactions pending.
+- D062: owner verified daily completion layout/navigation on iPhone.
+  Remaining Day 5/6 sequencing and full six-day acceptance still pending.
 
 ## Next tasks
 
 - Complete remaining D062 acceptance checks: Day 5/6 order, refresh around
   prayer and quiz checkoff, QA vs normal calendar gate, key/chest and Vault,
   iPad layout and reduced motion (see TESTING.md).
-- Trail footprint particles and checkpoint/dot calibration tools.
+- Review candidate CI; owner checks particles and calibrates both map
+  variants in Developer Playground (see POST-WEEK-POLISH.md and TESTING.md).
+  Export both JSON variants before refresh and supply them for a separate
+  coordinate-only update.
 - Repeat the complete six-day actual-app acceptance test.
 - Then address multiple stories, profile persistence and PWA installation
   and offline support.

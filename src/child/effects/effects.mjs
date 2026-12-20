@@ -11,13 +11,20 @@ export function emitBurst(target,{count=8,gentle=false}={}){
 export function createEffects(root,{reducedMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches}={}){
  const live=new Set(),cleanups=new Set(),activeMotion=new WeakMap();let disposed=false;
  function remove(node){live.delete(node);node.remove()}
- function play(name,{x=.5,y=.5,intensity='normal',angle=-35}={}){
+ function play(name,{x=.5,y=.5,intensity='normal',angle=-35,anchor=null,variant='default'}={}){
   if(disposed||reducedMotion()||!['burst','slash','poof','firework','sparkle'].includes(name))return null;
-  const node=document.createElement('span');node.className='effect-instance effect-'+name;node.setAttribute('aria-hidden','true');
+  const dirt=name==='burst'&&variant==='dirt';
+  if(dirt){
+   if(!anchor||!root.contains(anchor))return null;
+   const bursts=[...live].filter(n=>n.classList.contains('effect-dirt'));
+   if(bursts.length>=4)remove(bursts[0]);
+  }
+  const node=document.createElement('span');node.className='effect-instance effect-'+name+(dirt?' effect-dirt':'');node.setAttribute('aria-hidden','true');
   node.style.left=Math.max(0,Math.min(1,x))*100+'%';node.style.top=Math.max(0,Math.min(1,y))*100+'%';
+  if(dirt){node.style.left=anchor.style.left;node.style.top=anchor.style.top}
   if(name==='slash')node.style.setProperty('--slash-angle',Number.isFinite(angle)?angle+'deg':'-35deg');
   root.append(node);live.add(node);
-  if(name==='burst'||name==='firework')emitBurst(node,{count:intensity==='small'?5:name==='firework'?12:8,gentle:intensity==='small'});
+  if(name==='burst'||name==='firework')emitBurst(node,{count:dirt||intensity==='small'?5:name==='firework'?12:8,gentle:intensity==='small'});
   node.addEventListener('animationend',e=>{if(e.target===node)remove(node)});return node;
  }
  function animate(target,name){
