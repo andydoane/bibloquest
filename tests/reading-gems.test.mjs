@@ -66,13 +66,13 @@ test('controller pauses/destroys timers, listeners and live region; never collec
  controller.setPaused('modal',false);for(let i=0;i<50;i++){now+=250;tick()}
  assert.equal(collects,0);controller.destroy();controller.destroy();tick();assert.equal(cleared,1);assert.equal(removed,1);assert.equal(listeners.size,0);
 });
-for(const reducedMotion of [false,true])test('revealed word preserves text and awards before gem reward; paused/teardown callbacks are inert (reduced motion '+reducedMotion+')',()=>{
+for(const reducedMotion of [false,true])test('prepared words preserve DOM during cues and collection; awards precede reward; paused/teardown callbacks are inert (reduced motion '+reducedMotion+')',()=>{
  let now=0,tick,award=0,focus=0,seq=0;const timers=new Map(),durations=new Map();
  const rect={top:20,bottom:40,left:10,right:65,width:55,height:20};
  const viewport={top:0,bottom:200,left:0,right:200,width:200,height:200};
  const win={performance:{now:()=>now},matchMedia:()=>({matches:reducedMotion}),setInterval:fn=>{tick=fn;return 1},clearInterval(){},setTimeout:(fn,ms)=>{timers.set(++seq,fn);durations.set(seq,ms);return seq},clearTimeout:id=>{timers.delete(id);durations.delete(id)}};
  class Node{
-  constructor(tag,data=''){this.tag=tag;this.data=data;this.children=[];this.handlers={};this.dataset={};this.style={setProperty(k,v){this[k]=v}};this.classes=new Set();this.classList={add:c=>this.classes.add(c),remove:c=>this.classes.delete(c),toggle:(c,v)=>v?this.classes.add(c):this.classes.delete(c)}}
+  constructor(tag,data=''){this.tag=tag;this.data=data;this.children=[];this.handlers={};this.attributes={};this.dataset={};this.style={setProperty(k,v){this[k]=v}};this.classes=new Set();this.classList={add:c=>this.classes.add(c),remove:c=>this.classes.delete(c),toggle:(c,v)=>v?this.classes.add(c):this.classes.delete(c)}}
   get parentElement(){return this.parentNode}
   get textContent(){return this.tag==='#text'?this.data:this.children.map(c=>c.textContent).join('')}
   set textContent(value){this.children=[];this.append(new Node('#text',value))}
@@ -81,12 +81,15 @@ for(const reducedMotion of [false,true])test('revealed word preserves text and a
   remove(){if(this.parentNode){this.parentNode.children=this.parentNode.children.filter(c=>c!==this);this.parentNode=null}}
   splitText(at){const n=new Node('#text',this.data.slice(at));this.data=this.data.slice(0,at);const p=this.parentNode;n.parentNode=p;p.children.splice(p.children.indexOf(this)+1,0,n);return n}
   normalize(){}
-  setAttribute(){}
+  setAttribute(k,v){this.attributes[k]=v}
+  removeAttribute(k){delete this.attributes[k];if(k==='tabindex')delete this.tabIndex}
   closest(){return this.tag==='help'?this:null}
   addEventListener(k,fn){this.handlers[k]=fn}
-  getBoundingClientRect(){return rect}
+  removeEventListener(k,fn){if(this.handlers[k]===fn)delete this.handlers[k]}
+  getBoundingClientRect(){return this.fakeRect??rect}
+  getClientRects(){return this.fragmented?[rect,rect]:[this.getBoundingClientRect()]}
  }
- const p=new Node('p'),help=new Node('help');help.append(new Node('#text','Goliath'));p.append(help,new Node('#text',' shepherd.'));
+ const p=new Node('p'),help=new Node('help');help.append(new Node('#text','Goliath'));p.append(help,new Node('#text',' Hidden broken shepherd stood.'));
  const body=new Node('article');body.append(p);body.querySelectorAll=()=>[p];
  const doc={defaultView:win,hidden:false,createElement:t=>new Node(t),createTextNode:t=>new Node('#text',t),createTreeWalker:node=>{
   const walk=n=>n.tag==='#text'?[n]:n.children.flatMap(walk);const nodes=walk(node);let i=0;return{nextNode(){this.currentNode=nodes[i++];return this.currentNode}}
@@ -94,12 +97,31 @@ for(const reducedMotion of [false,true])test('revealed word preserves text and a
  const root=new Node('root');root.ownerDocument=doc;root.getBoundingClientRect=()=>viewport;
  body.ownerDocument=doc;const scroll={getBoundingClientRect:()=>viewport,addEventListener(){},removeEventListener(){},focus(){focus++}};
  const controller=createReadingGems({root,scroll,sections:[{slot:1,body,collected:false}],onCollect:slot=>{assert.equal(slot,1);assert.ok(!root.children.some(c=>c.className==='reading-gem-pop'));award++;return true},random:()=>0});
- for(let i=0;i<3;i++){now+=250;tick()}assert.equal(p.children.length,2);
- now+=250;tick();const word=p.children.find(c=>c.className==='reading-gem-word');
- assert.equal(word.dataset.word,'shepherd');assert.equal(p.textContent,'Goliath shepherd.');assert.equal(help.textContent,'Goliath');
+ const prepared=p.children.filter(c=>c.className==='reading-gem-candidate');
+ assert.deepEqual(prepared.map(c=>c.dataset.word),['Hidden','broken','shepherd','stood']);
+ assert.equal(p.textContent,'Goliath Hidden broken shepherd stood.');
+ assert.equal(help.textContent,'Goliath');
+ assert.ok(prepared.every(c=>!c.attributes.role&&c.tabIndex===undefined&&!c.handlers.click));
+ // The first two candidates are not eligible at cue time (offscreen / wrapped).
+ prepared[0].fakeRect={...rect,top:220,bottom:240};prepared[1].fragmented=true;
+ const children=[...p.children],word=prepared[2],wordChildren=[...word.children];
+ const assertStable=()=>{
+  assert.equal(p.children.length,children.length);children.forEach((node,i)=>assert.equal(p.children[i],node));
+  assert.equal(word.children.length,wordChildren.length);wordChildren.forEach((node,i)=>assert.equal(word.children[i],node));
+ };
+ for(let i=0;i<3;i++){now+=250;tick()}
+ assert.ok(prepared.every(c=>!c.classes.has('reading-gem-word')));
+ now+=250;tick();
+ assert.ok(word.classes.has('reading-gem-word'));assert.equal(word.attributes.role,'button');assert.equal(word.tabIndex,0);
+ assert.equal(prepared.filter(c=>c.classes.has('reading-gem-word')).length,1);
+ assertStable();
+ const staleClick=word.handlers.click;
+ // Repeat the wave without inserting/replacing any inline nodes.
+ for(let i=0;i<4;i++){now+=250;tick()}
+ assertStable();
  controller.setPaused('modal',true);word.handlers.click();assert.equal(award,0);assert.ok(!word.classes.has('gem-waving'));
  controller.setPaused('modal',false);doc.activeElement=word;word.handlers.keydown({key:'Enter',preventDefault(){}});
- assert.equal(award,1);assert.equal(focus,1);assert.equal(p.textContent,'Goliath shepherd.');assert.equal(p.children.some(c=>c.className==='reading-gem-word'),false);
+ assert.equal(award,1);assert.equal(focus,1);assert.equal(p.textContent,'Goliath Hidden broken shepherd stood.');assertStable();assert.ok(!word.classes.has('reading-gem-word'));assert.equal(word.attributes.role,undefined);assert.equal(word.tabIndex,undefined);assert.equal(word.handlers.click,undefined);
  const pop=root.children.find(c=>c.className==='reading-gem-pop');
  assert.ok(pop);assert.ok(pop.children[0].src.endsWith('/gems/gem-01.png'));
  assert.equal(pop.style.left,'50%');assert.equal(pop.style.top,'50%');
@@ -111,5 +133,6 @@ for(const reducedMotion of [false,true])test('revealed word preserves text and a
  now+=5000;controller.setPaused('hidden',false);assert.ok(pop.classes.has('gem-pop-paused'));assert.equal(timers.size,0);
  controller.setPaused('modal',false);assert.ok(!pop.classes.has('gem-pop-paused'));assert.deepEqual([...durations.values()],[duration-100]);
  const late=[...timers.values()][0];
- word.handlers.click();assert.equal(award,1);controller.destroy();late();word.handlers.click();assert.equal(award,1);assert.equal(root.children.length,0);
+ staleClick();assert.equal(award,1);controller.destroy();late();staleClick();assert.equal(award,1);assert.equal(root.children.length,0);
+ assert.equal(p.textContent,'Goliath Hidden broken shepherd stood.');assert.ok(!p.children.some(c=>c.className==='reading-gem-candidate'));assert.equal(p.children[0],help);
 });
