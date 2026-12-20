@@ -39,6 +39,18 @@
 - Avoid repeatedly reading unchanged files, collecting unrelated
   source, or unnecessarily repeating plans and findings.
 - Preserve development quality and safeguards while conserving usage.
+- Optimize total development effort, not the size of each individual
+  step. Group compatible changes into coherent implementation packets.
+- Trace relevant behavior from trigger to result before proposing a
+  defect correction. Distinguish evidence from hypotheses.
+- After an unsuccessful correction, reassess the underlying cause
+  before proposing another fix.
+- Reuse verified source snapshots and account for subsequent edits.
+  Request additional files only when necessary.
+- Validate temporary diagnostics as well as permanent changes before
+  asking the owner to commit.
+- Choose implementation method independently of reasoning effort.
+  Automated PRs remain subject to owner authorization.
 
 ## Visual identity
 - For any BibloQuest design, artwork, mockup, or UI work, read the canonical named color palette in [DESIGN-BIBLE.md](docs/DESIGN-BIBLE.md#canonical-color-palette). Unqualified color names in owner instructions refer to those exact hex values (e.g. red is `#ff5a51`); do not substitute CSS named colors, approximate hues, or the superseded D030 palette. Explicit owner overrides take priority. Use the design bible's palette when implementing future shared design tokens.

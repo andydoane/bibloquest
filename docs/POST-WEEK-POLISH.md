@@ -75,7 +75,7 @@ and indicated that everything else encountered was working as designed.
 
 | ID | Refinement | Status |
 |---|---|---|
-| R01 | Prevent gem-word activation from shifting reading position | Candidate correction; targeted Node tests passed; CI and iPhone verification pending |
+| R01 | Prevent gem-word activation from shifting reading position | Accepted; owner reports PR #54 working on iPhone |
 | R02 | Preserve Last Time question text after correct answers | Pending |
 | R03 | Set Challenge Check Bible button color to #ffc751 | Pending |
 | R04 | Simplify Fruit of the Spirit helper list | Pending |
@@ -89,19 +89,22 @@ and indicated that everything else encountered was working as designed.
   physical iPhone behavior. Temporary diagnostics then failed preview CI
   because of assumptions about the test DOM; they are removed in this
   candidate.
-- Candidate correction: prepare neutral inline words and decorative
+- PR #54 correction: prepare neutral inline words and decorative
   letter overlays at mount, select a currently visible single-line word
   at cue time, and toggle paint/interaction without replacing text during
   cue or collection. Preserve eligibility, Word Help, reduced motion,
   gem persistence and teardown. The exact iPhone mechanism is unconfirmed.
 - Targeted gem, journey, reading-engagement and story-review Node suites:
-  40 passed. Full preview/site CI and real-device acceptance pending.
+  40 passed. Owner subsequently confirmed PR #54 working on iPhone.
 - Owner: open uncollected Bible and Think About It readings in isolated
   testing mode on iPhone; immediately scroll to the bottom and release,
   wait for first and repeated cues, then collect. Repeat at mid-scroll
   and with enlarged reading size. Content and Continue must not shift;
   verify Word Help, normal text selection, keyboard/reduced motion and
-  completed-story review where available. Keep R01 open until accepted.
+  completed-story review where available. These remain useful
+  regression checks; individual results are not all recorded.
+- R01 accepted on 2026-12-20. Development workflow lessons
+  are recorded in D065.
 
 #### Remaining refinement requirements
 

@@ -26,14 +26,19 @@ to higher reasoning levels.
 Follow this workflow:
 
 1. Discuss: agree on scope, behavior and acceptance criteria.
-2. Collect: provide PowerShell ZIP commands for relevant source files.
-3. Plan: divide implementation into manageable, testable steps.
+2. Collect: inspect current repository source and reuse verified
+   snapshots. Request local ZIP files only when needed.
+3. Plan: organize compatible changes into coherent, testable packets.
 4. Apply: provide ready-to-paste PowerShell scripts for local changes.
 5. Test: provide exact commands and owner-device checks.
 6. Review: owner inspects changes in GitHub Desktop.
 7. Commit: owner commits and pushes after satisfactory validation.
 
-Repeat Apply and Test as needed before committing.
+Repeat Apply and Test as needed before committing. Avoid unnecessarily
+small implementation steps and repeated owner testing cycles.
+
+Save requested source ZIP collections to the owner's Downloads folder,
+not Desktop. Collect only the files required for the task.
 
 Script safety requirements:
 
@@ -94,11 +99,66 @@ and potential regressions.
 Use existing test clock, isolated QA journey and playground tools.
 Owner testing does not replace necessary automated logic tests.
 
+## Defect investigation and recovery
+
+Use Instant as the default for investigation and implementation.
+
+1. Establish the reported behavior, reproduction conditions and
+   expected outcome.
+2. Inspect the authoritative source and trace the relevant execution
+   path, including lifecycle, presentation and state dependencies.
+3. Distinguish observed facts, likely causes and unverified hypotheses.
+4. Implement a coherent correction within the authorized scope.
+5. Run relevant automated tests before requesting a commit.
+6. Provide focused owner acceptance checks.
+
+After an unsuccessful correction, reassess the underlying mechanism
+before attempting another fix. Do not stack speculative adjustments
+or repeat an investigation without considering previous evidence.
+
+Temporary diagnostics must be narrowly scoped, compatible with
+existing tests and removable. Prefer explicit diagnostic activation
+and appropriate lifecycle cleanup. Remove instrumentation when its
+purpose is complete.
+
+Maintain awareness of the current source snapshot, attempted fixes,
+subsequent edits, test results and remaining uncertainties.
+
+## Implementation efficiency
+
+Scripted Local Development remains the preferred implementation method.
+Use an owner-authorized Automated PR when it would materially reduce
+manual work or improve the reliability of a coordinated correction.
+
+Implementation method and reasoning effort are independent decisions.
+A PR does not automatically require higher reasoning.
+
+Optimize the entire development task rather than minimizing each
+individual step. Group compatible changes without expanding scope.
+Retain owner approval for implementation, commits and merges.
+
+## Validation and device testing
+
+Run applicable automated validation before requesting a commit,
+including commits containing temporary diagnostic code.
+
+Distinguish automated logic tests, desktop rendering, mobile
+simulation, physical-device acceptance, CI and deployment.
+Passing one does not establish success in the others.
+
+For physical iPhone testing, the owner prefers reviewed commits
+followed by GitHub Pages deployment. Do not introduce LAN preview
+infrastructure unless separately requested.
+
+Use local preview and automated tests to reduce avoidable deployment
+cycles. Report unavailable tests and unresolved limitations honestly.
+
 ## Usage efficiency
 
 - Default to Instant for discussion, planning and local implementation.
 - Architectural complexity alone does not justify escalation.
-- Prefer smaller, coordinated tasks before higher reasoning.
+- Prefer coherent, manageable tasks before higher reasoning.
+- Minimize total owner effort, repeated transfers and testing cycles.
 - Explain any specific obstacle and obtain owner approval before
   escalating, consistent with AGENTS.md.
 - Classify substantial tasks by mode and scope, not every follow-up.

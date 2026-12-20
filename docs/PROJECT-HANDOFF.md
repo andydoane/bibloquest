@@ -4,10 +4,9 @@
 
 PRs #50 through #53 are reported merged. Subsequent Local Edits
 refine daily completion layout, navigation and Footsteps particles.
-Current candidate base: main at 73646582b2bc3c6267195211ac36c6bf35d54956.
-The last two diagnostic commits caused preview CI to fail; the
-publication workflow for the latter skipped deployment. The R01
-correction is an Automated PR candidate, not merged or device-accepted.
+The owner reports PR #54 working on iPhone. R01 is accepted.
+The earlier diagnostic failures are superseded by the correction.
+D065 refines the Instant-first development workflow.
 
 The project is in post-week polish and acceptance. Full six-day
 acceptance of the current implementation remains pending.
@@ -23,23 +22,22 @@ PR #50 activated 42 opening prayers, 36 Lord's Prayer prompts, stable
 prompt rotation, separate hints, Scripture and prayer helper popups,
 and the owner-supplied Last Time and Lord's Prayer artwork.
 
-## Latest implementation candidate — R01 reading-gem scroll stability
+## Latest accepted implementation — R01 reading-gem scroll stability
 
 - Owner observed an initial cue shift on physical iPhone even after the
   white-space CSS correction passed Brave simulation.
-- Remove temporary diagnostics and prepare neutral whole-word wrappers
+- PR #54 removed temporary diagnostics and prepares neutral whole-word wrappers
   at mount. First/repeated cues and collection leave the inline DOM
   intact; teardown restores the original text. Only currently visible
   single-line words can be chosen; Word Help, awards, keyboard, and
   reduced motion remain supported.
-- Local Node validation: 40 passed across reading-gems, journey,
-  reading-engagement and story-review. Full preview/site CI pending;
-  local Chromium smoke test could not start (browser binary unavailable).
-  No actual iPhone verification; the precise layout mechanism remains
-  unconfirmed.
-- Owner reviews PR and waits for green CI before merging. After Pages
-  deployment, follow the R01 checks in POST-WEEK-POLISH.md on iPhone.
-  Keep R01 open until device acceptance; R02–R05 remain pending.
+- Local Node validation for PR #54: 40 targeted tests passed.
+  Chromium smoke testing was unavailable in the implementation
+  environment.
+- Owner subsequently confirmed PR #54 working on iPhone.
+  R01 is accepted; the precise browser layout mechanism remains
+  unconfirmed. No broader device acceptance is inferred.
+- R02–R05 remain pending.
 
 ## Previous implementation — Trail interaction and calibration (D063)
 
@@ -64,7 +62,7 @@ This does not establish production release authorization.
 - D062: owner verified daily completion layout/navigation on iPhone.
   Remaining Day 5/6 sequencing and full six-day acceptance still pending.
 
-## Current development workflow (D064)
+## Current development workflow (D064 and D065)
 
 - Default to Instant and Scripted Local Development.
 - Discuss scope, collect source files using PowerShell ZIP commands,
@@ -73,6 +71,13 @@ This does not establish production release authorization.
 - Owner controls commits and pushes; scripts never perform these actions.
 - Recommend escalation only for a specific obstacle that smaller tasks cannot reasonably resolve, and obtain owner approval.
 - Follow DEVELOPMENT-WORKFLOW.md for script safety and rollback.
+- Investigate relevant execution paths before proposing corrections.
+- Reassess the underlying cause after an unsuccessful fix.
+- Group compatible changes, reuse verified source and validate
+  temporary diagnostics before requesting commits.
+- Choose implementation method independently of reasoning effort.
+- Evaluate D065 through actual Instant development tasks rather
+  than another extensive readiness audit.
 
 ## Latest owner feedback
 
@@ -106,9 +111,10 @@ owner-managed.
 
 ## Next tasks
 
-1. Verify R01 on physical iPhone after the candidate PR passes CI and
-   deploys; then address R02–R05 in POST-WEEK-POLISH.md. Record
-   acceptance of the original 23 observations separately.
+1. Implement Packet B (R02–R04) using the improved Instant workflow,
+   followed by Packet C (R05), subject to owner authorization.
+   R01 is accepted. Record acceptance of the original 23
+   observations separately.
 2. Complete remaining D062 acceptance checks: Day 5/6 order,
    refresh around prayer and quiz checkoff, QA versus normal
    calendar gating, key/chest and Vault, iPad and reduced motion.
