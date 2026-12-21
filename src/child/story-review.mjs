@@ -10,9 +10,20 @@ export function renderChildScripture(container,blocks,{palette=devotionalPalette
  container.style.setProperty('--scripture-verse-number-color',palette.verseInk);
  renderReading(container,blocks,{...options,inlineWordHelps:true,publisherItalics:false});
 }
-export function scriptureBody(day,onWordHelp,palette){
- const body=el('article','reading-body');
- renderChildScripture(body,day.reading.blocks,{wordHelps:day.wordHelps,onWordHelp,palette});
+// All child passage consumers use the same group boundaries. The heading
+// factory selects a banner for reading pages or a compact label for dialogs.
+export function renderChildPassage(container,passage,{heading,...options}={}){
+ const groups=passage.groups??[{reference:passage.reference,start:0,end:passage.blocks.length}];
+ groups.forEach((group,i)=>{
+  const section=el('section','scripture-passage-group'),reading=el('div','scripture-passage-text');
+  if(heading)section.append(heading(group.reference,i));
+  renderChildScripture(reading,passage.blocks.slice(group.start,group.end),options);
+  section.append(reading);container.append(section);
+ });
+}
+export function scriptureBody(ui,day,onWordHelp,palette=devotionalPalette()){
+ const body=el('article','reading-body scripture-reading');
+ renderChildPassage(body,day.reading,{wordHelps:day.wordHelps,onWordHelp,palette,heading:(reference,i)=>ui.banner(reference,palette.accent,palette.ink,{level:i===0?1:2})});
  body.append(el('p','translation','Berean Standard Bible (BSB)'));
  return body;
 }
@@ -69,9 +80,8 @@ export function storyReadingBody(ui,day,total,{onSelect,onExit,onWordHelp,palett
  const nav=readingNavigation(day.day,total);
  if(!nav)throw Error('Invalid story reading day');
  const page=el('div','story-review-page');
- const scripture=el('section','story-review-scripture'),heading=el('header','story-review-scripture-heading');
- heading.append(ui.banner(day.reading.reference,palette.accent,palette.ink,{level:1}));
- scripture.append(heading,scriptureBody(day,onWordHelp,palette));
+ const scripture=el('section','story-review-scripture');
+ scripture.append(scriptureBody(ui,day,onWordHelp,palette));
  const thought=el('section','story-review-think');
  thought.append(icon('think','story-review-think-icon'),ui.banner('Think About It',palette.accent,palette.ink,{level:2}),explanationBody(day));
  const actions=el('div','story-review-actions'),arrows=el('div','story-review-navigation');

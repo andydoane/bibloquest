@@ -345,3 +345,40 @@ segments and variants to verify independent drafts and undo; export each
 variant (six points and six dot arrays), copy/select text and send the two
 JSON exports for approval. Refresh discards drafts, original app maps and
 normal/QA progress remain unchanged. Test mouse and touch, phone and tablet.
+
+## D066 — Scripture grouping and reading scroll
+
+Automated: `node --test tests/reading.test.mjs tests/story-review.test.mjs
+tests/reading-gems.test.mjs tests/reading-engagement.test.mjs`, then
+`npm run test:preview`, `npm run test:review`, `npm run test:curriculum`,
+`npm run validate:curriculum`, `npm run test:site`, `npm run build:preview`
+and the existing Scripture tests. The preview suite verifies canonical
+specimens, HTTP/static packaging, exact text, group order, gaps, excerpts,
+attribution and compatibility with unchanged OT55. Review checks protect the
+default editorial projection.
+
+Owner iPhone checks after reviewed merge and Pages publish:
+
+1. Visual Preview → Developer Playground → Scripture Reading. Try every
+   Passage option, including Multiple passages, internal gap. The first
+   and subsequent banners scroll; only one fixed Bible image. Compare to
+   the examples in READING-PRESENTATION.md. There is one Continue, one BSB
+   attribution, no extra dividers or art. Swipe at both ends: tan only.
+   Switch View to Check Bible and tap the button; verify compact ordered
+   references, Close, and no false gap. No saved progress is touched.
+2. Actual App Testing (or normal earned story without resetting): open
+   Bible Time on any accessible OT55 day, close Look For, check Aa, Word
+   Help, path accent, Continue and checklist; scroll before/during the
+   first gem cue, collect if eligible; verify no unexpected scroll shift.
+   Existing early Continue invitation should work for a fresh visit.
+3. Vault → earned treasure → Story Info → a completed day. At top pull
+   the content down and release: tan reveal, no charcoal flash. At bottom
+   pull up: charcoal reveal. Confirm header stays fixed, banner scrolls,
+   Think About It and day navigation remain intact. Check Aa and Word Help.
+4. Check an ordinary question's Bible help, and if available the finale's
+   question-specific help or all-days fallback, including Word Help Back.
+   Normal single-group passages should look as before in the dialog.
+   Check phone and tablet if available; another full week is not required.
+
+Physical Safari behavior cannot be established by DOM tests or desktop
+simulation; record actual device results separately.

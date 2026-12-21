@@ -48,7 +48,7 @@ Use shared design tokens. Maintain contrast for essential text and controls; der
 
 Owner mockups use Nunito: regular/normal (400) for Scripture and explanation, heavy (900) as initial title/button setting; verify exact font files/weights and retain italics. Reuse BibloZoo's rounded controls, patterned backgrounds and guided-flow interaction language, not its entire codebase. Nunito normal/italic variable fonts and OFL bundled locally in F2a. The new artwork style uses flat, stylized illustrations, including circular story artwork and separately composited trail overlays. The older pictograms are historical references.
 
-See [prototype assets](PROTOTYPE-ASSETS.md) for the exact owner-provided file inventory, names, SVG recoloring hooks and import verification. The fixed reading header contains colored rounded-bottom area, back/menu or Aa, centered wordmark, square illustration overlapping the header edge, and a title banner. Use three-part banner construction: SVG caps retain proportions; a CSS rectangle stretches; title remains HTML. Reading/explanation text scrolls below the fixed header; lower fade indicates more content and clears at bottom. Welcome screen story selection, story title/day circles, six-row checklist, Bible/Think/Bible Bite, vault, and trail progress follow owner mockups. The trail progress map is a static visual reward *after* the trail interaction on days 1–5, with separate checkpoints and chest; the final key leads directly to treasure discovery and the completed map is available in review.
+See [prototype assets](PROTOTYPE-ASSETS.md) for the exact owner-provided file inventory, names, SVG recoloring hooks and import verification. The fixed reading header contains colored rounded-bottom area, back/menu or Aa, centered wordmark, square illustration overlapping the header edge, and a title banner (Scripture reference banners scroll below the fixed header on Bible Time and combined rereading, per D066). Use three-part banner construction: SVG caps retain proportions; a CSS rectangle stretches; title remains HTML. Reading/explanation text scrolls below the fixed header; lower fade indicates more content and clears at bottom. Welcome screen story selection, story title/day circles, six-row checklist, Bible/Think/Bible Bite, vault, and trail progress follow owner mockups. The trail progress map is a static visual reward *after* the trail interaction on days 1–5, with separate checkpoints and chest; the final key leads directly to treasure discovery and the completed map is available in review.
 
 ## Confirmed product direction
 - One new devotional section per local calendar day, per child. Wordle-like finite daily experience, no browsing ahead, no standalone arcade or unrelated games. After completion the primary available activity is the Treasure Vault. No catch-up backlog or lost progress for missed days (recommended implementation).
@@ -246,3 +246,17 @@ completed days, shadowed off-white “Day X Complete!”, and one charcoal
 copy or Main Screen button. QA-only Advance to Next Day remains; normal
 calendar gate and separate Day 6 Quest Complete remain. Reduced motion is
 static; exact visual fit subject to device review.
+
+## D066 — Multiple Scripture passages and consistent reading scroll
+
+Bible Time and completed-story reading retain the single shared fixed Bible
+illustration, path-colored header, Back, wordmark and Aa. All reference banners,
+including the first, scroll with Scripture; subsequent groups use the same
+banner styling without another Bible image. Bible Time stays tan throughout,
+including elastic overscroll at either edge. Combined Story Reading keeps
+tan Scripture and charcoal Think About It, with tan elastic reveal at the top
+and charcoal at the bottom. Preserve natural scrolling and the existing
+Continue, Word Help, attribution, gem and completed-review behavior.
+Apply the passage grouping rules in READING-PRESENTATION.md to child Scripture
+and Check Bible; no second explanation or additional daily activity.
+Physical-device acceptance is pending.

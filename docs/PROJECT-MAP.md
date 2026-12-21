@@ -105,7 +105,7 @@ activity completion or saved state.
 | Story paths and availability | Child: story-catalog.mjs | Child: story-selection.mjs | story-catalog |
 | Story selection screens | Child: story-selection.mjs | Child: preview.mjs | story-catalog, preview |
 | Completed-story review | Child: story-review.mjs | Child: journey.mjs, preview.mjs | story-review, journey |
-| Scripture rendering | Scripture: reading.mjs, reading.css | Child: ui-shell.mjs | reading, preview |
+| Scripture rendering and child passage grouping | Scripture: reading.mjs, reading.css | Child: story-review.mjs, ui-shell.mjs; scripts/preview-server.mjs | reading, story-review, preview |
 | Word Helps | Scripture: word-helps.mjs | Curriculum: scripture-links.mjs | reading, curriculum |
 | Scripture resolution | Scripture: structured.mjs, bsb.mjs | Scripture: usj.mjs | structured, bsb, usj |
 | Reading reminders | Child: reading-engagement.mjs | Child: active-time.mjs, preview.mjs | reading-engagement |
@@ -238,6 +238,7 @@ unexpected verification failures.
 | --- | --- |
 | Screen layout and typography | Visual Preview |
 | Question text fitting | Question Playground |
+| Multiple Scripture passages | Scripture Reading Playground |
 | Challenge mechanics | Microgame Playground |
 | Shared animations | Effects Playground |
 | Footsteps mechanics | Trail Activity Playground |

@@ -2,7 +2,7 @@ import {mkdir,mkdtemp,copyFile,writeFile,readFile} from 'node:fs/promises';
 import {join,dirname} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
-import {loadPreview} from './preview-server.mjs';
+import {loadPreview,loadScriptureSamples} from './preview-server.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
 export async function buildPreview(parent=join(root,'dist')){
  // Validate before writing any files. A fresh directory avoids deleting previous exports.
@@ -21,6 +21,7 @@ export async function buildPreview(parent=join(root,'dist')){
  await writeFile(join(out,'index.html'),html);
  await writeFile(join(out,'app.html'),secure(await readFile(join(root,'app.html'),'utf8')));
  await mkdir(join(out,'api'));await writeFile(join(out,'api','preview.json'),JSON.stringify(data));
+ await writeFile(join(out,'api','scripture-samples.json'),JSON.stringify(await loadScriptureSamples()));
  await writeFile(join(out,'.nojekyll'),'');
  return out;
 }

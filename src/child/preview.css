@@ -322,7 +322,7 @@ button.day-circle{padding:0;border:0;font:inherit;cursor:pointer}
 .treasure-detail-body .finale-stat{font-size:clamp(27px,calc(6.3 * var(--u)),86px);gap:.45em}
 
 .finale-help-day+.finale-help-day{margin-top:1.3em}
-.finale-help-day h3{font-size:1em;color:var(--charcoal);margin:0 0 .4em;font-weight:900}
+.scripture-help-heading{font-size:1em;color:var(--charcoal);margin:0 0 .4em;font-weight:900}
 
 
 /* Completed treasure: Story Info opens the separate read-only review. */
@@ -341,14 +341,17 @@ button.day-circle{padding:0;border:0;font:inherit;cursor:pointer}
 .story-reading-day{display:grid;place-items:center;width:min(100%,calc(11.8 * var(--u)));min-width:44px;aspect-ratio:1;border:0;border-radius:50%;padding:0;background:var(--charcoal);color:var(--off-white);font-size:clamp(30px,calc(6 * var(--u)),76px);font-weight:900;line-height:1}
 .story-reading-day:active{transform:translateY(2px)}
 
-/* One scroll area: Bible art/reference and cream Scripture scroll away
-   before dark Think About It. Only the compact shared nav stays fixed. */
-.story-review-screen .reading-scroll{padding:0;background:var(--charcoal)}
+/* Bible art and navigation stay fixed; all Scripture banners scroll.
+   The viewport background is only exposed by elastic overscroll: paper
+   at the upper edge, charcoal at the lower edge of combined review. */
+.bible-reading-screen .reading-scroll{padding-top:0;background:var(--paper)}
+.story-review-screen .reading-wrap,.story-review-screen .reading-scroll{background:linear-gradient(to bottom,var(--paper) 50%,var(--charcoal) 50%)}
+.story-review-screen .reading-scroll{padding:0}
+.scripture-reading .banner{max-width:98.7%;font-size:calc(3.6 * var(--u));margin:0 auto var(--space-paragraph)}
+.scripture-passage-group+.scripture-passage-group{margin-top:var(--space-section)}
 .story-review-screen .reading-fade,.story-review-screen .reading-fade-top{display:none}
 .story-review-page{background:var(--charcoal);min-height:100%;display:flex;flex-direction:column}
 .story-review-scripture{background:var(--paper);border-radius:0 0 calc(3.6 * var(--u)) calc(3.6 * var(--u));padding:0 max(4.4%,env(safe-area-inset-right)) calc(6.2 * var(--u)) max(4.4%,env(safe-area-inset-left))}
-.story-review-scripture-heading{display:grid;justify-items:center;margin:0 auto var(--space-paragraph);width:100%}
-.story-review-scripture-heading .banner{max-width:98.7%;font-size:calc(3.6 * var(--u))}
 .story-review-think{padding:0 max(4.4%,env(safe-area-inset-right)) 0 max(4.4%,env(safe-area-inset-left))}
 .story-review-think-icon{position:relative;display:block;width:calc(10.5 * var(--u));height:calc(10.5 * var(--u));margin:calc(-5.25 * var(--u)) auto calc(2.1 * var(--u));object-fit:contain}
 .story-review-think .banner{margin:0 auto calc(1.6 * var(--u));max-width:100%}

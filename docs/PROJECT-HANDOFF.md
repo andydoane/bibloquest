@@ -24,9 +24,16 @@ No known owner-reported playthrough defects remain.
 Unconfirmed supplementary validation remains on the
 pre-release backlog, not as a blocker to development.
 
-The next milestone is coordinated multi-story and
-child-profile persistence architecture planning.
-No foundational implementation is authorized yet.
+The owner prioritized an Instant-friendly curriculum conversion workflow
+before multi-story and child-profile persistence planning. A Medium OT08
+conversion was edited and validated in Review Studio; the owner retained
+the result for later use. The owner combined the ten formerly two-part
+Day 6 devotional sources into single explanations. Additional approved
+stories still require runtime registration and persistence work.
+
+D066 (multiple Scripture passages and shared scrolling) is the current
+owner-authorized candidate implementation. See the focused acceptance
+requirements below. No foundational persistence implementation is authorized.
 
 BibloQuest has one approved playable story, OT55 (David and Goliath),
 and a browsable catalog of 123 stories across six configurable paths.
@@ -38,6 +45,35 @@ Footsteps, final quiz, treasure discovery, Vault and completed-story review.
 PR #50 activated 42 opening prayers, 36 Lord's Prayer prompts, stable
 prompt rotation, separate hints, Scripture and prayer helper popups,
 and the owner-supplied Last Time and Lord's Prayer artwork.
+
+## Current candidate implementation — D066
+
+- Automated PR based on verified main commit `717ded2bf182`; owner review,
+  CI, Pages publication and iPhone acceptance remain pending.
+- Bible Time and Story Reading use one shared fixed Bible/navigation header
+  and scrolling path-themed reference banners. Bible Time remains tan;
+  combined review retains the charcoal Think section. CSS supplies paper
+  and charcoal elastic-scroll edge colors; actual Safari verification is
+  required.
+- Child Scripture projection groups selected spans using canonical verse
+  adjacency. Same-chapter omissions retain dot dividers; consecutive
+  chapters have no divider; disjoint chapters/books get another banner.
+  Shared Bible help uses the same groups. Review Studio, Lord's Prayer,
+  approved content, gem slots and saved progress are unchanged.
+- Visual Preview → Developer Playground → Scripture Reading has five
+  isolated canonical specimens, including Check Bible. No lesson or
+  normal-app progress changes are needed to test these examples.
+- Local Node: 90/90 targeted child tests passed. An additional direct
+  projection check using the repository's canonical GEN, EXO, ROM, MAT and
+  1SA records passed all five examples and confirmed all six OT55 daily
+  blocks and labels. Changed runtime modules passed syntax checks.
+- Full integration/Review Studio/curriculum/site/Scripture builds and tests
+  were unavailable in the selective source workspace: offline npm
+  dependency installation failed (uncached require-from-string); full
+  corpus/artwork was not collected. GitHub Actions must verify these checks.
+- Device acceptance: follow TESTING.md D066 (no third full-week playthrough).
+  After acceptance, resume the staged Instant curriculum conversion workflow
+  before coordinated multi-story/profile architecture planning.
 
 ## Latest accepted implementation — R01 reading-gem scroll stability
 
@@ -161,18 +197,16 @@ owner-managed.
 
 ## Next tasks
 
-1. Inspect the current story, journey and persistence architecture.
-   Coordinate multi-story and child-profile requirements before
-   implementing either foundational storage change.
-2. Resolve product decisions with the owner and establish a
-   non-destructive migration and validation plan.
-3. Implement approved foundational changes in manageable,
-   owner-authorized increments.
-4. Introduce another playable story through approved curriculum,
-   runtime registration, artwork and persistence work.
-5. Continue toward PWA installation and offline readiness.
-6. Revisit deferred supplementary validation during relevant
-   development and pre-release testing.
+1. Review D066, verify PR checks, then perform focused iPhone acceptance.
+2. Develop and test the staged Instant curriculum conversion workflow.
+3. Inspect the current story, journey and persistence architecture.
+   Coordinate multi-story and child-profile requirements before implementing
+   either foundational storage change; establish non-destructive migration.
+4. Implement approved foundational changes in manageable increments.
+5. Introduce another playable story through approved curriculum, runtime
+   registration, artwork and persistence work.
+6. Continue toward PWA installation and offline readiness; revisit deferred
+   supplementary validation during relevant development and pre-release tests.
 
 Post-week polish and full-week owner acceptance are complete.
 No third full-week playthrough is required at this milestone.
