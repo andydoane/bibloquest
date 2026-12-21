@@ -4,7 +4,7 @@ import {pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
 import {loadCanonicalBsbLibrary} from '../src/scripture/structured.mjs';
 import {createLessonValidator} from '../src/curriculum/validate.mjs';
-import {buildReading} from '../src/scripture/reading.mjs';
+import {buildReading,buildChildReading} from '../src/scripture/reading.mjs';
 import {previewPetition,openingPrayer,LORDS_PRAYER_SPANS} from '../src/curriculum/prayer-preview.mjs';
 import {BOOKS} from '../src/scripture/bsb.mjs';
 
@@ -40,9 +40,21 @@ export async function loadPreview(){
  const validate=createLessonValidator(JSON.parse(await read('schemas/lesson-v1.schema.json')),bsb);
  const result=validate(lesson,{fileName:'ot55.json'});
  if(lesson.editorial.status!=='approved'||!result.valid)throw Error('Approved lesson validation failed: '+result.issues.map(i=>i.code+' '+i.path).join('; '));
- const passage=spans=>({reference:reference(spans),blocks:buildReading(bsb,spans)});
+ const passage=spans=>buildChildReading(bsb,spans);
  const question=q=>({id:q.id,kind:q.kind,prompt:q.prompt,...(q.choices?{choices:q.choices}:{}),...(q.items?{items:q.items.map(({id,text,correct,categoryId})=>({id,text,...(typeof correct==='boolean'?{correct}:{}),...(categoryId?{categoryId}:{})}))}:{}),...(q.correctChoiceId?{correctChoiceId:q.correctChoiceId}:{}),...(typeof q.correct==='boolean'?{correct:q.correct}:{}),...(q.pairs?{pairs:q.pairs}:{}),...(q.categories?{categories:q.categories}:{}),...(q.checkBible?.spans?.length?{help:passage(q.checkBible.spans)}:{})});
- return {id:lesson.id,title:lesson.title,storyReference:storyReference(lesson.days.flatMap(d=>d.reading.spans)),importantIdea:lesson.importantIdea,treasure:lesson.treasure,lordsPrayerReading:passage(LORDS_PRAYER_SPANS),days:lesson.days.map(d=>({day:d.day,intro:d.intro.kind==='intro'?{text:d.intro.text}:question(d.intro),lookFor:d.lookFor.prompt,reading:passage(d.reading.spans),wordHelps:d.reading.wordHelps??[],explanation:d.explanation,nugget:d.nugget.truth,prayer:d.prayer.readingPrompt,openingPrayer:openingPrayer(lesson.id,d.day),lordsPrayer:previewPetition(d.prayer.petition,lesson.id),questions:(d.challenge.questions??lesson.quiz.questions).map(question)}))};
+ return {id:lesson.id,title:lesson.title,storyReference:storyReference(lesson.days.flatMap(d=>d.reading.spans)),importantIdea:lesson.importantIdea,treasure:lesson.treasure,lordsPrayerReading:{reference:reference(LORDS_PRAYER_SPANS),blocks:buildReading(bsb,LORDS_PRAYER_SPANS)},days:lesson.days.map(d=>({day:d.day,intro:d.intro.kind==='intro'?{text:d.intro.text}:question(d.intro),lookFor:d.lookFor.prompt,reading:passage(d.reading.spans),wordHelps:d.reading.wordHelps??[],explanation:d.explanation,nugget:d.nugget.truth,prayer:d.prayer.readingPrompt,openingPrayer:openingPrayer(lesson.id,d.day),lordsPrayer:previewPetition(d.prayer.petition,lesson.id),questions:(d.challenge.questions??lesson.quiz.questions).map(question)}))};
+}
+// Developer specimens are separate from the verified OT55 journey payload.
+export async function loadScriptureSamples(){
+ const index=await loadCanonicalBsbLibrary(p=>read('content/scripture/'+p));
+ const span=(book,chapter,startVerse,endVerse=startVerse)=>({book,chapter,startVerse,endVerse});
+ return [
+  [span('GEN',12,1,5),span('GEN',12,10,13)],
+  [span('GEN',11,31,32),span('GEN',12,1)],
+  [span('ROM',3,23),span('ROM',6,23)],
+  [span('MAT',22,34,40),span('ROM',3,23)],
+  [span('EXO',28,1,11),span('EXO',40,1,5),span('EXO',40,34,38)]
+ ].map(spans=>buildChildReading(index,spans));
 }
 const files=new Map([
  ...['geometry.mjs','view.mjs','discovery.css'].map(n=>['/src/child/treasure/'+n,'src/child/treasure/'+n]),
@@ -63,6 +75,9 @@ export async function createPreviewServer(data){
   if(req.method!=='GET'){reply(405,'Read-only preview');return}
   if(req.url==='/'){res.writeHead(302,{...headers,Location:'/preview.html'});res.end();return}
   if((req.url==='/api/preview'||req.url==='/api/preview.json')){reply(200,JSON.stringify(data),'application/json; charset=utf-8');return}
+  if(req.url==='/api/scripture-samples.json'){
+   try{reply(200,JSON.stringify(await loadScriptureSamples()),'application/json; charset=utf-8')}catch{reply(500,'Scripture specimens unavailable')}return;
+  }
   const path=files.get(req.url==='/app.html?testing=1'?'/app.html':req.url);if(!path){reply(404,'Not found');return}
   try{reply(200,await file(path),types[path.split('.').at(-1)])}catch{reply(500,'Preview asset missing')}
  });
