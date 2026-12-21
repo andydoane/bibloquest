@@ -1,4 +1,4 @@
-import {resolveSpans} from './bsb.mjs';
+import {BOOKS,resolveSpans} from './bsb.mjs';
 import {wordHelpsForBlock,splitHelpText,openWordHelp,anchorFromOffsets} from './word-helps.mjs';
 
 /** Project only the requested verses. Never look up skipped content for display.
@@ -6,26 +6,65 @@ import {wordHelpsForBlock,splitHelpText,openWordHelp,anchorFromOffsets} from './
  * reversed selection starts a new section, not an assertion of omitted verses.
  */
 export function buildReading(index, spans) {
- const resolved=resolveSpans(index,spans);
+ return projectReading(index,resolveSpans(index,spans)).blocks;
+}
+
+const nextChapter=(index,previous,first)=>previous.book===first.book&&first.chapter===previous.chapter+1&&first.verse===1&&!index.getVerse(previous.book,previous.chapter,previous.verse+1);
+const nextVerse=(previous,first)=>previous.book===first.book&&previous.chapter===first.chapter&&first.verse===previous.verse+1;
+const names=new Map(BOOKS.map(b=>[b.id,b.name]));
+
+// References describe selected ranges only. Canonical chapter boundaries,
+// not hard-coded chapter lengths, determine cross-chapter adjacency.
+function childReference(index,spans){
+ const ranges=[];
+ for(const span of spans){
+  const first=span.records[0],last=span.records.at(-1),range=ranges.at(-1);
+  if(range&&(nextVerse(range.last,first)||nextChapter(index,range.last,first))){range.last=last;continue}
+  if(range&&range.last.isExcerpt&&first.isExcerpt&&range.last.chapter===first.chapter&&range.last.book===first.book&&range.last.verse===first.verse){range.last=last;continue}
+  ranges.push({first,last});
+ }
+ return ranges.map(({first,last},i)=>{
+  const prior=ranges[i-1]?.last;
+  const start=(i===0?names.get(first.book)+' ':'')+(i===0||prior.chapter!==first.chapter?first.chapter+':':'')+first.verse;
+  const end=first.chapter!==last.chapter?'–'+last.chapter+':'+last.verse:first.verse!==last.verse?'–'+last.verse:'';
+  return start+end;
+ }).join(', ');
+}
+
+// Child-only additive projection: one flat block list (for pacing and gem
+// selection) with contiguous half-open group ranges. Editorial rendering
+// retains its existing section/gap behavior through buildReading.
+export function buildChildReading(index,spans){
+ const {blocks,groups}=projectReading(index,resolveSpans(index,spans),true);
+ return Object.freeze({reference:groups.map(g=>g.reference).join('; '),blocks,groups});
+}
+function projectReading(index,resolved,child=false){
  const selected=resolved.flatMap(s=>s.records);
  const compare=(a,b)=>a.chapter-b.chapter||a.verse-b.verse;
- const blocks=[]; let previous=null;
+ const blocks=[],groups=[]; let previous=null,groupStart=0,groupSpans=[];
+ function finishGroup(){
+  groups.push(Object.freeze({reference:childReference(index,groupSpans),start:groupStart,end:blocks.length}));
+  groupStart=blocks.length;groupSpans=[];
+ }
  for(const span of resolved){
    const first=span.records[0];
    if(previous){
      const sameBook=previous.book===first.book;
      const sameChapter=sameBook&&previous.chapter===first.chapter;
-     const consecutive=sameChapter&&first.verse===previous.verse+1;
-     const nextChapter=sameBook&&first.chapter===previous.chapter+1&&first.verse===1&&!index.getVerse(previous.book,previous.chapter,previous.verse+1);
+     const consecutive=nextVerse(previous,first);
+     const adjacentChapter=nextChapter(index,previous,first);
      const sameVerse=first.isExcerpt&&previous.isExcerpt&&sameChapter&&first.verse===previous.verse&&first.sourceStart>=previous.sourceStart+previous.text.length;
-     if(!consecutive&&!nextChapter&&!sameVerse){
+     if(child&&!sameChapter&&!adjacentChapter){
+       finishGroup();
+     }else if(!consecutive&&!adjacentChapter&&!sameVerse){
        const forward=sameBook&&(first.chapter>previous.chapter||(sameChapter&&first.verse>previous.verse));
        const reordered=forward&&selected.some(r=>r.book===first.book&&compare(previous,r)<0&&compare(r,first)<0);
        blocks.push(Object.freeze(forward&&!reordered?{kind:'gap'}:{kind:'section',reference:span.reference}));
-     }else if(nextChapter){
+     }else if(adjacentChapter&&!child){
        blocks.push(Object.freeze({kind:'section',reference:span.reference}));
      }
    }
+   if(child)groupSpans.push(span);
    for(const record of span.records){
      blocks.push(Object.freeze(record.omitted?{kind:'omitted',book:record.book,chapter:record.chapter,verse:record.verse}:{kind:'verse',book:record.book,chapter:record.chapter,verse:record.verse,text:record.text,isExcerpt:record.isExcerpt,...(record.isExcerpt?{sourceStart:record.sourceStart,sourceLength:index.getVerse(record.book,record.chapter,record.verse).text.length}:{}),...(record.segments?{segments:record.segments}:{})}));
    }
@@ -33,8 +72,9 @@ export function buildReading(index, spans) {
  }
  // Neighboring, forward nonoverlapping excerpts of the same verse form one
  // numbered verse. Only numeric omission metadata survives projection.
+ if(child)finishGroup();
  const same=(a,b)=>a?.kind==='verse'&&b?.kind==='verse'&&a.isExcerpt&&b.isExcerpt&&a.book===b.book&&a.chapter===b.chapter&&a.verse===b.verse&&a.sourceStart+a.text.length<=b.sourceStart;
- return Object.freeze(blocks.map((b,i)=>{
+ const projected=Object.freeze(blocks.map((b,i)=>{
    if(b.kind!=='verse'||!b.isExcerpt)return b;
    const prev=blocks[i-1],next=blocks[i+1],continuation=same(prev,b),continues=same(b,next);
    const end=b.sourceStart+b.text.length;
@@ -42,6 +82,7 @@ export function buildReading(index, spans) {
    const omittedAfter=continues? /\S/u.test(gap):end<b.sourceLength;
    return Object.freeze({...b,continuation,omittedBefore:!continuation&&b.sourceStart>0,omittedAfter,spaceAfter:continues&&!omittedAfter&&gap.length>0});
  }));
+ return {blocks:projected,groups:Object.freeze(groups)};
 }
 
 const verseTextPositions=new WeakMap();
