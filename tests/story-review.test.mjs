@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readingNavigation,STORY_FRAME,storyInfoBody,storyReadingBody,scriptureBody,explanationBody,renderChildScripture,dailyCompletionBody} from '../src/child/story-review.mjs';
+import {readingNavigation,STORY_FRAME,storyInfoBody,storyReadingBody,scriptureBody,explanationBody,renderChildScripture,renderChildPassage,dailyCompletionBody} from '../src/child/story-review.mjs';
 import {freshProgress,treasureEarned} from '../src/child/journey.mjs';
 import {devotionalPalette,COLORS} from '../src/child/layout.mjs';
-import {buildReading} from '../src/scripture/reading.mjs';
+import {buildReading,buildChildReading} from '../src/scripture/reading.mjs';
 
 test('completed reading navigation hides boundary arrows and rejects invalid days',()=>{
  assert.deepEqual(readingNavigation(1),{previous:null,next:2,label:'Day 1 of 6'});
@@ -65,11 +65,11 @@ test('review scrolls its Scripture reference without duplicating the fixed Bible
  assert.ok(!text(scripture).includes('A word in verse 2.'));assert.ok(walk(scripture).some(n=>n.className==='scripture-gap'));
  assert.ok(text(scripture).includes('Berean Standard Bible (BSB)'));
  assert.ok(text(thought).includes('Think About It'));assert.equal(walk(thought).find(n=>n.tag==='em').textContent,'explanation');
- const [header,reading]=scripture.childNodes;
- assert.equal(header.className,'story-review-scripture-heading');assert.equal(header.childNodes.length,1);assert.ok(!walk(scripture).some(n=>n.tag==='img'&&n.src.endsWith('/bible.png')));
- assert.equal(header.childNodes[0].textContent,day.reading.reference);assert.equal(header.childNodes[0].tag,'h1');assert.equal(header.childNodes[0].color,COLORS.orange);
+ const [reading]=scripture.childNodes,header=reading.childNodes[0].childNodes[0];
+ assert.equal(reading.className,'reading-body scripture-reading');assert.ok(!walk(scripture).some(n=>n.tag==='img'&&n.src.endsWith('/bible.png')));
+ assert.equal(header.textContent,day.reading.reference);assert.equal(header.tag,'h1');assert.equal(header.color,COLORS.orange);
  assert.equal(thought.childNodes[1].color,COLORS.orange);
- assert.equal(text(reading),text(scriptureBody(day,()=>{})));assert.ok(!walk(reading).some(n=>n.tag==='em'));assert.ok(walk(reading).some(n=>n.className==='scripture-supplied-upright'));assert.equal(text(thought.childNodes.at(-1)),text(explanationBody(day)));
+ assert.equal(text(reading),text(scriptureBody(ui,day,()=>{},devotionalPalette('ot55'))));assert.ok(!walk(reading).some(n=>n.tag==='em'));assert.ok(walk(reading).some(n=>n.className==='scripture-supplied-upright'));assert.equal(text(thought.childNodes.at(-1)),text(explanationBody(day)));
  const word=walk(scripture).find(n=>n.attrs['role']==='button');word.click();assert.equal(help[0].explanation,'A meaning.');
  const [arrows,exitButton]=actions.childNodes;assert.equal(arrows.childNodes[1].textContent,'Day 3 of 6');
  arrows.childNodes[0].click();arrows.childNodes[2].click();exitButton.click();
@@ -112,4 +112,31 @@ test('daily completion displays actual gems, completed day, shared checkmark and
         assert.deepEqual(buttons.map(n => n.textContent), ['See You Tomorrow']); buttons[0].click();
     }
     assert.equal(exits, 5); assert.deepEqual(gems, [1, 4, 6]);
+}));
+
+test('daily and review Scripture share grouped banners, one attribution and one gem body; help uses ordered compact headings',()=>withDom(ui=>{
+ const index={getVerse:(book,chapter,verse)=>({book,chapter,verse,text:'A word in '+book+' '+chapter+':'+verse+'.',omitted:false})};
+ const day={...fixtureDay(3),reading:buildChildReading(index,[
+  {book:'GEN',chapter:1,startVerse:1,endVerse:1},
+  {book:'GEN',chapter:1,startVerse:3,endVerse:3},
+  {book:'ROM',chapter:3,startVerse:23,endVerse:23}
+ ])};
+ const snapshot=JSON.stringify(day),palette=devotionalPalette('ot55'),helps=[];
+ const body=scriptureBody(ui,day,h=>helps.push(h),palette);
+ const [first,second,credit]=body.childNodes;
+ assert.deepEqual([first.childNodes[0].textContent,second.childNodes[0].textContent],['Genesis 1:1, 3','Romans 3:23']);
+ assert.deepEqual([first.childNodes[0].tag,second.childNodes[0].tag],['h1','h2']);
+ assert.ok(walk(first).some(n=>n.className==='scripture-gap'));
+ assert.ok(!walk(second).some(n=>n.className==='scripture-gap'));
+ assert.equal(credit.className,'translation');
+ assert.equal(walk(body).filter(n=>n.className==='translation').length,1);
+ assert.equal(walk(body).filter(n=>n.tag==='button').length,0);
+ assert.equal(walk(body).filter(n=>n.tag==='img').length,0);
+ walk(body).find(n=>n.attrs.role==='button').click();assert.equal(helps[0].explanation,'A meaning.');
+ const review=storyReadingBody(ui,day,6,{onSelect(){},onExit(){},onWordHelp(){},palette});
+ assert.equal(text(review.childNodes[0].childNodes[0]),text(body));
+ const modal=document.createElement('div');
+ renderChildPassage(modal,day.reading,{heading:ref=>{const h=document.createElement('h3');h.textContent=ref;return h},palette});
+ assert.deepEqual(walk(modal).filter(n=>n.tag==='h3').map(n=>n.textContent),['Genesis 1:1, 3','Romans 3:23']);
+ assert.equal(JSON.stringify(day),snapshot);
 }));
