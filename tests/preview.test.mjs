@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {once} from 'node:events';
-import {loadPreview,createPreviewServer,reference,storyReference} from '../scripts/preview-server.mjs';
+import {loadPreview,loadScriptureSamples,createPreviewServer,reference,storyReference} from '../scripts/preview-server.mjs';
 import {renderChildScripture} from '../src/child/story-review.mjs';
 import {renderReading} from '../src/scripture/reading.mjs';
 import {readingWordCount,pacingThreshold} from '../src/child/reading-engagement.mjs';
@@ -53,7 +53,7 @@ test('layout tokens and trail overlays are bounded',()=>{
 test('loopback preview only exposes allowlisted assets and projected lesson',async t=>{
  const server=await createPreviewServer(data);server.listen(0,'127.0.0.1');await once(server,'listening');t.after(()=>new Promise(resolve=>server.close(resolve)));
  const base='http://127.0.0.1:'+server.address().port;
- for(const path of ['/preview.html','/app.html','/app.html?testing=1','/src/child/app-testing.mjs','/src/child/story-catalog.mjs','/src/child/story-selection.mjs','/src/child/treasure/geometry.mjs','/src/child/treasure/view.mjs','/src/child/treasure/discovery.css','/public/assets/activities/key.png','/public/assets/activities/treasure-back.png','/public/assets/activities/treasure-top.png','/src/child/reading-gems.mjs','/src/child/reading-engagement.mjs','/src/child/active-time.mjs','/src/child/story-review.mjs','/public/assets/ui/story-frame.png',...Array.from({length:12},(_,i)=>'/public/assets/gems/gem-'+String(i+1).padStart(2,'0')+'.png'),'/src/child/preview.mjs','/src/child/prayer-view.mjs','/public/assets/activities/lords-prayer.png','/public/assets/activities/last-time.png','/src/child/journey.mjs','/src/child/question-engine.mjs','/src/child/question-view.mjs','/src/child/ui-shell.mjs','/src/child/finale/engine.mjs','/src/child/finale/view.mjs','/src/child/finale/finale.css','/src/child/finale/eliminations/host.mjs','/src/child/finale/eliminations/hand-grab.mjs','/src/child/finale/eliminations/bomb-drop.mjs','/src/child/finale/eliminations/sword-slice.mjs','/public/assets/quiz/bomb.png','/public/assets/ui/star.png','/src/child/trail/host.mjs','/src/child/trail/controls.mjs','/src/child/trail/registry.mjs','/src/child/trail/coordinates.mjs','/src/child/trail/progress-map.mjs','/src/child/trail/designer.mjs','/src/child/trail/footsteps/game.mjs','/src/child/trail/footsteps/game.css','/public/assets/trail-games/border-left.png','/public/assets/trail-games/footprint-right.png','/src/child/question-area.mjs','/src/child/effects/effects.mjs','/src/child/effects/effects.css','/src/child/microgames/host.mjs','/src/child/microgames/registry.mjs','/src/child/microgames/food-slice/physics.mjs','/src/child/microgames/food-slice/game.mjs','/src/child/microgames/food-slice/game.css','/public/assets/activities/think.png','/public/assets/activities/get-ready.png','/public/assets/activities/look-for.png','/public/assets/fonts/nunito.ttf','/api/preview','/api/preview.json','/public/assets/ui/checkmark.svg','/public/assets/ui/lock.svg','/public/assets/ui/correct-answer.png','/public/assets/ui/incorrect-answer.png'])assert.equal((await fetch(base+path)).status,200,path);
+ for(const path of ['/preview.html','/app.html','/app.html?testing=1','/src/child/app-testing.mjs','/src/child/story-catalog.mjs','/src/child/story-selection.mjs','/src/child/treasure/geometry.mjs','/src/child/treasure/view.mjs','/src/child/treasure/discovery.css','/public/assets/activities/key.png','/public/assets/activities/treasure-back.png','/public/assets/activities/treasure-top.png','/src/child/reading-gems.mjs','/src/child/reading-engagement.mjs','/src/child/active-time.mjs','/src/child/story-review.mjs','/public/assets/ui/story-frame.png',...Array.from({length:12},(_,i)=>'/public/assets/gems/gem-'+String(i+1).padStart(2,'0')+'.png'),'/src/child/preview.mjs','/src/child/prayer-view.mjs','/public/assets/activities/lords-prayer.png','/public/assets/activities/last-time.png','/src/child/journey.mjs','/src/child/question-engine.mjs','/src/child/question-view.mjs','/src/child/ui-shell.mjs','/src/child/finale/engine.mjs','/src/child/finale/view.mjs','/src/child/finale/finale.css','/src/child/finale/eliminations/host.mjs','/src/child/finale/eliminations/hand-grab.mjs','/src/child/finale/eliminations/bomb-drop.mjs','/src/child/finale/eliminations/sword-slice.mjs','/public/assets/quiz/bomb.png','/public/assets/ui/star.png','/src/child/trail/host.mjs','/src/child/trail/controls.mjs','/src/child/trail/registry.mjs','/src/child/trail/coordinates.mjs','/src/child/trail/progress-map.mjs','/src/child/trail/designer.mjs','/src/child/trail/footsteps/game.mjs','/src/child/trail/footsteps/game.css','/public/assets/trail-games/border-left.png','/public/assets/trail-games/footprint-right.png','/src/child/question-area.mjs','/src/child/effects/effects.mjs','/src/child/effects/effects.css','/src/child/microgames/host.mjs','/src/child/microgames/registry.mjs','/src/child/microgames/food-slice/physics.mjs','/src/child/microgames/food-slice/game.mjs','/src/child/microgames/food-slice/game.css','/public/assets/activities/think.png','/public/assets/activities/get-ready.png','/public/assets/activities/look-for.png','/public/assets/fonts/nunito.ttf','/api/preview','/api/preview.json','/api/scripture-samples.json','/public/assets/ui/checkmark.svg','/public/assets/ui/lock.svg','/public/assets/ui/correct-answer.png','/public/assets/ui/incorrect-answer.png'])assert.equal((await fetch(base+path)).status,200,path);
  for(const path of ['/content/approved/ot55.json','/content/lessons/ot55.json','/review.html','/AGENTS.md','/docs/PRAYER-PROMPTS-REVIEW.md'])assert.equal((await fetch(base+path)).status,404,path);
  assert.equal((await fetch(base+'/api/preview',{method:'POST'})).status,405);
  assert.equal((await fetch(base+'/api/preview',{headers:{Origin:'https://example.org'}})).status,403);
@@ -99,6 +99,7 @@ test('static preview exports only child-facing files and works below a path pref
  assert.deepEqual((await readdir(join(out,'public','assets','gems'))).sort(),Array.from({length:12},(_,i)=>'gem-'+String(i+1).padStart(2,'0')+'.png'));
  assert.ok((await readFile(join(out,'src/child/reading-gems.mjs'))).length>0);
  assert.ok((await readFile(join(out,'src/child/reading-engagement.mjs'))).length>0);
+ assert.deepEqual(JSON.parse(await readFile(join(out,'api/scripture-samples.json'),'utf8')),await loadScriptureSamples());
  assert.ok((await readFile(join(out,'src/child/active-time.mjs'))).length>0);
  const ui=await readdir(join(out,'public','assets','ui'));
  // Verify the exact child-facing asset set, including the new wooden frame.
@@ -158,3 +159,19 @@ test('static finale assets and modules exported',async t=>{const {mkdtemp,readFi
 test('story chapter reference is deduplicated and distinct from exact daily selections',()=>{assert.equal(storyReference([{book:'1SA',chapter:17},{book:'1SA',chapter:17},{book:'1SA',chapter:18},{book:'GEN',chapter:1}]),'1 Samuel 17; 1 Samuel 18; Genesis 1');assert.equal(data.days[0].reading.reference,'1 Samuel 17:1–11, 16')});
 
 import './prayer.test.mjs';
+
+test('canonical developer Scripture specimens cover the approved grouping examples without entering the journey payload',async()=>{
+ const samples=await loadScriptureSamples();
+ assert.deepEqual(samples.map(p=>p.groups.map(g=>g.reference)),[
+  ['Genesis 12:1–5, 10–13'],['Genesis 11:31–12:1'],['Romans 3:23','Romans 6:23'],
+  ['Matthew 22:34–40','Romans 3:23'],['Exodus 28:1–11','Exodus 40:1–5, 34–38']
+ ]);
+ assert.deepEqual(samples.map(p=>p.blocks.filter(b=>b.kind==='gap').length),[1,0,0,0,1]);
+ assert.equal(samples[1].blocks.length,3);
+ assert.ok(!Object.hasOwn(data,'scriptureSamples'));
+ for(const day of data.days){
+  assert.equal(day.reading.groups.length,1);
+  assert.equal(day.reading.groups[0].end,day.reading.blocks.length);
+ }
+ assert.equal(data.lordsPrayerReading.groups,undefined);
+});
