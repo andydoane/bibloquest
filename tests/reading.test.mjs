@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {buildReading,renderReading,readWordHelpSelection} from '../src/scripture/reading.mjs';
+import {buildChildReading,buildReading,renderReading,readWordHelpSelection} from '../src/scripture/reading.mjs';
 const entries=new Map();
 for(const [book,chapter,last] of [['GEN',1,31],['GEN',2,25],['GEN',19,38],['MAT',17,27],['JHN',1,51]]){
  for(let verse=1;verse<=last;verse++){
@@ -138,4 +138,36 @@ test('publisher italics opt out is display-only and keeps original Word Help off
  assert.ok(walk(child).some(n=>n.className==='scripture-paragraph scripture-d scripture-upright'));
  const node=upright.childNodes[0];selection={isCollapsed:false,rangeCount:1,getRangeAt:()=>({startContainer:node,endContainer:node,startOffset:3,endOffset:6})};
  const picked=readWordHelpSelection(child);assert.equal(picked.text,'had');assert.equal(picked.start,3);assert.equal(picked.end,6);
+});
+
+test('child passage grouping uses canonical chapter ends and ordered selections, while Studio retains its markers',()=>{
+ const cases=[
+  [[s('GEN',1,1,5),s('GEN',1,10,13)],['Genesis 1:1–5, 10–13'],['gap']],
+  [[s('GEN',1,30,31),s('GEN',2,1)],['Genesis 1:30–2:1'],[]],
+  [[s('GEN',1,30),s('GEN',2,1)],['Genesis 1:30','Genesis 2:1'],[]],
+  [[s('GEN',1,31),s('GEN',2,1),s('GEN',2,5,7)],['Genesis 1:31–2:1, 5–7'],['gap']],
+  [[s('GEN',2,5),s('JHN',1,1),s('GEN',1,1)],['Genesis 2:5','John 1:1','Genesis 1:1'],[]],
+  [[s('GEN',1,1),s('GEN',1,3),s('GEN',1,2)],['Genesis 1:1, 3, 2'],['section','section']],
+  [[s('MAT',17,20,22),s('MAT',17,20)],['Matthew 17:20–22, 20'],['section']]
+ ];
+ for(const [spans,refs,markers] of cases){
+  const original=buildReading(index,spans),passage=buildChildReading(index,spans);
+  assert.deepEqual(passage.groups.map(g=>g.reference),refs);
+  assert.deepEqual(passage.blocks.filter(b=>['section','gap'].includes(b.kind)).map(b=>b.kind),markers);
+  assert.deepEqual(passage.blocks.filter(b=>!['section','gap'].includes(b.kind)),original.filter(b=>!['section','gap'].includes(b.kind)));
+  let end=0;for(const group of passage.groups){assert.equal(group.start,end);assert.ok(group.end>group.start);end=group.end}
+  assert.equal(end,passage.blocks.length);
+ }
+ assert.deepEqual(buildReading(index,[s('GEN',1,31),s('GEN',2,1)]).map(b=>b.kind),['verse','section','verse']);
+});
+test('child grouping keeps forward excerpts, omitted text notation and repetitions exact',()=>{
+ const span=s('GEN',1,1);
+ const first={...span,excerpt:{from:'Fixture',through:'Fixture'}},last={...span,excerpt:{from:'1:1',through:'1:1'}};
+ const spans=[first,last,s('JHN',1,1),last,first];
+ const passage=buildChildReading(index,spans),original=buildReading(index,spans);
+ assert.deepEqual(passage.groups.map(g=>g.reference),['Genesis 1:1','John 1:1','Genesis 1:1']);
+ assert.deepEqual(passage.blocks.filter(b=>b.kind==='verse'),original.filter(b=>b.kind==='verse'));
+ assert.equal(passage.blocks[0].omittedAfter,true);
+ assert.equal(passage.blocks[1].continuation,true);
+ assert.equal(passage.blocks.at(-2).kind,'section');
 });
