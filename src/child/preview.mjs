@@ -15,7 +15,7 @@ import {createProgressMap} from './trail/progress-map.mjs';
 import {createTrailDesigner,newTrailDraft} from './trail/designer.mjs';
 import {el,button,img,icon,createShell,loadShellAssets,activeDelay,promptText,renderPromptText} from './ui-shell.mjs';
 import {COLORS,devotionalPalette,ACTIVITIES,SCREENS,TRAILS,tabletLayout,wordmarkColors,completedCircleColor,contrastingText,checklistRowState} from './layout.mjs';
-import {renderChildScripture,scriptureBody,explanationBody,storyInfoBody,storyReadingBody,readingNavigation,framedStory,dailyCompletionBody} from './story-review.mjs';
+import {renderChildPassage,scriptureBody,explanationBody,storyInfoBody,storyReadingBody,readingNavigation,framedStory,dailyCompletionBody} from './story-review.mjs';
 import {gemSlot,addGem,createReadingGems} from './reading-gems.mjs';
 import {readingWordCount,pacingThreshold,pacingEligible,createPacingVisit,renderBiteWords} from './reading-engagement.mjs';
 import {STORY_PATHS,storyById,pathById,pathForStory,storyStatus} from './story-catalog.mjs';
@@ -30,7 +30,7 @@ let visualFinale=null,playFinale=null,replayFinale=null,visualBest=null,visualGe
 const trailDraft=newTrailDraft();let trailPlaySession=null,trailVisualSession=null;
 const newTrailSession=(count=0)=>({count,firstFoot:count?'left':null,elapsedMs:count?null:0,introduced:false});
 const seenGameInstructions=new Set();
-let playgroundSession=null;
+let playgroundSession=null,scriptureSamples=null,scriptureSamplesRequest=null,scriptureSamplesFailed=false;
 const gamePreferences=new Map();
 const challengeFeedback=(result,anchor,done)=>answerFeedback(result,anchor,done,{preset:'challenge'});
 let questionAdvance=null,activityVisit=null;
@@ -336,8 +336,8 @@ function mountReadingGems(day,bodies){
  for(const reason of presentationPauses)readingGemsView.setPaused(reason,true);
 }
 function bible(day){
- const p=devotionalSurface();contentHeader(day.reading.reference,'bible',p.accent,{bannerInk:p.ink});
- const body=scriptureBody(day,wordHelp,p);readPanel(app,body,{continueTo:'checklist'});mountReadingGems(day,[['scripture',body]]);
+ const p=devotionalSurface('bible-reading-screen');contentHeader(null,'bible',p.accent);
+ const body=scriptureBody(ui,day,wordHelp,p);readPanel(app,body,{continueTo:'checklist'});mountReadingGems(day,[['scripture',body]]);
 }
 function think(day){
  const p=devotionalSurface('daily-think-screen');contentHeader('Think About It','think',p.accent,{dark:true,bannerInk:p.ink});
@@ -489,12 +489,16 @@ function openFinaleHelp(q){
  if(q.help){openQuestionHelp(q);return}
  const body=el('div','help-reading'),d=dialog(data.title,body,{color:currentColor()});
  for(const day of data.days){
-  const section=el('section','finale-help-day'),reading=el('div');section.append(el('h3','',day.reading.reference),reading);
-  renderChildScripture(reading,day.reading.blocks,{palette:readingPalette(),wordHelps:day.wordHelps,onWordHelp:h=>d.pushPage('Verse '+h.verse,el('p','help-copy',h.explanation),'Back to Reading')});
+  const section=el('section','finale-help-day');
+  renderChildPassage(section,day.reading,{heading:reference=>el('h3','scripture-help-heading',reference),palette:readingPalette(),wordHelps:day.wordHelps,onWordHelp:h=>d.pushPage('Verse '+h.verse,el('p','help-copy',h.explanation),'Back to Reading')});
   body.append(section);
  }
 }
-function openQuestionHelp(q){const body=el('div','help-reading');const d=dialog(q.help.reference,body,{color:currentColor()});renderChildScripture(body,q.help.blocks,{palette:readingPalette(),wordHelps:data.days.flatMap(x=>x.wordHelps),onWordHelp:h=>d.pushPage('Verse '+h.verse,el('p','help-copy',h.explanation),'Back to Reading')})}
+function openQuestionHelp(q){
+ const body=el('div','help-reading'),multiple=q.help.groups?.length>1;
+ const d=dialog(multiple?'Check Bible':q.help.reference,body,{color:currentColor()});
+ renderChildPassage(body,q.help,{heading:multiple?reference=>el('h3','scripture-help-heading',reference):null,palette:readingPalette(),wordHelps:data.days.flatMap(x=>x.wordHelps),onWordHelp:h=>d.pushPage('Verse '+h.verse,el('p','help-copy',h.explanation),'Back to Reading')});
+}
 function trail(){
  surface(theme('purple'),'trail');app.append(nav());
  const p=guided()?progress():null;
@@ -534,7 +538,7 @@ function openStoryReading(day){
  vaultReadingDay=day;
  if(!guided()){state.day=day;$('day').value=String(day);updateQuestions()}
  go('story-reading');
- if(app.dataset.input==='keyboard'){const title=app.querySelector('.story-review-scripture-heading>.banner');if(title){title.tabIndex=-1;title.focus({preventScroll:true})}}
+ if(app.dataset.input==='keyboard'){const title=app.querySelector('.scripture-reading .banner');if(title){title.tabIndex=-1;title.focus({preventScroll:true})}}
 }
 function storyInfo(){
  if(!hasTreasureAccess()){go('vault');return}
@@ -654,6 +658,7 @@ function render(){
  if(!appEntry){
  $('playground-controls').hidden=guided()||active!=='playground';
  $('trail-activity-controls').hidden=$('playground-section').value!=='trail-activity';$('trail-designer-controls').hidden=$('playground-section').value!=='trail-designer';
+ $('scripture-controls').hidden=$('playground-section').value!=='scripture';
  $('quiz-controls').hidden=!['finale','quiz-eliminations','quiz-results'].includes($('playground-section').value);
  }
  if(auto)instructions(true);
@@ -665,8 +670,29 @@ function playgroundQuestions(){
   {q:{id:'fixture-true',kind:'trueFalse',prompt:'A triangle has three sides.',correct:true},label:'Fixture · True is correct'},
   {q:{id:'fixture-long',kind:'trueFalse',prompt:'This intentionally long developer test statement checks how a question card behaves when a child needs to read several lines of text on a smaller phone screen. It is not part of the approved devotional curriculum.',correct:true},label:'Fixture · Long question'}];
 }
+function scripturePlayground(){
+ const p=devotionalSurface('bible-reading-screen');contentHeader(null,'bible',p.accent);
+ if(!scriptureSamples){
+  app.append(el('p','preview-note',scriptureSamplesFailed?'Scripture specimens unavailable. Restart playground to retry.':'Loading Scripture specimens…'));
+  if(!scriptureSamplesRequest&&!scriptureSamplesFailed){
+   scriptureSamplesRequest=fetch(new URL('../../api/scripture-samples.json',import.meta.url))
+    .then(response=>{if(!response.ok)throw Error('Specimens unavailable');return response.json()})
+    .then(samples=>{scriptureSamples=samples})
+    .catch(()=>{scriptureSamplesFailed=true})
+    .finally(()=>{scriptureSamplesRequest=null;if(!guided()&&active==='playground'&&$('playground-section').value==='scripture')render()});
+  }
+  return;
+ }
+ const reading=scriptureSamples[Number($('scripture-sample').value)];
+ const body=scriptureBody(ui,{reading,wordHelps:[]},wordHelp,p);
+ if($('scripture-view').value==='help'){
+  body.append(button('Check Bible',()=>openQuestionHelp({help:reading})));
+  readPanel(app,body);
+ }else readPanel(app,body,{continueTo:'playground'});
+}
 function playground(){
  const section=$('playground-section').value;
+ if(section==='scripture'){scripturePlayground();return}
  if(section==='treasure-discovery'){treasureDiscovery(true);return}
  if(['finale','quiz-eliminations','quiz-results'].includes(section)){mountFinale({dev:true,section});return}
  if(section==='trail-activity'){
@@ -705,8 +731,8 @@ async function init(){
  if(appEntry){mode='guided';loadSaved();showWarning();observeApp();render();document.fonts.ready.then(ui.fit);return}
  choices($('screen'),SCREENS.map(s=>[s,s==='playground'?'Developer Playground':s]));
  choices($('playground-game'),[['standard','Standard answers'],...MICROGAMES.map(g=>[g.id,g.name])]);$('playground-game').value='food-slice';choices($('playground-question'),playgroundQuestions().map((entry,i)=>[String(i),entry.label]));
- for(const id of ['playground-section','playground-game','playground-question','question-preset','question-length','trail-total','trail-start','trail-distance','trail-speed','trail-destination','trail-variant','trail-day','quiz-elimination','quiz-correct-slot','quiz-score','quiz-quick'])$(id).addEventListener('change',()=>{if(!guided()){playgroundSession=null;trailPlaySession=null;playFinale=null;go('playground')}});
- $('restart-playground').addEventListener('click',()=>{if(!guided()){playgroundSession=null;trailPlaySession=null;playFinale=null;go('playground')}});fillRange('day',6,1);fillRange('progress',7);fillRange('steps',7);updateQuestions();
+ for(const id of ['playground-section','playground-game','playground-question','question-preset','question-length','trail-total','trail-start','trail-distance','trail-speed','trail-destination','trail-variant','trail-day','quiz-elimination','quiz-correct-slot','quiz-score','quiz-quick','scripture-sample','scripture-view'])$(id).addEventListener('change',()=>{if(!guided()){playgroundSession=null;trailPlaySession=null;playFinale=null;go('playground')}});
+ $('restart-playground').addEventListener('click',()=>{if(!guided()){scriptureSamplesFailed=false;playgroundSession=null;trailPlaySession=null;playFinale=null;go('playground')}});fillRange('day',6,1);fillRange('progress',7);fillRange('steps',7);updateQuestions();
  for(const key of ['day','progress','steps','question','theme','unlocked'])$(key).addEventListener('change',()=>{if(guided())return;state[key]=key==='unlocked'?$(key).checked:key==='theme'?$(key).value:Number($(key).value);if(key==='day'){visualFinale=null;if(active==='story-reading')vaultReadingDay=state.day;updateQuestions()}render()});
  for(const key of Object.keys(COLORS)){const o=el('option','',key);o.value=key;$('theme').append(o)}
  $('screen').addEventListener('change',()=>{if(!guided()){if($('screen').value==='story-reading')vaultReadingDay=state.day;go($('screen').value)}});
