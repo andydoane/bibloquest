@@ -1,0 +1,1458 @@
+{
+  "schemaVersion": 1,
+  "id": "nt03",
+  "title": "Jesus is Born",
+  "source": {
+    "kind": "manuscript",
+    "locator": "New HTEYB NT 03.odt",
+    "revision": "draft-1"
+  },
+  "classroomSource": {
+    "kind": "manuscript",
+    "locator": "nt03lesson.odt",
+    "revision": "draft-1"
+  },
+  "importantIdea": {
+    "text": "On Christmas, we celebrate the coming of Jesus the Christ. This is good news for all people.",
+    "origin": "classroom",
+    "locator": "NT 03 Lesson.odt"
+  },
+  "translation": "BSB",
+  "memoryVerse": {
+    "sourceReference": "Luke 2:11",
+    "spans": [
+      {
+        "book": "LUK",
+        "chapter": 2,
+        "startVerse": 11,
+        "endVerse": 11
+      }
+    ]
+  },
+  "days": [
+    {
+      "day": 1,
+      "sourceLocator": "New HTEYB NT 03.odt, Day 1",
+      "intro": {
+        "kind": "intro",
+        "text": "Today we begin the story of the birth of Jesus, the Son of God and Savior of the world."
+      },
+      "reading": {
+        "sourceReference": "Luke 2:1-5",
+        "spans": [
+          {
+            "book": "LUK",
+            "chapter": 2,
+            "startVerse": 1,
+            "endVerse": 5
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "What famous person was born in the city of Bethlehem?",
+        "questionId": "nt03-d01-q01"
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "Growing a child in your belly isn't the easiest thing in the world. After all, you’re lugging around an extra human being inside you all the time! Mary was super pregnant and ready to pop. I'm sure she didn't feel like going on a 75-mile walk away from her cozy hometown of Nazareth. But she had no choice. The ruler over her land, Caesar Augustus, had given an order: “Everyone in my kingdom must return to their family’s hometown and sign their name to a list!” With Joseph at her side, Mary was forced to waddle her pregnant body all the way to Bethlehem, her hubby's hometown."
+        }
+      ],
+      "challenge": {
+        "kind": "microgames",
+        "questions": [
+          {
+            "id": "nt03-d01-q01",
+            "kind": "multipleChoice",
+            "prompt": "What famous person was born in the city of Bethlehem?",
+            "choices": [
+              {
+                "id": "a",
+                "text": "King David"
+              },
+              {
+                "id": "b",
+                "text": "Goliath"
+              },
+              {
+                "id": "c",
+                "text": "Moses"
+              }
+            ],
+            "correctChoiceId": "a",
+            "origin": {
+              "kind": "adapted-devotional",
+              "locator": "New HTEYB NT 03.odt, Day 1, question 1"
+            },
+            "evidence": [
+              {
+                "kind": "reading",
+                "day": 1,
+                "spans": [
+                  {
+                    "book": "LUK",
+                    "chapter": 2,
+                    "startVerse": 4,
+                    "endVerse": 4
+                  }
+                ]
+              }
+            ],
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "LUK",
+                  "chapter": 2,
+                  "startVerse": 4,
+                  "endVerse": 4
+                }
+              ]
+            }
+          },
+          {
+            "id": "nt03-d01-q02",
+            "kind": "trueFalse",
+            "prompt": "It was a short walk from Nazareth to Bethlehem.",
+            "origin": {
+              "kind": "adapted-devotional",
+              "locator": "New HTEYB NT 03.odt, Day 1, question 2"
+            },
+            "evidence": [
+              {
+                "kind": "reading",
+                "day": 1,
+                "spans": [
+                  {
+                    "book": "LUK",
+                    "chapter": 2,
+                    "startVerse": 4,
+                    "endVerse": 4
+                  }
+                ]
+              }
+            ],
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "LUK",
+                  "chapter": 2,
+                  "startVerse": 4,
+                  "endVerse": 4
+                }
+              ]
+            },
+            "correct": false
+          }
+        ]
+      },
+      "nugget": {
+        "truth": "God can use unexpected events to accomplish His purposes."
+      },
+      "prayer": {
+        "readingPrompt": "Thank God for being in control, even when life is difficult.",
+        "petition": "praise"
+      }
+    },
+    {
+      "day": 2,
+      "sourceLocator": "New HTEYB NT 03.odt, Day 2",
+      "intro": {
+        "kind": "recap",
+        "prompt": "Mary and Joseph traveled to the city of ___?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Bethlehem"
+          },
+          {
+            "id": "b",
+            "text": "Jerusalem"
+          },
+          {
+            "id": "c",
+            "text": "Nazareth"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "LUK",
+              "chapter": 2,
+              "startVerse": 4,
+              "endVerse": 4
+            }
+          ]
+        }
+      },
+      "reading": {
+        "sourceReference": "Luke 2:6-7",
+        "spans": [
+          {
+            "book": "LUK",
+            "chapter": 2,
+            "startVerse": 6,
+            "endVerse": 7
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Where did Mary place the baby after he was born?",
+        "questionId": "nt03-d02-q01"
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "When it comes time for a baby to be born, they’re going to pop out of their mama whether she's ready or not! Mary ending up giving birth in the town of Bethlehem instead of back home in Nazareth. The place was packed with people who’d come to sign Caesar’s list. With so little space, Mary had to get creative to find a place for her baby to sleep. She used a manger, a box that barn animals ate food out of. Knowing what you and I know, this is incredible. Jesus, the Son of God, deserved a crib fit for a king. Instead, he spent his first night on earth sleeping in an animal’s food dish!"
+        }
+      ],
+      "challenge": {
+        "kind": "microgames",
+        "questions": [
+          {
+            "id": "nt03-d02-q01",
+            "kind": "singleWordChoice",
+            "prompt": "What did Mary use to keep her baby warm and cozy?",
+            "origin": {
+              "kind": "adapted-devotional",
+              "locator": "New HTEYB NT 03.odt, Day 2, question 1"
+            },
+            "evidence": [
+              {
+                "kind": "reading",
+                "day": 2,
+                "spans": [
+                  {
+                    "book": "LUK",
+                    "chapter": 2,
+                    "startVerse": 7,
+                    "endVerse": 7
+                  }
+                ]
+              }
+            ],
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "LUK",
+                  "chapter": 2,
+                  "startVerse": 7,
+                  "endVerse": 7
+                }
+              ]
+            },
+            "choices": [
+              {
+                "id": "a",
+                "text": "Cloths"
+              },
+              {
+                "id": "b",
+                "text": "Fur"
+              },
+              {
+                "id": "c",
+                "text": "Blankies"
+              }
+            ],
+            "correctChoiceId": "a"
+          },
+          {
+            "id": "nt03-d02-q02",
+            "kind": "trueFalse",
+            "prompt": "A manger was an animal's food dish.",
+            "origin": {
+              "kind": "adapted-devotional",
+              "locator": "New HTEYB NT 03.odt, Day 2, question 2"
+            },
+            "evidence": [
+              {
+                "kind": "reading",
+                "day": 2,
+                "spans": [
+                  {
+                    "book": "LUK",
+                    "chapter": 2,
+                    "startVerse": 7,
+                    "endVerse": 7
+                  }
+                ]
+              }
+            ],
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "LUK",
+                  "chapter": 2,
+                  "startVerse": 7,
+                  "endVerse": 7
+                }
+              ]
+            },
+            "correct": true
+          }
+        ]
+      },
+      "nugget": {
+        "truth": "Jesus came as a humble baby, even though He is God's Son. He deserved a palace, but slept in a manger."
+      },
+      "prayer": {
+        "readingPrompt": "Thank Jesus for humbly coming into our world.",
+        "petition": "kingdom"
+      }
+    },
+    {
+      "day": 3,
+      "sourceLocator": "New HTEYB NT 03.odt, Day 3",
+      "intro": {
+        "kind": "recap",
+        "prompt": "Mary placed Jesus in a ___?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Manger"
+          },
+          {
+            "id": "b",
+            "text": "Crib"
+          },
+          {
+            "id": "c",
+            "text": "Boat"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "LUK",
+              "chapter": 2,
+              "startVerse": 7,
+              "endVerse": 7
+            }
+          ]
+        }
+      },
+      "reading": {
+        "sourceReference": "Luke 2:8-9",
+        "spans": [
+          {
+            "book": "LUK",
+            "chapter": 2,
+            "startVerse": 8,
+            "endVerse": 9
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "How did the shepherds feel when they saw their surprise visitors.",
+        "questionId": "nt03-d03-q01"
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "Every baby’s birthday is certainly a time for celebration. Moms and dads are eager to share their good news with anyone who will listen. But Jesus was God’s Son, born to save the world from their sins. A one-of-a-kind birthday like that called for a spectacular celebration! Who did God invite to come to his Son’s birthday bash? Someone rich, famous, and powerful? Nope. He chose ordinary shepherds: men with the exciting job of babysitting sheep all day and night! Imagine the surprise of the shocked shepherds (and their sheep, too) when the dark night sky exploded with the light of an angel!"
+        }
+      ],
+      "challenge": {
+        "kind": "microgames",
+        "questions": [
+          {
+            "id": "nt03-d03-q01",
+            "kind": "singleWordChoice",
+            "prompt": "When the angel appeared to the shepherds, how did they feel?",
+            "origin": {
+              "kind": "adapted-devotional",
+              "locator": "New HTEYB NT 03.odt, Day 3, question 1"
+            },
+            "evidence": [
+              {
+                "kind": "reading",
+                "day": 3,
+                "spans": [
+                  {
+                    "book": "LUK",
+                    "chapter": 2,
+                    "startVerse": 9,
+                    "endVerse": 9
+                  }
+                ]
+              }
+            ],
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "LUK",
+                  "chapter": 2,
+                  "startVerse": 9,
+                  "endVerse": 9
+                }
+              ]
+            },
+            "choices": [
+              {
+                "id": "a",
+                "text": "Terrified"
+              },
+              {
+                "id": "b",
+                "text": "Calm"
+              },
+              {
+                "id": "c",
+                "text": "Angry"
+              }
+            ],
+            "correctChoiceId": "a"
+          },
+          {
+            "id": "nt03-d03-q02",
+            "kind": "multipleSelect",
+            "prompt": "Select all the people who we've ready about in this story so far",
+            "origin": {
+              "kind": "adapted-devotional",
+              "locator": "New HTEYB NT 03.odt, Day 3, question 2"
+            },
+            "evidence": [
+              {
+                "kind": "reading",
+                "day": 3,
+                "spans": [
+                  {
+                    "book": "LUK",
+                    "chapter": 2,
+                    "startVerse": 1,
+                    "endVerse": 9
+                  }
+                ]
+              }
+            ],
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "LUK",
+                  "chapter": 2,
+                  "startVerse": 1,
+                  "endVerse": 9
+                }
+              ]
+            },
+            "items": [
+              {
+                "id": "entry-1",
+                "text": "Mary",
+                "correct": true
+              },
+              {
+                "id": "entry-2",
+                "text": "Joseph",
+                "correct": true
+              },
+              {
+                "id": "entry-3",
+                "text": "Shepherds",
+                "correct": true
+              },
+              {
+                "id": "entry-4",
+                "text": "Angels",
+                "correct": true
+              },
+              {
+                "id": "entry-5",
+                "text": "Moses",
+                "correct": false
+              },
+              {
+                "id": "entry-6",
+                "text": "Noah",
+                "correct": false
+              }
+            ]
+          }
+        ]
+      },
+      "nugget": {
+        "truth": "God's good news is for ordinary people: people like shepherds, and people like you and me."
+      },
+      "prayer": {
+        "readingPrompt": "Thank God for sharing His good news with ordinary people like you.",
+        "petition": "obedience"
+      }
+    },
+    {
+      "day": 4,
+      "sourceLocator": "New HTEYB NT 03.odt, Day 4",
+      "intro": {
+        "kind": "recap",
+        "prompt": "The first people who learned about Jesus' birth were ___?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Shepherds"
+          },
+          {
+            "id": "b",
+            "text": "Farmers"
+          },
+          {
+            "id": "c",
+            "text": "Kings"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "LUK",
+              "chapter": 2,
+              "startVerse": 8,
+              "endVerse": 9
+            }
+          ]
+        }
+      },
+      "reading": {
+        "sourceReference": "Luke 2:10–14",
+        "spans": [
+          {
+            "book": "LUK",
+            "chapter": 2,
+            "startVerse": 10,
+            "endVerse": 14
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "What sign did the angel tell the shepherds to look for?",
+        "questionId": "nt03-d04-q01"
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "The sudden sight of an angel left the shepherds shaking in their sandals. But they had nothing to fear – this angel came to share good news! \"Christ the Savior had been born in Bethlehem!\" What in the world is a “Christ” and why was this such good news? We’ll talk more about that later this week. In case the scared shepherds thought they were having a crazy nighttime dream, the angel gave them a strange clue to look for: a brand new baby sleeping in a manger. If they found a brand-new baby boy dozing in an animal’s dinner dish, they could be certain the angel was telling the truth!"
+        }
+      ],
+      "challenge": {
+        "kind": "microgames",
+        "questions": [
+          {
+            "id": "nt03-d04-q01",
+            "kind": "multipleSelect",
+            "prompt": "What did the angel tell the shepherds they would find in Bethlehem?",
+            "origin": {
+              "kind": "adapted-devotional",
+              "locator": "New HTEYB NT 03.odt, Day 4, question 1"
+            },
+            "evidence": [
+              {
+                "kind": "reading",
+                "day": 4,
+                "spans": [
+                  {
+                    "book": "LUK",
+                    "chapter": 2,
+                    "startVerse": 12,
+                    "endVerse": 12
+                  }
+                ]
+              }
+            ],
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "LUK",
+                  "chapter": 2,
+                  "startVerse": 12,
+                  "endVerse": 12
+                }
+              ]
+            },
+            "items": [
+              {
+                "id": "entry-1",
+                "text": "A baby",
+                "correct": true
+              },
+              {
+                "id": "entry-2",
+                "text": "Wrapped in cloths",
+                "correct": true
+              },
+              {
+                "id": "entry-3",
+                "text": "In a manger",
+                "correct": true
+              },
+              {
+                "id": "entry-4",
+                "text": "Wearing a crown",
+                "correct": false
+              },
+              {
+                "id": "entry-5",
+                "text": "A giant baby",
+                "correct": false
+              }
+            ]
+          },
+          {
+            "id": "nt03-d04-q02",
+            "kind": "trueFalse",
+            "prompt": "The angel told the shepherds that they had bad news.",
+            "origin": {
+              "kind": "adapted-devotional",
+              "locator": "New HTEYB NT 03.odt, Day 4, question 2"
+            },
+            "evidence": [
+              {
+                "kind": "reading",
+                "day": 4,
+                "spans": [
+                  {
+                    "book": "LUK",
+                    "chapter": 2,
+                    "startVerse": 10,
+                    "endVerse": 10
+                  }
+                ]
+              }
+            ],
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "LUK",
+                  "chapter": 2,
+                  "startVerse": 10,
+                  "endVerse": 10
+                }
+              ]
+            },
+            "correct": false
+          }
+        ]
+      },
+      "nugget": {
+        "truth": "The birth of Jesus is good news for everyone!"
+      },
+      "prayer": {
+        "readingPrompt": "Praise God for sending Jesus to be our Savior.",
+        "petition": "needs"
+      }
+    },
+    {
+      "day": 5,
+      "sourceLocator": "New HTEYB NT 03.odt, Day 5",
+      "intro": {
+        "kind": "recap",
+        "prompt": "The angel told the shepherd they'd find a baby in a ___?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Manger"
+          },
+          {
+            "id": "b",
+            "text": "Crib"
+          },
+          {
+            "id": "c",
+            "text": "Basket"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "LUK",
+              "chapter": 2,
+              "startVerse": 12,
+              "endVerse": 12
+            }
+          ]
+        }
+      },
+      "reading": {
+        "sourceReference": "Luke 2:15–20",
+        "spans": [
+          {
+            "book": "LUK",
+            "chapter": 2,
+            "startVerse": 15,
+            "endVerse": 20
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "What did the shepherds do after seeing baby Jesus?",
+        "questionId": "nt03-d05-q01"
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "After the angels left, the shepherds sprinted into Bethlehem to play a midnight game of Hide & Seek. The angel had told them exactly what to look for: a baby sleeping in an animal’s food box. And what do you know – they actually found one! I’m sure Mary and Joseph wondered why a bunch of unexpected guests were knocking at their door in the middle of the night. But they quickly found out why when the shepherds shared their strange story of an angel singing about a savior in a manger! With all this excitement, baby Jesus might have been the only one who got any sleep at all that night!"
+        }
+      ],
+      "challenge": {
+        "kind": "microgames",
+        "questions": [
+          {
+            "id": "nt03-d05-q01",
+            "kind": "multipleChoice",
+            "prompt": "What did the shepherds do after they left Mary and Joseph?",
+            "choices": [
+              {
+                "id": "a",
+                "text": "Praised God"
+              },
+              {
+                "id": "b",
+                "text": "Went to King Herod"
+              },
+              {
+                "id": "c",
+                "text": "Fell asleep"
+              }
+            ],
+            "correctChoiceId": "a",
+            "origin": {
+              "kind": "adapted-devotional",
+              "locator": "New HTEYB NT 03.odt, Day 5, question 1"
+            },
+            "evidence": [
+              {
+                "kind": "reading",
+                "day": 5,
+                "spans": [
+                  {
+                    "book": "LUK",
+                    "chapter": 2,
+                    "startVerse": 20,
+                    "endVerse": 20
+                  }
+                ]
+              }
+            ],
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "LUK",
+                  "chapter": 2,
+                  "startVerse": 20,
+                  "endVerse": 20
+                }
+              ]
+            }
+          },
+          {
+            "id": "nt03-d05-q02",
+            "kind": "singleWordChoice",
+            "prompt": "How did the people feel when the shepherds shared what they saw",
+            "origin": {
+              "kind": "adapted-devotional",
+              "locator": "New HTEYB NT 03.odt, Day 5, question 2"
+            },
+            "evidence": [
+              {
+                "kind": "reading",
+                "day": 5,
+                "spans": [
+                  {
+                    "book": "LUK",
+                    "chapter": 2,
+                    "startVerse": 18,
+                    "endVerse": 18
+                  }
+                ]
+              }
+            ],
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "LUK",
+                  "chapter": 2,
+                  "startVerse": 18,
+                  "endVerse": 18
+                }
+              ]
+            },
+            "choices": [
+              {
+                "id": "entry-1",
+                "text": "Amazed"
+              },
+              {
+                "id": "entry-2",
+                "text": "Scared"
+              },
+              {
+                "id": "entry-3",
+                "text": "Annoyed"
+              }
+            ],
+            "correctChoiceId": "entry-1"
+          }
+        ]
+      },
+      "nugget": {
+        "truth": "The good news about Jesus is too wonderful to keep to ourselves."
+      },
+      "prayer": {
+        "readingPrompt": "Ask God to give you the courage to share the good news of Jesus with others.",
+        "petition": "forgiveness"
+      }
+    },
+    {
+      "day": 6,
+      "sourceLocator": "New HTEYB NT 03.odt, Day 6",
+      "intro": {
+        "kind": "recap",
+        "prompt": "The ___ were the first people to share the good news.",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Shepherds"
+          },
+          {
+            "id": "b",
+            "text": "Wise men"
+          },
+          {
+            "id": "c",
+            "text": "Disciples"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "LUK",
+              "chapter": 2,
+              "startVerse": 18,
+              "endVerse": 18
+            }
+          ]
+        }
+      },
+      "reading": {
+        "sourceReference": "Micah 5:2",
+        "spans": [
+          {
+            "book": "MIC",
+            "chapter": 5,
+            "startVerse": 2,
+            "endVerse": 2
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "What did Micah say would happen in Bethlehem?",
+        "questionId": "nt03-fq09"
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "Micah was a prophet, a man who heard messages from God and repeated them to the people. Can you guess what Bible book contains the messages God spoke to Micah? If you said, “Micah!”, you were right!"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Micah lived about 700 years before Jesus’ birthday in Bethlehem. You might be wondering, “What in the world does this guy have to do with what we’ve been reading about this week?” To answer that question, we’ll need to finally talk about the strange word the angel spoke to the shepherds: Christ."
+        },
+        {
+          "kind": "paragraph",
+          "text": "The Bible book of Genesis tells the sad-but-true tale of the first ever sin. Adam and Eve, our ancient human parents, ate fruit from a tree that God had forbidden them to eat from. With that single sin, the curse of sin and death slithered into God's world. And like a disease, sin spread to every human being who ever lived, including you and me! This was obviously terrible news! But there was a reason to hold on to hope."
+        },
+        {
+          "kind": "paragraph",
+          "text": "God made a promise to the woman, Eve: one of her great-great-granddaughters would give birth a special son. When this chosen child came, he would defeat the curse of sin once and for all. There are two special words we use when we talk about this promised savior-child: Messiah and Christ. Both of these words point to the same person: the promised child of Eve born to save us from sin."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Throughout the first part of the Bible, the Old Testament, God scattered clues about the secret identity of the Christ/Messiah. By following these clues, God’s people could be ready to recognize the Messiah when he finally arrived. And that’s why we read from the book of Micah today. It contains one of these “Christ clues.”"
+        },
+        {
+          "kind": "paragraph",
+          "text": "What hint did Micah give us about the Christ? He wrote that the chosen child would come from the tiny town of Bethlehem. And who did we learn about this week that just-so-happened to be born in Bethlehem? Why, Mary’s son Jesus, of course!"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Think back to what the angel told the shepherds that night. “I bring you good news for everybody. A savior has been born today in the city of David; he’s Christ the Lord!” Do you understand now why this was such exciting news? The angel was saying, “Remember the Christ, the chosen child that God’s been promising to send for thousands of years? Guess what! He was born in Bethlehem today!”"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Jesus’ birthday is so important, we have an entire holiday to celebrate it. It's called “Christ-mas” for a good reason. It’s the day when the Christ, the long-promised child of Eve, finally arrived on planet earth. It’s a birthday worth celebrating again and again. Why? Because that special birthday boy grew into the man who saved all of us from the dreadful curse of sin!"
+        }
+      ],
+      "challenge": {
+        "kind": "finale"
+      },
+      "nugget": {
+        "truth": "Jesus is the long-promised Christ who came to save us from sin."
+      },
+      "prayer": {
+        "readingPrompt": "Thank Jesus for coming to rescue you from the curse of sin and death.",
+        "petition": "protection"
+      }
+    }
+  ],
+  "quiz": {
+    "source": {
+      "kind": "adapted-quiz",
+      "locator": "Lesson Maker finale quiz for nt03"
+    },
+    "questions": [
+      {
+        "id": "nt03-fq01",
+        "kind": "multipleChoice",
+        "prompt": "What law did Caesar make?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "All had to return home to sign his list"
+          },
+          {
+            "id": "b",
+            "text": "Everyone had to serve in the army"
+          },
+          {
+            "id": "c",
+            "text": "Everyone had to live in Rome"
+          },
+          {
+            "id": "d",
+            "text": "Everyone had to worship Caesar"
+          }
+        ],
+        "correctChoiceId": "a",
+        "origin": {
+          "kind": "adapted-quiz",
+          "locator": "Lesson Maker finale quiz for nt03, question 1"
+        },
+        "evidence": [
+          {
+            "kind": "reading",
+            "day": 1,
+            "spans": [
+              {
+                "book": "LUK",
+                "chapter": 2,
+                "startVerse": 1,
+                "endVerse": 1
+              }
+            ]
+          }
+        ],
+        "checkBible": {
+          "spans": [
+            {
+              "book": "LUK",
+              "chapter": 2,
+              "startVerse": 1,
+              "endVerse": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "nt03-fq02",
+        "kind": "multipleChoice",
+        "prompt": "What town did Mary and Joseph travel to?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Bethlehem"
+          },
+          {
+            "id": "b",
+            "text": "Jerusalem"
+          },
+          {
+            "id": "c",
+            "text": "Egypt"
+          },
+          {
+            "id": "d",
+            "text": "Nazareth"
+          }
+        ],
+        "correctChoiceId": "a",
+        "origin": {
+          "kind": "adapted-quiz",
+          "locator": "Lesson Maker finale quiz for nt03, question 2"
+        },
+        "evidence": [
+          {
+            "kind": "reading",
+            "day": 1,
+            "spans": [
+              {
+                "book": "LUK",
+                "chapter": 2,
+                "startVerse": 4,
+                "endVerse": 5
+              }
+            ]
+          }
+        ],
+        "checkBible": {
+          "spans": [
+            {
+              "book": "LUK",
+              "chapter": 2,
+              "startVerse": 4,
+              "endVerse": 5
+            }
+          ]
+        }
+      },
+      {
+        "id": "nt03-fq03",
+        "kind": "multipleChoice",
+        "prompt": "What happened to Mary in Bethlehem?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "She had a baby boy"
+          },
+          {
+            "id": "b",
+            "text": "She got lost"
+          },
+          {
+            "id": "c",
+            "text": "She became a shepherd"
+          },
+          {
+            "id": "d",
+            "text": "She got married"
+          }
+        ],
+        "correctChoiceId": "a",
+        "origin": {
+          "kind": "adapted-quiz",
+          "locator": "Lesson Maker finale quiz for nt03, question 3"
+        },
+        "evidence": [
+          {
+            "kind": "reading",
+            "day": 2,
+            "spans": [
+              {
+                "book": "LUK",
+                "chapter": 2,
+                "startVerse": 6,
+                "endVerse": 7
+              }
+            ]
+          }
+        ],
+        "checkBible": {
+          "spans": [
+            {
+              "book": "LUK",
+              "chapter": 2,
+              "startVerse": 6,
+              "endVerse": 7
+            }
+          ]
+        }
+      },
+      {
+        "id": "nt03-fq04",
+        "kind": "multipleChoice",
+        "prompt": "Where did Mary lay baby Jesus?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "In a manger"
+          },
+          {
+            "id": "b",
+            "text": "In a crib"
+          },
+          {
+            "id": "c",
+            "text": "In a basket"
+          },
+          {
+            "id": "d",
+            "text": "In a bathtub"
+          }
+        ],
+        "correctChoiceId": "a",
+        "origin": {
+          "kind": "adapted-quiz",
+          "locator": "Lesson Maker finale quiz for nt03, question 4"
+        },
+        "evidence": [
+          {
+            "kind": "reading",
+            "day": 2,
+            "spans": [
+              {
+                "book": "LUK",
+                "chapter": 2,
+                "startVerse": 7,
+                "endVerse": 7
+              }
+            ]
+          }
+        ],
+        "checkBible": {
+          "spans": [
+            {
+              "book": "LUK",
+              "chapter": 2,
+              "startVerse": 7,
+              "endVerse": 7
+            }
+          ]
+        }
+      },
+      {
+        "id": "nt03-fq05",
+        "kind": "multipleChoice",
+        "prompt": "Who appeared to the shepherds?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Angels"
+          },
+          {
+            "id": "b",
+            "text": "Mary and Joseph"
+          },
+          {
+            "id": "c",
+            "text": "Three wise men"
+          },
+          {
+            "id": "d",
+            "text": "A ghost"
+          }
+        ],
+        "correctChoiceId": "a",
+        "origin": {
+          "kind": "adapted-quiz",
+          "locator": "Lesson Maker finale quiz for nt03, question 5"
+        },
+        "evidence": [
+          {
+            "kind": "reading",
+            "day": 3,
+            "spans": [
+              {
+                "book": "LUK",
+                "chapter": 2,
+                "startVerse": 8,
+                "endVerse": 9
+              }
+            ]
+          }
+        ],
+        "checkBible": {
+          "spans": [
+            {
+              "book": "LUK",
+              "chapter": 2,
+              "startVerse": 8,
+              "endVerse": 9
+            }
+          ]
+        }
+      },
+      {
+        "id": "nt03-fq06",
+        "kind": "multipleChoice",
+        "prompt": "What good news did the angel tell the shepherds?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "The Christ was born"
+          },
+          {
+            "id": "b",
+            "text": "The world was ending"
+          },
+          {
+            "id": "c",
+            "text": "The war was over"
+          },
+          {
+            "id": "d",
+            "text": "The shepherds would become rich"
+          }
+        ],
+        "correctChoiceId": "a",
+        "origin": {
+          "kind": "adapted-quiz",
+          "locator": "Lesson Maker finale quiz for nt03, question 6"
+        },
+        "evidence": [
+          {
+            "kind": "reading",
+            "day": 4,
+            "spans": [
+              {
+                "book": "LUK",
+                "chapter": 2,
+                "startVerse": 10,
+                "endVerse": 11
+              }
+            ]
+          }
+        ],
+        "checkBible": {
+          "spans": [
+            {
+              "book": "LUK",
+              "chapter": 2,
+              "startVerse": 10,
+              "endVerse": 11
+            }
+          ]
+        }
+      },
+      {
+        "id": "nt03-fq07",
+        "kind": "multipleChoice",
+        "prompt": "How could the shepherds know if the angel was telling the truth?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "They'd find a baby in a manger"
+          },
+          {
+            "id": "b",
+            "text": "They'd see a special star"
+          },
+          {
+            "id": "c",
+            "text": "God would send them a dream"
+          },
+          {
+            "id": "d",
+            "text": "Their sheep would talk"
+          }
+        ],
+        "correctChoiceId": "a",
+        "origin": {
+          "kind": "adapted-quiz",
+          "locator": "Lesson Maker finale quiz for nt03, question 7"
+        },
+        "evidence": [
+          {
+            "kind": "reading",
+            "day": 4,
+            "spans": [
+              {
+                "book": "LUK",
+                "chapter": 2,
+                "startVerse": 12,
+                "endVerse": 12
+              }
+            ]
+          }
+        ],
+        "checkBible": {
+          "spans": [
+            {
+              "book": "LUK",
+              "chapter": 2,
+              "startVerse": 12,
+              "endVerse": 12
+            }
+          ]
+        }
+      },
+      {
+        "id": "nt03-fq08",
+        "kind": "multipleChoice",
+        "prompt": "Why would it be unusual to find a baby in a manger?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "It's an animal's food box"
+          },
+          {
+            "id": "b",
+            "text": "Babies didn't fit in mangers"
+          },
+          {
+            "id": "c",
+            "text": "Mangers were expensive"
+          },
+          {
+            "id": "d",
+            "text": "Mangers held treasure"
+          }
+        ],
+        "correctChoiceId": "a",
+        "origin": {
+          "kind": "adapted-quiz",
+          "locator": "Lesson Maker finale quiz for nt03, question 8"
+        },
+        "evidence": [
+          {
+            "kind": "reading",
+            "day": 5,
+            "spans": [
+              {
+                "book": "LUK",
+                "chapter": 2,
+                "startVerse": 7,
+                "endVerse": 7
+              },
+              {
+                "book": "LUK",
+                "chapter": 2,
+                "startVerse": 12,
+                "endVerse": 12
+              }
+            ]
+          }
+        ],
+        "checkBible": {
+          "spans": [
+            {
+              "book": "LUK",
+              "chapter": 2,
+              "startVerse": 7,
+              "endVerse": 7
+            },
+            {
+              "book": "LUK",
+              "chapter": 2,
+              "startVerse": 12,
+              "endVerse": 12
+            }
+          ]
+        }
+      },
+      {
+        "id": "nt03-fq09",
+        "kind": "multipleChoice",
+        "prompt": "When the angel left, what did the shepherds do?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Found the baby in Bethlehem"
+          },
+          {
+            "id": "b",
+            "text": "Went back to sleep"
+          },
+          {
+            "id": "c",
+            "text": "Ran away"
+          },
+          {
+            "id": "d",
+            "text": "Tried to forget what happened"
+          }
+        ],
+        "correctChoiceId": "a",
+        "origin": {
+          "kind": "adapted-quiz",
+          "locator": "Lesson Maker finale quiz for nt03, question 9"
+        },
+        "evidence": [
+          {
+            "kind": "reading",
+            "day": 5,
+            "spans": [
+              {
+                "book": "LUK",
+                "chapter": 2,
+                "startVerse": 15,
+                "endVerse": 16
+              }
+            ]
+          }
+        ],
+        "checkBible": {
+          "spans": [
+            {
+              "book": "LUK",
+              "chapter": 2,
+              "startVerse": 15,
+              "endVerse": 16
+            }
+          ]
+        }
+      },
+      {
+        "id": "nt03-fq10",
+        "kind": "multipleChoice",
+        "prompt": "What do we celebrate on Christmas?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "The coming of Jesus the Christ"
+          },
+          {
+            "id": "b",
+            "text": "The day Rudolph saved Christmas"
+          },
+          {
+            "id": "c",
+            "text": "The day Santa brings presents"
+          },
+          {
+            "id": "d",
+            "text": "The Grinch's birthday"
+          }
+        ],
+        "correctChoiceId": "a",
+        "origin": {
+          "kind": "adapted-quiz",
+          "locator": "Lesson Maker finale quiz for nt03, question 10"
+        },
+        "evidence": [
+          {
+            "kind": "reading",
+            "day": 6,
+            "spans": [
+              {
+                "book": "LUK",
+                "chapter": 2,
+                "startVerse": 10,
+                "endVerse": 11
+              }
+            ]
+          }
+        ],
+        "checkBible": {
+          "spans": [
+            {
+              "book": "LUK",
+              "chapter": 2,
+              "startVerse": 10,
+              "endVerse": 11
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "treasure": {
+    "id": "nt03-treasure",
+    "name": "Jesus' Manger",
+    "description": "The animal food box that Jesus was placed in on the day he was born.",
+    "reference": "Luke 2:7"
+  },
+  "trail": {
+    "theme": "unassigned"
+  },
+  "editorial": {
+    "status": "approved",
+    "blockers": [],
+    "approval": {
+      "reviewer": "Andrew Doane",
+      "approvedAt": "2026-12-22T14:14:33.268Z",
+      "scriptureArchiveSha256": "f7b2cb30d4cc527532252a2b527eb41de57487d37d4d00a737c9226879e2621f",
+      "releaseReady": false,
+      "contentSha256": "276225ce0529ee5e92b9e991e69335ff8baf35b57440ca517901ef0b6ee1ac10"
+    }
+  }
+}
