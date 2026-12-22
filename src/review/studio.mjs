@@ -1,6 +1,5 @@
 import {requestReview} from './transport.mjs';
 import {REVIEW_SECTIONS,reviewedSections,retainSectionReviews,markSection,decideBlocker,approvalGaps,approvalTasks,outstandingBlockers} from './review-state.mjs';
-import {reviewSupport,retainCurrentReviews} from '../curriculum/answer-support.mjs';
 import {acknowledgeNote} from '../curriculum/editorial.mjs';
 import {STORAGE_KEY,MAX_LESSON_BYTES,MAX_NOTES_BYTES,MAX_SESSION_BYTES,createSession,parseSession,serializeSession,attachNotes,restoreOriginal,validationRequest,mergeEditorialNotes} from './session.mjs';
 
@@ -150,7 +149,7 @@ function restoreReading(path){if($('editor-fields').querySelector('[data-unappli
 function edit(path,value,redraw=false,view={}){
  try{
    const readingOpen=Boolean($('editor-fields').querySelector('.span-controls')?.open),scroll=window.scrollY,openDetails=Array.from($('editor-fields').querySelectorAll('details[open][data-details-key]'),d=>d.dataset.detailsKey);
-   const next=retainSectionReviews(retainCurrentReviews({...session,working:changeField(session.working,path,value)}));
+   const next=retainSectionReviews({...session,working:changeField(session.working,path,value)});
    serializeSession(next);session=next;revision++;persist();render();clearValidation();
    if(redraw)drawEditor({readingOpen,scroll,openDetails,...view});else {renderEditorialNotes();renderSectionReview();refreshNav();}
    return true;
@@ -231,7 +230,6 @@ $('approve-lesson').addEventListener('click',async()=>{
  if(!session||approvalGaps(session).length)return;
  if($('editor-fields').querySelector('[data-unapplied="true"]')){status('Apply or discard pending Technical details first.');return}
  const reviewer=$('reviewer').value.trim();
- if(!reviewer){$('approval-status').textContent='Enter the reviewer name.';return}
  if(!window.confirm('Approve this exact curriculum for editorial use? Confirm you reviewed its content, notes, answers, theology and age suitability. This does not authorize distribution or establish artwork or rights readiness.'))return;
  const token=revision;
  approvalBusy=true;$('approve-lesson').disabled=true;$('approval-status').textContent='Checking final approval…';
@@ -252,35 +250,15 @@ $('validate').addEventListener('click',async()=>{
     const response=await requestReview('validate',validationRequest(session));
     if(!response.ok)throw Error('Validation request failed.');
     const result=await response.json();if(token!==revision)return;
-    const errors=result.issues.filter(i=>i.severity==='error').length,warnings=result.issues.filter(i=>i.severity==='warning'&&i.code!=='evidence.reviewPending').length,pending=result.issues.filter(i=>i.code==='evidence.reviewPending').length;
-    $('validation-status').textContent=(result.valid?'Preflight passed':errors?'Preflight found problems':'Answer-support review needed')+' · '+errors+' errors · '+warnings+' warnings'+(pending?' · '+pending+' questions to review':'')+'. Not editorial approval.';
+    const errors=result.issues.filter(i=>i.severity==='error').length,warnings=result.issues.filter(i=>i.severity==='warning').length;
+    $('validation-status').textContent=(result.valid?'Preflight passed':'Preflight found problems')+' · '+errors+' errors · '+warnings+' warnings. Not editorial approval.';
     for(const issue of result.issues){
       const li=el('li',undefined,'issue '+(issue.severity==='error'?'error':issue.severity==='info'?'reviewed':'warning'));
       const parts=issue.path.split('/').filter(Boolean),day=parts[0]==='days'?Number(parts[1])+1:null;
       let section=day?'Day '+day:parts[0]==='quiz'?'Final quiz':parts[0]==='memoryVerse'?'Memory verse':'Lesson details';
       if(day&&parts.includes('questions'))section+=' · Question '+(Number(parts[parts.indexOf('questions')+1])+1);
       if(parts[0]==='quiz'&&parts.includes('questions'))section+=' · Question '+(Number(parts[parts.indexOf('questions')+1])+1);
-      const message=issue.code==='evidence.outside'?'Saved answer evidence is outside the selected Bible reading. Check the question and reading, then review the evidence in Technical details.':issue.message;
-      const support=issue.code==='evidence.reviewPending'||issue.code==='evidence.reviewed';
-      li.append(el('strong',section+' · '+(support?(issue.code==='evidence.reviewed'?'Reviewed':'Review answer support'):issue.severity)),el('span',message));
-      if(support){
-        li.append(el('p',issue.question),el('p','Correct answer: '+issue.answer));
-        for(const day of issue.days){
-          const b=el('button','Review Day '+day+' reading','secondary');b.type='button';
-          b.addEventListener('click',()=>{selectSection('day'+day);if(selected==='day'+day)$('editor-panel').scrollIntoView({block:'start'})});li.append(b);
-        }
-        const qButton=el('button','Open question editor','secondary');qButton.type='button';qButton.addEventListener('click',()=>{const tab=day?'day'+day:'quiz';selectSection(tab);if(selected===tab)$('editor-panel').scrollIntoView({block:'start'})});li.append(qButton);
-        if(issue.code==='evidence.reviewPending'){
-          const confirm=el('button','I reviewed the reading and confirm this answer is supported');confirm.type='button';
-          confirm.addEventListener('click',()=>{
-            if(token!==revision){status('Lesson changed. Run preflight again.');return}
-            if(!window.confirm('Confirm that the current reading or explanation actually supports this question and answer. If it does not, edit the reading or question instead. This is not final lesson approval.'))return;
-            try{const next=retainSectionReviews(reviewSupport(session,issue.path));serializeSession(next);session=next;revision++;persist();clearValidation();renderSectionReview();refreshNav();$('validate').click()}catch(e){status(e.message)}
-          });li.append(confirm);
-        }else{
-          const revoke=el('button','Review again','secondary');revoke.type='button';revoke.addEventListener('click',()=>{if(token!==revision)return;session=retainSectionReviews({...session,supportReviews:(session.supportReviews??[]).filter(r=>r.path!==issue.path)});revision++;persist();clearValidation();$('validate').click()});li.append(revoke);
-        }
-      }
+      li.append(el('strong',section+' · '+issue.severity),el('span',issue.message));
       const jump=el('button','Open affected section','secondary');jump.type='button';jump.addEventListener('click',()=>navigateIssue(issue.path));li.append(jump);
       const details=el('details');details.append(el('summary','Technical details'),el('code',issue.code+' '+(issue.path||'/')));li.append(details);$('issues').append(li);
     }

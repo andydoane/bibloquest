@@ -1,6 +1,7 @@
 import {QUESTION_LIMITS} from '../curriculum/question-limits.mjs';
 import {newDailyQuestion} from '../curriculum/questions.mjs';
 import {parseReference} from './reference-parser.mjs';
+import {migrateBibleHelp} from '../curriculum/scripture-links.mjs';
 
 export const MAKER_STORAGE_KEY = 'bibloquest.maker.draft.v1';
 export const PETITION_ORDER = Object.freeze(['praise', 'kingdom', 'obedience', 'needs', 'forgiveness', 'protection']);
@@ -11,7 +12,6 @@ const hasText = value => typeof value === 'string' && value.trim().length > 0;
 
 export function makeStarterQuizQuestion(lessonId, index) {
   const num = String(index + 1).padStart(2, '0');
-  const defaultDay = Math.min(6, Math.floor((index * 6) / 10) + 1);
   return {
     id: `${lessonId}-fq${num}`,
     kind: 'multipleChoice',
@@ -25,8 +25,6 @@ export function makeStarterQuizQuestion(lessonId, index) {
     correctChoiceId: 'a',
     feedback: '',
     hint: '',
-    origin: {kind: 'adapted-quiz', locator: ''},
-    evidence: [{kind: 'reading', day: defaultDay, spans: []}],
     checkBible: {spans: []}
   };
 }
@@ -45,8 +43,6 @@ export function makeStarterDailyQuestion(lessonId, dayNumber, index = 0) {
     correctChoiceId: 'a',
     feedback: '',
     hint: '',
-    origin: {kind: 'adapted-devotional', locator: ''},
-    evidence: [{kind: 'reading', day: dayNumber, spans: []}],
     checkBible: {spans: []}
   };
 }
@@ -70,12 +66,10 @@ export function createEmptyDraft(id = 'ot01') {
     const starterQuestion = isDay6 ? null : makeStarterDailyQuestion(safeId, day, 0);
     return {
       day,
-      sourceLocator: '',
       intro,
       reading: {sourceReference: '', spans: []},
       lookFor: {
-        prompt: '',
-        questionId: starterQuestion ? starterQuestion.id : `${safeId}-fq09`
+        prompt: ''
       },
       explanation: [{kind: 'paragraph', text: ''}],
       challenge: isDay6 ? {kind: 'finale'} : {kind: 'microgames', questions: [starterQuestion]},
@@ -88,15 +82,11 @@ export function createEmptyDraft(id = 'ot01') {
     schemaVersion: 1,
     id: safeId,
     title: '',
-    source: {kind: 'manuscript', locator: '', revision: 'draft-1'},
-    classroomSource: {kind: 'manuscript', locator: '', revision: 'draft-1'},
-    includeClassroomSource: false,
-    importantIdea: {text: '', origin: 'devotional', locator: ''},
+    importantIdea: {text: ''},
     translation: 'BSB',
     memoryVerse: {sourceReference: '', spans: []},
     days,
     quiz: {
-      source: {kind: 'adapted-quiz', locator: ''},
       questions: Array.from({length: 10}, (_, i) => makeStarterQuizQuestion(safeId, i))
     },
     treasure: {id: `${safeId}-treasure`, name: '', description: '', reference: ''},
@@ -142,14 +132,6 @@ export function addDailyQuestionToDraft(draft, dayNumber, kind = 'multipleChoice
   if (!day || day.challenge?.kind !== 'microgames') return null;
   if (day.challenge.questions.length >= QUESTION_LIMITS.dailyQuestions.max) return null;
   const q = newDailyQuestion(draft, dayNumber, kind);
-  q.origin = {kind: 'adapted-devotional', locator: ''};
-  if (Array.isArray(day.reading?.spans) && day.reading.spans.length) {
-    q.evidence = [{kind: 'reading', day: dayNumber, spans: clone(day.reading.spans)}];
-    q.checkBible = {spans: clone(day.reading.spans)};
-  } else {
-    q.evidence = [{kind: 'reading', day: dayNumber, spans: []}];
-    q.checkBible = {spans: []};
-  }
   day.challenge.questions.push(q);
   return q;
 }
@@ -162,16 +144,11 @@ function cleanOptionalText(obj, key) {
   }
 }
 
-function cleanQuestion(q, defaultOriginLocator, isQuiz) {
+function cleanQuestion(q) {
   const out = clone(q);
   out.prompt = (out.prompt ?? '').trim();
   cleanOptionalText(out, 'feedback');
   cleanOptionalText(out, 'hint');
-
-  out.origin = {
-    kind: out.origin?.kind || (isQuiz ? 'adapted-quiz' : 'adapted-devotional'),
-    locator: hasText(out.origin?.locator) ? out.origin.locator.trim() : defaultOriginLocator
-  };
 
   if (Array.isArray(out.choices)) {
     out.choices = out.choices.map(c => ({id: c.id, text: (c.text ?? '').trim()}));
@@ -191,18 +168,6 @@ function cleanQuestion(q, defaultOriginLocator, isQuiz) {
     out.categories = out.categories.map(c => ({id: c.id, text: (c.text ?? '').trim()}));
   }
 
-  if (Array.isArray(out.evidence)) {
-    out.evidence = out.evidence.map(e => {
-      if (e.kind === 'explanation') {
-        return {kind: 'explanation', day: Number(e.day), locator: (e.locator ?? '').trim()};
-      }
-      if (e.kind === 'scripture') {
-        return {kind: 'scripture', day: Number(e.day), spans: clone(e.spans ?? [])};
-      }
-      return {kind: 'reading', day: Number(e.day), spans: clone(e.spans ?? [])};
-    });
-  }
-
   if (out.checkBible && Array.isArray(out.checkBible.spans)) {
     out.checkBible = {spans: clone(out.checkBible.spans)};
   } else {
@@ -217,41 +182,12 @@ function cleanQuestion(q, defaultOriginLocator, isQuiz) {
  * Produce a clean, schema-ready BibloQuest draft JSON object without mutating the editor state.
  */
 export function prepareLessonForExport(draft) {
-  const sourceLocator = hasText(draft.source?.locator) ? draft.source.locator.trim() : '';
-  const classroomNeeded = draft.importantIdea?.origin === 'classroom' || Boolean(draft.includeClassroomSource) || hasText(draft.classroomSource?.locator);
-  const classroomLocator = hasText(draft.classroomSource?.locator) ? draft.classroomSource.locator.trim() : '';
-
-  const out = {
-    schemaVersion: 1,
-    id: (draft.id ?? '').trim().toLowerCase(),
-    title: (draft.title ?? '').trim(),
-    source: {
-      kind: draft.source?.kind || 'manuscript',
-      locator: sourceLocator,
-      revision: hasText(draft.source?.revision) ? draft.source.revision.trim() : 'draft-1'
-    }
-  };
-
-  if (classroomNeeded && (classroomLocator || draft.importantIdea?.origin === 'classroom')) {
-    out.classroomSource = {
-      kind: draft.classroomSource?.kind || 'manuscript',
-      locator: classroomLocator,
-      revision: hasText(draft.classroomSource?.revision) ? draft.classroomSource.revision.trim() : 'draft-1'
-    };
-  }
-
-  const defaultIdeaLocator = draft.importantIdea?.origin === 'classroom'
-    ? (classroomLocator ? `${classroomLocator}, Important Idea` : 'Classroom lesson, Important Idea')
-    : draft.importantIdea?.origin === 'devotional'
-      ? (sourceLocator ? `${sourceLocator}, Important Idea` : 'Devotional manuscript, Important Idea')
-      : 'Owner-authored in Lesson Maker';
-
-  out.importantIdea = {
-    text: (draft.importantIdea?.text ?? '').trim(),
-    origin: draft.importantIdea?.origin || 'devotional',
-    locator: hasText(draft.importantIdea?.locator) ? draft.importantIdea.locator.trim() : defaultIdeaLocator
-  };
-
+  const questions=(draft.days??[]).flatMap(d=>[d.intro,...(d.challenge?.questions??[])]).concat(draft.quiz?.questions??[]);
+  for(const q of questions)if(q?.checkBible?._referenceInput!==undefined)throw Error('Correct the invalid Check Bible reference before exporting: '+q.checkBible._referenceInput);
+  const out={schemaVersion:1,id:(draft.id??'').trim().toLowerCase(),title:(draft.title??'').trim()};
+  if(draft.source)out.source=clone(draft.source);
+  if(draft.classroomSource)out.classroomSource=clone(draft.classroomSource);
+  out.importantIdea={...clone(draft.importantIdea??{}),text:(draft.importantIdea?.text??'').trim()};
   out.translation = 'BSB';
 
   if (draft.memoryVerse && (hasText(draft.memoryVerse.sourceReference) || (draft.memoryVerse.spans?.length ?? 0) > 0)) {
@@ -263,10 +199,6 @@ export function prepareLessonForExport(draft) {
 
   out.days = (draft.days ?? []).map((d, idx) => {
     const dayNum = idx + 1;
-    const dayLocator = hasText(d.sourceLocator)
-      ? d.sourceLocator.trim()
-      : (sourceLocator ? `${sourceLocator}, Day ${dayNum}` : `Day ${dayNum} manuscript`);
-
     let intro;
     if (dayNum === 1) {
       intro = {kind: 'intro', text: (d.intro?.text ?? '').trim()};
@@ -276,7 +208,7 @@ export function prepareLessonForExport(draft) {
         prompt: (d.intro?.prompt ?? '').trim(),
         choices: (d.intro?.choices ?? []).map(c => ({id: c.id, text: (c.text ?? '').trim()})),
         correctChoiceId: d.intro?.correctChoiceId || 'a',
-        checkBible: {spans: clone(d.intro?.checkBible?.spans ?? [])}
+        checkBible: clone(d.intro?.checkBible??{spans:[]})
       };
       if (hasText(d.intro?.feedback)) intro.feedback = d.intro.feedback.trim();
     }
@@ -290,7 +222,7 @@ export function prepareLessonForExport(draft) {
     }
 
     const explanation = (d.explanation ?? []).map(b => {
-      const blk = {kind: b.kind || 'paragraph', text: (b.text ?? '').trim()};
+      const blk = {kind: b.kind || 'paragraph', text: b.italics?.length?(b.text??''):(b.text??'').trim()};
       if (Array.isArray(b.italics) && b.italics.length) blk.italics = clone(b.italics);
       return blk;
     });
@@ -300,7 +232,7 @@ export function prepareLessonForExport(draft) {
       : {
           kind: 'microgames',
           questions: (d.challenge?.questions ?? []).map((q, qi) =>
-            cleanQuestion(q, `${dayLocator}, question ${qi + 1}`, false)
+            cleanQuestion(q)
           )
         };
 
@@ -309,12 +241,11 @@ export function prepareLessonForExport(draft) {
 
     return {
       day: dayNum,
-      sourceLocator: dayLocator,
+      ...(d.sourceLocator!==undefined?{sourceLocator:d.sourceLocator}:{}),
       intro,
       reading,
       lookFor: {
-        prompt: (d.lookFor?.prompt ?? '').trim(),
-        questionId: (d.lookFor?.questionId ?? '').trim()
+        ...clone(d.lookFor??{}),prompt: (d.lookFor?.prompt ?? '').trim()
       },
       explanation,
       challenge,
@@ -326,19 +257,7 @@ export function prepareLessonForExport(draft) {
     };
   });
 
-  const quizSourceLocator = hasText(draft.quiz?.source?.locator)
-    ? draft.quiz.source.locator.trim()
-    : `Lesson Maker finale quiz for ${out.id || 'lesson'}`;
-
-  out.quiz = {
-    source: {
-      kind: draft.quiz?.source?.kind || 'adapted-quiz',
-      locator: quizSourceLocator
-    },
-    questions: (draft.quiz?.questions ?? []).map((q, qi) =>
-      cleanQuestion(q, `${quizSourceLocator}, question ${qi + 1}`, true)
-    )
-  };
+  out.quiz={...(draft.quiz?.source?{source:clone(draft.quiz.source)}:{}),questions:(draft.quiz?.questions??[]).map(q=>cleanQuestion(q))};
 
   out.treasure = {
     id: `${out.id}-treasure`,
@@ -348,7 +267,7 @@ export function prepareLessonForExport(draft) {
   };
   if (hasText(draft.treasure?.assetId)) out.treasure.assetId = draft.treasure.assetId.trim();
 
-  out.trail = {theme: 'unassigned'};
+  out.trail = clone(draft.trail??{theme:'unassigned'});
   out.editorial = {
     status: 'draft',
     blockers: Array.isArray(draft.editorial?.blockers) ? clone(draft.editorial.blockers) : [],
@@ -382,27 +301,13 @@ export function loadDraftFromJson(rawText) {
     throw new Error('Expected a BibloQuest schemaVersion 1 lesson draft with 6 days.');
   }
 
+  parsed=clone(parsed);migrateBibleHelp(parsed);
   const base = createEmptyDraft(LESSON_ID_PATTERN.test(parsed.id ?? '') ? parsed.id : 'ot01');
   base.id = typeof parsed.id === 'string' ? parsed.id : base.id;
   base.title = parsed.title ?? '';
-  base.source = {
-    kind: parsed.source?.kind ?? 'manuscript',
-    locator: parsed.source?.locator ?? '',
-    revision: parsed.source?.revision ?? 'draft-1'
-  };
-  if (parsed.classroomSource) {
-    base.includeClassroomSource = true;
-    base.classroomSource = {
-      kind: parsed.classroomSource.kind ?? 'manuscript',
-      locator: parsed.classroomSource.locator ?? '',
-      revision: parsed.classroomSource.revision ?? 'draft-1'
-    };
-  }
-  base.importantIdea = {
-    text: parsed.importantIdea?.text ?? '',
-    origin: parsed.importantIdea?.origin ?? 'devotional',
-    locator: parsed.importantIdea?.locator ?? ''
-  };
+  if(parsed.source)base.source=clone(parsed.source);
+  if(parsed.classroomSource)base.classroomSource=clone(parsed.classroomSource);
+  base.importantIdea={...clone(parsed.importantIdea??{}),text:parsed.importantIdea?.text??''};
   if (parsed.memoryVerse) {
     base.memoryVerse = {
       sourceReference: parsed.memoryVerse.sourceReference ?? '',
@@ -415,7 +320,7 @@ export function loadDraftFromJson(rawText) {
     const starter = base.days[idx];
     return {
       day: dayNum,
-      sourceLocator: d.sourceLocator ?? '',
+      ...(d.sourceLocator!==undefined?{sourceLocator:d.sourceLocator}:{}),
       intro: dayNum === 1
         ? {kind: 'intro', text: d.intro?.text ?? ''}
         : {
@@ -426,7 +331,7 @@ export function loadDraftFromJson(rawText) {
               : starter.intro.choices,
             correctChoiceId: d.intro?.correctChoiceId ?? 'a',
             feedback: d.intro?.feedback ?? '',
-            checkBible: {spans: clone(d.intro?.checkBible?.spans ?? [])}
+            checkBible: clone(d.intro?.checkBible??{spans:[]})
           },
       reading: {
         sourceReference: d.reading?.sourceReference ?? '',
@@ -434,8 +339,7 @@ export function loadDraftFromJson(rawText) {
         ...(Array.isArray(d.reading?.wordHelps) && d.reading.wordHelps.length ? {wordHelps: clone(d.reading.wordHelps)} : {})
       },
       lookFor: {
-        prompt: d.lookFor?.prompt ?? '',
-        questionId: d.lookFor?.questionId ?? starter.lookFor.questionId
+        ...clone(d.lookFor??{}),prompt: d.lookFor?.prompt ?? ''
       },
       explanation: Array.isArray(d.explanation) && d.explanation.length
         ? clone(d.explanation)
@@ -460,18 +364,12 @@ export function loadDraftFromJson(rawText) {
   });
 
   if (parsed.quiz) {
-    base.quiz.source = {
-      kind: parsed.quiz.source?.kind ?? 'adapted-quiz',
-      locator: parsed.quiz.source?.locator ?? ''
-    };
+    if(parsed.quiz.source)base.quiz.source=clone(parsed.quiz.source);
     const qs = Array.isArray(parsed.quiz.questions) ? parsed.quiz.questions : [];
     base.quiz.questions = Array.from({length: 10}, (_, i) => {
       if (!qs[i]) return makeStarterQuizQuestion(base.id, i);
       const q = clone(qs[i]);
       if (!q.checkBible) q.checkBible = {spans: []};
-      if (!Array.isArray(q.evidence) || !q.evidence.length) {
-        q.evidence = [{kind: 'reading', day: Math.min(6, Math.floor((i * 6) / 10) + 1), spans: []}];
-      }
       return q;
     });
   }
@@ -483,6 +381,7 @@ export function loadDraftFromJson(rawText) {
     reference: parsed.treasure?.reference ?? '',
     ...(parsed.treasure?.assetId ? {assetId: parsed.treasure.assetId} : {})
   };
+  base.trail=clone(parsed.trail??{theme:'unassigned'});
   base.editorial = {
     status: 'draft',
     blockers: Array.isArray(parsed.editorial?.blockers) ? clone(parsed.editorial.blockers) : [],
@@ -595,17 +494,15 @@ export function importEatYourBibleQuiz(rawText, draft, fileName = '') {
     target.prompt = prompt;
     if (hasText(src.feedback ?? src.explanation)) target.feedback = String(src.feedback ?? src.explanation).trim();
     if (hasText(src.hint)) target.hint = String(src.hint).trim();
-    target.origin = {kind: 'adapted-quiz', locator: `${sourceLocator}, question ${i + 1}`};
+    
 
     // Optional reference field if present in source JSON
     const refText = src.reference ?? src.verse ?? src.scripture;
     if (hasText(refText)) {
       const parsedRef = parseReference(String(refText));
       if (parsedRef.spans.length && !parsedRef.error) {
-        const dayNum = target.evidence?.[0]?.day ?? Math.min(6, Math.floor((i * 6) / 10) + 1);
-        target.evidence = [{kind: 'reading', day: dayNum, spans: parsedRef.spans}];
         target.checkBible = {spans: clone(parsedRef.spans)};
-      }
+      } else {target.checkBible={spans:[],_referenceInput:String(refText)};warnings.push('Question '+(i+1)+' has an invalid Bible reference.');}
     }
     draft.quiz.questions[i] = target;
   }
@@ -619,12 +516,10 @@ export function importEatYourBibleQuiz(rawText, draft, fileName = '') {
 export function computeSectionStatuses(draft) {
   const overviewReady = LESSON_ID_PATTERN.test(draft.id ?? '')
     && hasText(draft.title)
-    && hasText(draft.source?.locator)
     && hasText(draft.importantIdea?.text)
     && hasText(draft.treasure?.name)
     && hasText(draft.treasure?.description)
-    && hasText(draft.treasure?.reference)
-    && (draft.importantIdea?.origin !== 'classroom' || hasText(draft.classroomSource?.locator));
+    && hasText(draft.treasure?.reference);
   const overviewTouched = hasText(draft.title) || hasText(draft.source?.locator) || hasText(draft.importantIdea?.text) || hasText(draft.treasure?.name);
 
   const statuses = {
@@ -638,7 +533,7 @@ export function computeSectionStatuses(draft) {
       : hasText(d.intro?.prompt) && (d.intro?.choices ?? []).every(c => hasText(c.text));
     const readingOk = hasText(d.reading?.sourceReference) && (d.reading?.spans?.length ?? 0) > 0;
     const expOk = (d.explanation ?? []).some(b => hasText(b.text));
-    const lookForOk = hasText(d.lookFor?.prompt) && hasText(d.lookFor?.questionId);
+    const lookForOk = hasText(d.lookFor?.prompt);
     const nuggetOk = hasText(d.nugget?.truth);
     const prayerOk = hasText(d.prayer?.readingPrompt);
     const qOk = i === 5

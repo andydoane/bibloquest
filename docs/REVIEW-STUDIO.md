@@ -1,5 +1,15 @@
 # BibloQuest Curriculum Review Studio
 
+## Current workflow — D067
+
+- Author in `maker.html`, validate and download the draft; incomplete work can be saved as a private Maker backup and reopened. Maker never invents provenance, evidence or question links. Use semicolon-separated chapter spans for cross-chapter reference input.
+- Import the draft into `review.html` (including browser duplicate-download filenames). Keep the independent original and private working session. Edit Look For directly. For any recap, daily question or final quiz question, choose optional Check Bible passages independent of the assigned reading; absent/empty selection means no button.
+- Preflight checks actual required playable content and canonical BSB selections, not source locators, evidence coverage, or answer support declarations. Legacy metadata remains compatible and is not required.
+- Mark each of nine sections reviewed. Only edits to that section reopen it; old snapshots migrate when their own recorded content still matches. Private notes and reviewer name are optional. Resolve genuine specific blockers, explicitly approve and download the canonical ID.json. No release or distribution authorization is implied.
+
+The F1 milestones below are historical; D067 supersedes their source/evidence/link and review requirements.
+
+
 Owner approved the direction of a dedicated curriculum editor modeled on [Worksheet Studio](https://github.com/andydoane/worksheet-generator/blob/main/review.html), rather than hand-editing JSON for 123 lessons. Reviewed the existing handoff, publishing guide, review entry point, main editor and BSB utilities. Adapt useful patterns narrowly; do not copy the whole application.
 
 ## Scope and boundaries

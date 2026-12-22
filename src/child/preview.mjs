@@ -483,17 +483,8 @@ function treasureQuiz(){
   },
   onFinish:()=>go('treasure')});
 }
-// The approved question-specific help is preferred. For a finale question
-// without assigned spans, offer the story's existing selected Bible readings.
-function openFinaleHelp(q){
- if(q.help){openQuestionHelp(q);return}
- const body=el('div','help-reading'),d=dialog(data.title,body,{color:currentColor()});
- for(const day of data.days){
-  const section=el('section','finale-help-day');
-  renderChildPassage(section,day.reading,{heading:reference=>el('h3','scripture-help-heading',reference),palette:readingPalette(),wordHelps:day.wordHelps,onWordHelp:h=>d.pushPage('Verse '+h.verse,el('p','help-copy',h.explanation),'Back to Reading')});
-  body.append(section);
- }
-}
+// No fallback: only author-selected question-specific help is available.
+function openFinaleHelp(q){if(q.help)openQuestionHelp(q)}
 function openQuestionHelp(q){
  const body=el('div','help-reading'),multiple=q.help.groups?.length>1;
  const d=dialog(multiple?'Check Bible':q.help.reference,body,{color:currentColor()});

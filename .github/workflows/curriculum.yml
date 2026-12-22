@@ -34,6 +34,9 @@ jobs:
       - name: Run Review Studio regression tests
         run: npm run test:review
 
+      - name: Run Maker regression tests
+        run: node --test tests/maker.test.mjs
+
       - name: Verify prototype artwork
         run: node scripts/verify-prototype-assets.mjs
       - name: Check child preview module syntax

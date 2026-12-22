@@ -2,6 +2,18 @@
 
 F1b defines the machine-readable authoring contract in [schemas/lesson-v1.schema.json](../schemas/lesson-v1.schema.json) (JSON Schema draft 2020-12). The F1b contract was merged in PR #3. F1c.2 extends v1 before any real content exists (required Important Idea, optional classroomSource, adapted-classroom origin; synthetic fixture updated). F1d exercised it on a real OT55 draft; F1e adds maintained structural/semantic validation and the owner-confirmed exact-ten finale contract. F1h will deliberately evolve editorial signoff for Review Studio. The [complete synthetic example](../examples/ot55-fixture.json) is not imported curriculum or an approved devotional.
 
+## Current authoring policy (D067)
+
+Maker authors drafts; Review Studio edits them and records nine current section reviews plus explicit approval. The owner is the editorial authority. Technical validation does not decide whether an answer is supported by a particular day.
+
+- Required playable fields remain strict, including the six days, ten four-choice finale items, stable IDs, answer mappings, selected canonical BSB ranges and exact excerpt/Word Help anchors.
+- Manuscript/classroom source, origin, evidence, day sourceLocator and Look For questionId are optional legacy metadata. Do not generate them merely to satisfy validation. Look For requires only an independent observation prompt.
+- Optional Check Bible spans are author-selected independently for each recap, daily question or finale question: any canonical passage, including multiple books/chapters. No button or fallback when absent/empty; no evidence seeding, clipping or reading-dependent validation. Explicit legacy links migrate without clipping.
+- Browser imports may have a duplicate-download suffix; canonical exports use the internal ID and repository filenames remain strict.
+- Draft notes and reviewer name are optional. Explicit approval and current section reviews, specific blocker decisions and canonical integrity checks remain mandatory; approved artifacts exclude notes and private session data. Legacy approval records retain their original hashes and metadata.
+
+Historical milestones below describe the contract at their respective dates; D067 supersedes conflicting evidence, linking, filename and review policies.
+
 ## File boundaries
 
 - One UTF-8 JSON file per lesson at `content/lessons/ot55.json` (example path). Source ID is stable: ot01–ot79 or nt01–nt44. File name matches ID. Preserve curriculum order; catalog/index and availability are separate, not invented by authoring chats.
@@ -16,12 +28,12 @@ F1b defines the machine-readable authoring contract in [schemas/lesson-v1.schema
 |---|---|
 | schemaVersion | Integer 1; incompatible contract changes need explicit migration/version decision. |
 | id, title | Stable original ID; actual source title, not a newly invented title. |
-| source | kind webpage/manuscript (fixture only in examples), locator (URL or owner-supplied file), revision (date/hash/version or clearly documented source snapshot identifier). |
+| source | Optional archival provenance; kind fixture remains prohibited for real content. |
 | classroomSource | Optional supplementary classroom manuscript provenance; does not override source or reading spans. |
-| importantIdea | Required object: text, origin (classroom, devotional, or new), locator. Preserve classroom Important Idea verbatim when present; otherwise derive from devotional, flag new wording for review. |
+| importantIdea | Required object: text; optional archival origin and locator. Preserve classroom Important Idea verbatim when present; otherwise derive from devotional, flag new wording for review. |
 | translation | BSB only. Actual edition is resolved through the shared manifest. |
 | days | Exactly six ordered day records, numbered 1–6. |
-| quiz | Exactly ten cumulative multiple-choice questions, each with one correct answer and three decoys, with source provenance, stable IDs and evidence. |
+| quiz | Exactly ten cumulative multiple-choice questions, each with one correct answer and three decoys, with stable IDs; optional archival provenance/evidence. |
 | treasure | ID, name, description, Bible reference; optional assetId until artwork is prepared. |
 | trail | Reusable catalog theme key (currently `unassigned`); stable map seed derived by app from lesson identity. |
 | memoryVerse | Optional original weekly verse reference, resolved to BSB; no separate required exercise. |
@@ -31,7 +43,7 @@ F1b defines the machine-readable authoring contract in [schemas/lesson-v1.schema
 
 | Field | Instruction |
 |---|---|
-| day, sourceLocator | Day number and exact source section locator. |
+| day, sourceLocator | Day number; optional archival source section locator. |
 | intro | Day 1: short intro. Days 2–6: recap with exactly one blank, three distinct choices, correctChoiceId; custom feedback optional. Answer based on preceding day, not future content. |
 | reading | sourceReference is the source's original reference label; spans is the ordered list used to render BSB. |
 | lookFor | Brief purpose for reading and questionId of the corresponding daily question (Day 6: finale question). |
@@ -50,7 +62,7 @@ For a partial verse, optional excerpt contains exact inclusive BSB substrings fr
 
 ### Question contract
 
-All challenge/quiz questions have id, kind, prompt, origin (adapted-devotional, adapted-classroom, adapted-quiz or new with precise locator), and evidence (day and reading spans, day and explanation locator, or day and explicit Scripture-link ID). Do not fabricate source locators. A reading evidence span must be inside that day's assigned reading; explanation evidence must identify an actual block using `Day N explanation paragraph M` (1-based index into explanation array; use `block` instead of `paragraph` for other block kinds). Review theological correctness manually. Legacy feedback and hint are accepted optional fields, not required authoring content. The child app will supply standard correction/retry and quiz results; no mandatory custom messages or mid-finale reading hints. Evidence is authoring metadata; the collapsed Answer support editor allows deliberate changes. Do not silently update evidence after substantive edits; preflight checks containment, not factual correctness.
+All challenge/quiz questions require stable id, kind, prompt and format-specific answer data. Optional origin/evidence are retained for archival compatibility; no required locator, evidence day, or answer support confirmation. Feedback and hint remain optional. The owner reviews theological and factual correctness.
 
 | kind | Answer structure |
 |---|---|
@@ -69,23 +81,23 @@ Stable IDs: daily question `ot55-d04-q01`, finale `ot55-fq01`, treasure `ot55-tr
 
 ### Finale
 
-Day 6 refers to the top-level quiz. Exactly ten questions: reuse the matching Eat Your Bible bank, preserving prompts, correct answers and distractors unless a compelling documented reason (BSB discrepancy, factual error, unavailable evidence) requires a proposed change for owner review. Add evidence and stable IDs. Exactly four choices per question. Do not author custom quiz hints or feedback by default. Do not add items to cover each day; coverage across all six days is not mandatory. Day 6 Look For must still target an existing finale question with Day 6 reading evidence. Missing/invalid bank or no suitable link requires owner decision, not invention. No presentation/scoring/timing in quiz data. Replay uses same bank; app controls score, timer and reward policy. Day 6 replacement and exact scoring remain proposed design decisions.
+Day 6 refers to the top-level quiz. Exactly ten questions: reuse the matching Eat Your Bible bank, preserving prompts, correct answers and distractors unless a compelling documented reason (BSB discrepancy, factual error, unavailable evidence) requires a proposed change for owner review. Add stable IDs. Exactly four choices per question. Do not author custom quiz hints or feedback by default. Do not add items to cover each day; coverage across all six days is not mandatory. Day 6 Look For is an independent observation prompt. Missing/invalid bank requires owner decision, not invention. No presentation/scoring/timing in quiz data. Replay uses same bank; app controls score, timer and reward policy. Day 6 replacement and exact scoring remain proposed design decisions.
 
 ## Validation layers (F1e)
 
 1. Structural: strict JSON, schema version, allowed fields/types, six ordered days, intro/recap and challenge/finale constraints, supported question formats, BSB only. Use a standards-compliant draft 2020-12 validator.
-2. Semantic: file/lesson ID match, unique IDs, correct choice references, distinct choices/pairs/items, one blank, configurable question limits and correct multiple-selection/category mappings, verse start/end validity, BSB dataset existence and exact excerpt resolution, evidence containment, each Look For linked within correct challenge and grounded in that day's assigned passage, exactly ten finale items, source provenance (classroom origin requires classroomSource; Important Idea must have accurate locator and origin), unique editorial note IDs and exact Word Help anchors inside assigned reading. No unverified fallback or auto-correction.
+2. Semantic: file/lesson ID match, unique IDs, correct choice references, distinct choices/pairs/items, one blank, configurable question limits and correct multiple-selection/category mappings, verse start/end validity, BSB dataset existence and exact excerpt resolution, nonblank Look For prompts, exactly ten finale items, independently resolved Check Bible passages, unique editorial note IDs and exact Word Help anchors inside assigned reading. No unverified fallback or auto-correction.
 3. Editorial: source text preserved, BSB adaptations tracked, correct answers and theological implications verified, language age-appropriate, all content coherent with passage; owner approval required. Automated checks cannot guarantee this.
 4. Runtime/release: approved non-fixture only, no unresolved blockers, verified rights and actual asset IDs, pinned dataset with all reading references resolved, no private source snapshots or review notes in runtime bundle. Release approval separate from content approval.
 
-The schema alone does not enforce cross-record semantics, exact textual fidelity, verse existence or rights. Shared `src/curriculum/validate.mjs` compiles the trusted v1 schema with Ajv 2020-12 and returns path-addressed issues; it accepts injected canonical Scripture and filesystem-independent context. The CLI and Studio supply filename context; no separate sidecar existence check. Warnings for omitted verses require editorial review; omitted verses cannot serve as reading evidence. Editorial fidelity, factual correctness, provenance accuracy and asset rights remain human checks. See [testing](TESTING.md).
+The schema alone does not enforce cross-record semantics, exact textual fidelity, verse existence or rights. Shared `src/curriculum/validate.mjs` compiles the trusted v1 schema with Ajv 2020-12 and returns path-addressed issues; it accepts injected canonical Scripture and filesystem-independent context. The CLI enforces canonical filenames; Studio accepts browser-renamed files; no separate sidecar existence check. Warnings for omitted verses require editorial review; omitted verses cannot be selected as Check Bible help. Editorial fidelity, factual correctness, provenance accuracy and asset rights remain human checks. See [testing](TESTING.md).
 
 ### Explanation emphasis (F1g.3)
-Each block retains `kind` and plain `text`. Optional `italics` is an ordered, nonoverlapping array of `{start,end}` half-open UTF-16 offsets within that block's text (nonempty, in bounds, no split surrogate pair); omit if no italics. Preserve source emphasis, including inherited ODT styles; do not invent emphasis or embed HTML/Markdown delimiters. Shared `src/curriculum/explanation.mjs` validates and renders text with semantic `em` elements; future child UI must use it. Existing plain blocks remain valid. Source reference text remains provenance; generated display reference comes from spans, never parsed from the source label. If owner edits Important Idea, set origin `new` and owner-edit locator rather than claiming verbatim classroom text; original imported data stays available. Changes to explanation paragraph boundaries require review of explanation evidence locators.
+Each block retains `kind` and plain `text`. Optional `italics` is an ordered, nonoverlapping array of `{start,end}` half-open UTF-16 offsets within that block's text (nonempty, in bounds, no split surrogate pair); omit if no italics. Preserve source emphasis, including inherited ODT styles; do not invent emphasis or embed HTML/Markdown delimiters. Shared `src/curriculum/explanation.mjs` validates and renders text with semantic `em` elements; future child UI must use it. Existing plain blocks remain valid. Source reference text remains provenance; generated display reference comes from spans, never parsed from the source label. Owner edits do not fabricate provenance; original imported data stays available.
 
 ### F1g.4 — editorial notes, Word Helps, art/trail separation
 
-The authoring contract requires `editorial.notes` (may be empty): each note has stable id, section (overview/day1–day6/quiz/treasure), human-readable location, concise message, optional before/after, and acknowledged boolean (false in new conversions). Use only consequential changes, ambiguities and review decisions; not checksums, routine IDs or test histories. Marking a note reviewed is not signoff; related edits reset acknowledgment. Keep blockers until addressed by the owner. Eventual approved runtime export must exclude private editorial notes (F1h to implement deliberately). Old Markdown remains archival only.
+The authoring contract allows optional `editorial.notes` (may be empty): each note has stable id, section (overview/day1–day6/quiz/treasure), human-readable location, concise message, optional before/after, and acknowledged boolean (false in new conversions). Use only consequential changes, ambiguities and review decisions; not checksums, routine IDs or test histories. Marking a note reviewed is not signoff; related edits reset acknowledgment. Keep blockers until addressed by the owner. Eventual approved runtime export must exclude private editorial notes (F1h to implement deliberately). Old Markdown remains archival only.
 
 Optional `days[N].reading.wordHelps` entries contain USFM book, chapter, verse, start/end half-open UTF-16 offsets into the exact full pinned BSB verse, exact selected text and short child-friendly explanation (max 600 characters). Anchors must be fully inside a single selected reading interval, including partial verses; repeated occurrences use offsets; no overlaps, skipped/omitted verses, HTML or external links. Never replace or expand Scripture. Renderer preserves selected verse text and shows accessible tap/keyboard popups. Word Helps are not required; no automatic glossary or extra definitions are injected. Future child UI reuses renderer.
 

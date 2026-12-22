@@ -1,7 +1,7 @@
 import {migrateBibleHelp} from '../curriculum/scripture-links.mjs';
 import {migrateQuestions} from '../curriculum/questions.mjs';
 import {validSectionReviews,validBlockerDecisions,retainSectionReviews} from './review-state.mjs';
-import {validSupportReviews,retainCurrentReviews} from '../curriculum/answer-support.mjs';
+import {validSupportReviews} from '../curriculum/answer-support.mjs';
 import {TRAIL_THEMES} from '../curriculum/trails.mjs';
 import {validNote} from '../curriculum/editorial.mjs';
 // Local editorial session format, not the lesson or approval/export schema.
@@ -45,7 +45,7 @@ export function migrateSession(session){
 }
 export function mergeEditorialNotes(session,text){
  const incoming=parseLesson(text),d=session.working;
- if(!d.id||!d.source?.revision||!d.source?.locator||incoming.id!==d.id||incoming.source?.revision!==d.source.revision||incoming.source?.locator!==d.source.locator)throw Error('Notes must come from the same lesson and source revision');
+ if(!d.id||incoming.id!==d.id||(d.source?.revision&&incoming.source?.revision&&incoming.source.revision!==d.source.revision)||(d.source?.locator&&incoming.source?.locator&&incoming.source.locator!==d.source.locator))throw Error('Notes must come from the same lesson and source revision');
  if(!Array.isArray(incoming.editorial?.notes))throw Error('This lesson has no embedded editorial notes');
  const next=clone(session),existing=next.working.editorial.notes??[];
  const byId=new Map(existing.map(n=>[n.id,n]));
@@ -83,7 +83,7 @@ export function serializeSession(session){
 export function parseSession(text){
   bounded(text,MAX_SESSION_BYTES,'Session');
   let data;try{data=JSON.parse(text)}catch{throw Error('Invalid session JSON')}
-  serializeSession(data);const next=retainSectionReviews(retainCurrentReviews(migrateSession(data)));serializeSession(next);return next;
+  serializeSession(data);const next=retainSectionReviews(migrateSession(data));serializeSession(next);return next;
 }
 export function attachNotes(session,text,name){
   const next={...session,notes:{fileName:name,text}};

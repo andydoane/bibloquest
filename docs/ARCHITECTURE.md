@@ -793,3 +793,7 @@ read-only local preview endpoint and static build as
 when Scripture Reading is selected; it never enters the OT55 payload,
 guided journey, or gem/persistence code. This provides permanent isolated
 regression specimens without editing approved curriculum.
+
+### D067 — owner-authored curriculum
+
+Maker owns draft entry and current-snapshot preflight; Review Studio owns private session/edit/review and explicit approval. Both use shared schema/semantic validation (Node and static browser). Provenance/evidence/Look For question IDs are optional legacy metadata, never active validation dependencies. Check Bible is an independent optional canonical span selection for every question type; runtime projection and finale view expose help only if present. Section-review snapshots bind own section content, not previous days or quiz dependencies. Legacy snapshots are retained only when own recorded content matches; original approved bytes, digest algorithm, session format, canonical Scripture and child progress remain unchanged. Actual technical validation and release gates remain distinct from editorial judgment.

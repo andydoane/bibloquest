@@ -166,7 +166,6 @@
         }
       },
       "required": [
-        "source",
         "questions"
       ],
       "additionalProperties": false
@@ -320,10 +319,8 @@
           "type": "object",
           "additionalProperties": false,
           "required": [
-            "reviewer",
             "approvedAt",
             "scriptureArchiveSha256",
-            "answerSupportQuestionIds",
             "releaseReady",
             "contentSha256"
           ],
@@ -383,15 +380,11 @@
           ]
         },
         "locator": {
-          "type": "string",
-          "minLength": 1,
-          "pattern": "\\S"
+          "type": "string"
         }
       },
       "required": [
-        "text",
-        "origin",
-        "locator"
+        "text"
       ],
       "additionalProperties": false
     },
@@ -403,7 +396,6 @@
     "schemaVersion",
     "id",
     "title",
-    "source",
     "translation",
     "days",
     "quiz",
@@ -538,134 +530,33 @@
     },
     "source": {
       "type": "object",
+      "additionalProperties": true,
       "properties": {
         "kind": {
-          "enum": [
-            "webpage",
-            "manuscript",
-            "fixture"
-          ]
+          "type": "string"
         },
         "locator": {
-          "type": "string",
-          "minLength": 1,
-          "pattern": "\\S"
+          "type": "string"
         },
         "revision": {
-          "type": "string",
-          "minLength": 1,
-          "pattern": "\\S"
+          "type": "string"
         }
-      },
-      "required": [
-        "kind",
-        "locator",
-        "revision"
-      ],
-      "additionalProperties": false
+      }
     },
     "origin": {
       "type": "object",
+      "additionalProperties": true,
       "properties": {
         "kind": {
-          "enum": [
-            "adapted-devotional",
-            "adapted-quiz",
-            "new",
-            "adapted-classroom"
-          ]
+          "type": "string"
         },
         "locator": {
-          "type": "string",
-          "minLength": 1,
-          "pattern": "\\S"
+          "type": "string"
         }
-      },
-      "required": [
-        "kind",
-        "locator"
-      ],
-      "additionalProperties": false
+      }
     },
     "evidence": {
-      "oneOf": [
-        {
-          "type": "object",
-          "properties": {
-            "kind": {
-              "const": "reading"
-            },
-            "day": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 6
-            },
-            "spans": {
-              "type": "array",
-              "items": {
-                "$ref": "#/$defs/verseSpan"
-              },
-              "minItems": 1
-            }
-          },
-          "required": [
-            "kind",
-            "day",
-            "spans"
-          ],
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "properties": {
-            "kind": {
-              "const": "explanation"
-            },
-            "day": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 6
-            },
-            "locator": {
-              "type": "string",
-              "minLength": 1,
-              "pattern": "\\S"
-            }
-          },
-          "required": [
-            "kind",
-            "day",
-            "locator"
-          ],
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "kind",
-            "day",
-            "spans"
-          ],
-          "properties": {
-            "kind": {
-              "const": "scripture"
-            },
-            "day": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 6
-            },
-            "spans": {
-              "type": "array",
-              "minItems": 1,
-              "items": {
-                "$ref": "#/$defs/verseSpan"
-              }
-            }
-          }
-        }
-      ]
+      "type": "object"
     },
     "choice": {
       "type": "object",
@@ -799,13 +690,11 @@
           "pattern": "\\S"
         },
         "questionId": {
-          "type": "string",
-          "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+          "type": "string"
         }
       },
       "required": [
-        "prompt",
-        "questionId"
+        "prompt"
       ],
       "additionalProperties": false
     },
@@ -838,8 +727,7 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/evidence"
-          },
-          "minItems": 1
+          }
         },
         "kind": {
           "const": "multipleChoice"
@@ -862,8 +750,6 @@
       "required": [
         "id",
         "prompt",
-        "origin",
-        "evidence",
         "kind",
         "choices",
         "correctChoiceId"
@@ -899,8 +785,7 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/evidence"
-          },
-          "minItems": 1
+          }
         },
         "kind": {
           "const": "trueFalse"
@@ -915,8 +800,6 @@
       "required": [
         "id",
         "prompt",
-        "origin",
-        "evidence",
         "kind",
         "correct"
       ],
@@ -951,8 +834,7 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/evidence"
-          },
-          "minItems": 1
+          }
         },
         "kind": {
           "const": "matching"
@@ -993,8 +875,6 @@
       "required": [
         "id",
         "prompt",
-        "origin",
-        "evidence",
         "kind",
         "pairs"
       ],
@@ -1029,8 +909,7 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/evidence"
-          },
-          "minItems": 1
+          }
         },
         "kind": {
           "const": "sequence"
@@ -1065,8 +944,6 @@
       "required": [
         "id",
         "prompt",
-        "origin",
-        "evidence",
         "kind",
         "items"
       ],
@@ -1101,8 +978,7 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/evidence"
-          },
-          "minItems": 1
+          }
         },
         "kind": {
           "const": "fillBlank"
@@ -1125,8 +1001,6 @@
       "required": [
         "id",
         "prompt",
-        "origin",
-        "evidence",
         "kind",
         "choices",
         "correctChoiceId"
@@ -1162,8 +1036,7 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/evidence"
-          },
-          "minItems": 1
+          }
         },
         "kind": {
           "const": "multipleChoice"
@@ -1187,8 +1060,6 @@
       "required": [
         "id",
         "prompt",
-        "origin",
-        "evidence",
         "kind",
         "choices",
         "correctChoiceId"
@@ -1264,9 +1135,7 @@
           "maximum": 6
         },
         "sourceLocator": {
-          "type": "string",
-          "minLength": 1,
-          "pattern": "\\S"
+          "type": "string"
         },
         "intro": {
           "oneOf": [
@@ -1483,7 +1352,6 @@
       },
       "required": [
         "day",
-        "sourceLocator",
         "intro",
         "reading",
         "lookFor",
@@ -1523,8 +1391,7 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/evidence"
-          },
-          "minItems": 1
+          }
         },
         "kind": {
           "const": "singleWordChoice"
@@ -1547,8 +1414,6 @@
       "required": [
         "id",
         "prompt",
-        "origin",
-        "evidence",
         "kind",
         "choices",
         "correctChoiceId"
@@ -1584,8 +1449,7 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/evidence"
-          },
-          "minItems": 1
+          }
         },
         "kind": {
           "const": "multipleSelect"
@@ -1624,8 +1488,6 @@
       "required": [
         "id",
         "prompt",
-        "origin",
-        "evidence",
         "kind",
         "items"
       ],
@@ -1660,8 +1522,7 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/evidence"
-          },
-          "minItems": 1
+          }
         },
         "kind": {
           "const": "categorization"
@@ -1709,8 +1570,6 @@
       "required": [
         "id",
         "prompt",
-        "origin",
-        "evidence",
         "kind",
         "categories",
         "items"

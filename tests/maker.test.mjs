@@ -84,7 +84,7 @@ test('state helpers cascade lesson IDs, import eatyourbible quizzes, and reject 
   assert.equal(draft.id, 'ot71');
   assert.equal(draft.treasure.id, 'ot71-treasure');
   assert.equal(draft.days[0].challenge.questions[0].id, 'ot71-d01-q01');
-  assert.equal(draft.days[0].lookFor.questionId, 'ot71-d01-q01');
+  assert.equal(draft.days[0].lookFor.questionId, undefined);
   assert.equal(draft.quiz.questions[0].id, 'ot71-fq01');
 
   const sampleQuiz = {
@@ -108,4 +108,15 @@ test('state helpers cascade lesson IDs, import eatyourbible quizzes, and reject 
 
   const reloaded = loadDraftFromJson(JSON.stringify(exported));
   assert.equal(reloaded.id, 'ot71');
+});
+
+test('new Maker drafts never invent source, evidence, links or help; preserve explicit help and invalid backup input',()=>{
+ const d=createEmptyDraft('nt03'),q=d.days[2].challenge.questions[0];
+ const raw=prepareLessonForExport(d);assert.equal(raw.source,undefined);assert.equal(raw.quiz.source,undefined);
+ assert.equal(raw.days[2].challenge.questions[0].evidence,undefined);assert.deepEqual(q.checkBible,{spans:[]});
+ const spans=parseReference('Matthew 22:34-40; Romans 3:23').spans;
+ q.checkBible={spans};q.evidence=[];d.days[2].lookFor.prompt='Observe the story.';
+ const reloaded=loadDraftFromJson(prepareLessonForExport(d));assert.deepEqual(reloaded.days[2].challenge.questions[0].checkBible,{spans});
+ q.checkBible._referenceInput='not a verse';assert.throws(()=>prepareLessonForExport(d),/invalid Check Bible/);
+ assert.equal(loadDraftFromJson(d).days[2].challenge.questions[0].checkBible._referenceInput,'not a verse');
 });

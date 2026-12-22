@@ -1,6 +1,6 @@
 # BibloQuest — Living Project Handoff
 
-## Current status — December 20, 2026
+## Current status — December 21, 2026
 
 PRs #50 through #53 are reported merged. Subsequent Local Edits
 refine daily completion layout, navigation and Footsteps particles.
@@ -31,9 +31,7 @@ the result for later use. The owner combined the ten formerly two-part
 Day 6 devotional sources into single explanations. Additional approved
 stories still require runtime registration and persistence work.
 
-D066 (multiple Scripture passages and shared scrolling) is the current
-owner-authorized candidate implementation. See the focused acceptance
-requirements below. No foundational persistence implementation is authorized.
+D066 is merged on main; physical-device acceptance remains unconfirmed. D067 is the current owner-authorized curriculum authoring candidate. No foundational persistence implementation is authorized.
 
 BibloQuest has one approved playable story, OT55 (David and Goliath),
 and a browsable catalog of 123 stories across six configurable paths.
@@ -46,7 +44,18 @@ PR #50 activated 42 opening prayers, 36 Lord's Prayer prompts, stable
 prompt rotation, separate hints, Scripture and prayer helper popups,
 and the owner-supplied Last Time and Lord's Prayer artwork.
 
-## Current candidate implementation — D066
+## Current candidate implementation — D067
+
+- PR #56 initial curriculum CI: 80/81 tests passed on Windows and Ubuntu; Scripture verification passed. Follow-up preserves fixed day-kind diagnostics and adds three regression cases. Full rerun and owner acceptance pending; no merge authorized.
+
+- Verified base `dc16f97d8debb8708999da4c6d89acfa600485e3` includes Maker and the owner’s site-test correction; no open PR at inspection.
+- Maker authors drafts without mandatory source/evidence fields; Look For is independent and Check Bible is optional, exact and independent for recap, daily and finale items. Draft download requires fresh passing technical preflight; incomplete private backups remain available.
+- Review Studio keeps nine section reviews, explicit signoff, real blocker decisions and approval integrity; own-section edits reopen only that section. Legacy metadata/backups remain compatible. Browser download suffixes no longer block; export uses internal ID. No private lesson draft, approved OT55 data, corpus, or progress changed.
+- Local: Maker tests 6/6 passed; changed modules syntax-checked; Python Draft202012 schema check and structural checks on existing draft, fixture and approved OT55 passed. Full JS integration currently unavailable (offline npm cache misses require-from-string and full corpus/assets not collected); CI and owner browser checks pending.
+- Owner acceptance: reopen private NT03 Maker backup and Studio session; confirm no old evidence/source/Look For errors, edit a daily question and check other review marks stay; choose a valid Check Bible reference in another book, clear another, confirm invalid reference still blocks export; review nine sections and approve using canonical filename. Verify finale help appears only on explicit selections. Keep private originals/backups.
+- Next: after CI and acceptance, resume Instant-friendly conversion workflow. Additional stories still require approved content and registration; retain earlier D066 device test.
+
+## Previous candidate implementation — D066
 
 - Automated PR based on verified main commit `717ded2bf182`; owner review,
   CI, Pages publication and iPhone acceptance remain pending.
