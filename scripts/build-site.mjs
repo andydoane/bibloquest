@@ -43,6 +43,9 @@ const reviewFiles=[
  'src/review/studio.mjs','src/review/studio.css','src/review/review-state.mjs','src/review/session.mjs','src/review/editor.mjs','src/review/markdown.mjs','src/review/reading-service.mjs',
  'src/curriculum/validate-core.mjs','src/curriculum/approval.mjs','src/curriculum/sha256.mjs','src/curriculum/answer-support.mjs','src/curriculum/editorial.mjs','src/curriculum/question-limits.mjs','src/curriculum/questions.mjs','src/curriculum/scripture-links.mjs','src/curriculum/trails.mjs','src/scripture/structured.mjs'
 ];
+const makerFiles=[
+ 'src/maker/maker.mjs','src/maker/maker.css','src/maker/state.mjs','src/maker/reference-parser.mjs','src/maker/paste-italics.mjs'
+];
 export async function buildSite(parent=join(root,'dist')){
  // Verify full canonical derived data before copying into public authoring tool.
  await loadCanonicalBsbLibrary(path=>read('content/scripture/'+path));
@@ -60,8 +63,12 @@ export async function buildSite(parent=join(root,'dist')){
  await copy('src/review/browser-transport.mjs','src/review/transport.mjs');
  await mkdir(join(out,'src/review/generated'),{recursive:true});
  await writeFile(join(out,'src/review/generated/structural.mjs'),compiled);
- const html=(await read('review.html')).replace('<title>','<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'self\'; style-src \'self\'; connect-src \'self\'; img-src \'self\' blob:; base-uri \'none\'; form-action \'none\'"><title>');
+ for(const path of makerFiles)await copy(path);
+ const csp='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'self\'; style-src \'self\'; connect-src \'self\'; img-src \'self\' blob:; base-uri \'none\'; form-action \'none\'">';
+ const html=(await read('review.html')).replace('<title>',csp+'<title>');
  await writeFile(join(out,'review.html'),html);
+ const makerHtml=(await read('maker.html')).replace('<title>',csp+'<title>');
+ await writeFile(join(out,'maker.html'),makerHtml);
  for(const p of ['active.json',USJ_DIRECTORY+'manifest.json',...BOOKS.map(b=>USJ_DIRECTORY+b.id+'.json')])await copy('content/scripture/'+p);
  await copy('node_modules/ajv/LICENSE','THIRD-PARTY-LICENSES/ajv.txt');
  await copy('node_modules/fast-deep-equal/LICENSE','THIRD-PARTY-LICENSES/fast-deep-equal.txt');

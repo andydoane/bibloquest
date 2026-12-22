@@ -28,7 +28,13 @@ const assets=new Map([
   ['/src/review/markdown.mjs',['src/review/markdown.mjs','text/javascript; charset=utf-8']],
   ['/src/scripture/reading.mjs',['src/scripture/reading.mjs','text/javascript; charset=utf-8']],
   ['/src/scripture/bsb.mjs',['src/scripture/bsb.mjs','text/javascript; charset=utf-8']],
-  ['/src/scripture/reading.css',['src/scripture/reading.css','text/css; charset=utf-8']]
+  ['/src/scripture/reading.css',['src/scripture/reading.css','text/css; charset=utf-8']],
+  ['/maker.html',['maker.html','text/html; charset=utf-8']],
+  ['/src/maker/maker.mjs',['src/maker/maker.mjs','text/javascript; charset=utf-8']],
+  ['/src/maker/maker.css',['src/maker/maker.css','text/css; charset=utf-8']],
+  ['/src/maker/state.mjs',['src/maker/state.mjs','text/javascript; charset=utf-8']],
+  ['/src/maker/reference-parser.mjs',['src/maker/reference-parser.mjs','text/javascript; charset=utf-8']],
+  ['/src/maker/paste-italics.mjs',['src/maker/paste-italics.mjs','text/javascript; charset=utf-8']]
 ]);
 const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"};
 function reply(res,status,data,type='application/json; charset=utf-8'){
@@ -99,6 +105,6 @@ async function main(){
   const {validate,preview}=await loadReviewServices();
   const server=createReviewServer(validate,preview);
   server.on('error',e=>{console.error(e.code==='EADDRINUSE'?'Port 4173 is busy. Close the other local Studio or application and retry.':'Studio could not start.');process.exitCode=1});
-  server.listen(4173,'127.0.0.1',()=>console.log('Review Studio: http://127.0.0.1:4173/review.html (Ctrl+C to stop)'));
+  server.listen(4173,'127.0.0.1',()=>console.log('Review Studio: http://127.0.0.1:4173/review.html | Lesson Maker: http://127.0.0.1:4173/maker.html (Ctrl+C to stop)'));
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)await main();

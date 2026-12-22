@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Lesson Maker · BibloQuest</title>
+  <link rel="stylesheet" href="./src/review/studio.css">
+  <link rel="stylesheet" href="./src/scripture/reading.css">
+  <link rel="stylesheet" href="./src/maker/maker.css">
+  <script type="module" src="./src/maker/maker.mjs"></script>
+</head>
+<body>
+  <header class="top">
+    <div>
+      <span class="brand">BIBLOQUEST / CURRICULUM</span>
+      <h1>Lesson Maker</h1>
+    </div>
+    <span class="local">Browser workspace · Draft authoring</span>
+  </header>
+
+  <main>
+    <div class="notice">
+      <strong>Draft authoring tool</strong> — Create or edit an unapproved BibloQuest lesson draft in your browser, preview canonical BSB readings, and validate against the shared schema before exporting JSON for <a href="./review.html">Review Studio</a>. Nothing is uploaded or written to your repository.
+    </div>
+
+    <div class="layout maker-layout">
+      <aside class="panel maker-sidebar" aria-labelledby="workspace-title">
+        <h2 id="workspace-title">Lesson Draft</h2>
+        <div class="maker-draft-meta">
+          <strong id="sidebar-lesson-id">ot01</strong>
+          <span id="sidebar-lesson-title" class="small">Untitled lesson</span>
+        </div>
+
+        <nav id="maker-nav" class="maker-nav" aria-label="Lesson sections"></nav>
+
+        <hr class="maker-sep">
+
+        <label for="draft-file">Open existing draft JSON</label>
+        <input type="file" id="draft-file" accept=".json,application/json">
+
+        <button id="download-draft" type="button">Download draft JSON</button>
+        <button id="run-preflight" type="button" class="secondary">Run validation check</button>
+        <button id="new-draft" type="button" class="secondary">Start fresh draft</button>
+
+        <p class="small">Auto-saves locally in this browser. Download your draft JSON regularly before switching devices or clearing browser storage.</p>
+        <p id="maker-status" role="status" aria-live="polite">Ready.</p>
+      </aside>
+
+      <div class="content maker-content">
+        <section id="maker-stage" class="panel" aria-live="polite"></section>
+      </div>
+    </div>
+  </main>
+
+  <footer>Development tool · Unapproved drafts only · Use Review Studio to approve lessons</footer>
+</body>
+</html>

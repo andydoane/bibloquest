@@ -1,0 +1,111 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {parseReference, formatSpans} from '../src/maker/reference-parser.mjs';
+import {
+  parseHtmlToBlocks,
+  parsePlainTextToBlocks,
+  toggleItalicRange,
+  normalizeItalics
+} from '../src/maker/paste-italics.mjs';
+import {
+  createEmptyDraft,
+  syncLessonIds,
+  prepareLessonForExport,
+  loadDraftFromJson,
+  importEatYourBibleQuiz
+} from '../src/maker/state.mjs';
+
+test('parseReference parses complex multi-segment references and single-chapter books', () => {
+  const r1 = parseReference('1 Samuel 17:1-11 and 16');
+  assert.equal(r1.error, null);
+  assert.deepEqual(r1.spans, [
+    {book: '1SA', chapter: 17, startVerse: 1, endVerse: 11},
+    {book: '1SA', chapter: 17, startVerse: 16, endVerse: 16}
+  ]);
+
+  const r2 = parseReference('Exodus 28:1-11; 40:1-5, 34-38');
+  assert.equal(r2.error, null);
+  assert.deepEqual(r2.spans, [
+    {book: 'EXO', chapter: 28, startVerse: 1, endVerse: 11},
+    {book: 'EXO', chapter: 40, startVerse: 1, endVerse: 5},
+    {book: 'EXO', chapter: 40, startVerse: 34, endVerse: 38}
+  ]);
+
+  const r3 = parseReference('Jude 3-4');
+  assert.equal(r3.error, null);
+  assert.deepEqual(r3.spans, [{book: 'JUD', chapter: 1, startVerse: 3, endVerse: 4}]);
+
+  assert.equal(formatSpans(r1.spans), '1 Samuel 17:1–11, 16');
+});
+
+test('parseReference supports context shorthand and rejects cross-chapter ranges', () => {
+  const ctx = [{book: '1SA', chapter: 17, startVerse: 1, endVerse: 11}];
+  const short = parseReference('4-6', ctx);
+  assert.equal(short.error, null);
+  assert.deepEqual(short.spans, [{book: '1SA', chapter: 17, startVerse: 4, endVerse: 6}]);
+
+  const cross = parseReference('1 Samuel 17:50-18:4');
+  assert.ok(cross.error);
+  assert.equal(cross.spans.length, 0);
+});
+
+test('parseHtmlToBlocks preserves inline and LibreOffice CSS-class italics with valid UTF-16 offsets', () => {
+  const html = `
+    <style>.T1 { font-style: italic; }</style>
+    <p>King Josiah tore his robes because God&rsquo;s <span class="T1">Book of the Law</span> had been forgotten.</p>
+    <p>He read <em>every word</em> aloud.</p>
+  `;
+  const blocks = parseHtmlToBlocks(html);
+  assert.equal(blocks.length, 2);
+  assert.equal(blocks[0].kind, 'paragraph');
+  assert.equal(blocks[0].italics.length, 1);
+  assert.equal(
+    blocks[0].text.slice(blocks[0].italics[0].start, blocks[0].italics[0].end),
+    'Book of the Law'
+  );
+  assert.equal(
+    blocks[1].text.slice(blocks[1].italics[0].start, blocks[1].italics[0].end),
+    'every word'
+  );
+});
+
+test('toggleItalicRange applies, merges, and removes italics cleanly', () => {
+  const plain = parsePlainTextToBlocks('Listen carefully to God.')[0];
+  const added = toggleItalicRange(plain, 7, 16);
+  assert.equal(added.text.slice(added.italics[0].start, added.italics[0].end), 'carefully');
+  const removed = toggleItalicRange(added, 7, 16);
+  assert.equal(removed.italics, undefined);
+  assert.equal(normalizeItalics('abc', []), undefined);
+});
+
+test('state helpers cascade lesson IDs, import eatyourbible quizzes, and reject approved lessons', () => {
+  const draft = createEmptyDraft('ot01');
+  syncLessonIds(draft, 'ot71');
+  assert.equal(draft.id, 'ot71');
+  assert.equal(draft.treasure.id, 'ot71-treasure');
+  assert.equal(draft.days[0].challenge.questions[0].id, 'ot71-d01-q01');
+  assert.equal(draft.days[0].lookFor.questionId, 'ot71-d01-q01');
+  assert.equal(draft.quiz.questions[0].id, 'ot71-fq01');
+
+  const sampleQuiz = {
+    questions: Array.from({length: 10}, (_, i) => ({
+      question: `Quiz prompt ${i + 1}?`,
+      choices: ['First', 'Second', 'Third', 'Fourth'],
+      correctIndex: 1
+    }))
+  };
+  const imported = importEatYourBibleQuiz(JSON.stringify(sampleQuiz), draft, 'ot71-quiz.json');
+  assert.equal(imported.importedCount, 10);
+  assert.equal(draft.quiz.questions[0].correctChoiceId, 'b');
+
+  const exported = prepareLessonForExport(draft);
+  assert.equal(exported.editorial.status, 'draft');
+  assert.equal(exported.trail.theme, 'unassigned');
+
+  const approved = structuredClone(exported);
+  approved.editorial.status = 'approved';
+  assert.throws(() => loadDraftFromJson(JSON.stringify(approved)), /already approved/i);
+
+  const reloaded = loadDraftFromJson(JSON.stringify(exported));
+  assert.equal(reloaded.id, 'ot71');
+});
