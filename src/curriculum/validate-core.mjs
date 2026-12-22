@@ -1,6 +1,5 @@
 import {QUESTION_LIMITS,questionLimitIssues} from './question-limits.mjs';
 import {approvalDigest} from './approval.mjs';
-import {supportSnapshot,validSupportReviews,answerSummary} from './answer-support.mjs';
 import {validItalics} from './explanation.mjs';
 import {resolveSpans,excerptBounds} from '../scripture/bsb.mjs';
 
@@ -15,32 +14,49 @@ export function createValidatorFromStructural(structural, scripture) {
   if (typeof structural !== 'function') throw new Error('Compiled structural validator required');
   if (typeof scripture?.getVerse !== 'function' || scripture.translation !== 'BSB') throw new Error('Canonical BSB index required');
 
-  return function validateLesson(lesson, {fileName, allowFixture=false, reviewMode=false, supportReviews=[]} = {}) {
+  return function validateLesson(lesson, {fileName, allowFixture=false, reviewMode=false} = {}) {
     const issues = [];
     const add = (code, path, message, severity='error') => issues.push({code,path,message,severity});
-    const result = () => ({valid:!issues.some(issue=>issue.severity==='error'||issue.code==='evidence.reviewPending'),issues});
+    const result = () => ({valid:!issues.some(issue=>issue.severity==='error'),issues});
     if (!structural(lesson)) {
-      for (const e of structural.errors ?? []) {
+      // AJV tests each oneOf branch. Keep only the error from the selected
+      // question/intro/challenge kind rather than unrelated branch failures.
+      const errors=structural.errors??[];
+      const valueAt=path=>path.split('/').slice(1).reduce((v,k)=>v?.[k.replace(/~1/g,'/').replace(/~0/g,'~')],lesson);
+      const branches=new Set(['multipleChoice','singleWordChoice','fillBlank','trueFalse','matching','sequence','multipleSelect','categorization','microgames','finale','intro','recap']);
+      const selected=errors.filter(e=>{
+        const branch=e.schemaPath.match(/^#\/\$defs\/([^/]+)\//)?.[1];
+        if(!branches.has(branch))return true;
+        const parts=e.instancePath.split('/');
+        for(let i=parts.length;i>0;i--){
+          const kind=valueAt(parts.slice(0,i).join('/'))?.kind;
+          if(branches.has(kind))return kind===branch;
+        }
+        return true;
+      });
+      for (const e of selected) {
+        if(e.keyword==='oneOf'&&selected.some(other=>other!==e&&other.keyword!=='oneOf'&&(other.instancePath===e.instancePath||other.instancePath.startsWith(e.instancePath+'/'))))continue;
         const key = e.keyword === 'required' ? e.params.missingProperty : e.keyword === 'additionalProperties' ? e.params.additionalProperty : null;
-        add('schema.'+e.keyword, key === null ? e.instancePath : pointer(e.instancePath,key), e.message ?? 'Invalid schema value');
+        const path=key===null?e.instancePath:pointer(e.instancePath,key);
+        const message=e.keyword==='required'?'Required field is missing: '+key:e.keyword==='minLength'||e.keyword==='pattern'&&e.params.pattern==='\\S'?'Enter a nonblank value.':e.message??'Invalid schema value';
+        if(!issues.some(i=>i.path===path&&i.message===message))add('schema.'+e.keyword,path,message);
       }
+      if(!issues.length)add('schema.invalid','/','Lesson structure is invalid. Check the required fields.');
       return result();
     }
-    if(reviewMode&&!validSupportReviews(supportReviews)){add('review.support','/','Invalid answer-support review state');return result()}
-    const fixture = lesson.source.kind === 'fixture';
+    const fixture = lesson.source?.kind === 'fixture';
     if (fixture && !allowFixture) add('fixture.notAllowed','/source/kind','Fixture not allowed in real curriculum');
     if (lesson.classroomSource?.kind === 'fixture' && !fixture) add('fixture.notAllowed','/classroomSource/kind','Fixture classroom source not allowed in real curriculum');
     if (fixture && lesson.editorial.status !== 'draft') add('fixture.approved','/editorial/status','Fixture cannot be approved');
-    if (fileName !== undefined && fileName !== (fixture && allowFixture ? lesson.id+'-fixture.json' : lesson.id+'.json')) add('lesson.filename','/id','Lesson ID must match filename');
-    const approved=lesson.editorial.status==='approved',approval=lesson.editorial.approval,approvedSupport=new Set(approval?.answerSupportQuestionIds??[]),usedSupport=new Set();
-    if(!approved&&(!Array.isArray(lesson.editorial.notes)||approval))add('editorial.draft','/editorial','Draft requires notes and must not contain an approval record');
+    if (!reviewMode && fileName !== undefined && fileName !== (fixture && allowFixture ? lesson.id+'-fixture.json' : lesson.id+'.json')) add('lesson.filename','/id','Lesson ID must match filename');
+    const approved=lesson.editorial.status==='approved',approval=lesson.editorial.approval;
+    if(!approved&&approval)add('editorial.draft','/editorial','Draft must not contain an approval record');
     if(approved){
       if(!approval)add('editorial.approval','/editorial/approval','Explicit approval record required');
       else if(approval.scriptureArchiveSha256!==scripture.archiveSha256||!Number.isFinite(Date.parse(approval.approvedAt))||approval.contentSha256!==approvalDigest(lesson))add('editorial.integrity','/editorial/approval','Approval does not match this content or canonical Scripture dataset');
       if(Object.hasOwn(lesson.editorial,'notes'))add('editorial.notes','/editorial/notes','Approved artifact must exclude private editorial notes');
     }
     if (lesson.editorial.status === 'approved' && lesson.editorial.blockers.length) add('editorial.blockers','/editorial/blockers','Approved lesson cannot have unresolved blockers');
-    if (lesson.importantIdea.origin === 'classroom' && !lesson.classroomSource) add('origin.classroom','/importantIdea/origin','Classroom provenance required');
     if (lesson.treasure.id !== lesson.id+'-treasure') add('id.treasure','/treasure/id','Treasure ID must belong to lesson');
     const unique = (items,path,normalize=x=>x) => {
       const seen=new Set();
@@ -82,15 +98,6 @@ export function createValidatorFromStructural(structural, scripture) {
       });
       return map;
     };
-    const covers = (ranges, target) => {
-      let end=target[0];
-      for(const [a,b] of [...(ranges??[])].sort((x,y)=>x[0]-y[0])){
-        if(a>end)break;
-        if(b>end)end=b;
-        if(end>=target[1])return true;
-      }
-      return false;
-    };
     const assigned = lesson.days.map((d,i)=>resolve(d.reading.spans,'/days/'+i+'/reading/spans'));
     lesson.days.forEach((d,i)=>{
       const seen=new Map();
@@ -108,12 +115,7 @@ export function createValidatorFromStructural(structural, scripture) {
     const checkLinks=(q,path)=>{
       const spans=q.checkBible?.spans??[],p=path+'/checkBible/spans';
       if(spans.reduce((n,s)=>n+s.endVerse-s.startVerse+1,0)>100)add('scriptureHelp.range',p,'Keep Check Bible to at most 100 selected verses.');
-      const map=resolve(spans,p,true);
-      for(const [key,ranges] of map){
-        const selected=assigned.flatMap(day=>day.get(key)??[]);
-        if(selected.length&&ranges.some(range=>!covers(selected,range)))add('scriptureHelp.outside',p,'Check Bible includes an omitted portion of assigned Scripture. Choose only the retained words.');
-      }
-      return map;
+      resolve(spans,p,true);
     };
     const seenIds=new Set();
     const checkQuestion=(q,path,day=null)=>{
@@ -121,7 +123,7 @@ export function createValidatorFromStructural(structural, scripture) {
       if(!q.id.startsWith(prefix)||!/^\d{2,}$/.test(q.id.slice(prefix.length)))add('id.question',path+'/id','Question ID must match lesson and challenge');
       if(seenIds.has(q.id))add('id.duplicate',path+'/id','Duplicate question ID');
       seenIds.add(q.id);
-      const help=checkLinks(q,path);
+      checkLinks(q,path);
       if(day!==null)issues.push(...questionLimitIssues(q,path));
       if(q.choices)checkChoices(q,path);
       if(q.kind==='fillBlank')blank(q.prompt,path+'/prompt');
@@ -134,27 +136,6 @@ export function createValidatorFromStructural(structural, scripture) {
           q.items.forEach((item,i)=>{if(!q.categories.some(c=>c.id===item.categoryId))add('answer.category',path+'/items/'+i+'/categoryId','Choose one of the two categories.')});
         }
       }
-      if(q.origin.kind==='adapted-classroom'&&!lesson.classroomSource)add('origin.classroom',path+'/origin','Classroom provenance required');
-      const outsideDays=new Set();
-      q.evidence.forEach((e,i)=>{
-        const p=pointer(path+'/evidence',i);
-        if(day!==null&&e.day!==day)add('evidence.day',p+'/day','Daily question evidence must come from its own day');
-        if(e.kind==='reading'){
-          const map=resolve(e.spans,p+'/spans',true);
-          for(const [key,ranges] of map)for(const range of ranges)if(!covers(assigned[e.day-1].get(key),range)){if(reviewMode&&!approved)outsideDays.add(e.day);else if(approved&&approval&&approvedSupport.has(q.id))usedSupport.add(q.id);else add('evidence.outside',p+'/spans','Evidence includes unassigned Scripture: '+key);}
-        }else if(e.kind==='scripture'){
-          const map=resolve(e.spans,p+'/spans',true);
-          for(const [key,ranges] of map)if(ranges.some(range=>!covers(help.get(key),range)))add('evidence.link',p+'/spans','Linked answer evidence must be included in this question’s Check Bible passage.');
-        }else{
-          const m=/^Day ([1-6]) explanation (paragraph|block) ([1-9]\d*)$/.exec(e.locator);
-          const block=m&&lesson.days[e.day-1].explanation[Number(m[3])-1];
-          if(!m||Number(m[1])!==e.day||!block||(m[2]==='paragraph'&&block.kind!=='paragraph'))add('evidence.locator',p+'/locator','Identify an existing explanation block in the stated day');
-        }
-      });
-      if(outsideDays.size){
-        const reviewed=supportReviews.some(r=>r.path===path&&r.snapshot===supportSnapshot(lesson,path));
-        issues.push({code:reviewed?'evidence.reviewed':'evidence.reviewPending',path,severity:reviewed?'info':'warning',message:reviewed?'You confirmed this question remains appropriate for the current reading.':'The selected reading no longer contains all of the original answer evidence. Review the question and answer against the reading and explanation.',question:q.prompt,answer:answerSummary(q),days:[...outsideDays].sort((a,b)=>a-b)});
-      }
     };
     lesson.days.forEach((d,i)=>{
       const path='/days/'+i;
@@ -163,12 +144,8 @@ export function createValidatorFromStructural(structural, scripture) {
       const questions=d.challenge.kind==='microgames'?d.challenge.questions:lesson.quiz.questions;
       if(d.challenge.kind==='microgames'&&(questions.length<QUESTION_LIMITS.dailyQuestions.min||questions.length>QUESTION_LIMITS.dailyQuestions.max))add('question.limit',path+'/challenge/questions','Use '+QUESTION_LIMITS.dailyQuestions.min+'–'+QUESTION_LIMITS.dailyQuestions.max+' daily questions.');
       if(d.challenge.kind==='microgames')questions.forEach((q,k)=>checkQuestion(q,path+'/challenge/questions/'+k,d.day));
-      const matches=questions.filter(q=>q.id===d.lookFor.questionId);
-      if(matches.length!==1||!matches[0].evidence.some(e=>e.kind==='reading'&&e.day===d.day))add('lookFor.target',path+'/lookFor/questionId','Look For must link uniquely to reading evidence from its own day in the correct challenge');
     });
     lesson.quiz.questions.forEach((q,i)=>checkQuestion(q,'/quiz/questions/'+i));
-    if(approved&&[...approvedSupport].some(id=>!usedSupport.has(id)))add('editorial.support','/editorial/approval/answerSupportQuestionIds','Approval includes unused or unknown answer-support confirmations');
-    if(lesson.quiz.source.kind==='adapted-classroom'&&!lesson.classroomSource)add('origin.classroom','/quiz/source','Classroom provenance required');
     return result();
   };
 }
