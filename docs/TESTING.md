@@ -382,3 +382,8 @@ Owner iPhone checks after reviewed merge and Pages publish:
 
 Physical Safari behavior cannot be established by DOM tests or desktop
 simulation; record actual device results separately.
+
+
+### D067 owner-authored curriculum acceptance
+
+Run `node --test tests/maker.test.mjs`, `npm run test:curriculum`, `npm run test:review`, `npm run test:preview` and `npm run test:site`. Browser: work on a private copy, check optional provenance and unlinked Look For, cumulative questions, optional/cross-book Check Bible, invalid reference export blocking, backup reload, filename suffix import and approval, and only edited section review reopening. Finale help must appear only for questions with explicit selections. No full week replay is required.
