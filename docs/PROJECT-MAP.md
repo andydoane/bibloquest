@@ -41,6 +41,7 @@ Do not assume this index is exhaustive.
 | app.html | Actual child application |
 | preview.html | Child Preview and Developer Playground |
 | review.html | Review Studio |
+| maker.html | Lesson Maker (draft authoring) |
 | site-index.html | Developer Workspace |
 | src/child/preview.mjs | Shared child application controller |
 | scripts/preview-server.mjs | Local preview and runtime preparation |
@@ -184,7 +185,8 @@ Reward ownership must not depend on animation completion.
 | Lesson structure | schemas/lesson-v1.schema.json | curriculum |
 | Semantic validation | src/curriculum/validate-core.mjs, validate.mjs | curriculum |
 | Editorial review | src/curriculum/editorial.mjs | curriculum, review |
-| Answer evidence | src/curriculum/answer-support.mjs | curriculum |
+| Legacy evidence/session compatibility | src/curriculum/answer-support.mjs | review |
+| Maker authoring and draft export | src/maker/maker.mjs, state.mjs, reference-parser.mjs | maker |
 | Approval integrity | src/curriculum/approval.mjs, sha256.mjs | curriculum, review |
 | Explanation content | src/curriculum/explanation.mjs | curriculum |
 | Trail theme definitions | src/curriculum/trails.mjs | curriculum |
@@ -250,7 +252,7 @@ unexpected verification failures.
 | Complete journey | app.html?testing=1 |
 | Persistent QA restoration | app.html?testing=1 |
 | Real calendar restrictions | Normal app |
-| Curriculum editing | Review Studio |
+| Curriculum authoring and editing | Lesson Maker, then Review Studio |
 | Explicit lesson approval | Review Studio |
 | Deployed experience | Normal deployed app |
 
@@ -302,6 +304,7 @@ Grouped checks:
 | --- | --- |
 | npm run test:preview | Child application regression |
 | npm run test:curriculum | Curriculum regression |
+| node --test tests/maker.test.mjs | Maker regression |
 | npm run test:review | Review Studio regression |
 | npm run test:site | Static workspace regression |
 | npm run validate:curriculum | Authored lesson validation |
