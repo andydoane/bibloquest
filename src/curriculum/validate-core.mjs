@@ -27,6 +27,12 @@ export function createValidatorFromStructural(structural, scripture) {
       const selected=errors.filter(e=>{
         const branch=e.schemaPath.match(/^#\/\$defs\/([^/]+)\//)?.[1];
         if(!branches.has(branch))return true;
+        // Day positions prescribe intro and challenge kinds independently of the supplied kind.
+        const fixed=e.instancePath.match(/^\/days\/([0-5])\/(intro|challenge)(?:\/|$)/);
+        if(fixed){
+          const expected=fixed[2]==='intro'?(fixed[1]==='0'?'intro':'recap'):(fixed[1]==='5'?'finale':'microgames');
+          if(['intro','recap','microgames','finale'].includes(branch))return branch===expected;
+        }
         const parts=e.instancePath.split('/');
         for(let i=parts.length;i>0;i--){
           const kind=valueAt(parts.slice(0,i).join('/'))?.kind;
