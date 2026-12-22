@@ -67,9 +67,7 @@ test('real loopback server serves only Studio assets and validates through canon
  for(const path of ['/content/lessons/ot55.json','/content/reviews/ot55.md','/schemas/lesson-v1.schema.json','/package.json','/node_modules/ajv/package.json','/content/scripture/active.json'])assert.equal((await fetch(origin+path)).status,404);
  const support=make();support.working.days[4].reading.spans=[{book:'1SA',chapter:17,startVerse:41,endVerse:45},{book:'1SA',chapter:17,startVerse:46,endVerse:46,excerpt:{from:'This day the LORD',through:'strike you down,'}},{book:'1SA',chapter:17,startVerse:47,endVerse:47}];
  for(const q of [support.working.days[4].challenge.questions[1],support.working.quiz.questions[7]])q.checkBible={spans:readingHelpSpans(support.working,q)};
- const pending=await (await post(validationRequest(support))).json();assert.equal(pending.valid,false);assert.equal(pending.issues.filter(i=>i.code==='evidence.reviewPending').length,2);
- const confirmed=pending.issues.reduce((s,i)=>i.code==='evidence.reviewPending'?reviewSupport(s,i.path):s,support);
- const passed=await (await post(validationRequest(confirmed))).json();assert.equal(passed.valid,true);assert.equal(passed.issues.filter(i=>i.code==='evidence.reviewed').length,2);
+ const passed=await (await post({...validationRequest(support),fileName:'ot55 (2).json'})).json();assert.equal(passed.valid,true);assert.deepEqual(passed.issues,[]);
  const s=make();let res=await post(validationRequest(s));assert.equal(res.status,200);let result=await res.json();
  assert.deepEqual(result,{valid:true,issues:[]});
  res=await post(validationRequest(attachNotes(s,'review','ot55.md')));assert.deepEqual(await res.json(),{valid:true,issues:[]});
@@ -185,9 +183,9 @@ test('restore only imported reading and keep other edits',()=>{
  assert.deepEqual(working.days[0].reading,source.days[0].reading);
  assert.equal(working.days[0].lookFor.prompt,'New prompt');assert.deepEqual(s.original,source);
 });
-test('Important Idea edit records new provenance; treasure rename keeps ID',()=>{
+test('Important Idea edit preserves optional provenance; treasure rename keeps ID',()=>{
  const l=changeField(source,['importantIdea','text'],'Revised idea');
- assert.equal(l.importantIdea.origin,'new');assert.match(l.importantIdea.locator,/Owner edit/);assert.equal(source.importantIdea.origin,'classroom');
+ assert.equal(l.importantIdea.origin,source.importantIdea.origin);assert.equal(l.importantIdea.locator,source.importantIdea.locator);assert.equal(source.importantIdea.origin,'classroom');
  const next=changeField(l,['treasure','name'],'New treasure');assert.equal(next.treasure.id,source.treasure.id);assert.equal(next.treasure.name,'New treasure');
 });
 test('italic ranges reconstruct exact text without HTML',()=>{
@@ -314,16 +312,16 @@ function allReviewed(){
  for(const [i] of s.working.editorial.blockers.entries())s=decideBlocker(s,i,i===3?'release-only':'resolved');
  return s;
 }
-test('section review requires acknowledged notes and persists through backup',()=>{
- assert.throws(()=>markSection(make(),'day1'),/notes/);
+test('section review does not require note acknowledgment and persists through backup',()=>{
+ assert.ok(reviewedSections(markSection(make(),'day1')).includes('day1'));
  const s=allReviewed();assert.deepEqual(approvalGaps(s),[]);assert.equal(reviewedSections(s).length,9);
  assert.deepEqual(parseSession(serializeSession(s)),s);
  assert.equal(Object.hasOwn(restoreOriginal(s),'sectionReviews'),false);
 });
-test('editing a reading invalidates affected day, dependent recap and quiz reviews',()=>{
+test('editing a reading invalidates only the affected day review',()=>{
  const s=allReviewed(),working=changeField(s.working,['days',4,'reading','spans'],[{book:'1SA',chapter:17,startVerse:47,endVerse:47}]);
  const next=retainSectionReviews({...s,working});
- assert.ok(!reviewedSections(next).includes('day5'));assert.ok(!reviewedSections(next).includes('day6'));assert.ok(!reviewedSections(next).includes('quiz'));
+ assert.ok(!reviewedSections(next).includes('day5'));assert.ok(reviewedSections(next).includes('day6'));assert.ok(reviewedSections(next).includes('quiz'));
  assert.ok(reviewedSections(next).includes('day1'));assert.ok(reviewedSections(next).includes('treasure'));
  assert.ok(approvalGaps(next).length);
 });
@@ -336,7 +334,7 @@ test('approval endpoint refuses incomplete reviews and returns only approved art
  const server=createReviewServer(validate,preview);server.listen(0,'127.0.0.1');await once(server,'listening');t.after(()=>new Promise(resolve=>server.close(resolve)));
  const origin='http://127.0.0.1:'+server.address().port;
  const post=data=>fetch(origin+'/api/approve',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json','X-Bibloquest-Review':'1'},body:JSON.stringify(data)});
- const request=s=>({...validationRequest(s),sectionReviews:s.sectionReviews??[],blockerDecisions:s.blockerDecisions??[],reviewer:'Test reviewer',confirmed:true});
+ const request=s=>({...validationRequest(s),sectionReviews:s.sectionReviews??[],blockerDecisions:s.blockerDecisions??[],reviewer:'',confirmed:true});
  assert.equal((await post(request(make()))).status,422);
  const s=allReviewed();assert.equal((await post({...request(s),confirmed:false})).status,422);
  const response=await post(request(s));assert.equal(response.status,200);
@@ -362,7 +360,7 @@ test('switch format keeps ID, links and support; resets incompatible answers',()
  assert.equal(next.id,q.id);assert.equal(next.kind,'matching');assert.deepEqual(next.evidence,q.evidence);assert.deepEqual(next.checkBible,q.checkBible);
  assert.ok(!Object.hasOwn(next,'choices'));assert.ok(next.pairs.every(p=>p.left===''&&p.right===''));
  const one=questionWithKind(q,'singleWordChoice');assert.deepEqual(one.choices,q.choices);assert.equal(one.correctChoiceId,q.correctChoiceId);
- const fresh=newDailyQuestion(s.working,1);assert.equal(fresh.id,'ot55-d01-q03');assert.equal(fresh.evidence[0].day,1);
+ const fresh=newDailyQuestion(s.working,1);assert.equal(fresh.id,'ot55-d01-q03');assert.equal(fresh.evidence,undefined);assert.deepEqual(fresh.checkBible,{spans:[]});
  const original=s.working.days[0].challenge.questions,ordered=moveQuestion([...original,fresh],2,-1);assert.deepEqual(ordered.map(q=>q.id),[original[0].id,fresh.id,original[1].id]);assert.equal(s.working.days[0].lookFor.questionId,original[0].id);
 });
 
@@ -371,25 +369,25 @@ test('legacy links migrate once and preserve outside-book explicit evidence with
  const s=make(),q=s.working.days[0].challenge.questions[1],span={book:'JHN',chapter:10,startVerse:11,endVerse:11};
  delete q.checkBible;q.scriptureLinks=[{id:'ref-1',start:0,end:4,text:'Read',spans:[span]}];q.evidence=[{kind:'scriptureLink',day:1,linkId:'ref-1'}];
  const before=structuredClone(s),next=parseSession(JSON.stringify(s)),x=next.working.days[0].challenge.questions[1];
- assert.deepEqual(x.checkBible,{spans:[span]});assert.deepEqual(x.evidence,[{kind:'scripture',day:1,spans:[span]}]);
+ assert.deepEqual(x.checkBible,{spans:[span]});assert.deepEqual(x.evidence,q.evidence);
  assert.deepEqual(next.original,before.original);assert.deepEqual(next.legacy.scriptureLinks[q.id],q.scriptureLinks);
  assert.equal(x.prompt,q.prompt);assert.deepEqual(parseSession(serializeSession(next)),next);
 });
-test('migration respects Day 5 retained portions and never restores omitted text',()=>{
+test('migration never creates Bible help from evidence',()=>{
  const s=make(),d=s.working.days[4],base={book:'1SA',chapter:17,startVerse:46,endVerse:46};
  const first={...base,excerpt:{from:'This',through:'down,',fromOffset:0,throughOffset:76}},last={...base,excerpt:{from:'Then',through:'Israel.',fromOffset:203,throughOffset:257}},v47={...base,startVerse:47,endVerse:47};
  d.reading.spans=[{...base,startVerse:41,endVerse:45},first,last,v47];const q=d.challenge.questions[1];delete q.checkBible;
  const next=parseSession(JSON.stringify(s));
- assert.deepEqual(next.working.days[4].challenge.questions[1].checkBible.spans,[first,last,v47]);
+ assert.equal(next.working.days[4].challenge.questions[1].checkBible,undefined);
  assert.deepEqual(next.working.days[4].challenge.questions[1].evidence,q.evidence);
  assert.equal(next.working.days[4].challenge.questions[1].prompt,q.prompt);
  const empty=next.working.days[4].challenge.questions[1];empty.checkBible={spans:[]};
  assert.deepEqual(parseSession(serializeSession(next)).working.days[4].challenge.questions[1].checkBible,{spans:[]});
 });
-test('completion identifies exact missing sections and notes, with no repeated generic blocker decisions',()=>{
+test('completion identifies exact missing sections, with no repeated generic blocker decisions',()=>{
  let s=make();s.working.editorial.notes=s.working.editorial.notes.map(n=>({...n,acknowledged:n.section!=='overview'}));
  for(const section of REVIEW_SECTIONS.filter(x=>!['overview','day6'].includes(x)))s=markSection(s,section);
- assert.equal(reviewedSections(s).length,7);assert.deepEqual(approvalTasks(s).map(t=>[t.section,t.target]),[['overview','notes'],['overview','review'],['day6','review']]);
+ assert.equal(reviewedSections(s).length,7);assert.deepEqual(approvalTasks(s).map(t=>[t.section,t.target]),[['overview','review'],['day6','review']]);
  assert.deepEqual(outstandingBlockers(s),[]);
  s.working.editorial.notes=s.working.editorial.notes.map(n=>({...n,acknowledged:true}));s=markSection(markSection(s,'overview'),'day6');assert.deepEqual(approvalGaps(s),[]);
 });
@@ -402,4 +400,11 @@ test('ordinary edits preserve note acknowledgment but reopen completed section',
 test('Word Helps remain available to Check Bible popup rendering',()=>{
  const s=make(),h={book:'1SA',chapter:17,verse:4,start:92,end:113,text:'six cubits and a span',explanation:'Ancient measurements'};
  s.working.days[0].reading.wordHelps=[h];assert.deepEqual(lessonWordHelps(s.working),[h]);
+});
+
+test('legacy review snapshot retains own unchanged content despite obsolete dependencies',()=>{
+ const s=allReviewed(),r=s.sectionReviews.find(r=>r.section==='day6'),old=JSON.parse(r.snapshot);
+ old.value.previous=structuredClone(s.working.days[4]);old.value.quiz=structuredClone(s.working.quiz);old.reviews=[];r.snapshot=JSON.stringify(old);
+ s.working.days[4].lookFor.prompt+=' New wording';
+ const next=parseSession(serializeSession(s));assert.ok(reviewedSections(next).includes('day6'));assert.ok(!reviewedSections(next).includes('day5'));
 });
