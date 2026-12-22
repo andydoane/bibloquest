@@ -1,5 +1,5 @@
 // Question-level Bible help. No prompt offsets and no automatic expansion.
-// Seed old sessions once; an explicit empty selection means no button.
+// Migrate explicit old links only; absent or empty selection means no button.
 const clone=x=>JSON.parse(JSON.stringify(x));
 const list=x=>Array.isArray(x)?x:[];
 const same=(a,b)=>a.book===b.book&&a.chapter===b.chapter;
@@ -43,24 +43,19 @@ export function clipExplicitSpans(lesson,spans){
 }
 export function migrateBibleHelp(lesson){
  const retired=Object.create(null);
- function migrate(q,key,seed){
+ function migrate(q,key){
   if(!q||typeof q!=='object')return;
   const links=list(q.scriptureLinks);
   if(Object.hasOwn(q,'scriptureLinks')){retired[key]=clone(q.scriptureLinks);delete q.scriptureLinks}
   const linked=links.flatMap(l=>list(l?.spans));
-  if(!Object.hasOwn(q,'checkBible'))q.checkBible={spans:linked.length?clipExplicitSpans(lesson,linked):seed?readingHelpSpans(lesson,q):[]};
-  if(Array.isArray(q.evidence))q.evidence=q.evidence.map(e=>{
-   if(e?.kind!=='scriptureLink')return e;
-   const link=links.find(l=>l?.id===e.linkId);
-   // Preserve original evidence. Missing/excluded evidence fails validation.
-   return {kind:'scripture',day:e.day,spans:clone(list(link?.spans))};
-  });
+  if(!Object.hasOwn(q,'checkBible')&&linked.length)q.checkBible={spans:clone(linked)};
+
  }
  for(const [i,d] of list(lesson.days).entries()){
-  if(d?.intro?.kind==='recap')migrate(d.intro,'recap-'+(i+1),false);
-  for(const q of list(d?.challenge?.questions))migrate(q,q?.id??'unknown',true);
+  if(d?.intro?.kind==='recap')migrate(d.intro,'recap-'+(i+1));
+  for(const q of list(d?.challenge?.questions))migrate(q,q?.id??'unknown');
  }
- for(const q of list(lesson.quiz?.questions))migrate(q,q?.id??'unknown',true);
+ for(const q of list(lesson.quiz?.questions))migrate(q,q?.id??'unknown');
  return retired;
 }
 export function lessonWordHelps(lesson){return list(lesson.days).flatMap(d=>list(d?.reading?.wordHelps))}
