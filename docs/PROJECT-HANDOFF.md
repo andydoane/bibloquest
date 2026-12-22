@@ -46,6 +46,8 @@ and the owner-supplied Last Time and Lord's Prayer artwork.
 
 ## Current candidate implementation — D067
 
+- PR #56 initial curriculum CI: 80/81 tests passed on Windows and Ubuntu; Scripture verification passed. Follow-up preserves fixed day-kind diagnostics and adds three regression cases. Full rerun and owner acceptance pending; no merge authorized.
+
 - Verified base `dc16f97d8debb8708999da4c6d89acfa600485e3` includes Maker and the owner’s site-test correction; no open PR at inspection.
 - Maker authors drafts without mandatory source/evidence fields; Look For is independent and Check Bible is optional, exact and independent for recap, daily and finale items. Draft download requires fresh passing technical preflight; incomplete private backups remain available.
 - Review Studio keeps nine section reviews, explicit signoff, real blocker decisions and approval integrity; own-section edits reopen only that section. Legacy metadata/backups remain compatible. Browser download suffixes no longer block; export uses internal ID. No private lesson draft, approved OT55 data, corpus, or progress changed.
