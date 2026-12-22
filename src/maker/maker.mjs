@@ -108,6 +108,7 @@ function restoreSavedDraft() {
 }
 
 function saveDraft() {
+  lastValidation=null;
   try {
     localStorage.setItem(MAKER_STORAGE_KEY, JSON.stringify(draft));
   } catch {
@@ -213,7 +214,7 @@ async function fetchBsbReading(spans) {
   return payload.blocks;
 }
 
-function createScriptureRefControl({label, referenceText, spans, contextSpans = null, showPreview = true, onUpdate}) {
+function createScriptureRefControl({label, referenceText, spans, contextSpans = null, showPreview = true, optional=false, onUpdate}) {
   const wrapper = el('div', {class: 'maker-ref-wrap'});
   const statusLine = el('p', {class: 'maker-ref-status'});
   const previewBox = showPreview ? el('div', {class: 'scripture-preview'}) : null;
@@ -223,6 +224,7 @@ function createScriptureRefControl({label, referenceText, spans, contextSpans = 
     placeholder: contextSpans ? 'e.g. 4-7 or 1 Samuel 17:4-7' : 'e.g. 1 Samuel 17:1-11, 16'
   });
   input.value = referenceText || formatSpans(spans);
+  let appliedText=input.value,appliedSpans=spans??[],appliedError=null;
 
   const updateStatus = (currentSpans, errorMsg) => {
     if (errorMsg) {
@@ -252,16 +254,19 @@ function createScriptureRefControl({label, referenceText, spans, contextSpans = 
 
   const applyInput = async (runPreview = false) => {
     const raw = input.value;
-    const {spans: parsedSpans, error} = parseReference(raw, contextSpans);
+    if(runPreview && raw===appliedText && appliedSpans.length&&!appliedError){await loadPreview(appliedSpans);return;}
+    const {spans: parsedSpans,error:parseError}=parseReference(raw,contextSpans);
+    const error=parseError||(raw.trim()&&!parsedSpans.length?'Enter a valid Bible reference.':null);
+    appliedText=raw;appliedSpans=parsedSpans;appliedError=error;
     updateStatus(parsedSpans, error);
-    onUpdate(raw, error ? [] : parsedSpans);
+    onUpdate(raw, error ? [] : parsedSpans,error);
     saveDraft();
     if (runPreview && !error && parsedSpans.length) {
       await loadPreview(parsedSpans);
     }
   };
 
-  input.addEventListener('change', () => applyInput(showPreview));
+  input.addEventListener(optional?'input':'change', () => applyInput(showPreview));
 
   const field = el('label', {class: 'editor-field'}, el('span', {text: label}), input);
   const row = el('div', {class: 'maker-ref-row'}, field);
@@ -279,7 +284,7 @@ function createScriptureRefControl({label, referenceText, spans, contextSpans = 
   wrapper.append(row, statusLine);
   if (previewBox) wrapper.append(previewBox);
 
-  updateStatus(spans ?? [], null);
+  updateStatus(spans ?? [], optional&&referenceText&&parseReference(referenceText,contextSpans).error||null);
   if (showPreview && spans?.length) {
     loadPreview(spans);
   }
@@ -322,51 +327,10 @@ function renderOverview() {
     el('div', {class: 'maker-grid-2'}, idField, titleField)
   ));
 
-  // Provenance / Sources
-  const srcCard = el('div', {class: 'maker-card'},
-    el('div', {class: 'maker-card-head'}, el('h3', {text: 'Source Manuscript'})),
-    el('div', {class: 'maker-grid-3'},
-      selectField('Source type', draft.source.kind, SOURCE_KINDS, v => { draft.source.kind = v; }),
-      textField('Manuscript filename / locator', draft.source.locator, v => { draft.source.locator = v; }, {placeholder: 'e.g. OT 71 Devotional.odt'}),
-      textField('Revision label', draft.source.revision, v => { draft.source.revision = v; }, {placeholder: 'e.g. draft-1'})
-    )
-  );
-
-  const classroomToggle = el('input', {type: 'checkbox', checked: Boolean(draft.includeClassroomSource || draft.importantIdea.origin === 'classroom')});
-  const classroomFields = el('div', {class: 'maker-grid-3', hidden: !classroomToggle.checked},
-    selectField('Classroom source type', draft.classroomSource.kind, SOURCE_KINDS, v => { draft.classroomSource.kind = v; }),
-    textField('Classroom locator', draft.classroomSource.locator, v => { draft.classroomSource.locator = v; }, {placeholder: 'e.g. OT 71 Classroom Lesson.odt'}),
-    textField('Classroom revision', draft.classroomSource.revision, v => { draft.classroomSource.revision = v; }, {placeholder: 'e.g. draft-1'})
-  );
-  classroomToggle.addEventListener('change', () => {
-    draft.includeClassroomSource = classroomToggle.checked;
-    classroomFields.hidden = !classroomToggle.checked;
-    saveDraft();
-  });
-
-  srcCard.append(
-    el('label', {class: 'maker-check-row'}, classroomToggle, 'Include separate classroom lesson source'),
-    classroomFields
-  );
-  stage.append(srcCard);
-
-  // Important Idea
-  const ideaCard = el('div', {class: 'maker-card'},
-    el('div', {class: 'maker-card-head'}, el('h3', {text: 'Important Idea'})),
-    textField('Important Idea statement', draft.importantIdea.text, v => { draft.importantIdea.text = v; }, {multiline: true, rows: 2, placeholder: 'One clear, child-friendly sentence summarizing the week.'}),
-    el('div', {class: 'maker-grid-2'},
-      selectField('Origin', draft.importantIdea.origin, IDEA_ORIGINS, v => {
-        draft.importantIdea.origin = v;
-        if (v === 'classroom') {
-          draft.includeClassroomSource = true;
-          classroomToggle.checked = true;
-          classroomFields.hidden = false;
-        }
-      }),
-      textField('Source locator (optional override)', draft.importantIdea.locator, v => { draft.importantIdea.locator = v; }, {placeholder: 'Auto-filled from source if left blank'})
-    )
-  );
-  stage.append(ideaCard);
+  stage.append(el('div',{class:'maker-card'},
+    el('div',{class:'maker-card-head'},el('h3',{text:'Important Idea'})),
+    textField('Important Idea statement',draft.importantIdea.text,v=>{draft.importantIdea.text=v;},{multiline:true,rows:2,placeholder:'One clear, child-friendly sentence summarizing the week.'})
+  ));
 
   // Memory Verse
   const mvCard = el('div', {class: 'maker-card'},
@@ -582,7 +546,6 @@ function renderQuestionEditor(q, {index, total, isQuiz, contextSpans, onMove, on
     const kindOptions = Object.entries(QUESTION_KINDS);
     card.append(selectField('Question format', q.kind, kindOptions, nextKind => {
       const converted = questionWithKind(q, nextKind);
-      converted.origin = q.origin;
       onReplace(converted);
     }));
   }
@@ -800,75 +763,17 @@ function renderQuestionEditor(q, {index, total, isQuiz, contextSpans, onMove, on
     card.append(box);
   }
 
-  // Evidence & Check Bible
-  if (!Array.isArray(q.evidence) || !q.evidence.length) {
-    q.evidence = [{kind: 'reading', day: 1, spans: []}];
-  }
-  const ev = q.evidence[0];
-  const dayOptions = Array.from({length: 6}, (_, i) => [String(i + 1), `Day ${i + 1}`]);
-  const evidenceContext = isQuiz
-    ? draft.days[(Number(ev.day) || 1) - 1]?.reading?.spans ?? null
-    : contextSpans;
-
-  const evRow = el('div', {class: 'maker-grid-2'},
-    selectField('Evidence source day', String(ev.day ?? 1), dayOptions, v => {
-      ev.day = Number(v);
-      saveDraft();
-    }),
-    selectField('Evidence type', ev.kind || 'reading', [
-      ['reading', 'Day reading (BSB verses)'],
-      ['explanation', 'Day explanation paragraph']
-    ], v => {
-      ev.kind = v;
-      if (v === 'explanation') {
-        delete ev.spans;
-        ev.locator = ev.locator || `Day ${ev.day} explanation`;
-      } else {
-        delete ev.locator;
-        ev.spans = ev.spans || [];
-      }
-      saveDraft();
-      renderStage();
-    })
-  );
-
-  card.append(evRow);
-
-  if (ev.kind === 'explanation') {
-    card.append(textField('Explanation locator', ev.locator ?? '', v => { ev.locator = v; }, {placeholder: 'e.g. Paragraph 2'}));
-    card.append(createScriptureRefControl({
-      label: 'Check Bible verses (shown when child taps Check Bible)',
-      referenceText: formatSpans(q.checkBible?.spans ?? []),
-      spans: q.checkBible?.spans ?? [],
-      contextSpans: evidenceContext,
-      showPreview: false,
-      onUpdate: (_ref, spans) => { q.checkBible = {spans}; }
-    }));
-  } else {
-    card.append(createScriptureRefControl({
-      label: 'Supporting verses (also populates Check Bible)',
-      referenceText: formatSpans(ev.spans?.length ? ev.spans : q.checkBible?.spans ?? []),
-      spans: ev.spans ?? [],
-      contextSpans: evidenceContext,
-      showPreview: false,
-      onUpdate: (_ref, spans) => {
-        ev.spans = spans;
-        q.checkBible = {spans: JSON.parse(JSON.stringify(spans))};
-      }
-    }));
-  }
-
-  // Optional feedback & hint tucked cleanly
-  card.append(
-    el('details', {class: 'span-controls'},
-      el('summary', {text: 'Optional feedback, hint & origin'}),
-      textField('Feedback (optional)', q.feedback ?? '', v => { q.feedback = v; }, {placeholder: 'Short encouraging note after answering'}),
-      textField('Hint (optional)', q.hint ?? '', v => { q.hint = v; }, {placeholder: 'Gentle clue if child asks for help'}),
-      textField('Origin locator (optional)', q.origin?.locator ?? '', v => {
-        q.origin = {kind: q.origin?.kind || (isQuiz ? 'adapted-quiz' : 'adapted-devotional'), locator: v};
-      }, {placeholder: 'Auto-filled on export if left blank'})
-    )
-  );
+  card.append(createScriptureRefControl({
+    label:'Check Bible (optional; any passage)',
+    referenceText:q.checkBible?._referenceInput??formatSpans(q.checkBible?.spans??[]),
+    spans:q.checkBible?.spans??[],showPreview:false,optional:true,
+    onUpdate:(raw,spans,error)=>{q.checkBible=error?{spans:q.checkBible?.spans??[],_referenceInput:raw}:{spans};}
+  }));
+  card.append(el('details',{class:'span-controls'},
+    el('summary',{text:'Optional feedback & hint'}),
+    textField('Feedback (optional)',q.feedback??'',v=>{q.feedback=v;}),
+    textField('Hint (optional)',q.hint??'',v=>{q.hint=v;})
+  ));
 
   return card;
 }
@@ -911,12 +816,12 @@ function renderDay(dayNumber) {
     });
     introCard.append(
       createScriptureRefControl({
-        label: `Recap Check Bible verses (from Day ${dayNumber - 1})`,
-        referenceText: formatSpans(d.intro.checkBible?.spans ?? []),
+        label: 'Recap Check Bible (optional; any passage)',
+        referenceText: d.intro.checkBible?._referenceInput??formatSpans(d.intro.checkBible?.spans ?? []),
         spans: d.intro.checkBible?.spans ?? [],
-        contextSpans: prevReadingSpans,
+        optional:true,
         showPreview: false,
-        onUpdate: (_ref, spans) => { d.intro.checkBible = {spans}; }
+        onUpdate: (raw, spans,error) => { d.intro.checkBible = error?{spans:d.intro.checkBible?.spans??[],_referenceInput:raw}:{spans}; }
       }),
       textField('Recap feedback (optional)', d.intro.feedback ?? '', v => { d.intro.feedback = v; })
     );
@@ -935,25 +840,15 @@ function renderDay(dayNumber) {
         d.reading.sourceReference = refText;
         d.reading.spans = spans;
       }
-    }),
-    textField('Day source locator (optional)', d.sourceLocator, v => { d.sourceLocator = v; }, {placeholder: `Defaults to manuscript Day ${dayNumber}`})
+    })
   );
   stage.append(readingCard);
 
   // 3. Look For
-  const lookForOptions = dayNumber === 6
-    ? draft.quiz.questions.map((q, i) => [q.id, `Finale Q${i + 1} (${q.id}): ${(q.prompt || '').slice(0, 42)}`])
-    : (d.challenge.questions ?? []).map((q, i) => [q.id, `Day ${dayNumber} Q${i + 1} (${q.id}): ${(q.prompt || '').slice(0, 42)}`]);
-
-  if (lookForOptions.length && !lookForOptions.some(([id]) => id === d.lookFor.questionId)) {
-    d.lookFor.questionId = lookForOptions[0][0];
-  }
-
   stage.append(
     el('div', {class: 'maker-card'},
       el('div', {class: 'maker-card-head'}, el('h3', {text: 'Look For (Before Reading)'})),
-      textField('Look For prompt', d.lookFor.prompt, v => { d.lookFor.prompt = v; }, {multiline: true, rows: 2, placeholder: 'What should the child watch for while reading today?'}),
-      selectField('Linked question', d.lookFor.questionId, lookForOptions, v => { d.lookFor.questionId = v; })
+      textField('Look For prompt', d.lookFor.prompt, v => { d.lookFor.prompt = v; }, {multiline: true, rows: 2, placeholder: 'What should the child watch for while reading today?'})
     )
   );
 
@@ -1072,10 +967,9 @@ function renderQuiz() {
   stage.append(
     el('div', {class: 'maker-quiz-import'},
       el('strong', {text: 'Import existing quiz JSON (eatyourbible)'}),
-      el('p', {class: 'small', text: 'Load an existing quiz JSON file to pre-fill prompts, choices, and answer keys, then attach supporting days and verses below.'}),
+      el('p', {class: 'small', text: 'Load an existing quiz JSON file to pre-fill prompts, choices, and answer keys, then optionally choose Check Bible passages below.'}),
       fileInput,
-      importMsg,
-      textField('Quiz source locator', draft.quiz.source.locator, v => { draft.quiz.source.locator = v; }, {placeholder: 'e.g. eatyourbible quiz JSON or owner-authored'})
+      importMsg
     )
   );
 
@@ -1096,13 +990,15 @@ function renderQuiz() {
 }
 
 async function runValidationCheck() {
-  const prepared = prepareLessonForExport(draft);
-  const fileName = `${prepared.id || 'draft'}.json`;
+  let prepared;
+  try{prepared=prepareLessonForExport(draft)}catch(err){lastValidation={error:err.message};setStatus(err.message);if(activeSection==='export')renderStage();return null}
+  const snapshot=JSON.stringify(draft),fileName=`${prepared.id || 'draft'}.json`;
   setStatus('Validating draft against shared schema and canonical BSB…');
   try {
-    const res = await requestReview('validate', {lesson: prepared, fileName, supportReviews: []});
+    const res = await requestReview('validate', {lesson: prepared, fileName});
     const result = await res.json();
     if (!res.ok) throw new Error(result?.error || 'Validation service error.');
+    if(snapshot!==JSON.stringify(draft)){setStatus('Draft changed during validation. Please validate again.');return null}
     lastValidation = {result, fileName, checkedAt: new Date().toLocaleTimeString()};
     const errors = (result.issues ?? []).filter(i => i.severity === 'error').length;
     setStatus(errors === 0
@@ -1113,10 +1009,12 @@ async function runValidationCheck() {
     setStatus(`Validation failed: ${err.message}`);
   }
   if (activeSection === 'export') renderStage();
+  return lastValidation?.result?.valid?prepared:null;
 }
 
-function downloadDraftJson() {
-  const prepared = prepareLessonForExport(draft);
+async function downloadDraftJson() {
+  const prepared = await runValidationCheck();
+  if(!prepared){setStatus('Draft not exported: resolve preflight issues or download a private backup.');return}
   const fileName = `${prepared.id || 'draft'}.json`;
   const blob = new Blob([JSON.stringify(prepared, null, 2) + '\n'], {type: 'application/json'});
   const url = URL.createObjectURL(blob);
@@ -1128,6 +1026,11 @@ function downloadDraftJson() {
   setStatus(`Downloaded ${fileName}. Open it in Review Studio to review and approve.`);
 }
 
+function downloadBackup(){
+  const url=URL.createObjectURL(new Blob([JSON.stringify(draft,null,2)+'\n'],{type:'application/json'}));
+  const a=document.createElement('a');a.href=url;a.download=(draft.id||'draft')+'-maker-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  setStatus('Private Maker backup downloaded (may be incomplete).');
+}
 function renderExport() {
   const stage = el('div');
   stage.append(
@@ -1138,7 +1041,8 @@ function renderExport() {
     el('p', {text: 'Run the same canonical BSB and JSON schema validator used by Review Studio and CI, then download your draft JSON file.'}),
     el('div', {class: 'maker-inline-actions'},
       el('button', {type: 'button', text: 'Run validation check', onclick: () => runValidationCheck()}),
-      el('button', {type: 'button', class: 'secondary', text: 'Download draft JSON', onclick: () => downloadDraftJson()})
+      el('button', {type: 'button', class: 'secondary', text: 'Download draft JSON', onclick: () => downloadDraftJson()}),
+      el('button',{type:'button',class:'secondary',text:'Download private backup',onclick:downloadBackup})
     )
   );
 
