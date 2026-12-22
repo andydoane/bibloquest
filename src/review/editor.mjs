@@ -1,6 +1,6 @@
 import {QUESTION_LIMITS,QUESTION_KINDS,charCount} from '../curriculum/question-limits.mjs';
 import {questionWithKind,newDailyQuestion,moveQuestion} from '../curriculum/questions.mjs';
-import {readingHelpSpans,lessonWordHelps,clipExplicitSpans} from '../curriculum/scripture-links.mjs';
+import {lessonWordHelps} from '../curriculum/scripture-links.mjs';
 import {readWordHelpSelection,renderReading} from '../scripture/reading.mjs';
 import {TRAIL_THEMES} from '../curriculum/trails.mjs';
 import {makeWordHelp} from '../scripture/word-helps.mjs';
@@ -27,7 +27,6 @@ export function changeField(lesson,path,value){
  const key=path.at(-1);
  if(Array.isArray(obj)&&(!Number.isInteger(key)||key<0||key>=obj.length))throw Error('Invalid array index');
  obj[key]=structuredClone(value);
- if(path.length===2&&path[0]==='importantIdea'&&key==='text'&&value!==lesson.importantIdea?.text){next.importantIdea.origin='new';next.importantIdea.locator='Owner edit in Review Studio; original provenance retained in imported session.';}
  return next;
 }
 
@@ -182,19 +181,14 @@ export function renderEditor(container,lesson,section,{onChange,onPreview,loadRe
   const q=v(path),help=q.checkBible;
   if(!help?.spans?.length){
    box.append(el('p','No passage selected. The question will not display a Check Bible button.','small'));
-   const suggested=readingHelpSpans(current,q);
-   if(suggested.length)button(box,'Use assigned answer-support verses',()=>update([...path,'checkBible'],{spans:suggested},true));
-   button(box,'Choose Bible passage',()=>{
-    const day=path[0]==='days'?current.days[Number(path[1])]:null,s=day?.reading?.spans?.[0];
-    const spans=s?[{...s,endVerse:s.startVerse}]:[{book:'GEN',chapter:1,startVerse:1,endVerse:1}];
-    update([...path,'checkBible'],{spans},true);
-   });
+   if(help?.spans)reading(box,[...path,'checkBible'],'Choose Bible passage',{linked:true});
+   else button(box,'Choose Bible passage',()=>update([...path,'checkBible'],{spans:[]},true));
    return;
   }
   const ref=el('p',readingReference(help.spans),'reading-reference');box.append(ref);
   questionLinks.push(()=>{ref.textContent=readingReference(v([...path,'checkBible','spans']))});
   const open=button(box,'Check Bible — preview popup',async()=>{
-   const spans=clipExplicitSpans(current,structuredClone(v([...path,'checkBible','spans'])));
+   const spans=structuredClone(v([...path,'checkBible','spans']));
    const dialog=el('dialog',undefined,'scripture-help-dialog'),body=el('div','Loading BSB…','scripture-preview');
    dialog.setAttribute('aria-label','Bible passage: '+readingReference(spans));dialog.append(el('h3',readingReference(spans)),body);
    button(dialog,'Close',()=>dialog.close());document.body.append(dialog);
@@ -204,43 +198,8 @@ export function renderEditor(container,lesson,section,{onChange,onPreview,loadRe
   const details=keepOpen(el('details',undefined,'link-passage'),JSON.stringify([...path,'checkBible']));details.append(el('summary','Edit Check Bible passage'));box.append(details);
   reading(details,[...path,'checkBible'],'Check Bible passage',{linked:true});
   button(box,'Remove Check Bible passage',()=>{
-   if(window.confirm('Remove this passage? Any answer evidence that depends on it must also be reviewed.'))update([...path,'checkBible'],{spans:[]},true);
+   if(window.confirm('Remove this Check Bible passage?'))update([...path,'checkBible'],{spans:[]},true);
   });
- }
- function evidenceEditor(parent,path){
-  const q=v(path);if(!Array.isArray(q.evidence))return;
-  const details=keepOpen(el('details',undefined,'question-evidence'),JSON.stringify([...path,'evidence']));details.append(el('summary','Answer support (editorial only)'));parent.append(details);
-  details.append(el('p','Use the assigned reading, a specific explanation block, or explicit Check Bible Scripture. Review the actual correct answer before confirming.','small'));
-  for(const [i,ev] of q.evidence.entries()){
-   const row=el('div',undefined,'evidence-row');details.append(row);
-   row.append(el('p','Day '+ev.day+' · '+(ev.kind==='reading'||ev.kind==='scripture'?readingReference(ev.spans):ev.locator)));
-   if(ev.kind==='reading'||ev.kind==='scripture'){
-    const d=keepOpen(el('details'),JSON.stringify([...path,'evidence',i]));d.append(el('summary','Edit exact evidence spans'));row.append(d);reading(d,[...path,'evidence',i],'Answer evidence',{linked:true});
-   }
-   button(row,'Remove evidence',()=>{if(window.confirm('Remove this evidence?'))update([...path,'evidence'],v(path).evidence.filter((_,j)=>i!==j),true)});
-  }
-  const daySelect=el('select');const daily=path[0]==='days'?Number(path[1])+1:null;
-  for(const day of daily?[daily]:[1,2,3,4,5,6]){const o=el('option','Day '+day);o.value=String(day);daySelect.append(o)}
-  const kindSelect=el('select');for(const [id,label] of [['reading','Assigned reading'],['explanation','Explanation block'],['scripture','Check Bible passage']]){const o=el('option',label);o.value=id;kindSelect.append(o)}
-  const targetSelect=el('select'),form=el('div',undefined,'evidence-controls'),msg=el('p','','small');details.append(form);
-  const label=(name,input)=>{const l=el('label',name);l.append(input);form.append(l)};
-  label('Evidence day',daySelect);label('Support source',kindSelect);label('Select support',targetSelect);
-  function targets(){
-   targetSelect.replaceChildren();const day=Number(daySelect.value),d=current.days?.[day-1];
-   if(kindSelect.value==='reading'){const o=el('option','All selected reading (edit spans after adding)');o.value='all';targetSelect.append(o)}
-   if(kindSelect.value==='explanation')for(const [i,b] of (d?.explanation??[]).entries()){const o=el('option','Block '+(i+1)+' — '+b.text.slice(0,65));o.value=String(i);targetSelect.append(o)}
-   if(kindSelect.value==='scripture'&&v(path).checkBible?.spans?.length){const o=el('option',readingReference(v(path).checkBible.spans));o.value='passage';targetSelect.append(o)}
-  }
-  targets();daySelect.addEventListener('change',targets);kindSelect.addEventListener('change',targets);
-  button(form,'Add answer evidence',()=>{
-   const day=Number(daySelect.value),d=current.days?.[day-1],kind=kindSelect.value;
-   let ev;
-   if(kind==='reading'&&d?.reading?.spans?.length)ev={kind,day,spans:structuredClone(d.reading.spans)};
-   if(kind==='explanation'&&targetSelect.value!==''){const i=Number(targetSelect.value),b=d?.explanation?.[i];if(b)ev={kind,day,locator:'Day '+day+' explanation '+(b.kind==='paragraph'?'paragraph':'block')+' '+(i+1)}}
-   if(kind==='scripture'&&targetSelect.value==='passage')ev={kind,day,spans:structuredClone(v(path).checkBible.spans)};
-   if(!ev){msg.textContent='Choose existing support first.';return}
-   update([...path,'evidence'],[...v(path).evidence,ev],true)
-  });form.append(msg);
  }
  function question(parent,path,index,finale=false){
   const q=v(path);if(!q||typeof q!=='object'){parent.append(el('p','Invalid question. Use Technical details.'));return}
@@ -250,14 +209,13 @@ export function renderEditor(container,lesson,section,{onChange,onPreview,loadRe
    const label=el('label','Question format'),select=el('select');
    for(const [id,name] of Object.entries(kinds)){const o=el('option',name);o.value=id;select.append(o)}select.value=q.kind;label.append(select);box.append(label);
    select.addEventListener('change',()=>{
-    if(!window.confirm('Change question format? Compatible choices and Check Bible passages are kept; incompatible answers and old hint/feedback are replaced with editable fields. Check the prompt and answer support before review.')){select.value=v(path).kind;return}
+    if(!window.confirm('Change question format? Compatible choices and Check Bible passages are kept; incompatible answers and old hint/feedback are replaced with editable fields. Check the prompt and answer before review.')){select.value=v(path).kind;return}
     if(!update(path,questionWithKind(v(path),select.value),true))select.value=v(path).kind;
    });
    const qp=path.slice(0,-1),questions=v(qp),day=Number(path[1])+1;
    if(index>0)button(box,'↑ Move question up',()=>update(qp,moveQuestion(v(qp),index,-1),true));
    if(index<questions.length-1)button(box,'↓ Move question down',()=>update(qp,moveQuestion(v(qp),index,1),true));
    if(questions.length>QUESTION_LIMITS.dailyQuestions.min)button(box,'Remove question',()=>{
-    if(v(['days',day-1,'lookFor','questionId'])===q.id){window.alert('Select a different Look For question before removing this one.');return}
     if(window.confirm('Remove this question from the working lesson?'))update(qp,v(qp).filter((_,j)=>j!==index),true)
    });
   }
@@ -289,7 +247,7 @@ export function renderEditor(container,lesson,section,{onChange,onPreview,loadRe
    });
    if(q.items.length<l.max)button(box,'Add item',()=>{const a=v(path).items;update([...path,'items'],[...a,{id:newId(a),text:'',...(q.kind==='multipleSelect'?{correct:false}:q.kind==='categorization'?{categoryId:v(path).categories[0].id}:{})}],true)});
   }else box.append(el('p','Use Technical details to repair this question.','small'));
-  scriptureLinks(box,path,prompt);evidenceEditor(box,path);
+  scriptureLinks(box,path,prompt);
  }
  function reading(parent,path,title='Bible Reading',{linked=false}={}){
   const group=block(parent,title);
@@ -447,7 +405,7 @@ export function renderEditor(container,lesson,section,{onChange,onPreview,loadRe
    if(JSON.stringify(blocks)===JSON.stringify(v(path)))return;
    const countChanged=blocks.length!==v(path).length;
    if(!update(path,blocks)){msg.textContent='Edit not saved. Download a backup before leaving.';return;}
-   msg.textContent=countChanged?'Saved. If paragraph numbering changed, review any explanation-based answer evidence.':'Saved in working session.';
+   msg.textContent='Saved in working session.';
   }
   function command(cmd){
    box.focus();
@@ -472,24 +430,13 @@ export function renderEditor(container,lesson,section,{onChange,onPreview,loadRe
   box.addEventListener('beforeinput',event=>{if(event.inputType?.startsWith('format')&&event.inputType!=='formatItalic')event.preventDefault()});
   try{renderExplanation(box,v(path),{editable:true});group.append(box,msg)}catch{group.append(el('p','Explanation formatting is invalid. Repair it in Technical details.','small'))}
  }
- function linkQuestion(parent,path,dayPath){
-  const wrap=el('label',undefined,'editor-field');wrap.append(el('span','Linked question'));
-  const select=el('select');wrap.append(select);parent.append(wrap);
-  const refresh=()=>{
-   const d=v(dayPath),qs=d?.challenge?.kind==='finale'?current.quiz?.questions:d?.challenge?.questions;
-   select.replaceChildren();
-   if(!Array.isArray(qs)||!qs.some(q=>q?.id===v(path))){const o=el('option','Select a linked question');o.value='';select.append(o)}
-   if(Array.isArray(qs))qs.forEach((q,i)=>{if(typeof q?.id!=='string')return;const o=el('option','Question '+(i+1)+' — '+(q.prompt??'Untitled'));o.value=q.id;select.append(o)});
-   select.value=v(path)??'';
-  };refresh();questionLinks.push(refresh);select.addEventListener('change',()=>{if(select.value)update(path,select.value)});
- }
  if(/^day[1-6]$/.test(section)){
   const p=['days',Number(section.slice(3))-1],d=v(p);
   if(!d||typeof d!=='object'){container.append(el('p','Missing day. Restore or repair the original lesson.'));return}
   if(d.intro?.kind==='intro')field(block(container,'Introduction'),[...p,'intro','text'],'Introduction',{rows:2});
   else if(d.intro?.kind==='recap'){const g=block(container,'Last Time'),prompt=field(g,[...p,'intro','prompt'],'Recap sentence',{rows:2});choices(g,[...p,'intro'],{fixed:true});scriptureLinks(g,[...p,'intro'],prompt)}
   if(d.reading)reading(container,[...p,'reading']);
-  if(d.lookFor){const g=block(container,'Look For');field(g,[...p,'lookFor','prompt'],'Observation prompt',{rows:2});linkQuestion(g,[...p,'lookFor','questionId'],p)}
+  if(d.lookFor){const g=block(container,'Look For');field(g,[...p,'lookFor','prompt'],'Observation prompt',{rows:2})}
   if(Array.isArray(d.explanation))explanation(container,[...p,'explanation']);
   const g=block(container,d.challenge?.kind==='finale'?'Final quiz':'Explorer Challenge');
   if(d.challenge?.kind==='finale')g.append(el('p','Review the ten questions on the Final quiz tab.','small'));
