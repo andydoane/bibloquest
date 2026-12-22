@@ -1,14 +1,12 @@
 import {REVIEW_SECTIONS} from '../curriculum/editorial.mjs';
-import {supportQuestion} from '../curriculum/answer-support.mjs';
 export {REVIEW_SECTIONS};
 const text=s=>typeof s==='string'&&s.trim().length>0;
 export function sectionSnapshot(lesson,section,supportReviews=[]){
  if(!REVIEW_SECTIONS.includes(section)||!lesson)return null;
  const notes=(Array.isArray(lesson.editorial?.notes)?lesson.editorial.notes:[]).filter(n=>n.section===section);
  const day=/^day[1-6]$/.test(section)?Number(section.slice(3)):null;
- let value=section==='overview'?{id:lesson.id,title:lesson.title,source:lesson.source,classroomSource:lesson.classroomSource,translation:lesson.translation,importantIdea:lesson.importantIdea,memoryVerse:lesson.memoryVerse}:section==='treasure'?{treasure:lesson.treasure,trail:lesson.trail}:section==='quiz'?{quiz:lesson.quiz,days:(Array.isArray(lesson.days)?lesson.days:[]).map(d=>({reading:d?.reading,explanation:d?.explanation}))}: {day:lesson.days?.[day-1],previous:day>1?lesson.days?.[day-2]:null,...(day===6?{quiz:lesson.quiz}: {})};
- const reviews=supportReviews.filter(r=>section==='quiz'?r.path.startsWith('/quiz/'):day?r.path.startsWith('/days/'+(day-1)+'/'):false);
- return JSON.stringify({id:lesson.id,section,value,notes,reviews});
+ let value=section==='overview'?{id:lesson.id,title:lesson.title,source:lesson.source,classroomSource:lesson.classroomSource,translation:lesson.translation,importantIdea:lesson.importantIdea,memoryVerse:lesson.memoryVerse}:section==='treasure'?{treasure:lesson.treasure,trail:lesson.trail}:section==='quiz'?{quiz:lesson.quiz}: {day:lesson.days?.[day-1]};
+ return JSON.stringify({id:lesson.id,section,value,notes});
 }
 export function validSectionReviews(reviews){
  return Array.isArray(reviews)&&reviews.length<=REVIEW_SECTIONS.length&&reviews.every(r=>r&&Object.keys(r).length===2&&REVIEW_SECTIONS.includes(r.section)&&text(r.snapshot)&&r.snapshot.length<=1048576)&&new Set(reviews.map(r=>r.section)).size===reviews.length;
@@ -21,14 +19,23 @@ export function reviewedSections(session){
 }
 export function retainSectionReviews(session){
  if(!session.sectionReviews)return session;
- const current=new Set(reviewedSections(session));
- return {...session,sectionReviews:session.sectionReviews.filter(r=>current.has(r.section))};
+ // Compare only the section's own recorded content. Old snapshots included
+ // unrelated readings and support confirmations; never blindly retain a mark.
+ const sectionReviews=session.sectionReviews.flatMap(r=>{
+  const snapshot=sectionSnapshot(session.working,r.section);
+  try{
+   const prior=JSON.parse(r.snapshot),next=JSON.parse(snapshot);
+   if(prior.id!==next.id||prior.section!==next.section)return [];
+   const value={...prior.value};if(r.section==='quiz')delete value.days;else if(/^day[1-6]$/.test(r.section)){delete value.previous;delete value.quiz}
+   return JSON.stringify({...next,value,notes:prior.notes})===snapshot?[{section:r.section,snapshot}]:[];
+  }catch{return []}
+ });
+ return {...session,sectionReviews};
 }
 export function markSection(session,section,reviewed=true){
  if(!REVIEW_SECTIONS.includes(section))throw Error('Unknown review section');
  const reviews=(session.sectionReviews??[]).filter(r=>r.section!==section);
  if(reviewed){
-  if((Array.isArray(session.working.editorial?.notes)?session.working.editorial.notes:[]).some(n=>n.section===section&&!n.acknowledged))throw Error('Review all editorial notes for this section first.');
   reviews.push({section,snapshot:sectionSnapshot(session.working,section,session.supportReviews)});
  }
  return {...session,sectionReviews:reviews};
@@ -58,8 +65,6 @@ export function approvalTasks(session){
  if(!validSectionReviews(session.sectionReviews??[])||!validBlockerDecisions(session.blockerDecisions??[]))return [{label:'Invalid review state',section:'overview'}];
  const reviewed=new Set(reviewedSections(session)),tasks=[];
  for(const section of REVIEW_SECTIONS){
-  const notes=(Array.isArray(session.working.editorial?.notes)?session.working.editorial.notes:[]).filter(n=>n.section===section&&!n.acknowledged);
-  if(notes.length)tasks.push({section,label:'Acknowledge '+notes.length+' editorial note'+(notes.length===1?'':'s'),target:'notes'});
   if(!reviewed.has(section))tasks.push({section,label:'Mark section reviewed',target:'review'});
  }
  for(const b of outstandingBlockers(session))tasks.push({section:'overview',label:'Resolve blocker: '+b.text,target:'blockers',index:b.index});
