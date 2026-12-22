@@ -27,7 +27,7 @@ export function createFinaleView({root,ui,questions,initial,onUpdate,onFinish,on
  const host=createEliminationHost(root),effects=createEffects(root);
  const meter=el('div','finale-meter'),fill=el('div','finale-meter-fill');meter.append(fill);meter.setAttribute('role','progressbar');meter.setAttribute('aria-label','Time bonus remaining');meter.setAttribute('aria-valuemin','0');meter.setAttribute('aria-valuemax','30');
  const nav=ui.nav({center:meter}),help=nav.firstElementChild;
- help.onclick=null;help.classList.add('finale-bible');help.setAttribute('aria-label','Check Bible');help.replaceChildren(img('activities/bible.png'));help.addEventListener('click',()=>{if(!busy&&!disposed&&!pauses.size&&questions[s.index])onHelp(questions[s.index])});root.append(nav);
+ help.onclick=null;help.classList.add('finale-bible');help.setAttribute('aria-label','Check Bible');help.replaceChildren(img('activities/bible.png'));help.addEventListener('click',()=>{if(!busy&&!disposed&&!pauses.size&&questions[s.index]?.help)onHelp(questions[s.index])});root.append(nav);
  function commit(next){if(disposed||next===s)return;s=next;onUpdate(s)}
  function meterValue(ms){fill.style.background=COLORS[bonusBand(ms)];fill.style.width=(100*(BONUS_MS-ms)/BONUS_MS)+'%';meter.setAttribute('aria-valuenow',String(remainingSeconds(ms)));meter.setAttribute('aria-valuetext',remainingSeconds(ms)+' bonus seconds remaining')}
  function showMeter(visible){meter.classList.toggle('finale-meter-hidden',!visible);meter.setAttribute('aria-hidden',String(!visible))}
@@ -36,7 +36,7 @@ export function createFinaleView({root,ui,questions,initial,onUpdate,onFinish,on
  function resetBody(){clock?.destroy();clock=null;effects.clear();body?.remove();body=el('div','finale-body');root.append(body);fitters=[]}
  function addQuestion(prompt){const q=questionArea(prompt,'expanded');body.append(q.node);fitters.push(q.fit);return q}
  function addContinue(fn,label='Continue'){const control=ui.footer(label,fn,true);body.append(control);return control}
- function syncHelp(){help.disabled=busy||!questions[s.index]||s.answers.length>s.index;help.style.visibility=questions[s.index]&&s.tutorialSeen?'visible':'hidden'}
+ function syncHelp(){help.disabled=busy||!questions[s.index]?.help||s.answers.length>s.index;help.style.visibility=questions[s.index]?.help&&s.tutorialSeen?'visible':'hidden'}
  function result(animate=false){
   busy=false;resetBody();syncHelp();const a=s.answers[s.index];if(!a)return;
   showMeter(false);
@@ -114,13 +114,13 @@ export function createFinaleView({root,ui,questions,initial,onUpdate,onFinish,on
  }
  async function introduce(){
   if(disposed||tutorial||s.tutorialSeen)return;clock?.pause('tutorial',true);busy=true;syncHelp();
-  const overlay=el('div','finale-tutorial'),art=img('activities/bible.png'),copy=el('p','','Need help? Tap the Bible button.');
+  const overlay=el('div','finale-tutorial'),art=img('activities/bible.png'),copy=el('p','',questions.some(q=>q.help)?'When a Bible button is available, tap it for help.':'Choose the best answer to each question.');
   const artAnchor=el('div','finale-tutorial-art-anchor');artAnchor.append(art);overlay.append(artAnchor,copy);root.append(overlay);tutorial=overlay;
   const proceed=button('Got it!',()=>finishTutorial(),'pill');overlay.append(proceed);
   let finishing=false;overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Bible help tutorial');nav.inert=true;
   async function finishTutorial(){
    if(finishing||disposed)return;finishing=true;proceed.disabled=true;proceed.style.visibility='hidden';copy.style.visibility='hidden';
-   try{if(!quick&&!reduced.matches){const a=art.getBoundingClientRect(),b=help.getBoundingClientRect();await host.animate(art,[{transform:'translate(0,0) scale(1)'},{transform:'translate('+(b.left+b.width/2-a.left-a.width/2)+'px,'+(b.top+b.height/2-a.top-a.height/2)+'px) scale('+b.width/a.width+')'}],600,{easing:'ease-in-out'})}}catch{}
+   try{if(questions[s.index]?.help&&!quick&&!reduced.matches){const a=art.getBoundingClientRect(),b=help.getBoundingClientRect();await host.animate(art,[{transform:'translate(0,0) scale(1)'},{transform:'translate('+(b.left+b.width/2-a.left-a.width/2)+'px,'+(b.top+b.height/2-a.top-a.height/2)+'px) scale('+b.width/a.width+')'}],600,{easing:'ease-in-out'})}}catch{}
    if(disposed)return;overlay.remove();tutorial=null;commit({...s,tutorialSeen:true});nav.inert=false;body.classList.remove('finale-concealed');
    // Start the entrance while tutorial pause is still set, then release it.
    body.enterCards();clock?.pause('tutorial',false);
