@@ -40,6 +40,9 @@ mutate('reject wrong day order',d=>[d.days[0],d.days[1]]=[d.days[1],d.days[0]],'
 mutate('reject unknown field',d=>d.unexpected=true,'schema.additionalProperties');
 mutate('reject wrong translation',d=>d.translation='ESV','schema.const');
 mutate('reject Day 6 microgames',d=>d.days[5].challenge=structuredClone(d.days[0].challenge),'schema.const');
+mutate('reject early finale',d=>d.days[0].challenge={kind:'finale'},'schema.const');
+mutate('reject recap on Day 1',d=>d.days[0].intro=structuredClone(d.days[1].intro),'schema.const');
+mutate('reject introduction on Day 2',d=>d.days[1].intro=structuredClone(d.days[0].intro),'schema.const');
 mutate('reject game-specific assignment',d=>q(d).presentations=['match-pairs'],'schema.additionalProperties');
 mutate('reject wrong answer ID',d=>q(d).correctChoiceId='z','answer.choice');
 mutate('reject duplicate choice text',d=>q(d).choices[1].text=q(d).choices[0].text.toUpperCase(),'value.duplicate');
