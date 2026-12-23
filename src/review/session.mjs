@@ -22,12 +22,18 @@ function fileName(name){
 function lessonObject(data){
   if(!record(data))throw Error('Lesson must be a JSON object');
   bounded(JSON.stringify(data),MAX_LESSON_BYTES,'Lesson');
-  if(data.editorial?.status==='approved')throw Error('Approved lessons cannot be imported into this draft-only Studio');
 }
 // Migrate only the working draft. Preserve exact original and retired values
 // (including prior working edits) in the private session backup, not the lesson.
 export function migrateSession(session){
  const next=clone(session),d=next.working;
+ if(record(d.editorial)&&(d.editorial.status==='approved'||Object.hasOwn(d.editorial,'approval'))){
+  d.editorial.status='draft';
+  delete d.editorial.approval;
+  delete next.supportReviews;
+  delete next.sectionReviews;
+  delete next.blockerDecisions;
+ }
  const legacy={...(next.legacy??{})};
  if(record(d.treasure)&&Object.hasOwn(d.treasure,'artBrief')){if(!Object.hasOwn(legacy,'artBrief'))legacy.artBrief=d.treasure.artBrief;delete d.treasure.artBrief}
  if(record(d.trail)){
@@ -73,7 +79,8 @@ export function createSession(text,name){
 }
 export function serializeSession(session){
   if(!keys(session,['format','version','fileName','original','working','notes',...['legacy','supportReviews','sectionReviews','blockerDecisions'].filter(k=>Object.hasOwn(session??{},k))])||session.format!=='bibloquest-review-session'||session.version!==1)throw Error('Unsupported review session format');
-  fileName(session.fileName);lessonObject(session.original);lessonObject(session.working);notesObject(session.notes);
+    fileName(session.fileName);lessonObject(session.original);lessonObject(session.working);notesObject(session.notes);
+  if(session.working.editorial?.status==='approved'||Object.hasOwn(session.working.editorial??{},'approval'))throw Error('Working lesson must be an unapproved draft');
   if(session.legacy!==undefined&&(!record(session.legacy)||Object.keys(session.legacy).some(k=>!['artBrief','trailBrief','trailTheme','reviewFile','questionPresentations','scriptureLinks'].includes(k))))throw Error('Invalid legacy session data');
   if(session.supportReviews!==undefined&&!validSupportReviews(session.supportReviews))throw Error('Invalid answer-support reviews');
   if(session.sectionReviews!==undefined&&!validSectionReviews(session.sectionReviews))throw Error('Invalid section review state');
