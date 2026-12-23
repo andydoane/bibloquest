@@ -78,7 +78,7 @@ test('toggleItalicRange applies, merges, and removes italics cleanly', () => {
   assert.equal(normalizeItalics('abc', []), undefined);
 });
 
-test('state helpers cascade lesson IDs, import eatyourbible quizzes, and reject approved lessons', () => {
+test('state helpers cascade lesson IDs, import eatyourbible quizzes, and reopen approved lessons as drafts', () => {
   const draft = createEmptyDraft('ot01');
   syncLessonIds(draft, 'ot71');
   assert.equal(draft.id, 'ot71');
@@ -104,7 +104,14 @@ test('state helpers cascade lesson IDs, import eatyourbible quizzes, and reject 
 
   const approved = structuredClone(exported);
   approved.editorial.status = 'approved';
-  assert.throws(() => loadDraftFromJson(JSON.stringify(approved)), /already approved/i);
+  approved.editorial.approval = {releaseReady:false};
+
+  const reopened = loadDraftFromJson(JSON.stringify(approved));
+  assert.equal(reopened.editorial.status, 'draft');
+  assert.equal(reopened.editorial.approval, undefined);
+  assert.equal(reopened.id, approved.id);
+  assert.deepEqual(prepareLessonForExport(reopened), exported);
+  assert.equal(approved.editorial.status, 'approved');
 
   const reloaded = loadDraftFromJson(JSON.stringify(exported));
   assert.equal(reloaded.id, 'ot71');
