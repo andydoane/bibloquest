@@ -1161,10 +1161,11 @@
     "blockers": [],
     "approval": {
       "reviewer": "Andrew Doane",
-      "approvedAt": "2026-12-23T19:35:57.496Z",
+      "approvedAt": "2026-12-23T20:48:00.020Z",
       "scriptureArchiveSha256": "f7b2cb30d4cc527532252a2b527eb41de57487d37d4d00a737c9226879e2621f",
       "releaseReady": false,
-      "contentSha256": "792f2cfa5a292da7bbd933af480bd57dd1fb4720ffd57171d889073d403dd79a"
+      "contentSha256": "5d2614cb48a6f5ee0ed0e12b02d0eecc6353115d079e330b4f0c9d754fc37c85"
     }
-  }
+  },
+  "storyReference": "Genesis 6-7"
 }

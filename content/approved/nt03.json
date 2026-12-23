@@ -1449,11 +1449,12 @@
     "blockers": [],
     "approval": {
       "reviewer": "Andrew Doane",
-      "approvedAt": "2026-12-23T14:36:02.339Z",
+      "approvedAt": "2026-12-23T20:46:54.949Z",
       "scriptureArchiveSha256": "f7b2cb30d4cc527532252a2b527eb41de57487d37d4d00a737c9226879e2621f",
       "releaseReady": false,
-      "contentSha256": "562fa970081aed0797c696c7bbffdacb9c9132fe3a2a222565c85e00b210b756"
+      "contentSha256": "566ec07acfc455d6a9b6b00c76a113761ec674ad745e91f6c2809b82006c5641"
     }
   },
-  "storySummary": "The story of the birth of Jesus, the Son of God and savior of the world!"
+  "storySummary": "The story of the birth of Jesus, the Son of God and savior of the world!",
+  "storyReference": "Luke 2"
 }
