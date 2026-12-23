@@ -49,7 +49,7 @@
         ]
       },
       "lookFor": {
-        "prompt": "What famous person was born in the city of Bethlehem?",
+        "prompt": "Look for what famous person was born in the city of Bethlehem.",
         "questionId": "nt03-d01-q01"
       },
       "explanation": [
@@ -63,23 +63,8 @@
         "questions": [
           {
             "id": "nt03-d01-q01",
-            "kind": "multipleChoice",
-            "prompt": "What famous person was born in the city of Bethlehem?",
-            "choices": [
-              {
-                "id": "a",
-                "text": "King David"
-              },
-              {
-                "id": "b",
-                "text": "Goliath"
-              },
-              {
-                "id": "c",
-                "text": "Moses"
-              }
-            ],
-            "correctChoiceId": "a",
+            "kind": "matching",
+            "prompt": "For each word, select a word that matches it.",
             "origin": {
               "kind": "adapted-devotional",
               "locator": "New HTEYB NT 03.odt, Day 1, question 1"
@@ -107,7 +92,34 @@
                   "endVerse": 4
                 }
               ]
-            }
+            },
+            "pairs": [
+              {
+                "id": "entry-1",
+                "left": "Mary",
+                "right": "Mother"
+              },
+              {
+                "id": "entry-2",
+                "left": "Joseph",
+                "right": "Husband"
+              },
+              {
+                "id": "entry-3",
+                "left": "David",
+                "right": "King"
+              },
+              {
+                "id": "entry-4",
+                "left": "Jesus",
+                "right": "Baby"
+              },
+              {
+                "id": "entry-5",
+                "left": "Caesar",
+                "right": "Law"
+              }
+            ]
           },
           {
             "id": "nt03-d01-q02",
@@ -1449,11 +1461,11 @@
     "blockers": [],
     "approval": {
       "reviewer": "Andrew Doane",
-      "approvedAt": "2026-12-23T04:01:24.285Z",
+      "approvedAt": "2026-12-23T13:21:40.684Z",
       "scriptureArchiveSha256": "f7b2cb30d4cc527532252a2b527eb41de57487d37d4d00a737c9226879e2621f",
       "releaseReady": false,
-      "contentSha256": "d286f90c00638f60a7ec9feeca267692b2da8507219bc6b667054b953818d7be"
+      "contentSha256": "1e837e93f2de19214f5324bea5439624ffbc5f247b882fc47c65694c85788222"
     }
   },
-  "storySummary": "The story of the birth of Jesus, the Son of God and savior of the world!"
+  "storySummary": "The story of the birth of Jesus, the Son of God and Savior of the world."
 }
