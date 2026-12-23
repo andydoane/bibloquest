@@ -48,6 +48,7 @@ test('static workspace uses shared validator, reading and approval; only fetches
  }
  assert.equal((await requestReview('reading',{spans:[]})).status,422);
  let session=createSession(draftText,'ot55.json');session.working.editorial.notes=session.working.editorial.notes.map(n=>({...n,acknowledged:true}));
+ session.working.storySummary='The story of a giant Philistine champion who challenged Israel and a young shepherd who trusted the LORD.';
  for(const section of REVIEW_SECTIONS)session=markSection(session,section);
  for(const [i] of session.working.editorial.blockers.entries())session=decideBlocker(session,i,'resolved');
  const payload={lesson:session.working,fileName:session.fileName,sectionReviews:session.sectionReviews,blockerDecisions:session.blockerDecisions,supportReviews:session.supportReviews??[],reviewer:'Test reviewer',confirmed:true};

@@ -127,3 +127,32 @@ test('new Maker drafts never invent source, evidence, links or help; preserve ex
  q.checkBible._referenceInput='not a verse';assert.throws(()=>prepareLessonForExport(d),/invalid Check Bible/);
  assert.equal(loadDraftFromJson(d).days[2].challenge.questions[0].checkBible._referenceInput,'not a verse');
 });
+
+test('story summary survives Maker import and export independently of Day 1 intro', () => {
+  const draft = createEmptyDraft('ot55');
+  assert.equal(draft.storySummary, '');
+
+  draft.storySummary = '  The story of David and Goliath.  ';
+  draft.days[0].intro.text = 'Today we begin the story of David and Goliath.';
+
+  const exported = prepareLessonForExport(draft);
+  assert.equal(exported.storySummary, 'The story of David and Goliath.');
+  assert.equal(exported.days[0].intro.text, draft.days[0].intro.text);
+
+  const reopened = loadDraftFromJson(JSON.stringify(exported));
+  assert.equal(reopened.storySummary, exported.storySummary);
+  assert.equal(reopened.days[0].intro.text, draft.days[0].intro.text);
+  assert.equal(prepareLessonForExport(reopened).storySummary, exported.storySummary);
+});
+
+test('Maker supports older lessons without a story summary', () => {
+  const draft = createEmptyDraft('ot55');
+  const exported = prepareLessonForExport(draft);
+  assert.equal(Object.hasOwn(exported, 'storySummary'), false);
+
+  const reopened = loadDraftFromJson(JSON.stringify(exported));
+  assert.equal(reopened.storySummary, '');
+
+  reopened.storySummary = '   ';
+  assert.equal(Object.hasOwn(prepareLessonForExport(reopened), 'storySummary'), false);
+});

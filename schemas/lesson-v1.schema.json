@@ -16,6 +16,11 @@
       "minLength": 1,
       "pattern": "\\S"
     },
+    "storySummary": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
     "source": {
       "$ref": "#/$defs/source"
     },

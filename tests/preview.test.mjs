@@ -194,3 +194,14 @@ test('automatic discovery needs an approved artifact, known ID and both PNGs, wi
  art.add('public/assets/treasures/nt04.png');
  assert.deepEqual(Object.keys(await discoverStories(options)),['nt03','nt04','ot55']);
 });
+test('approved story summaries and Day 1 introductions are projected independently', async () => {
+    const { readFile } = await import('node:fs/promises');
+    const lessons = await loadStories();
+    for (const [id, lesson] of Object.entries(lessons)) {
+        const source = JSON.parse(await readFile(
+            new URL('../content/approved/' + id + '.json', import.meta.url), 'utf8'
+        ));
+        assert.equal(lesson.storySummary, source.storySummary);
+        assert.equal(lesson.days[0].intro.text, source.days[0].intro.text);
+    }
+});

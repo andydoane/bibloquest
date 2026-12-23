@@ -327,6 +327,7 @@ test('misordered Day 5 selections can be moved then edited as one retained-porti
 });
 function allReviewed(){
  let s=make();
+ s.working.storySummary='The story of David and Goliath.';
  s.working.editorial.notes=s.working.editorial.notes.map(n=>({...n,acknowledged:true}));
  for(const section of REVIEW_SECTIONS)s=markSection(s,section);
  for(const [i] of s.working.editorial.blockers.entries())s=decideBlocker(s,i,i===3?'release-only':'resolved');
@@ -405,7 +406,8 @@ test('migration never creates Bible help from evidence',()=>{
  assert.deepEqual(parseSession(serializeSession(next)).working.days[4].challenge.questions[1].checkBible,{spans:[]});
 });
 test('completion identifies exact missing sections, with no repeated generic blocker decisions',()=>{
- let s=make();s.working.editorial.notes=s.working.editorial.notes.map(n=>({...n,acknowledged:n.section!=='overview'}));
+ let s=make();
+ s.working.storySummary='The story of David and Goliath.';s.working.editorial.notes=s.working.editorial.notes.map(n=>({...n,acknowledged:n.section!=='overview'}));
  for(const section of REVIEW_SECTIONS.filter(x=>!['overview','day6'].includes(x)))s=markSection(s,section);
  assert.equal(reviewedSections(s).length,7);assert.deepEqual(approvalTasks(s).map(t=>[t.section,t.target]),[['overview','review'],['day6','review']]);
  assert.deepEqual(outstandingBlockers(s),[]);
@@ -427,4 +429,31 @@ test('legacy review snapshot retains own unchanged content despite obsolete depe
  old.value.previous=structuredClone(s.working.days[4]);old.value.quiz=structuredClone(s.working.quiz);old.reviews=[];r.snapshot=JSON.stringify(old);
  s.working.days[4].lookFor.prompt+=' New wording';
  const next=parseSession(serializeSession(s));assert.ok(reviewedSections(next).includes('day6'));assert.ok(!reviewedSections(next).includes('day5'));
+});
+test('story summary is editable and survives a Review Studio backup', () => {
+    const s = make();
+    const summary = 'The story of David and Goliath.';
+    s.working = changeField(s.working, ['storySummary'], summary);
+    const restored = parseSession(serializeSession(s));
+    assert.equal(restored.working.storySummary, summary);
+    assert.deepEqual(restored.working.days[0].intro, source.days[0].intro);
+    assert.deepEqual(restored.original, source);
+});
+
+test('editing story summary reopens only Lesson details', () => {
+    const s = allReviewed();
+    const working = changeField(s.working, ['storySummary'], 'A revised story teaser.');
+    const next = retainSectionReviews({ ...s, working });
+    assert.deepEqual(reviewedSections(next), REVIEW_SECTIONS.filter(x => x !== 'overview'));
+});
+
+test('approval requires a nonblank story summary', () => {
+    for (const value of [undefined, '', '   ']) {
+        let s = allReviewed();
+        if (value === undefined) delete s.working.storySummary;
+        else s.working.storySummary = value;
+        s = markSection(s, 'overview');
+        assert.ok(approvalGaps(s).includes('overview: Enter a Story Summary'));
+    }
+    assert.deepEqual(approvalGaps(allReviewed()), []);
 });

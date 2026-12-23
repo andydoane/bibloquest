@@ -82,6 +82,7 @@ export function createEmptyDraft(id = 'ot01') {
     schemaVersion: 1,
     id: safeId,
     title: '',
+    storySummary: '',
     importantIdea: {text: ''},
     translation: 'BSB',
     memoryVerse: {sourceReference: '', spans: []},
@@ -185,6 +186,7 @@ export function prepareLessonForExport(draft) {
   const questions=(draft.days??[]).flatMap(d=>[d.intro,...(d.challenge?.questions??[])]).concat(draft.quiz?.questions??[]);
   for(const q of questions)if(q?.checkBible?._referenceInput!==undefined)throw Error('Correct the invalid Check Bible reference before exporting: '+q.checkBible._referenceInput);
   const out={schemaVersion:1,id:(draft.id??'').trim().toLowerCase(),title:(draft.title??'').trim()};
+  if(hasText(draft.storySummary))out.storySummary=draft.storySummary.trim();
   if(draft.source)out.source=clone(draft.source);
   if(draft.classroomSource)out.classroomSource=clone(draft.classroomSource);
   out.importantIdea={...clone(draft.importantIdea??{}),text:(draft.importantIdea?.text??'').trim()};
@@ -303,6 +305,7 @@ export function loadDraftFromJson(rawText) {
   const base = createEmptyDraft(LESSON_ID_PATTERN.test(parsed.id ?? '') ? parsed.id : 'ot01');
   base.id = typeof parsed.id === 'string' ? parsed.id : base.id;
   base.title = parsed.title ?? '';
+  base.storySummary = parsed.storySummary ?? '';
   if(parsed.source)base.source=clone(parsed.source);
   if(parsed.classroomSource)base.classroomSource=clone(parsed.classroomSource);
   base.importantIdea={...clone(parsed.importantIdea??{}),text:parsed.importantIdea?.text??''};
@@ -514,11 +517,12 @@ export function importEatYourBibleQuiz(rawText, draft, fileName = '') {
 export function computeSectionStatuses(draft) {
   const overviewReady = LESSON_ID_PATTERN.test(draft.id ?? '')
     && hasText(draft.title)
+    && hasText(draft.storySummary)
     && hasText(draft.importantIdea?.text)
     && hasText(draft.treasure?.name)
     && hasText(draft.treasure?.description)
     && hasText(draft.treasure?.reference);
-  const overviewTouched = hasText(draft.title) || hasText(draft.source?.locator) || hasText(draft.importantIdea?.text) || hasText(draft.treasure?.name);
+  const overviewTouched = hasText(draft.title) || hasText(draft.storySummary) || hasText(draft.source?.locator) || hasText(draft.importantIdea?.text) || hasText(draft.treasure?.name);
 
   const statuses = {
     overview: overviewReady ? 'ready' : overviewTouched ? 'partial' : 'empty'

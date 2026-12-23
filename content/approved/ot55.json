@@ -1524,14 +1524,11 @@
     "blockers": [],
     "approval": {
       "reviewer": "Andrew Doane",
-      "approvedAt": "2026-12-08T14:58:44.351Z",
+      "approvedAt": "2026-12-23T04:10:33.634Z",
       "scriptureArchiveSha256": "f7b2cb30d4cc527532252a2b527eb41de57487d37d4d00a737c9226879e2621f",
-      "answerSupportQuestionIds": [
-        "ot55-d05-q02",
-        "ot55-fq08"
-      ],
       "releaseReady": false,
-      "contentSha256": "f9d73e0c77bba15c4de0446f8ffa580945f192b185d2110362a9ef467b67dc4e"
+      "contentSha256": "c32ca7ed1ab870dc38f56c91259fafd82011c3b8cea88bb4ac8b4ac12fcf3e0c"
     }
-  }
+  },
+  "storySummary": "The story of a giant Philistine champion who challenged Israel and a young shepherd who trusted the LORD."
 }

@@ -28,6 +28,7 @@ Historical milestones below describe the contract at their respective dates; D06
 |---|---|
 | schemaVersion | Integer 1; incompatible contract changes need explicit migration/version decision. |
 | id, title | Stable original ID; actual source title, not a newly invented title. |
+| storySummary | Brief, spoiler-free story teaser for the child app's Story Summary page. Independent of the Day 1 introduction. Nonblank when supplied; optional during the transition for existing curriculum. |
 | source | Optional archival provenance; kind fixture remains prohibited for real content. |
 | classroomSource | Optional supplementary classroom manuscript provenance; does not override source or reading spans. |
 | importantIdea | Required object: text; optional archival origin and locator. Preserve classroom Important Idea verbatim when present; otherwise derive from devotional, flag new wording for review. |

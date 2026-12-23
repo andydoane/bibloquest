@@ -38,6 +38,17 @@ mutate('reject eleven finale questions',d=>d.quiz.questions.push(structuredClone
 mutate('reject missing day',d=>d.days.pop(),'schema.minItems');
 mutate('reject wrong day order',d=>[d.days[0],d.days[1]]=[d.days[1],d.days[0]],'schema.const');
 mutate('reject unknown field',d=>d.unexpected=true,'schema.additionalProperties');
+
+test('story summary is accepted independently of Day 1 introduction',()=>{
+ const d=structuredClone(real);
+ d.storySummary='The story of David and Goliath.';
+ assert.deepEqual(check(d),{valid:true,issues:[]});
+ assert.deepEqual(d.days[0].intro,real.days[0].intro);
+});
+
+mutate('reject empty story summary',d=>d.storySummary='','schema.minLength');
+mutate('reject whitespace-only story summary',d=>d.storySummary='   ','schema.pattern');
+mutate('reject nontext story summary',d=>d.storySummary=123,'schema.type');
 mutate('reject wrong translation',d=>d.translation='ESV','schema.const');
 mutate('reject Day 6 microgames',d=>d.days[5].challenge=structuredClone(d.days[0].challenge),'schema.const');
 mutate('reject early finale',d=>d.days[0].challenge={kind:'finale'},'schema.const');
@@ -158,14 +169,16 @@ test('restored ending of verse supports exact revised evidence while conversion 
 
 import {approveLesson,approvalDigest} from '../src/curriculum/approval.mjs';
 import {REVIEW_SECTIONS,markSection,decideBlocker} from '../src/review/review-state.mjs';
-function ready(d){
- d.editorial.notes=d.editorial.notes.map(n=>({...n,acknowledged:true}));
- let s={working:d,fileName:'ot55.json'};
+function ready(d) {
+  d.storySummary = 'The story of a giant Philistine champion who challenged Israel and a young shepherd who trusted the LORD.';
+  d.editorial.notes = d.editorial.notes.map(n => ({ ...n, acknowledged: true }));
+  let s = { working: d, fileName: 'ot55.json' };
 
- for(const section of REVIEW_SECTIONS)s=markSection(s,section);
- for(const [i] of d.editorial.blockers.entries())s=decideBlocker(s,i,i===3?'release-only':'resolved');
- return s;
+  for (const section of REVIEW_SECTIONS) s = markSection(s, section);
+  for (const [i] of d.editorial.blockers.entries()) s = decideBlocker(s, i, i === 3 ? 'release-only' : 'resolved');
+  return s;
 }
+
 test('approved partial reading needs no support IDs or private snapshots',()=>{
  const s=ready(day5Partial()),a=approveLesson(validate,s,'Test reviewer',true,new Date('2026-12-07T00:00:00.000Z'));
  assert.ok(!Object.hasOwn(a.editorial.approval,'answerSupportQuestionIds'));

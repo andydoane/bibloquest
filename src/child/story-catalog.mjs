@@ -52,5 +52,6 @@ export function storyStatus(story,lesson,progress){
 }
 export function runtimeStory(id,lesson){const story=storyById(id);return story&&lesson?.id===id?{...story,title:lesson.title??story.title,artwork:'stories/'+id+'.png'}:story}
 export function storySummary(story,lesson){
- return storyStatus(story,lesson,null)==='available'?(lesson.days[0].intro?.text??null):null;
+ if(storyStatus(story,lesson,null)!=='available')return null;
+ return lesson.storySummary??lesson.days[0].intro?.text??null;
 }

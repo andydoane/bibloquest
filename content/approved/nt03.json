@@ -1449,10 +1449,11 @@
     "blockers": [],
     "approval": {
       "reviewer": "Andrew Doane",
-      "approvedAt": "2026-12-22T14:14:33.268Z",
+      "approvedAt": "2026-12-23T04:01:24.285Z",
       "scriptureArchiveSha256": "f7b2cb30d4cc527532252a2b527eb41de57487d37d4d00a737c9226879e2621f",
       "releaseReady": false,
-      "contentSha256": "276225ce0529ee5e92b9e991e69335ff8baf35b57440ca517901ef0b6ee1ac10"
+      "contentSha256": "d286f90c00638f60a7ec9feeca267692b2da8507219bc6b667054b953818d7be"
     }
-  }
+  },
+  "storySummary": "The story of the birth of Jesus, the Son of God and savior of the world!"
 }

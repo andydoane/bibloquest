@@ -328,6 +328,11 @@ function renderOverview() {
   ));
 
   stage.append(el('div',{class:'maker-card'},
+    el('div',{class:'maker-card-head'},el('h3',{text:'Story Summary'})),
+    textField('Story Summary',draft.storySummary??'',v=>{draft.storySummary=v;},{multiline:true,rows:3,placeholder:'A brief, spoiler-free teaser introducing the Bible story.'})
+  ));
+
+  stage.append(el('div',{class:'maker-card'},
     el('div',{class:'maker-card-head'},el('h3',{text:'Important Idea'})),
     textField('Important Idea statement',draft.importantIdea.text,v=>{draft.importantIdea.text=v;},{multiline:true,rows:2,placeholder:'One clear, child-friendly sentence summarizing the week.'})
   ));

@@ -1,32 +1,38 @@
 # BibloQuest — Living Project Handoff
 
-## Current status — December 22, 2026
+## Current status — December 23, 2026
 
-Verified main 269e2cf9f9f83f79bef27db33b4173464a1111b2 contains the
-owner's approved NT03 artifact; no open PR at inspection. D067 authoring
-simplification is owner-accepted for NT03 approval. D066 device acceptance
-remains unconfirmed. Post-week polish and two full six-day playthroughs
-are owner-accepted; no third OT55 full-week test needed.
+D067 authoring simplification is owner-accepted. D068 multi-story support is working locally with OT55 and NT03. D069 Story Summary and approved curriculum reopening are implemented and locally accepted.
 
-## Current candidate implementation — D068
+All current curriculum validation, Maker, Review Studio, preview and static site tests pass in the owner's local repository. D069 commit, push, CI and physical-device verification remain pending.
 
-- Owner-authorized multi-story and profile-ready storage foundation.
-  Preserve 123 stories/six paths, daily gate, independent journeys,
-  profile-wide gems/Vault, and completed-content review. No profile UI.
-- Automatic registration from approved JSON and two same-ID PNGs using
-  shared local/static preparation; NT03 JSON is already on main.
-  Owner needs public/assets/stories/nt03.png and
-  public/assets/treasures/nt03.png. No manual registry changes.
-- New normal and QA versioned profile keys; legacy saved state retained
-  unchanged. Daily reservation prevents same-day quest switching bypass.
-  The existing calibrated trail is reused for all stories.
-- Local targeted tests: 53/53 pass (profile-store, journey, app-testing,
-  story-catalog, reading-gems, story-review); changed modules syntax
-  checked. Full curriculum, assets, static build and CI/device acceptance
-  pending; selective workspace lacks complete corpus and artwork.
-- Owner acceptance: review CI, merge only if satisfied, add NT03 PNGs,
-  then follow TESTING.md D068 focused checks. No production publication
-  or merge is authorized by this implementation.
+D066 device acceptance remains unconfirmed. Post-week polish and two full six-day playthroughs are owner-accepted; no third OT55 full-week test needed.
+
+## Latest accepted local implementation — D069
+
+- Independent, brief, spoiler-free Story Summary, separate from the Day 1 introduction.
+- Optional top-level `storySummary` in schema v1 preserves compatibility with existing curriculum. New approvals require a nonblank summary.
+- Lesson Maker includes Story Summary in Lesson Overview above Important Idea.
+- Review Studio includes Story Summary in Lesson details below Lesson title. Editing it invalidates only the Lesson details section review.
+- Shared local/static child projection includes the authored summary. Older lessons without one temporarily fall back to the Day 1 introduction.
+- Both authoring tools can reopen approved curriculum as editable drafts. Review Studio preserves the imported original independently. Working drafts discard previous approval metadata and require fresh review and approval.
+- OT55 and NT03 have been reapproved with independently authored summaries. Owner confirmed both summaries display correctly in the local child app.
+- No changes to gameplay, navigation, visual design, Scripture content or progress storage were required.
+- Final owner-local validation: 4/4 curriculum artifacts valid; Maker 8/8, curriculum 88/88, Review Studio 51/51, preview 262/262 and site 2/2 tests passed. Static site build successful. Total 411 passing automated test executions, including repeated tests within the preview suite.
+- Implementation completed entirely in Instant through incremental owner-applied edits and testing, without an automated PR.
+- Owner-managed commit and push remain pending. Local acceptance does not establish physical-device acceptance or production release authorization.
+
+## Multi-story foundation — D068
+
+- Multi-story and profile-ready storage foundation implemented through PR #57 and reported working by the owner.
+- Preserves 123 stories across six paths, independent journeys, profile-wide gems and Vault, and completed-content review. No multiple-profile UI yet.
+- Automatic registration from validated approved JSON and two same-ID PNGs using shared local/static preparation. OT55 and NT03 are available locally. No manual registry changes are required for additional stories.
+- Child-facing availability states are Coming Soon, Available and Completed.
+- New normal and QA versioned profile keys preserve legacy saved state. Daily reservation prevents same-day quest switching from bypassing the daily allowance.
+- One active quest per child; paused story progress and earned rewards are retained. The existing calibrated trail is reused for all stories.
+- Initial targeted implementation tests passed 53/53. Subsequent owner-local D069 regression testing also passed, including profile storage and automatic story discovery.
+- Remaining focused device acceptance should follow TESTING.md D068.
+- Owner intends to add and test another one or two lessons before implementing multiple child profiles.
 
 ## Previous candidate implementation — D066
 
@@ -54,8 +60,9 @@ are owner-accepted; no third OT55 full-week test needed.
   dependency installation failed (uncached require-from-string); full
   corpus/artwork was not collected. GitHub Actions must verify these checks.
 - Device acceptance: follow TESTING.md D066 (no third full-week playthrough).
-  After acceptance, resume the staged Instant curriculum conversion workflow
-  before coordinated multi-story/profile architecture planning.
+  Multi-story support and further curriculum development have since
+  proceeded under D068 and D069. Focused device acceptance remains
+  outstanding unless separately confirmed by the owner.
 
 ## Latest accepted implementation — R01 reading-gem scroll stability
 
@@ -179,10 +186,14 @@ owner-managed.
 
 ## Next tasks
 
-1. Review D068 CI and perform focused multi-story/device acceptance with NT03 artwork.
-2. Design and implement the separate local child-profile UI when authorized.
-3. Develop and test the staged Instant curriculum conversion workflow.
-4. Continue toward PWA installation and offline readiness; revisit deferred supplementary validation.
+1. Commit and push D069 after owner review; verify GitHub Actions.
+2. Add and test another one or two approved lessons using the Instant
+   curriculum workflow to confirm multi-story versatility.
+3. Complete outstanding focused D066 and D068 device acceptance.
+4. Design and implement multiple local child profiles when authorized.
+   Consult BibloZoo's ios-prep branch for profile-screen design consistency.
+5. Continue toward PWA installation and offline readiness; revisit
+   deferred supplementary validation.
 
 Post-week polish and full-week owner acceptance are complete.
 No third full-week playthrough is required at this milestone.

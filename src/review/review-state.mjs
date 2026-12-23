@@ -5,7 +5,7 @@ export function sectionSnapshot(lesson,section,supportReviews=[]){
  if(!REVIEW_SECTIONS.includes(section)||!lesson)return null;
  const notes=(Array.isArray(lesson.editorial?.notes)?lesson.editorial.notes:[]).filter(n=>n.section===section);
  const day=/^day[1-6]$/.test(section)?Number(section.slice(3)):null;
- let value=section==='overview'?{id:lesson.id,title:lesson.title,source:lesson.source,classroomSource:lesson.classroomSource,translation:lesson.translation,importantIdea:lesson.importantIdea,memoryVerse:lesson.memoryVerse}:section==='treasure'?{treasure:lesson.treasure,trail:lesson.trail}:section==='quiz'?{quiz:lesson.quiz}: {day:lesson.days?.[day-1]};
+ let value=section==='overview'?{id:lesson.id,title:lesson.title,storySummary:lesson.storySummary,source:lesson.source,classroomSource:lesson.classroomSource,translation:lesson.translation,importantIdea:lesson.importantIdea,memoryVerse:lesson.memoryVerse}:section==='treasure'?{treasure:lesson.treasure,trail:lesson.trail}:section==='quiz'?{quiz:lesson.quiz}: {day:lesson.days?.[day-1]};
  return JSON.stringify({id:lesson.id,section,value,notes});
 }
 export function validSectionReviews(reviews){
@@ -64,6 +64,9 @@ export function outstandingBlockers(session){
 export function approvalTasks(session){
  if(!validSectionReviews(session.sectionReviews??[])||!validBlockerDecisions(session.blockerDecisions??[]))return [{label:'Invalid review state',section:'overview'}];
  const reviewed=new Set(reviewedSections(session)),tasks=[];
+ if(!text(session.working.storySummary)){
+  tasks.push({section:'overview',label:'Enter a Story Summary',target:'review'});
+ }
  for(const section of REVIEW_SECTIONS){
   if(!reviewed.has(section))tasks.push({section,label:'Mark section reviewed',target:'review'});
  }

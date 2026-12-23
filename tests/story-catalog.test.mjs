@@ -101,3 +101,13 @@ test('devotional accents follow every configured path, retain override, and meet
  assert.equal(devotionalPalette('ot55','not-a-color').accent,COLORS.orange);assert.equal(devotionalPalette('future').accent,COLORS.green);
  for(const name of Object.keys(COLORS)){const p=devotionalPalette('ot55',name);assert.ok(contrast(p.ink,p.accent)>=4.5,name)}
 });
+test('authored story summary takes precedence over Day 1 introduction', () => {
+    const summary = 'The story of David and Goliath.';
+    const updated = { ...lesson, storySummary: summary };
+    const story = storyById('ot55');
+
+    assert.equal(storySummary(story, updated), summary);
+    assert.equal(updated.days[0].intro.text, 'David trusts God.');
+    assert.equal(storySummary(story, lesson), 'David trusts God.');
+    assert.equal(storySummary(storyById('nt03'), updated), null);
+});
