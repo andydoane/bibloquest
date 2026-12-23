@@ -89,3 +89,7 @@ Absent/invalid art leaves the story Coming Soon; no per-story manifest
 edit is needed. Existing shared assets retain their exact SHA-256
 manifest. This automatic registration does not grant public release or
 verify artwork quality/rights; owner review remains required.
+
+## D070 — Matching link art
+
+Owner commit `6723733f006fc` supplies `public/assets/ui/matching-link.png` (512 × 512 RGBA). Exact bytes verified, SHA-256 registered in the manifest for local and static builds. No asset modification.

@@ -9,9 +9,47 @@ D071 authoring refinements are implemented through Instant-first scripted local 
 - Owner-local numerical validation: 89 curriculum and 51 Review Studio tests passed.
 - Maker location regression tests passed in the selective implementation workspace. Owner reports the presentation looks good.
 - No curriculum schema or approved lesson changes are required.
-- Final owner-local regression testing, commit and CI remain pending.
+- Committed to main; Scripture verification, curriculum verification and Pages publish passed.
 
-D067 and D069 authoring changes are owner-accepted. D068 multi-story support is working locally. D070 Challenge refinements remain in PR #58 pending owner acceptance and merge.
+D070 coordinated Challenge refinement candidate in open PR #58 incorporates D071 and the latest main,
+including the approved OT05 curriculum and assets.
+Owner authorized one PR for SEQ-01–04, MAT-01–06 and CAT-01–07.
+No multiple-profile UI, curriculum schema or approved lesson changes.
+
+- Sequence uses compact instructions, balanced wrapping and resets a failed
+  selection after feedback (including interrupted feedback recovery).
+- Matching uses fixed colored left buttons, visible right answers, explicit
+  pair links and animated swaps. Correct pairs lock; displaced unconfirmed
+  pairs become unpaired. Saved arrangement, colors and locks are validated.
+- Categorization uses two colored drop targets, stable letter buttons,
+  pointer drag or tap selection, individual undo, and retry that returns
+  only wrong assignments while fading/locking confirmed circles.
+- Maker and Review Studio share editable default prompts for these formats.
+  Importing or reopening authored prompts leaves them unchanged.
+- Old dropdown saves are upgraded at presentation time. Duplicate legacy
+  matching selections retain the correct occurrence first, then the first
+  remaining occurrence; all other journey progress remains unchanged.
+- Isolated Playground specimens cover all three formats, including an
+  eight-item categorization question. The existing linked PNG is verified
+  and registered in the shared asset manifest.
+- Local Node: 47/47 focused question-engine, journey and profile-store
+  tests passed; changed runtime modules passed syntax checks. Mock DOM
+  tests are not browser tests. Full curriculum/preview/site/build and CI
+  verification are left to repository Actions (selective workspace).
+- The original CI curriculum failure was a stale test setup for default
+  prompts. The corrected boundary test passes locally with D071's numeric
+  validation retained. Subsequent CI passed curriculum (89/89), Review
+  Studio (51/51), Maker (9/9) and artwork verification on both platforms;
+  preview passed 279/280, failing only an outdated exact UI asset list.
+  The list now includes matching-link.png and matches the CI export and
+  the manifest. Full updated CI and device acceptance remain pending.
+  CI also warns that OT05 is Coming Soon because its expected story PNG
+  is missing or invalid; artwork naming remains a separate owner task.
+- Owner acceptance: follow TESTING.md D070 on desktop and physical
+  iPhone, plus guided QA resume when a lesson uses these formats.
+  No merge, deploy or device acceptance is claimed.
+
+D067 and D069 authoring changes are owner-accepted. D068 multi-story support is working locally.
 
 D066 device acceptance remains unconfirmed. Post-week polish and two full six-day playthroughs are owner-accepted; no third OT55 full-week test needed.
 
@@ -27,7 +65,7 @@ D066 device acceptance remains unconfirmed. Post-week polish and two full six-da
 - No changes to gameplay, navigation, visual design, Scripture content or progress storage were required.
 - Final owner-local validation: 4/4 curriculum artifacts valid; Maker 8/8, curriculum 88/88, Review Studio 51/51, preview 262/262 and site 2/2 tests passed. Static site build successful. Total 411 passing automated test executions, including repeated tests within the preview suite.
 - Implementation completed entirely in Instant through incremental owner-applied edits and testing, without an automated PR.
-- Owner-managed commit and push remain pending. Local acceptance does not establish physical-device acceptance or production release authorization.
+- D069 documentation is on main. Local acceptance does not establish physical-device acceptance or production release authorization.
 
 ## Multi-story foundation — D068
 
@@ -193,7 +231,7 @@ owner-managed.
 
 ## Next tasks
 
-1. Commit and push D069 after owner review; verify GitHub Actions.
+1. Review D070 PR #58 and its Actions; perform focused physical iPhone acceptance.
 2. Add and test another one or two approved lessons using the Instant
    curriculum workflow to confirm multi-story versatility.
 3. Complete outstanding focused D066 and D068 device acceptance.

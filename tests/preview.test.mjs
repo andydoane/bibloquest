@@ -107,8 +107,8 @@ test('static preview exports only child-facing files and works below a path pref
  assert.deepEqual(JSON.parse(await readFile(join(out,'api/scripture-samples.json'),'utf8')),await loadScriptureSamples());
  assert.ok((await readFile(join(out,'src/child/active-time.mjs'))).length>0);
  const ui=await readdir(join(out,'public','assets','ui'));
- // Verify the exact child-facing asset set, including the new wooden frame.
- assert.deepEqual(ui.sort(),["back.svg","banner-left.svg","banner-right.svg","checklist-checkbox.svg","checklist-checkmark.svg","checkmark.svg","correct-answer.png","correct-count.png","incorrect-answer.png","lock.svg","menu.svg","points.png","settings.svg","star.png","story-frame.png"]);
+ // Verify the exact child-facing asset set, including the wooden frame and matching link.
+ assert.deepEqual(ui.sort(),["back.svg","banner-left.svg","banner-right.svg","checklist-checkbox.svg","checklist-checkmark.svg","checkmark.svg","correct-answer.png","correct-count.png","incorrect-answer.png","lock.svg","matching-link.png","menu.svg","points.png","settings.svg","star.png","story-frame.png"]);
  for(const name of ['look-for.png','lords-prayer.png','last-time.png'])assert.ok((await readdir(join(out,'public','assets','activities'))).includes(name));
  assert.ok((await readFile(join(out,'src/child/prayer-view.mjs'))).length>0);
 });

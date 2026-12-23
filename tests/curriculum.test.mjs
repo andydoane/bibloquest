@@ -258,7 +258,8 @@ test('limit helpers handle Unicode words and all boundary lengths',()=>{
  assert.ok(singleWord('Abinadab'));assert.ok(singleWord('Beth-el'));assert.ok(!singleWord('King Saul'));assert.ok(singleWord('123'));assert.ok(singleWord('40'));assert.ok(singleWord('4'));assert.ok(singleWord('14'));assert.ok(singleWord('400'));assert.ok(!singleWord('40 days'));assert.ok(!singleWord('4.5'));
  for(const [kind,l] of Object.entries(QUESTION_LIMITS)){
   if(kind==='dailyQuestions')continue;
-  const q=questionWithKind({id:'x',prompt:'a'.repeat(l.prompt),evidence:[]},kind);
+  const q=questionWithKind({id:'x',prompt:'',evidence:[]},kind);
+  q.prompt='a'.repeat(l.prompt);
   assert.ok(!questionLimitIssues(q,'/q').some(i=>i.path==='/q/prompt'));
   q.prompt+='a';assert.ok(questionLimitIssues(q,'/q').some(i=>i.path==='/q/prompt'));
  }

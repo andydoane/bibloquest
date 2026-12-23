@@ -1,6 +1,6 @@
 import {showLordsPrayerInfo,prayerHint} from './prayer-view.mjs';
 import {STEPS,stepsForDay,localDate,validDate,freshProgress,seedTestProgress,status,resumeScreen,startDay,dismissInstruction,shouldInstruct,instructionPreference,finishScreen,checkActivity,canReview,reviewScreen,saveTrailStep,markTrailMapSeen,saveTrailTiming,collectFinalKey,treasureEarned,awardTreasure,finishTreasure,bestQuizRecord,recordQuizReplay,collectReadingGem,canCollectReadingGem} from './journey.mjs';
-import {newPresentation,filledPrompt,validateQuestionSessions,nextQuestion,recapKey} from './question-engine.mjs';
+import {newPresentation,filledPrompt,displayPrompt,validateQuestionSessions,nextQuestion,recapKey} from './question-engine.mjs';
 import {questionView} from './question-view.mjs';
 import {questionArea} from './question-area.mjs';
 import {newFinale,validFinale,finaleComplete,answerFinale,acknowledgeFinale,finaleTotals} from './finale/engine.mjs';
@@ -424,7 +424,7 @@ function makeQuestion(prompt,preset='standard'){
  return area.text;
 }
 function presentQuestion(q,s,{onUpdate,onNext,counter,game,showIntro=false,introKey=''}){
- app.append(el('p','challenge-count',counter));const question=makeQuestion(q.prompt,game?.questionPreset??'standard');
+ app.append(el('p','challenge-count',counter));const question=makeQuestion(q.prompt,game?.questionPreset??(['sequence','matching','categorization'].includes(q.kind)?'compact':'standard'));
  const floating=game?.playLayout==='edge-to-edge';
  const area=el('div','game-preview playable-questions'),slot=actionSlot({floating,onInfo:game?()=>openGameInfo(game):null,onHelp:q.help?()=>openQuestionHelp(q):null});
  const updateAction=solved=>{slot.setHelpEnabled(!solved);if(solved){slot.update(null,null);scheduleCorrectAdvance(onNext)}};
@@ -480,7 +480,7 @@ function challenge(day,awaitingInstruction=false){
   presentQuestion(q,s,{onUpdate:value=>{if(currentContext())saveQuestion(q.id,value)},onNext:advanceQuestion,counter:'Question '+(day.questions.indexOf(q)+1)+' of '+day.questions.length,game,showIntro:!!game&&!seenGameInstructions.has(key),introKey:key});return;
  }
  const q=day.questions[Math.min(state.question,day.questions.length-1)];
- const question=makeQuestion(q.prompt);
+ const question=makeQuestion(displayPrompt(q),['sequence','matching','categorization'].includes(q.kind)?'compact':'standard');
  const area=el('div','game-preview');if(q.kind==='trueFalse'){area.append(el('span','true-preview','TRUE'),el('span','false-preview','FALSE'))}
  else if(q.choices){for(const c of q.choices)area.append(el('span','preview-choice',c.text))}
  else if(q.items){for(const c of q.items)area.append(el('span','preview-choice',c.text))}
@@ -703,7 +703,10 @@ function render(){
 function playgroundQuestions(){
  return [...data.days.slice(0,5).flatMap(day=>day.questions.filter(q=>q.kind==='trueFalse').map(q=>({q,label:'Day '+day.day+' · '+q.prompt,counter:'Question '+(day.questions.indexOf(q)+1)+' of '+day.questions.length}))),
   {q:{id:'fixture-true',kind:'trueFalse',prompt:'A triangle has three sides.',correct:true},label:'Fixture · True is correct'},
-  {q:{id:'fixture-long',kind:'trueFalse',prompt:'This intentionally long developer test statement checks how a question card behaves when a child needs to read several lines of text on a smaller phone screen. It is not part of the approved devotional curriculum.',correct:true},label:'Fixture · Long question'}];
+  {q:{id:'fixture-long',kind:'trueFalse',prompt:'This intentionally long developer test statement checks how a question card behaves when a child needs to read several lines of text on a smaller phone screen. It is not part of the approved devotional curriculum.',correct:true},label:'Fixture · Long question'},
+  {q:{id:'fixture-sequence',kind:'sequence',prompt:'Tap the events in the order they happened.',items:['First event','Second event','A longer third event to test balanced wrapping','Fourth event'].map((text,i)=>({id:String(i),text}))},label:'Fixture · Sequence'},
+  {q:{id:'fixture-matching',kind:'matching',prompt:'Tap an item on the left, then tap its match on the right.',pairs:[['Mary','Mother'],['Joseph','Husband'],['Caesar','Emperor'],['Quirinius','Governor of Syria']].map(([left,right],i)=>({id:String(i),left,right}))},label:'Fixture · Matching'},
+  {q:{id:'fixture-categorization',kind:'categorization',prompt:'Drag each item into the group where it belongs.',categories:[{id:'fruit',text:'Fruit'},{id:'animal',text:'Animals'}],items:['Apple','Lion','Orange','Sheep','Pear','Camel','Banana','Goat'].map((text,i)=>({id:String(i),text,categoryId:i%2?'animal':'fruit'}))},label:'Fixture · Categorization'}];
 }
 function scripturePlayground(){
  const p=devotionalSurface('bible-reading-screen');contentHeader(null,'bible',p.accent);

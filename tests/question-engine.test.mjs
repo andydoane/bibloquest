@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newPresentation,validPresentation,choose,submit,filledPrompt,nextQuestion,validateQuestionSessions} from '../src/child/question-engine.mjs';
+import {newPresentation,validPresentation,choose,submit,filledPrompt,nextQuestion,validateQuestionSessions,restorePresentation,finishRetry,matchPair,assignCategory,completeAnswer,displayPrompt} from '../src/child/question-engine.mjs';
 const choices=[{id:'a',text:'David'},{id:'b',text:'Saul'},{id:'c',text:'Jesse'}];
 const items=choices.map((x,i)=>({...x,correct:i!==1,categoryId:i===1?'y':'x'}));
 const pairs=choices.map(x=>({id:x.id,left:x.text,right:x.id}));
@@ -12,7 +12,7 @@ const cases=[
  [{kind:'trueFalse',correct:false},()=>['false'],()=>['true']],
  [{kind:'multipleSelect',items},()=>['c','a'],()=>['a']],
  [{kind:'sequence',items},()=>['a','b','c'],()=>['c','b','a']],
- [{kind:'matching',pairs},s=>s.order,s=>s.order.map(()=> 'a')],
+ [{kind:'matching',pairs},s=>s.order,s=>[...s.order.slice(1),s.order[0]]],
  [{kind:'categorization',items,categories:[{id:'x',text:'X'},{id:'y',text:'Y'}]},s=>s.order.map(id=>items.find(x=>x.id===id).categoryId),s=>s.order.map(()=> 'y')]
 ];
 for(const [q,right,wrong] of cases)test(q.kind+' validates, retries and resumes stable presentation',()=>{
@@ -67,10 +67,17 @@ function withDom(run){
   setAttribute(k,v){this.attrs[k]=v}
   addEventListener(k,fn){this.handlers[k]=fn}
   click(){if(!this.disabled)this.handlers.click?.()}
+  setPointerCapture(id){this.capture=id}
+  hasPointerCapture(id){return this.capture===id}
+  releasePointerCapture(){this.capture=null}
+  getBoundingClientRect(){return this.rect??{left:0,right:100,top:0,bottom:100}}
+  event(kind,props){this.handlers[kind]?.({pointerId:1,isPrimary:true,button:0,clientX:0,clientY:0,...props})}
   closest(){return {dataset:{input:'pointer'}}}
  }
- const doc={createElement:t=>new Node(t),createTextNode:t=>new Node('#text',t),addEventListener(){}};
- globalThis.document=doc;try{return run(doc)}finally{if(before===undefined)delete globalThis.document;else globalThis.document=before}
+ const doc={createElement:t=>new Node(t),createTextNode:t=>new Node('#text',t),addEventListener(){},Node};
+ const cleanup=()=>{if(before===undefined)delete globalThis.document;else globalThis.document=before};
+ globalThis.document=doc;
+ try{const result=run(doc);if(result?.then)return result.finally(cleanup);cleanup();return result}catch(error){cleanup();throw error}
 }
 const walk=n=>[n,...n.childNodes.flatMap(walk)];
 test('drawn blanks preserve adjacent punctuation, multiple blanks, and accessible blank labels',()=>withDom(doc=>{
@@ -136,4 +143,123 @@ test('multiple-select routes submission only to shared slot, disables incomplete
  select('a');assert.equal(action.enabled,true);action.fn();assert.equal(state.result,'retry');assert.equal(action.enabled,false);
  assert.equal(solved,0);finish();assert.equal(action.enabled,true);
  select('c');action.fn();assert.equal(state.result,'correct');assert.equal(action.label,null);assert.equal(solved,0);finish();assert.equal(solved,1);
+}));
+
+const matching={kind:'matching',prompt:'Match the names.',pairs};
+const categorization={kind:'categorization',prompt:'Sort the names.',items,categories:[{id:'x',text:'X'},{id:'y',text:'Y'}]};
+const serial=s=>JSON.parse(JSON.stringify(s));
+test('sequence resets selection after feedback and on interrupted retry, without reshuffling or duplicating prompt instructions',()=>withDom(doc=>{
+ const q={kind:'sequence',prompt:'Put the numbers in order.',items},initial=newPresentation(q,()=>0),p=doc.createElement('p');let state=initial,action,finish;
+ const root=questionView(q,initial,s=>state=s,{promptNode:p,onFeedback:(result,anchor,done)=>finish=done,onSubmitAction:(label,fn,options)=>action={fn,...options}});
+ const tap=id=>walk(root).find(n=>n.dataset.key===id).click();
+ assert.equal(p.childNodes[0].textContent,'Put the numbers in order. Tap a selected item to remove it.');
+ assert.ok(!walk(root).some(n=>n.className==='question-hint'));
+ for(const id of ['c','b','a'])tap(id);assert.ok(action.enabled);action.fn();
+ assert.equal(state.result,'retry');assert.ok(!action.enabled);
+ assert.deepEqual(restorePresentation(q,serial(state)).answer,[]);
+ finish();assert.deepEqual(state.answer,[]);assert.deepEqual(state.order,initial.order);assert.ok(!action.enabled);
+ assert.equal(displayPrompt({...q,prompt:'Order these. Tap a selected item to remove it.'},state),'Order these. Tap a selected item to remove it.');
+ for(const id of ['a','b','c'])tap(id);action.fn();finish();assert.equal(state.result,'correct');
+}));
+test('matching explicit aligned pairs, swap displacement, lock protection and stable restoration',()=>{
+ let s=newPresentation(matching,()=>.999);
+ assert.deepEqual(s.order,s.secondary);assert.ok(!completeAnswer(matching,s));assert.equal(new Set(s.colors).size,3);
+ s=matchPair(matching,s,'a','a');assert.deepEqual(s.answer,['a',null,null]);
+ s=matchPair(matching,s,'b','b');s=matchPair(matching,s,'c','b');
+ assert.deepEqual(s.secondary,['a','c','b']);assert.deepEqual(s.answer,['a',null,'b']);
+ s=matchPair(matching,s,'b','c');assert.ok(completeAnswer(matching,s));
+ const submitted=submit(matching,s);assert.equal(submitted.result,'retry');assert.ok(validPresentation(matching,submitted));
+ s=restorePresentation(matching,serial(submitted));assert.deepEqual(s.locked,['a']);assert.deepEqual(s.answer,['a','c','b']);assert.ok(validPresentation(matching,s));
+ assert.equal(matchPair(matching,s,'a','b'),s);assert.equal(matchPair(matching,s,'b','a'),s);
+ const colors=s.colors;s=matchPair(matching,s,'b','b');assert.deepEqual(s.answer,['a','b',null]);
+ s=matchPair(matching,s,'c','c');assert.equal(submit(matching,s).result,'correct');assert.deepEqual(s.colors,colors);
+ assert.equal(validPresentation(matching,{...s,secondary:['b','a','c']}),false);
+ assert.equal(validPresentation(matching,{...s,colors:['red','red','green']}),false);
+});
+test('legacy duplicate matching choices remain loadable and upgrade to unique right-side positions',()=>{
+ const old={order:['a','b','c'],secondary:['c','b','a'],answer:['b','b','a'],result:'retry',acknowledged:false};
+ assert.ok(validPresentation(matching,old));
+ const next=restorePresentation(matching,old,()=>0);
+ assert.deepEqual(next.answer,[null,'b','a']);assert.deepEqual(next.secondary,['c','b','a']);assert.deepEqual(next.locked,['b']);
+ assert.ok(validPresentation(matching,next));assert.deepEqual(restorePresentation(matching,serial(next)),next);
+ assert.equal(validPresentation(matching,{...next,locked:['c']}),false);
+ const solved={...old,answer:old.order,result:'correct',acknowledged:true};
+ assert.ok(validPresentation(matching,solved));assert.ok(validPresentation(matching,restorePresentation(matching,solved)));
+});
+test('matching buttons establish explicit pairs, prevent submit until all paired, and show persistent confirmation',()=>withDom(()=>{
+ let state=newPresentation(matching,()=>.999),action,finish;
+ const root=questionView(matching,state,s=>state=s,{onFeedback:(result,anchor,done)=>finish=done,onSubmitAction:(label,fn,options)=>action={fn,...options}});
+ const get=key=>walk(root).find(n=>n.dataset.key===key),tap=key=>get(key).click();
+ assert.ok(!walk(root).some(n=>n.tag==='select'));assert.ok(!action.enabled);
+ tap('left-a');tap('left-a');tap('right-a');assert.equal(state.answer[0],null);
+ tap('left-a');tap('right-a');tap('left-b');tap('right-c');tap('left-c');tap('right-b');assert.ok(action.enabled);
+ action.fn();assert.equal(state.result,'retry');finish();
+ assert.equal(get('left-a').disabled,true);assert.equal(get('right-a').disabled,true);
+ assert.ok(walk(root).some(n=>n.className==='matching-confirmed'));
+ tap('left-b');tap('right-b');assert.ok(!action.enabled);
+ tap('left-c');tap('right-c');action.fn();finish();assert.equal(state.result,'correct');
+}));
+test('categorization assignment, undo, locks and retry recovery preserve letters and colors',()=>{
+ let s=newPresentation(categorization,()=>.999);
+ s=assignCategory(categorization,s,'a','x');s=assignCategory(categorization,s,'b','x');s=assignCategory(categorization,s,'c','y');
+ assert.ok(completeAnswer(categorization,s));s=submit(categorization,s);assert.equal(s.result,'retry');
+ const restored=restorePresentation(categorization,serial(s));assert.deepEqual(restored,finishRetry(categorization,s));
+ assert.deepEqual(restored.answer,['x',null,null]);assert.deepEqual(restored.locked,['a']);
+ assert.equal(assignCategory(categorization,restored,'a',null),restored);
+ s=assignCategory(categorization,restored,'b','y');s=assignCategory(categorization,s,'b',null);
+ assert.deepEqual(s.answer,['x',null,null]);assert.deepEqual(s.order,restored.order);assert.deepEqual(s.colors,restored.colors);
+ assert.ok(validPresentation(categorization,s));assert.equal(validPresentation(categorization,{...s,locked:['b']}),false);
+});
+test('categorization tap, drag and invalid drop, undo, and retry use the same saved state',()=>withDom(()=>{
+ let state=newPresentation(categorization,()=>.999),action,finish;
+ const root=questionView(categorization,state,s=>state=s,{onFeedback:(result,anchor,done)=>finish=done,onSubmitAction:(label,fn,options)=>action={fn,...options}});
+ const get=key=>walk(root).find(n=>n.dataset.key===key),tap=key=>get(key).click();
+ const place=()=>{const nodes=walk(root).filter(n=>n.className==='category-target');nodes[0].rect={left:0,right:200,top:0,bottom:100};nodes[1].rect={left:0,right:200,top:100,bottom:200}};
+ const drag=(key,x,y,cancel=false)=>{place();const n=get(key);n.event('pointerdown',{clientX:30,clientY:250});n.event('pointermove',{clientX:x,clientY:y});n.event(cancel?'pointercancel':'pointerup',{clientX:x,clientY:y});n.click()};
+ assert.ok(!action.enabled);
+ drag('item-a',250,50);assert.equal(state.answer[0],null);
+ drag('item-a',30,50,true);assert.equal(state.answer[0],null);
+ drag('item-a',30,50);assert.equal(state.answer[0],'x');
+ assert.ok(get('item-a').classList.contains('category-collected'));assert.equal(get('circle-a').textContent,'A');
+ tap('circle-a');assert.equal(state.answer[0],null);assert.equal(get('item-a').textContent,'A - David');
+ tap('item-a');tap('category-x');tap('item-b');tap('category-x');tap('item-c');tap('category-y');
+ assert.ok(action.enabled);action.fn();assert.equal(state.result,'retry');finish();
+ assert.equal(get('circle-a').disabled,true);assert.ok(get('circle-a').classList.contains('category-locked'));assert.equal(get('circle-a').textContent,'A');
+ assert.ok(!action.enabled);assert.ok(!get('item-b').disabled);assert.ok(!get('item-c').disabled);
+ tap('item-b');tap('category-y');tap('item-c');tap('category-x');action.fn();finish();assert.equal(state.result,'correct');
+}));
+
+import {questionWithKind,newDailyQuestion,DEFAULT_QUESTION_PROMPTS} from '../src/curriculum/questions.mjs';
+test('shared authoring defaults are real editable prompts on creation and format change; existing prompts survive',()=>{
+ const lesson={id:'fixture',days:[{challenge:{questions:[]}}]};
+ for(const [kind,prompt] of Object.entries(DEFAULT_QUESTION_PROMPTS)){
+  const fresh=newDailyQuestion(lesson,1,kind);assert.equal(fresh.prompt,prompt);
+  const switched=questionWithKind({id:'q',kind:'trueFalse',prompt:'Old prompt',correct:true},kind);
+  assert.equal(switched.prompt,prompt);switched.prompt='My custom prompt';
+  assert.equal(questionWithKind(serial(switched),kind).prompt,'My custom prompt');
+ }
+});
+
+test('matching animation saves before motion, blocks overlapping input, and ignores detached completion',()=>withDom(async doc=>{
+ const pending=[];doc.Node.prototype.animate=function(frames){return {finished:new Promise(resolve=>pending.push(resolve))}};
+ let state=newPresentation(matching,()=>.999),action,updates=0;
+ const root=questionView(matching,state,s=>{state=s;updates++},{onSubmitAction:(label,fn,options)=>action={fn,...options}});
+ const tap=key=>walk(root).find(n=>n.dataset.key===key).click();
+ tap('left-a');tap('right-b');
+ assert.deepEqual(state.secondary,['b','a','c']);assert.deepEqual(state.answer,['b',null,null]);assert.equal(updates,1);
+ assert.equal(pending.length,2);assert.ok(!action.enabled);
+ tap('left-c');tap('right-c');assert.equal(updates,1);
+ root.isConnected=false;pending.splice(0).forEach(resolve=>resolve());await Promise.resolve();await Promise.resolve();
+ assert.equal(updates,1);assert.deepEqual(restorePresentation(matching,serial(state)),state);
+}));
+test('reduced-motion matching swaps immediately without invoking Web Animations',()=>withDom(doc=>{
+ const before=globalThis.matchMedia;globalThis.matchMedia=()=>({matches:true});
+ doc.Node.prototype.animate=()=>{throw Error('Animation should be skipped')};
+ try{
+  let state=newPresentation(matching,()=>.999);
+  const root=questionView(matching,state,s=>state=s,{onSubmitAction:()=>{}});
+  const tap=key=>walk(root).find(n=>n.dataset.key===key).click();
+  tap('left-a');tap('right-b');tap('left-b');tap('right-a');
+  assert.deepEqual(state.answer,['b','a',null]);
+ }finally{if(before===undefined)delete globalThis.matchMedia;else globalThis.matchMedia=before}
 }));
