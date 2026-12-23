@@ -22,9 +22,29 @@ test('oversized lesson and path-like filename rejected',()=>{
  assert.throws(()=>createSession(' '.repeat(MAX_LESSON_BYTES+1),'ot55.json'));
  assert.throws(()=>createSession(text,'../ot55.json'));
 });
-test('approved curriculum cannot enter draft-only workspace',()=>{
- const data=structuredClone(source);data.editorial.status='approved';
- assert.throws(()=>createSession(JSON.stringify(data),'ot55.json'));
+test('approved curriculum reopens as an editable draft while preserving the original',()=>{
+ const data=structuredClone(source);
+ data.editorial.status='approved';
+ data.editorial.approval={releaseReady:false};
+
+ const s=createSession(JSON.stringify(data),'ot55.json');
+ assert.deepEqual(s.original,data);
+ assert.equal(s.working.editorial.status,'draft');
+ assert.equal(s.working.editorial.approval,undefined);
+ assert.deepEqual(s.working.days,data.days);
+ assert.deepEqual(s.working.quiz,data.quiz);
+ assert.equal(s.sectionReviews,undefined);
+
+ const restored=parseSession(serializeSession(s));
+ assert.deepEqual(restored.original,data);
+ assert.equal(restored.working.editorial.status,'draft');
+
+ s.working.title='Edited title';
+ const reset=restoreOriginal(s);
+ assert.equal(reset.working.title,data.title);
+ assert.equal(reset.working.editorial.status,'draft');
+ assert.equal(reset.working.editorial.approval,undefined);
+ assert.deepEqual(reset.original,data);
 });
 test('working session round-trips with original, edits and private notes',()=>{
  const s=attachNotes(make(),'# private notes','ot55.md');s.working.title='Draft revision';
