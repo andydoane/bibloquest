@@ -26,9 +26,10 @@ export function reference(spans){
   return prev?.book===g.book&&prev.chapter===g.chapter?', '+range:(i?'; ':'')+names.get(g.book)+' '+g.chapter+':'+range;
  }).join('');
 }
-// Story Info describes the chapters represented by the approved reading spans.
-// Unlike the detailed daily references, do not imply a continuous verse range.
-export function storyReference(spans){
+// Prefer the owner's story-level display reference. Older approved lessons
+// fall back to the unique ordered chapters represented by their reading spans.
+export function storyReference(spans,authored){
+ if(typeof authored==='string'&&authored.trim())return authored;
  return [...new Set(spans.map(s=>names.get(s.book)+' '+s.chapter))].join('; ');
 }
 // Shared projection for local and static discovery. Validate the signed-off artifact
@@ -36,7 +37,7 @@ export function storyReference(spans){
 function projectLesson(lesson,bsb){
  const passage=spans=>buildChildReading(bsb,spans);
  const question=q=>({id:q.id,kind:q.kind,prompt:q.prompt,...(q.choices?{choices:q.choices}:{}),...(q.items?{items:q.items.map(({id,text,correct,categoryId})=>({id,text,...(typeof correct==='boolean'?{correct}:{}),...(categoryId?{categoryId}:{})}))}:{}),...(q.correctChoiceId?{correctChoiceId:q.correctChoiceId}:{}),...(typeof q.correct==='boolean'?{correct:q.correct}:{}),...(q.pairs?{pairs:q.pairs}:{}),...(q.categories?{categories:q.categories}:{}),...(q.checkBible?.spans?.length?{help:passage(q.checkBible.spans)}:{})});
- return {id:lesson.id,title:lesson.title,storySummary:lesson.storySummary,storyReference:storyReference(lesson.days.flatMap(d=>d.reading.spans)),importantIdea:lesson.importantIdea,treasure:lesson.treasure,lordsPrayerReading:{reference:reference(LORDS_PRAYER_SPANS),blocks:buildReading(bsb,LORDS_PRAYER_SPANS)},days:lesson.days.map(d=>({day:d.day,intro:d.intro.kind==='intro'?{text:d.intro.text}:question(d.intro),lookFor:d.lookFor.prompt,reading:passage(d.reading.spans),wordHelps:d.reading.wordHelps??[],explanation:d.explanation,nugget:d.nugget.truth,prayer:d.prayer.readingPrompt,openingPrayer:openingPrayer(lesson.id,d.day),lordsPrayer:previewPetition(d.prayer.petition,lesson.id),questions:(d.challenge.questions??lesson.quiz.questions).map(question)}))};
+ return {id:lesson.id,title:lesson.title,storySummary:lesson.storySummary,storyReference:storyReference(lesson.days.flatMap(d=>d.reading.spans),lesson.storyReference),importantIdea:lesson.importantIdea,treasure:lesson.treasure,lordsPrayerReading:{reference:reference(LORDS_PRAYER_SPANS),blocks:buildReading(bsb,LORDS_PRAYER_SPANS)},days:lesson.days.map(d=>({day:d.day,intro:d.intro.kind==='intro'?{text:d.intro.text}:question(d.intro),lookFor:d.lookFor.prompt,reading:passage(d.reading.spans),wordHelps:d.reading.wordHelps??[],explanation:d.explanation,nugget:d.nugget.truth,prayer:d.prayer.readingPrompt,openingPrayer:openingPrayer(lesson.id,d.day),lordsPrayer:previewPetition(d.prayer.petition,lesson.id),questions:(d.challenge.questions??lesson.quiz.questions).map(question)}))};
 }
 export const storyArtworkPaths=id=>['public/assets/stories/'+id+'.png','public/assets/treasures/'+id+'.png'];
 async function isPng(path){

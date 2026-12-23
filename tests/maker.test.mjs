@@ -13,7 +13,8 @@ import {
   prepareLessonForExport,
   loadDraftFromJson,
   importEatYourBibleQuiz,
-  makerIssueLocation
+  makerIssueLocation,
+  computeSectionStatuses
 } from '../src/maker/state.mjs';
 
 test('parseReference parses complex multi-segment references and single-chapter books', () => {
@@ -165,4 +166,29 @@ test('validation locations use one-based labels and the relevant Maker editor',(
   assert.equal(makerIssueLocation('/days/5/reading/spans/1/startVerse').label,'Day 6 · Bible Reading · Scripture passage 2 · Start Verse');
   assert.equal(makerIssueLocation('/days/0/explanation/1/text').label,'Day 1 · Think About It · Paragraph 2 · Text');
   assert.equal(makerIssueLocation('/').section,'overview');
+});
+
+test('Story Reference is optional in legacy drafts and survives Maker import/export',()=>{
+ const draft=createEmptyDraft('ot55');
+ assert.equal(draft.storyReference,'');
+ const legacy=prepareLessonForExport(draft);
+ assert.ok(!Object.hasOwn(legacy,'storyReference'));
+ assert.equal(loadDraftFromJson(legacy).storyReference,'');
+ Object.assign(draft,{title:'David and Goliath',storySummary:'The story of a shepherd.',importantIdea:{text:'Trust the LORD.'}});
+ Object.assign(draft.treasure,{name:'Sling',description:'A sling',reference:'1 Samuel 17'});
+ assert.equal(computeSectionStatuses(draft).overview,'partial');
+ const reference='1 Samuel 17;  Psalm 23';
+ draft.storyReference=reference;
+ assert.equal(computeSectionStatuses(draft).overview,'ready');
+ const exported=prepareLessonForExport(draft);
+ assert.equal(exported.storyReference,reference);
+ assert.deepEqual(exported.days,legacy.days);
+ const approved={...exported,editorial:{status:'approved',blockers:[],approval:{releaseReady:false}}};
+ const reopened=loadDraftFromJson(JSON.stringify(approved));
+ assert.equal(reopened.storyReference,reference);
+ assert.equal(reopened.editorial.status,'draft');
+ assert.equal(prepareLessonForExport(reopened).storyReference,reference);
+ reopened.storyReference='   ';
+ assert.ok(!Object.hasOwn(prepareLessonForExport(reopened),'storyReference'));
+ assert.deepEqual(makerIssueLocation('/storyReference'),{section:'overview',target:'storyReference',label:'Lesson Overview · Story Reference'});
 });

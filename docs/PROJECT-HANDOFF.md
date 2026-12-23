@@ -2,56 +2,16 @@
 
 ## Current status — December 23, 2026
 
-D071 authoring refinements are implemented through Instant-first scripted local development.
+D072 Story Reference candidate, based on main `1d85f39a2717` (no open PRs at start).
 
-- VAL-01: Maker displays readable, one-based validation locations, expandable technical details and navigation to affected editors.
-- VAL-02: Single-word answer formats accept standalone whole numbers.
-- Owner-local numerical validation: 89 curriculum and 51 Review Studio tests passed.
-- Maker location regression tests passed in the selective implementation workspace. Owner reports the presentation looks good.
-- No curriculum schema or approved lesson changes are required.
-- Committed to main; Scripture verification, curriculum verification and Pages publish passed.
+- Add optional top-level `storyReference` to schema v1. Maker and Review Studio expose a single-line field immediately below Story Summary. Drafts and legacy approved artifacts remain compatible; new approval requires a nonblank reference. Editing invalidates only Lesson details.
+- Local and static story projection prefer the authored reference, falling back to ordered unique assigned chapters. Story selection, active quest and completed Story Info share this value. Daily readings and Check Bible, approval integrity and saved progress are unchanged.
+- Local selective validation: Maker 10/10; seven focused Review Studio state/backup/approval-gap tests and one extracted reference-helper test passed (18 total); changed JavaScript passes syntax checks. Full curriculum/Review/preview/static integration and build verification rely on repository CI (complete Scripture, artwork and pinned dependencies unavailable locally). No browser or physical-device acceptance yet.
+- Owner should reopen OT05, OT55 and NT03 in Review Studio and reapprove with their preferred references after merge; no approved artifact is changed here.
 
-D070 coordinated Challenge refinement candidate in open PR #58 incorporates D071 and the latest main,
-including the approved OT05 curriculum and assets.
-Owner authorized one PR for SEQ-01–04, MAT-01–06 and CAT-01–07.
-No multiple-profile UI, curriculum schema or approved lesson changes.
+D070 Challenge refinements merged in PR #58 after passing Windows/Ubuntu curriculum, preview and static workspace checks and Scripture verification. Owner reports the Actions finished; physical iPhone acceptance remains pending (TESTING.md D070). D071 authoring refinements are on main, tested and owner-accepted. Owner renamed OT05 story artwork and reports that it is selectable; OT05 joins OT55 and NT03.
 
-- Sequence uses compact instructions, balanced wrapping and resets a failed
-  selection after feedback (including interrupted feedback recovery).
-- Matching uses fixed colored left buttons, visible right answers, explicit
-  pair links and animated swaps. Correct pairs lock; displaced unconfirmed
-  pairs become unpaired. Saved arrangement, colors and locks are validated.
-- Categorization uses two colored drop targets, stable letter buttons,
-  pointer drag or tap selection, individual undo, and retry that returns
-  only wrong assignments while fading/locking confirmed circles.
-- Maker and Review Studio share editable default prompts for these formats.
-  Importing or reopening authored prompts leaves them unchanged.
-- Old dropdown saves are upgraded at presentation time. Duplicate legacy
-  matching selections retain the correct occurrence first, then the first
-  remaining occurrence; all other journey progress remains unchanged.
-- Isolated Playground specimens cover all three formats, including an
-  eight-item categorization question. The existing linked PNG is verified
-  and registered in the shared asset manifest.
-- Local Node: 47/47 focused question-engine, journey and profile-store
-  tests passed; changed runtime modules passed syntax checks. Mock DOM
-  tests are not browser tests. Full curriculum/preview/site/build and CI
-  verification are left to repository Actions (selective workspace).
-- The original CI curriculum failure was a stale test setup for default
-  prompts. The corrected boundary test passes locally with D071's numeric
-  validation retained. Subsequent CI passed curriculum (89/89), Review
-  Studio (51/51), Maker (9/9) and artwork verification on both platforms;
-  preview passed 279/280, failing only an outdated exact UI asset list.
-  The list now includes matching-link.png and matches the CI export and
-  the manifest. Full updated CI and device acceptance remain pending.
-  CI also warns that OT05 is Coming Soon because its expected story PNG
-  is missing or invalid; artwork naming remains a separate owner task.
-- Owner acceptance: follow TESTING.md D070 on desktop and physical
-  iPhone, plus guided QA resume when a lesson uses these formats.
-  No merge, deploy or device acceptance is claimed.
-
-D067 and D069 authoring changes are owner-accepted. D068 multi-story support is working locally.
-
-D066 device acceptance remains unconfirmed. Post-week polish and two full six-day playthroughs are owner-accepted; no third OT55 full-week test needed.
+D067 and D069 authoring changes are owner-accepted. D068 multi-story support is working. D066 device acceptance remains unconfirmed. Post-week polish and two full six-day playthroughs are owner-accepted; no third OT55 full-week test needed.
 
 ## Latest accepted local implementation — D069
 
@@ -231,9 +191,10 @@ owner-managed.
 
 ## Next tasks
 
-1. Review D070 PR #58 and its Actions; perform focused physical iPhone acceptance.
-2. Add and test another one or two approved lessons using the Instant
-   curriculum workflow to confirm multi-story versatility.
+1. Review D072 PR and Actions; merge when satisfactory, then edit and
+   reapprove existing lessons and verify the story reference displays.
+2. Perform focused D070 physical iPhone acceptance; continue adding and
+   testing approved lessons using the Instant curriculum workflow.
 3. Complete outstanding focused D066 and D068 device acceptance.
 4. Design and implement multiple local child profiles when authorized.
    Consult BibloZoo's ios-prep branch for profile-screen design consistency.

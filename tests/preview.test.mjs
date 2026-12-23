@@ -8,7 +8,7 @@ import {readingWordCount,pacingThreshold} from '../src/child/reading-engagement.
 import {COLORS,devotionalPalette,ACTIVITIES,TRAILS,tabletLayout,readingSize,wordmarkColors,completedCircleColor,contrastingText,challengeActionColors,largestFittingSize,checklistRowState,answerFeedbackSpec} from '../src/child/layout.mjs';
 const data=await loadPreview();
 test('exact approved export validates with all six days and selected canonical reading',()=>{
- assert.equal(data.title,'David and Goliath');assert.equal(data.storyReference,'1 Samuel 17');assert.equal(data.days.length,6);
+ assert.equal(data.title,'David and Goliath');assert.equal(data.days.length,6);
  assert.equal(data.days.flatMap(d=>d.questions).length,20);
  assert.equal(data.days[0].wordHelps.length,2);
  assert.ok(data.days[0].reading.blocks.some(b=>b.verse===16));
@@ -163,6 +163,13 @@ test('static finale assets and modules exported',async t=>{const {mkdtemp,readFi
 
 test('story chapter reference is deduplicated and distinct from exact daily selections',()=>{assert.equal(storyReference([{book:'1SA',chapter:17},{book:'1SA',chapter:17},{book:'1SA',chapter:18},{book:'GEN',chapter:1}]),'1 Samuel 17; 1 Samuel 18; Genesis 1');assert.equal(data.days[0].reading.reference,'1 Samuel 17:1–11, 16')});
 
+test('authored Story Reference takes precedence over all six reading chapters',()=>{
+ const spans=[{book:'GEN',chapter:6},{book:'GEN',chapter:7},{book:'ROM',chapter:6},{book:'HEB',chapter:11}];
+ assert.equal(storyReference(spans,'Genesis 6-7'),'Genesis 6-7');
+ assert.equal(storyReference(spans,'Genesis 6–7;  Hebrews 11'),'Genesis 6–7;  Hebrews 11');
+ for(const value of [undefined,'','   '])assert.equal(storyReference(spans,value),'Genesis 6; Genesis 7; Romans 6; Hebrews 11');
+});
+
 import './prayer.test.mjs';
 
 test('canonical developer Scripture specimens cover the approved grouping examples without entering the journey payload',async()=>{
@@ -202,6 +209,7 @@ test('approved story summaries and Day 1 introductions are projected independent
             new URL('../content/approved/' + id + '.json', import.meta.url), 'utf8'
         ));
         assert.equal(lesson.storySummary, source.storySummary);
+        assert.equal(lesson.storyReference, source.storyReference??storyReference(source.days.flatMap(d=>d.reading.spans)));
         assert.equal(lesson.days[0].intro.text, source.days[0].intro.text);
     }
 });

@@ -328,6 +328,7 @@ test('misordered Day 5 selections can be moved then edited as one retained-porti
 function allReviewed(){
  let s=make();
  s.working.storySummary='The story of David and Goliath.';
+ s.working.storyReference='1 Samuel 17';
  s.working.editorial.notes=s.working.editorial.notes.map(n=>({...n,acknowledged:true}));
  for(const section of REVIEW_SECTIONS)s=markSection(s,section);
  for(const [i] of s.working.editorial.blockers.entries())s=decideBlocker(s,i,i===3?'release-only':'resolved');
@@ -360,6 +361,7 @@ test('approval endpoint refuses incomplete reviews and returns only approved art
  const s=allReviewed();assert.equal((await post({...request(s),confirmed:false})).status,422);
  const response=await post(request(s));assert.equal(response.status,200);
  const {lesson}=await response.json();
+ assert.equal(lesson.storyReference,s.working.storyReference);
  assert.equal(lesson.editorial.status,'approved');assert.equal(lesson.editorial.approval.releaseReady,false);assert.ok(!Object.hasOwn(lesson.editorial,'notes'));
  assert.equal(s.working.editorial.status,'draft');assert.deepEqual(validate(lesson,{fileName:'ot55.json'}),{valid:true,issues:[]});
  lesson.title+=' changed';assert.ok(validate(lesson,{fileName:'ot55.json'}).issues.some(i=>i.code==='editorial.integrity'));
@@ -407,7 +409,7 @@ test('migration never creates Bible help from evidence',()=>{
 });
 test('completion identifies exact missing sections, with no repeated generic blocker decisions',()=>{
  let s=make();
- s.working.storySummary='The story of David and Goliath.';s.working.editorial.notes=s.working.editorial.notes.map(n=>({...n,acknowledged:n.section!=='overview'}));
+ s.working.storySummary='The story of David and Goliath.';s.working.storyReference='1 Samuel 17';s.working.editorial.notes=s.working.editorial.notes.map(n=>({...n,acknowledged:n.section!=='overview'}));
  for(const section of REVIEW_SECTIONS.filter(x=>!['overview','day6'].includes(x)))s=markSection(s,section);
  assert.equal(reviewedSections(s).length,7);assert.deepEqual(approvalTasks(s).map(t=>[t.section,t.target]),[['overview','review'],['day6','review']]);
  assert.deepEqual(outstandingBlockers(s),[]);
@@ -456,4 +458,43 @@ test('approval requires a nonblank story summary', () => {
         assert.ok(approvalGaps(s).includes('overview: Enter a Story Summary'));
     }
     assert.deepEqual(approvalGaps(allReviewed()), []);
+});
+test('editing Story Reference reopens only Lesson details and survives backups',()=>{
+ const s=allReviewed();
+ const reference='1 Samuel 17; Psalm 23';
+ const working=changeField(s.working,['storyReference'],reference);
+ const next=retainSectionReviews({...s,working});
+ const restored=parseSession(serializeSession(next));
+ assert.equal(restored.working.storyReference,reference);
+ assert.deepEqual(restored.original,s.original);
+ assert.deepEqual(restored.working.days,s.working.days);
+ assert.deepEqual(reviewedSections(restored),REVIEW_SECTIONS.filter(x=>x!=='overview'));
+});
+test('new approval requires a nonblank Story Reference',()=>{
+ for(const value of [undefined,'','   ']){
+  let s=allReviewed();
+  if(value===undefined)delete s.working.storyReference;else s.working.storyReference=value;
+  s=markSection(s,'overview');
+  assert.ok(approvalGaps(s).includes('overview: Enter a Story Reference'));
+ }
+ assert.deepEqual(approvalGaps(allReviewed()),[]);
+});
+test('legacy backup reviews without Story Reference remain intact until it is authored',()=>{
+ let s=allReviewed();
+ delete s.working.storyReference;
+ s=markSection(s,'overview');
+ const reopened=parseSession(serializeSession(s));
+ assert.deepEqual(reviewedSections(reopened),REVIEW_SECTIONS);
+ assert.deepEqual(approvalGaps(reopened),['overview: Enter a Story Reference']);
+});
+test('approved curriculum reopens with its authored Story Reference intact',()=>{
+ const approved=structuredClone(source);
+ approved.storyReference='1 Samuel 17';
+ approved.editorial.status='approved';
+ approved.editorial.approval={releaseReady:false};
+ const s=createSession(JSON.stringify(approved),'ot55.json');
+ assert.equal(s.original.storyReference,approved.storyReference);
+ assert.equal(s.working.storyReference,approved.storyReference);
+ assert.equal(s.working.editorial.status,'draft');
+ assert.ok(!Object.hasOwn(s.working.editorial,'approval'));
 });

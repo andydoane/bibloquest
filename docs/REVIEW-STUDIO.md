@@ -2,13 +2,14 @@
 
 ## Current authoring workflow
 
-### Story Summary and approved curriculum revisions
+### Story Summary, Story Reference and approved curriculum revisions
 
 - Lesson Maker includes Story Summary in Lesson Overview, above Important Idea.
 - Review Studio includes Story Summary in Lesson details, immediately below Lesson title.
 - Story Summary is independent of the Day 1 introduction. Editing it invalidates only the Lesson details section review.
 - Existing curriculum without a Story Summary remains schema-compatible. New approvals require a nonblank Story Summary.
 - The child app displays the authored summary, temporarily falling back to the Day 1 introduction for older curriculum without one.
+- Story Reference is a single-line field directly below Story Summary in both tools. Enter the story's primary Scripture reference as display text, not a list of all supporting readings. Required for new/reapproved lessons; existing approved lessons remain valid without it. Editing reopens only Lesson details. The app uses the authored text with a legacy ordered-chapter fallback; daily references and Check Bible are independent.
 - Both Lesson Maker and Review Studio can reopen previously approved curriculum as editable drafts. Previous approval metadata is removed from the working draft; Review Studio preserves the independent imported original.
 - Reopened curriculum must complete the normal review and explicit approval process before replacing the approved repository artifact. Never manually edit an approved artifact or its integrity hash.
 - Import and validation feedback remains in the existing status area.
