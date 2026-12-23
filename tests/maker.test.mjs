@@ -12,7 +12,8 @@ import {
   syncLessonIds,
   prepareLessonForExport,
   loadDraftFromJson,
-  importEatYourBibleQuiz
+  importEatYourBibleQuiz,
+  makerIssueLocation
 } from '../src/maker/state.mjs';
 
 test('parseReference parses complex multi-segment references and single-chapter books', () => {
@@ -155,4 +156,13 @@ test('Maker supports older lessons without a story summary', () => {
 
   reopened.storySummary = '   ';
   assert.equal(Object.hasOwn(prepareLessonForExport(reopened), 'storySummary'), false);
+});
+test('validation locations use one-based labels and the relevant Maker editor',()=>{
+  assert.deepEqual(makerIssueLocation('/days/0/challenge/questions/0/choices/2'),{section:'day1',target:'question-1',label:'Day 1 · Challenge Question 1 · Answer Choice 3'});
+  assert.deepEqual(makerIssueLocation('/days/1/intro/choices/0'),{section:'day2',target:'intro',label:'Day 2 · Last Time · Answer Choice 1'});
+  assert.deepEqual(makerIssueLocation('/quiz/questions/9/prompt'),{section:'quiz',target:'question-10',label:'Finale Quiz · Question 10 · Question prompt'});
+  assert.deepEqual(makerIssueLocation('/storySummary'),{section:'overview',target:'storySummary',label:'Lesson Overview · Story Summary'});
+  assert.equal(makerIssueLocation('/days/5/reading/spans/1/startVerse').label,'Day 6 · Bible Reading · Scripture passage 2 · Start Verse');
+  assert.equal(makerIssueLocation('/days/0/explanation/1/text').label,'Day 1 · Think About It · Paragraph 2 · Text');
+  assert.equal(makerIssueLocation('/').section,'overview');
 });

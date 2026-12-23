@@ -511,6 +511,61 @@ export function importEatYourBibleQuiz(rawText, draft, fileName = '') {
   return {importedCount: count, warnings};
 }
 
+/** Human-readable Maker validation location and navigation target. */
+export function makerIssueLocation(path = '') {
+  const parts = String(path ?? '').split('/').filter(Boolean).map(p => p.replace(/~1/g, '/').replace(/~0/g, '~'));
+  const labels = [];
+  let section = 'overview', target = 'overview';
+  const number = p => /^(0|[1-9]\d*)$/.test(p ?? '') && Number.isSafeInteger(Number(p)+1) ? Number(p)+1 : null;
+  const fields = {
+    id:'Lesson ID', title:'Lesson title', storySummary:'Story Summary',
+    importantIdea:'Important Idea', memoryVerse:'Memory Verse', treasure:'Lesson Treasure',
+    intro:'Last Time', reading:'Bible Reading', lookFor:'Look For',
+    explanation:'Think About It', challenge:'Challenge', nugget:'Nugget of Truth', prayer:'Prayer',
+    prompt:'Question prompt', checkBible:'Check Bible', correctChoiceId:'Correct answer',
+    feedback:'Feedback', hint:'Hint', sourceReference:'Scripture reference', readingPrompt:'Prayer prompt',
+    text:'Text', kind:'Format', reflection:'Reflection', truth:'Truth statement', petition:"Lord's Prayer petition",
+    spans:'Scripture passage', wordHelps:'Word Help', choices:'Answer Choice',
+    pairs:'Matching Pair', items:'Item', categories:'Category', questions:'Question'
+  };
+  const collections = new Set(['spans','wordHelps','choices','pairs','items','categories','questions']);
+  const day = parts[0] === 'days' ? number(parts[1]) : null;
+  if (day && day <= 6) {
+    section = 'day'+day;
+    const kind = parts[2];
+    labels.push('Day '+day);
+    parts.splice(0,2);
+    target = kind ?? 'day';
+    if (kind === 'challenge' && parts[1] === 'questions' && number(parts[2])) {
+      const n = number(parts[2]);
+      labels.push('Challenge Question '+n); target = 'question-'+n; parts.splice(0,3);
+    } else if (kind === 'intro') {
+      labels.push(day === 1 ? 'Introduction' : 'Last Time'); parts.shift();
+    } else if (kind === 'explanation') {
+      labels.push('Think About It'); parts.shift();
+      if (number(parts[0])) labels.push('Paragraph '+number(parts.shift()));
+    }
+  } else if (parts[0] === 'quiz') {
+    section = 'quiz'; target = 'quiz'; labels.push('Finale Quiz'); parts.shift();
+    if (parts[0] === 'questions' && number(parts[1])) {
+      const n = number(parts[1]);
+      labels.push('Question '+n); target = 'question-'+n; parts.splice(0,2);
+    }
+  } else {
+    labels.push('Lesson Overview');
+    const root = parts[0];
+    if (root === 'id' || root === 'title') target = 'identity';
+    else if (['storySummary','importantIdea','memoryVerse','treasure'].includes(root)) target = root;
+  }
+  for (let i=0; i<parts.length; i++) {
+    const field = parts[i], n = number(parts[i+1]);
+    if (collections.has(field) && n) { labels.push(fields[field]+' '+n); i++; }
+    else if (number(field)) labels.push('Entry '+number(field));
+    else labels.push((Object.hasOwn(fields,field) ? fields[field] : null) ?? field.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, c => c.toUpperCase()));
+  }
+  return {section, target, label:labels.join(' · ')};
+}
+
 /**
  * Compute lightweight completion badges for the 9 sidebar navigation steps.
  */

@@ -19,7 +19,8 @@ import {
   prepareLessonForExport,
   loadDraftFromJson,
   importEatYourBibleQuiz,
-  computeSectionStatuses
+  computeSectionStatuses,
+  makerIssueLocation
 } from './state.mjs';
 
 const SECTIONS = [
@@ -322,23 +323,23 @@ function renderOverview() {
   const idField = el('label', {class: 'editor-field'}, el('span', {text: 'Lesson ID'}), idInput, idHint);
   const titleField = textField('Lesson title', draft.title, v => { draft.title = v; }, {placeholder: 'e.g. Josiah Finds the Scroll of the Law'});
 
-  stage.append(el('div', {class: 'maker-card'},
+  stage.append(el('div', {class: 'maker-card', 'data-issue-target':'identity'},
     el('div', {class: 'maker-card-head'}, el('h3', {text: 'Identity & Title'})),
     el('div', {class: 'maker-grid-2'}, idField, titleField)
   ));
 
-  stage.append(el('div',{class:'maker-card'},
+  stage.append(el('div',{class:'maker-card','data-issue-target':'storySummary'},
     el('div',{class:'maker-card-head'},el('h3',{text:'Story Summary'})),
     textField('Story Summary',draft.storySummary??'',v=>{draft.storySummary=v;},{multiline:true,rows:3,placeholder:'A brief, spoiler-free teaser introducing the Bible story.'})
   ));
 
-  stage.append(el('div',{class:'maker-card'},
+  stage.append(el('div',{class:'maker-card','data-issue-target':'importantIdea'},
     el('div',{class:'maker-card-head'},el('h3',{text:'Important Idea'})),
     textField('Important Idea statement',draft.importantIdea.text,v=>{draft.importantIdea.text=v;},{multiline:true,rows:2,placeholder:'One clear, child-friendly sentence summarizing the week.'})
   ));
 
   // Memory Verse
-  const mvCard = el('div', {class: 'maker-card'},
+  const mvCard = el('div', {class: 'maker-card', 'data-issue-target':'memoryVerse'},
     el('div', {class: 'maker-card-head'}, el('h3', {text: 'Memory Verse (optional)'})),
     createScriptureRefControl({
       label: 'Memory verse reference',
@@ -353,7 +354,7 @@ function renderOverview() {
   stage.append(mvCard);
 
   // Treasure
-  const treasureCard = el('div', {class: 'maker-card'},
+  const treasureCard = el('div', {class: 'maker-card', 'data-issue-target':'treasure'},
     el('div', {class: 'maker-card-head'}, el('h3', {text: 'Lesson Treasure'})),
     el('div', {class: 'maker-grid-2'},
       textField('Treasure name', draft.treasure.name, v => { draft.treasure.name = v; }, {placeholder: 'e.g. Scroll of the Law'}),
@@ -368,7 +369,7 @@ function renderOverview() {
 }
 
 function renderExplanationEditor(dayObj) {
-  const container = el('div', {class: 'maker-card'});
+  const container = el('div', {class: 'maker-card', 'data-issue-target':'explanation'});
   container.append(
     el('div', {class: 'maker-card-head'},
       el('h3', {text: 'Explanation ("Think About It")'}),
@@ -529,7 +530,7 @@ function renderExplanationEditor(dayObj) {
 
 function renderQuestionEditor(q, {index, total, isQuiz, contextSpans, onMove, onRemove, onReplace}) {
   const limits = QUESTION_LIMITS[q.kind] ?? QUESTION_LIMITS.multipleChoice;
-  const card = el('div', {class: 'maker-card'});
+  const card = el('div', {class: 'maker-card', 'data-issue-target': 'question-'+(index+1)});
 
   const headerActions = el('div', {class: 'maker-inline-actions'});
   if (!isQuiz) {
@@ -584,7 +585,7 @@ function renderQuestionEditor(q, {index, total, isQuiz, contextSpans, onMove, on
 
       const input = el('input', {
         type: 'text',
-        placeholder: q.kind === 'singleWordChoice' ? 'One word' : `Choice ${choice.id.toUpperCase()}`
+        placeholder: q.kind === 'singleWordChoice' ? 'One word or number' : `Choice ${choice.id.toUpperCase()}`
       });
       input.value = choice.text ?? '';
       const counter = makeCounter(choice.text ?? '', limits.answer);
@@ -795,7 +796,7 @@ function renderDay(dayNumber) {
   );
 
   // 1. Intro (Day 1) or Recap (Days 2–6)
-  const introCard = el('div', {class: 'maker-card'});
+  const introCard = el('div', {class: 'maker-card', 'data-issue-target':'intro'});
   if (dayNumber === 1) {
     introCard.append(
       el('div', {class: 'maker-card-head'}, el('h3', {text: 'Day 1 Introduction'})),
@@ -834,7 +835,7 @@ function renderDay(dayNumber) {
   stage.append(introCard);
 
   // 2. Bible Reading
-  const readingCard = el('div', {class: 'maker-card'},
+  const readingCard = el('div', {class: 'maker-card', 'data-issue-target':'reading'},
     el('div', {class: 'maker-card-head'}, el('h3', {text: 'Bible Reading (BSB)'})),
     createScriptureRefControl({
       label: 'Reading reference',
@@ -851,7 +852,7 @@ function renderDay(dayNumber) {
 
   // 3. Look For
   stage.append(
-    el('div', {class: 'maker-card'},
+    el('div', {class: 'maker-card', 'data-issue-target':'lookFor'},
       el('div', {class: 'maker-card-head'}, el('h3', {text: 'Look For (Before Reading)'})),
       textField('Look For prompt', d.lookFor.prompt, v => { d.lookFor.prompt = v; }, {multiline: true, rows: 2, placeholder: 'What should the child watch for while reading today?'})
     )
@@ -862,7 +863,7 @@ function renderDay(dayNumber) {
 
   // 5. Daily Challenge (Days 1–5) or Finale pointer (Day 6)
   if (dayNumber < 6) {
-    const qSection = el('div');
+    const qSection = el('div', {'data-issue-target':'challenge'});
     const qHead = el('div', {class: 'maker-card-head'},
       el('h3', {text: `Daily Questions (${d.challenge.questions.length} of ${QUESTION_LIMITS.dailyQuestions.max})`}),
       el('button', {
@@ -905,7 +906,7 @@ function renderDay(dayNumber) {
     stage.append(qSection);
   } else {
     stage.append(
-      el('div', {class: 'maker-card'},
+      el('div', {class: 'maker-card', 'data-issue-target':'challenge'},
         el('div', {class: 'maker-card-head'}, el('h3', {text: 'Day 6 Challenge: Finale Quiz'})),
         el('p', {class: 'small', text: 'Day 6 runs the 10-question Finale Quiz instead of daily microgames. Edit the 10 questions in the "Finale Quiz (10)" tab.'}),
         el('button', {
@@ -920,7 +921,7 @@ function renderDay(dayNumber) {
 
   // 6. Nugget of Truth
   stage.append(
-    el('div', {class: 'maker-card'},
+    el('div', {class: 'maker-card', 'data-issue-target':'nugget'},
       el('div', {class: 'maker-card-head'}, el('h3', {text: 'Nugget of Truth'})),
       textField('Truth statement', d.nugget.truth, v => { d.nugget.truth = v; }, {multiline: true, rows: 2, placeholder: 'Core takeaway from today’s reading.'}),
       textField('Reflection question (optional)', d.nugget.reflection ?? '', v => { d.nugget.reflection = v; }, {multiline: true, rows: 2})
@@ -930,7 +931,7 @@ function renderDay(dayNumber) {
   // 7. Prayer
   const petitionOpts = PETITION_ORDER.map(p => [p, PETITION_LABELS[p]]);
   stage.append(
-    el('div', {class: 'maker-card'},
+    el('div', {class: 'maker-card', 'data-issue-target':'prayer'},
       el('div', {class: 'maker-card-head'}, el('h3', {text: 'Prayer'})),
       textField('Reading-based prayer prompt', d.prayer.readingPrompt, v => { d.prayer.readingPrompt = v; }, {multiline: true, rows: 2, placeholder: 'How can the child respond to God based on today’s passage?'}),
       selectField("Lord's Prayer petition", d.prayer.petition, petitionOpts, v => { d.prayer.petition = v; })
@@ -1036,6 +1037,16 @@ function downloadBackup(){
   const a=document.createElement('a');a.href=url;a.download=(draft.id||'draft')+'-maker-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   setStatus('Private Maker backup downloaded (may be incomplete).');
 }
+function openIssueSection(location) {
+  activeSection = location.section;
+  renderStage();
+  const stage = $('maker-stage');
+  const target = [...stage.querySelectorAll('[data-issue-target]')].find(node => node.dataset.issueTarget === location.target) ?? stage;
+  target.tabIndex = -1;
+  target.focus({preventScroll:true});
+  target.scrollIntoView({block:'start'});
+}
+
 function renderExport() {
   const stage = el('div');
   stage.append(
@@ -1071,10 +1082,14 @@ function renderExport() {
     } else {
       const list = el('ul', {class: 'maker-issue-list'});
       for (const issue of issues) {
+        const location = makerIssueLocation(issue.path);
         list.append(
           el('li', {class: `issue${issue.severity === 'error' ? ' error' : ''}`},
-            el('strong', {text: issue.message}),
-            el('code', {text: `${issue.code || 'issue'} · ${issue.path || '/'}`})
+            el('strong', {text: location.label}),
+            el('span', {text: issue.message}),
+            el('button', {type:'button', class:'secondary', text:'Open affected section', onclick:()=>openIssueSection(location)}),
+            el('details', {}, el('summary',{text:'Technical details'}),
+              el('code', {text: `${issue.code || 'issue'} · ${issue.path || '/'}`}))
           )
         );
       }

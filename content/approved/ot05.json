@@ -1,0 +1,1170 @@
+{
+  "schemaVersion": 1,
+  "id": "ot05",
+  "title": "The Great Flood",
+  "storySummary": "The story of a world filled with evil and what God decided to do about it.",
+  "importantIdea": {
+    "text": "Like Noah, if we have faith, we’ll be saved from deadly disaster!"
+  },
+  "translation": "BSB",
+  "memoryVerse": {
+    "sourceReference": "Romans 6:23",
+    "spans": [
+      {
+        "book": "ROM",
+        "chapter": 6,
+        "startVerse": 23,
+        "endVerse": 23
+      }
+    ]
+  },
+  "days": [
+    {
+      "day": 1,
+      "intro": {
+        "kind": "intro",
+        "text": "Today we begin the story of a time when the earth became filled with sin and what God decided to do about it."
+      },
+      "reading": {
+        "sourceReference": "Genesis 6:5-8",
+        "spans": [
+          {
+            "book": "GEN",
+            "chapter": 6,
+            "startVerse": 5,
+            "endVerse": 8
+          }
+        ],
+        "wordHelps": [
+          {
+            "book": "GEN",
+            "chapter": 6,
+            "verse": 5,
+            "start": 86,
+            "end": 97,
+            "text": "inclination",
+            "explanation": "Or desire"
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for what what the people of the earth were like in Noah's time."
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "The first six chapters of the book of Genesis have been a real roller coaster ride of history! Chapter one told us about the creation of God’s very-good world. Chapter two described the forming of the first pair of people. Chapter three shared the sad tale of the eating of the forbidden fruit and the deadly curse of sin. Now, by chapter six, the entire world was crawling with evil people doing nasty things! God was angered and saddened to see his very-good world filled with so much evil. What did he plan to do about it? Simple: he’d wipe every single living thing off the face of this sinful planet!"
+        },
+        {
+          "kind": "paragraph",
+          "text": "\u0000"
+        }
+      ],
+      "challenge": {
+        "kind": "microgames",
+        "questions": [
+          {
+            "id": "ot05-d01-q01",
+            "kind": "multipleChoice",
+            "prompt": "What were the thoughts of the people on earth like?",
+            "choices": [
+              {
+                "id": "a",
+                "text": "Evil all the time"
+              },
+              {
+                "id": "b",
+                "text": "Some evil, some good"
+              },
+              {
+                "id": "c",
+                "text": "Good all the time"
+              }
+            ],
+            "correctChoiceId": "a",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 6,
+                  "startVerse": 5,
+                  "endVerse": 5
+                }
+              ]
+            }
+          },
+          {
+            "id": "ot05-d01-q02",
+            "kind": "trueFalse",
+            "prompt": "God planned to destroy half of all living things on earth.",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 6,
+                  "startVerse": 7,
+                  "endVerse": 7
+                }
+              ]
+            },
+            "correct": false
+          }
+        ]
+      },
+      "nugget": {
+        "truth": "Because God is good, he hates sin and evil"
+      },
+      "prayer": {
+        "readingPrompt": "Ask God to help you feel the same way about sin that He does.",
+        "petition": "praise"
+      }
+    },
+    {
+      "day": 2,
+      "intro": {
+        "kind": "recap",
+        "prompt": "God decided to destroy the earth because the people were so ___.",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Sinful"
+          },
+          {
+            "id": "b",
+            "text": "Goofy"
+          },
+          {
+            "id": "c",
+            "text": "Good"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 6,
+              "startVerse": 5,
+              "endVerse": 7
+            }
+          ]
+        }
+      },
+      "reading": {
+        "sourceReference": "Genesis 6:9–17",
+        "spans": [
+          {
+            "book": "GEN",
+            "chapter": 6,
+            "startVerse": 9,
+            "endVerse": 17
+          }
+        ],
+        "wordHelps": [
+          {
+            "book": "GEN",
+            "chapter": 6,
+            "verse": 12,
+            "start": 50,
+            "end": 57,
+            "text": "corrupt",
+            "explanation": "Or evil"
+          },
+          {
+            "book": "GEN",
+            "chapter": 6,
+            "verse": 15,
+            "start": 54,
+            "end": 105,
+            "text": "300 cubits long, 50 cubits wide, and 30 cubits high",
+            "explanation": "The ark was  450 feet long, 75 feet wide, and 45 feet hight."
+          },
+          {
+            "book": "GEN",
+            "chapter": 6,
+            "verse": 16,
+            "start": 55,
+            "end": 60,
+            "text": "cubit",
+            "explanation": "One and a half feet"
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for the words the Bible uses to describe Noah."
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "In a world swarming with sinners, one man stood out: Noah. What was so special about him? While everyone around him did whatever their sinful hearts felt like, Noah did what God commanded. He wasn’t perfect, but he trusted that God was in charge and believed in God’s words. Because of this, God told Noah about his plan to flood the whole earth. To keep his family afloat in the coming water world, God told Noah to build a huge boat, which we call an “ark.” To picture the size of Noah’s ark, pick a starting spot outside, then walk 240 steps. That’s about how big the ark was!"
+        },
+        {
+          "kind": "paragraph",
+          "text": "\u0000"
+        }
+      ],
+      "challenge": {
+        "kind": "microgames",
+        "questions": [
+          {
+            "id": "ot05-d02-q02",
+            "kind": "fillBlank",
+            "prompt": "God told Noah to build an ___.",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 6,
+                  "startVerse": 14,
+                  "endVerse": 14
+                }
+              ]
+            },
+            "choices": [
+              {
+                "id": "entry-1",
+                "text": "Ark"
+              },
+              {
+                "id": "entry-2",
+                "text": "Balloon"
+              },
+              {
+                "id": "entry-3",
+                "text": "Barn"
+              }
+            ],
+            "correctChoiceId": "entry-1"
+          },
+          {
+            "id": "ot05-d02-q01",
+            "kind": "multipleSelect",
+            "prompt": "Select the words the Bible used to describe Noah.",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 6,
+                  "startVerse": 8,
+                  "endVerse": 9
+                }
+              ]
+            },
+            "items": [
+              {
+                "id": "entry-1",
+                "text": "Righteous",
+                "correct": true
+              },
+              {
+                "id": "entry-2",
+                "text": "Blameless",
+                "correct": true
+              },
+              {
+                "id": "entry-3",
+                "text": "Walked with God",
+                "correct": true
+              },
+              {
+                "id": "entry-4",
+                "text": "Strong",
+                "correct": false
+              },
+              {
+                "id": "entry-5",
+                "text": "Handsome",
+                "correct": false
+              }
+            ]
+          }
+        ]
+      },
+      "nugget": {
+        "truth": "God's way is the right way, even when nobody else follows it."
+      },
+      "prayer": {
+        "readingPrompt": "Ask God to help you obey Him even when others choose to sin.",
+        "petition": "kingdom"
+      }
+    },
+    {
+      "day": 3,
+      "intro": {
+        "kind": "recap",
+        "prompt": "___ was a righteous man who found favor in God's eyes.",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Noah"
+          },
+          {
+            "id": "b",
+            "text": "Moses"
+          },
+          {
+            "id": "c",
+            "text": "Samson"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 6,
+              "startVerse": 8,
+              "endVerse": 9
+            }
+          ]
+        }
+      },
+      "reading": {
+        "sourceReference": "Genesis 6:18-22, 7:1-5",
+        "spans": [
+          {
+            "book": "GEN",
+            "chapter": 6,
+            "startVerse": 18,
+            "endVerse": 22
+          },
+          {
+            "book": "GEN",
+            "chapter": 7,
+            "startVerse": 1,
+            "endVerse": 5
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for the covenant (special promise) God made to Noah."
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "Before the flood came, God made a covenant with Noah. A covenant is a super-serious promise, one so special you’d rather die than break it! God told Noah to take his family on the ark with him. He also told him to bring two of each kind of animal (a boy and a girl) so they could refill the earth with baby animals after the flood. Here was God’s covenant promise to Noah: no matter how scary or dangerous things became, God would care for him. Noah, his family, and the animals would survive the flood safe and sound. Noah believed God’s promise, so he got right to work building his big, old boat."
+        },
+        {
+          "kind": "paragraph",
+          "text": "\u0000"
+        }
+      ],
+      "challenge": {
+        "kind": "microgames",
+        "questions": [
+          {
+            "id": "ot05-d03-q01",
+            "kind": "multipleChoice",
+            "prompt": "How many days did God say it would rain?",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 7,
+                  "startVerse": 4,
+                  "endVerse": 4
+                }
+              ]
+            },
+            "choices": [
+              {
+                "id": "a",
+                "text": "40"
+              },
+              {
+                "id": "b",
+                "text": "4"
+              },
+              {
+                "id": "c",
+                "text": "14"
+              },
+              {
+                "id": "c4",
+                "text": "400"
+              }
+            ],
+            "correctChoiceId": "a"
+          },
+          {
+            "id": "ot05-d03-q02",
+            "kind": "multipleChoice",
+            "prompt": "What covenant promise did God make to Noah?",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 6,
+                  "startVerse": 18,
+                  "endVerse": 20
+                }
+              ]
+            },
+            "choices": [
+              {
+                "id": "entry-1",
+                "text": "God would keep Noah's family alive"
+              },
+              {
+                "id": "entry-2",
+                "text": "God would make Noah waterpoof"
+              },
+              {
+                "id": "entry-3",
+                "text": "God would make Noah float"
+              }
+            ],
+            "correctChoiceId": "entry-1"
+          }
+        ]
+      },
+      "nugget": {
+        "truth": "God always keeps His promises, no matter how scary things get."
+      },
+      "prayer": {
+        "readingPrompt": "Ask God to help you trust His promises when you are afraid.",
+        "petition": "obedience"
+      }
+    },
+    {
+      "day": 4,
+      "intro": {
+        "kind": "recap",
+        "prompt": "God said that it would rain for ___ days.",
+        "choices": [
+          {
+            "id": "a",
+            "text": "40"
+          },
+          {
+            "id": "b",
+            "text": "400"
+          },
+          {
+            "id": "c",
+            "text": "4"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 7,
+              "startVerse": 4,
+              "endVerse": 4
+            }
+          ]
+        }
+      },
+      "reading": {
+        "sourceReference": "Genesis 7:6-16",
+        "spans": [
+          {
+            "book": "GEN",
+            "chapter": 7,
+            "startVerse": 6,
+            "endVerse": 16
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for what God did to flood the earth."
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "After Noah finished building his big boat, God started the countdown. In seven days, the worldwide flood would begin! Would that be enough time for Noah to round up two of every kind of animal and chase them into his ark? It didn’t matter! God himself directed two of every animal to hop, trot, and waddle their way right into the ark! When every critter was safe inside, God shut the door. On that day, the great flood began. Huge water spouts burst up from the ground, spilling water everywhere. At the same time, rain poured down from the sky and didn’t stop for 40 days and nights!"
+        },
+        {
+          "kind": "paragraph",
+          "text": "\u0000"
+        }
+      ],
+      "challenge": {
+        "kind": "microgames",
+        "questions": [
+          {
+            "id": "ot05-d04-q01",
+            "kind": "sequence",
+            "prompt": "Tap the events in the order they happened.",
+            "checkBible": {
+              "spans": []
+            },
+            "items": [
+              {
+                "id": "entry-1",
+                "text": "The earth was sinful."
+              },
+              {
+                "id": "entry-2",
+                "text": "Noah built the ark."
+              },
+              {
+                "id": "entry-3",
+                "text": "God brought the animals to Noah."
+              },
+              {
+                "id": "entry-4",
+                "text": "God shut the door of the ark."
+              },
+              {
+                "id": "entry-5",
+                "text": "God flooded the earth."
+              }
+            ]
+          },
+          {
+            "id": "ot05-d04-q02",
+            "kind": "multipleSelect",
+            "prompt": "Select the things God used to flood the earth.",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 7,
+                  "startVerse": 11,
+                  "endVerse": 12
+                }
+              ]
+            },
+            "items": [
+              {
+                "id": "entry-1",
+                "text": "Rain",
+                "correct": true
+              },
+              {
+                "id": "entry-2",
+                "text": "Deep fountains",
+                "correct": true
+              },
+              {
+                "id": "entry-3",
+                "text": "Faucet",
+                "correct": false
+              },
+              {
+                "id": "entry-4",
+                "text": "Asteroids",
+                "correct": false
+              }
+            ]
+          }
+        ]
+      },
+      "nugget": {
+        "truth": "God has the power to do anything He wants to do."
+      },
+      "prayer": {
+        "readingPrompt": "Praise God for His incredible power over all creation.",
+        "petition": "needs"
+      }
+    },
+    {
+      "day": 5,
+      "intro": {
+        "kind": "recap",
+        "prompt": "God brought ___ of every creature to Noah's ark.",
+        "choices": [
+          {
+            "id": "a",
+            "text": "two"
+          },
+          {
+            "id": "b",
+            "text": "seven"
+          },
+          {
+            "id": "c",
+            "text": "twelve"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 7,
+              "startVerse": 15,
+              "endVerse": 15
+            }
+          ]
+        }
+      },
+      "reading": {
+        "sourceReference": "Genesis 7:17-24",
+        "spans": [
+          {
+            "book": "GEN",
+            "chapter": 7,
+            "startVerse": 17,
+            "endVerse": 24
+          }
+        ],
+        "wordHelps": [
+          {
+            "book": "GEN",
+            "chapter": 7,
+            "verse": 20,
+            "start": 59,
+            "end": 73,
+            "text": "fifteen cubits",
+            "explanation": "Twenty feet."
+          },
+          {
+            "book": "GEN",
+            "chapter": 7,
+            "verse": 24,
+            "start": 15,
+            "end": 24,
+            "text": "prevailed",
+            "explanation": "Or remained"
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for how much of the earth was covered with water."
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "Even with rain pouring down from above and bursting up from below, it still took 40 days to cover the tallest mountains. God’s great flood covered every inch of the earth with water for 150 days. Not even a world champion swimmer would be able to stay afloat for that long! God promised to wipe every living thing off the face of the planet and he kept his word! These sinful people lived their lives ignoring God’s rules and following their own sinful hearts. Because of that, they were destroyed. The only living creatures left in God’s great big world were the ones tucked safely inside Noah’s ark."
+        },
+        {
+          "kind": "paragraph",
+          "text": "\u0000"
+        }
+      ],
+      "challenge": {
+        "kind": "microgames",
+        "questions": [
+          {
+            "id": "ot05-d05-q01",
+            "kind": "fillBlank",
+            "prompt": "The flood waters rose until even all the ___ were covered.",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 7,
+                  "startVerse": 19,
+                  "endVerse": 19
+                }
+              ]
+            },
+            "choices": [
+              {
+                "id": "a",
+                "text": "Mountains"
+              },
+              {
+                "id": "b",
+                "text": "Trees"
+              },
+              {
+                "id": "c",
+                "text": "People"
+              }
+            ],
+            "correctChoiceId": "a"
+          },
+          {
+            "id": "ot05-d05-q02",
+            "kind": "trueFalse",
+            "prompt": "Every living creature outside of the ark died in the flood.",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 7,
+                  "startVerse": 23,
+                  "endVerse": 23
+                }
+              ]
+            },
+            "correct": true
+          }
+        ]
+      },
+      "nugget": {
+        "truth": "God keeps His word, both to punish sin as well as to save."
+      },
+      "prayer": {
+        "readingPrompt": "Ask God to help you understand how serious and destructive sin is.",
+        "petition": "forgiveness"
+      }
+    },
+    {
+      "day": 6,
+      "intro": {
+        "kind": "recap",
+        "prompt": "The flood rose to cover even the highest ___?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Mountains"
+          },
+          {
+            "id": "b",
+            "text": "Trees"
+          },
+          {
+            "id": "c",
+            "text": "Buildings"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 7,
+              "startVerse": 19,
+              "endVerse": 19
+            }
+          ]
+        }
+      },
+      "reading": {
+        "sourceReference": "Romans 6:23, Hebrews 11:7",
+        "spans": [
+          {
+            "book": "ROM",
+            "chapter": 6,
+            "startVerse": 23,
+            "endVerse": 23
+          },
+          {
+            "book": "HEB",
+            "chapter": 11,
+            "startVerse": 7,
+            "endVerse": 7
+          }
+        ],
+        "wordHelps": [
+          {
+            "book": "HEB",
+            "chapter": 11,
+            "verse": 7,
+            "start": 144,
+            "end": 148,
+            "text": "heir",
+            "explanation": "An heir is someone who receives an inheritance."
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for what wages (pay) we get for sin."
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "Today, we read two short verses from the Bible about two different things: sin and faith. Let’s talk about both of these words. We’ll start with the one from Romans 6:23 – sin"
+        },
+        {
+          "kind": "paragraph",
+          "text": "God’s great flood is a frightening picture of how deadly and destructive sin can be. But for anyone who has read the Bible, this should come as no big surprise. Wherever you read about sinful people following their sinful hearts instead of following God’s commands, you find death and disaster waiting right around the corner! This was true for the sinful people of Noah’s day, but it’s true for you and me, too! In the Bible book of Romans, the apostle Paul tells us that the wages (or pay) we earn for sinning is death. This is no ordinary death, either. It’s a forever, fiery death outside of God’s good kingdom!"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Enough with all this death talk! Let’s look at a word from the verse we read from the book of Hebrews. That word was faith."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Now, when God warned him about the great flood, Noah could have answered, “God, that sounds nuts! I don’t believe you!” Thankfully, he didn't! Because he believed God would do exactly what he promised, Noah built an enormous floating zoo. Because he had faith, because he believed God’s words, Noah and his family, were saved! That’s what this verse from the book of Hebrews is telling us. Noah wasn’t saved from the flood because he was a good guy; he was saved because he had faith in God!"
+        },
+        {
+          "kind": "paragraph",
+          "text": "If we had the time to read all of chapter 11 in the book of Hebrews, we would see that word “faith” over and over again. It talks about the faith of Abel, the faith of Abraham, the faith of Moses, and on and on and on! God rescued all sorts of people from all sorts of deadly disasters. Were they saved because they were great or important people? Nope! It was because they all had faith, just like Noah!"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Why should we care about this? Because you and I are facing a deadly disaster, just like the sinners in the days of Noah! Remember what Romans 6:23 taught us. We’ve sinned (everyone of us) and earned the wage (or pay) of death. It’s a forever, fiery death outside of God’s kingdom. That’s a way bigger disaster than the great flood!"
+        },
+        {
+          "kind": "paragraph",
+          "text": "But there’s good news! Noah was saved because of his faith, and you and I can be saved by faith, too! But what are we to have faith in? Do we need to build a great big ark like Noah did? Nah! Instead, God wants us to have faith in Jesus. He wants us to believe the good news: that Jesus died on the cross to pay the deadly curse of our sins and rose from the dead on the third day. If we put our faith in Jesus, we’ll be saved from our forever fiery death of sin like the ark saved Noah from the flood!"
+        },
+        {
+          "kind": "paragraph",
+          "text": "\u0000"
+        }
+      ],
+      "challenge": {
+        "kind": "finale"
+      },
+      "nugget": {
+        "truth": "Just as Noah was saved by faith, we are saved by faith in Jesus."
+      },
+      "prayer": {
+        "readingPrompt": "Thank Jesus for dying and rising again to rescue you from the deadly curse of sin.",
+        "petition": "protection"
+      }
+    }
+  ],
+  "quiz": {
+    "questions": [
+      {
+        "id": "ot05-fq01",
+        "kind": "multipleChoice",
+        "prompt": "What were the people of earth like in the days of Noah?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "All they thought about was doing evil"
+          },
+          {
+            "id": "b",
+            "text": "They were kind and generous"
+          },
+          {
+            "id": "c",
+            "text": "They followed God's laws"
+          },
+          {
+            "id": "d",
+            "text": "They were okay"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 6,
+              "startVerse": 5,
+              "endVerse": 5
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot05-fq02",
+        "kind": "multipleChoice",
+        "prompt": "What did God plan to do because the people were so evil?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Destroy all life on earth"
+          },
+          {
+            "id": "b",
+            "text": "Make everyone blind"
+          },
+          {
+            "id": "c",
+            "text": "Make a brand new earth"
+          },
+          {
+            "id": "d",
+            "text": "Burn the earth"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 6,
+              "startVerse": 6,
+              "endVerse": 7
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot05-fq03",
+        "kind": "multipleChoice",
+        "prompt": "What does the book of Genesis say about Noah?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "He was a godly man who was faithful to God"
+          },
+          {
+            "id": "b",
+            "text": "He was the strongest man who ever lived"
+          },
+          {
+            "id": "c",
+            "text": "He was afraid of the water"
+          },
+          {
+            "id": "d",
+            "text": "He was very handsome"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 6,
+              "startVerse": 8,
+              "endVerse": 9
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot05-fq04",
+        "kind": "multipleChoice",
+        "prompt": "What did God tell Noah to do?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Build an ark"
+          },
+          {
+            "id": "b",
+            "text": "Fight a giant"
+          },
+          {
+            "id": "c",
+            "text": "Build a tall tower"
+          },
+          {
+            "id": "d",
+            "text": "Climb a mountain"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 6,
+              "startVerse": 14,
+              "endVerse": 14
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot05-fq05",
+        "kind": "multipleChoice",
+        "prompt": "Who was going to be in the ark with Noah?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "His family and two of every animal"
+          },
+          {
+            "id": "b",
+            "text": "Every person on earth"
+          },
+          {
+            "id": "c",
+            "text": "Every animal on earth"
+          },
+          {
+            "id": "d",
+            "text": "No one else; only Noah"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 6,
+              "startVerse": 18,
+              "endVerse": 20
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot05-fq06",
+        "kind": "multipleChoice",
+        "prompt": "What special covenant promise did God give to Noah?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "To keep his family and the animals safe in the ark"
+          },
+          {
+            "id": "b",
+            "text": "To give him great riches and a kingdom"
+          },
+          {
+            "id": "c",
+            "text": "To give Noah really big muscles"
+          },
+          {
+            "id": "d",
+            "text": "To stop all rain from ever falling again"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 6,
+              "startVerse": 18,
+              "endVerse": 19
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot05-fq07",
+        "kind": "multipleChoice",
+        "prompt": "How did Noah get two of every animal in the ark?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "God brought the animals to him"
+          },
+          {
+            "id": "b",
+            "text": "Noah trapped them all"
+          },
+          {
+            "id": "c",
+            "text": "Noah spoke to the animals"
+          },
+          {
+            "id": "d",
+            "text": "Noah played music and they followed"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 7,
+              "startVerse": 8,
+              "endVerse": 9
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot05-fq08",
+        "kind": "multipleChoice",
+        "prompt": "How did God flood the earth?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Sent rain and opened fountains"
+          },
+          {
+            "id": "b",
+            "text": "Sent giant waves from space"
+          },
+          {
+            "id": "c",
+            "text": "Sent a snowstorm, then melted it"
+          },
+          {
+            "id": "d",
+            "text": "Caused a storm that lasted a year"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 7,
+              "startVerse": 11,
+              "endVerse": 12
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot05-fq09",
+        "kind": "multipleChoice",
+        "prompt": "How high did the waters of the flood rise?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Above the mountains of the earth"
+          },
+          {
+            "id": "b",
+            "text": "Just high enough to cover the trees"
+          },
+          {
+            "id": "c",
+            "text": "Ankle-deep across the world"
+          },
+          {
+            "id": "d",
+            "text": "All the way to the moon"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 7,
+              "startVerse": 19,
+              "endVerse": 20
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot05-fq10",
+        "kind": "multipleChoice",
+        "prompt": "What happened to the animals and people not in the ark?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "They died"
+          },
+          {
+            "id": "b",
+            "text": "They climbed tall mountains and survived"
+          },
+          {
+            "id": "c",
+            "text": "They hid in caves and waited out the flood"
+          },
+          {
+            "id": "d",
+            "text": "They swam until the flood went away"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 7,
+              "startVerse": 21,
+              "endVerse": 23
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "treasure": {
+    "id": "ot05-treasure",
+    "name": "Noah's Ark",
+    "description": "The great big boat God used to save Noah's family and the animals.",
+    "reference": "Genesis 6:14"
+  },
+  "trail": {
+    "theme": "unassigned"
+  },
+  "editorial": {
+    "status": "approved",
+    "blockers": [],
+    "approval": {
+      "reviewer": "Andrew Doane",
+      "approvedAt": "2026-12-23T19:35:57.496Z",
+      "scriptureArchiveSha256": "f7b2cb30d4cc527532252a2b527eb41de57487d37d4d00a737c9226879e2621f",
+      "releaseReady": false,
+      "contentSha256": "792f2cfa5a292da7bbd933af480bd57dd1fb4720ffd57171d889073d403dd79a"
+    }
+  }
+}

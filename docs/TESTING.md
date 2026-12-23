@@ -415,7 +415,6 @@ After NT03 artwork is added and Pages deploys, on iPhone:
 No third OT55 full-week acceptance is required. Verify NT03's actual
 devotional content and artwork as part of its first playthrough.
 
-
 ## D070 — Sequence, Matching and Categorization acceptance
 
 Run `node --test tests/question-engine.test.mjs tests/journey.test.mjs tests/profile-store.test.mjs`
@@ -452,3 +451,11 @@ Desktop and physical iPhone after owner-reviewed deployment:
 
 Playground state is intentionally disposable on reload; use guided QA for
 persistence checks. No third full-week playthrough is required.
+
+## D071 - Authoring validation refinements
+
+Run test:curriculum, test:review, tests/maker.test.mjs and test:site.
+Verify numerical single-word choices validate while multiword phrases
+remain invalid. In a disposable Maker draft, trigger a duplicate answer
+error and confirm one-based locations, correct editor navigation and
+expandable technical details. Preserve approved curriculum.
