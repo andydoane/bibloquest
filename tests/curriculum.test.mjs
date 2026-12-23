@@ -249,8 +249,13 @@ test('editing question wording never breaks Check Bible',()=>{const d=structured
 mutate('reject unknown linked verse',d=>q(d).checkBible.spans=[span(999)],'scripture.unresolved');
 test('legacy metadata or independent reading: missing linked evidence',()=>{const d=structuredClone(real);(d=>d.days[0].challenge.questions[1].evidence=[{kind:'scripture',day:1,spans:[span(6,6,'PSA',118)]}])(d);assert.equal(check(d).valid,true,JSON.stringify(check(d).issues));});
 test('Look For is independent of legacy evidence',()=>{const d=structuredClone(real);(d=>q(d).evidence=[{kind:'scripture',day:1,spans:q(d).checkBible.spans}])(d);assert.equal(check(d).valid,true,JSON.stringify(check(d).issues));});
+test('numerical single-word choices validate',()=>{
+ const d=structuredClone(real);
+ replaceQ(d,'singleWordChoice',{prompt:'How many?',choices:items(['40','4','14','400']),correctChoiceId:'item-0'});
+ assert.deepEqual(check(d),{valid:true,issues:[]});
+});
 test('limit helpers handle Unicode words and all boundary lengths',()=>{
- assert.ok(singleWord('Abinadab'));assert.ok(singleWord('Beth-el'));assert.ok(!singleWord('King Saul'));assert.ok(!singleWord('123'));
+ assert.ok(singleWord('Abinadab'));assert.ok(singleWord('Beth-el'));assert.ok(!singleWord('King Saul'));assert.ok(singleWord('123'));assert.ok(singleWord('40'));assert.ok(singleWord('4'));assert.ok(singleWord('14'));assert.ok(singleWord('400'));assert.ok(!singleWord('40 days'));assert.ok(!singleWord('4.5'));
  for(const [kind,l] of Object.entries(QUESTION_LIMITS)){
   if(kind==='dailyQuestions')continue;
   const q=questionWithKind({id:'x',prompt:'a'.repeat(l.prompt),evidence:[]},kind);

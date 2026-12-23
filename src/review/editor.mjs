@@ -221,7 +221,7 @@ export function renderEditor(container,lesson,section,{onChange,onPreview,loadRe
   }
   const prompt=field(box,[...path,'prompt'],q.kind==='trueFalse'?'Statement':q.kind==='matching'?'Instructions':'Question',{rows:2,limit:l?.prompt??null});
   if(['multipleChoice','singleWordChoice','fillBlank'].includes(q.kind)){
-   if(q.kind==='singleWordChoice')box.append(el('p','Each answer and decoy must be a single word.','small'));
+   if(q.kind==='singleWordChoice')box.append(el('p','Each answer and decoy must be a single word or whole number.','small'));
    if(finale&&q.choices?.length!==4)box.append(el('p','This quiz item needs exactly four answers.','small'));
    choices(box,path,{fixed:finale&&q.choices?.length===4,limits:l,finale});
   }else if(q.kind==='trueFalse')field(box,[...path,'correct'],'Correct answer',{options:[['true','True'],['false','False']]});

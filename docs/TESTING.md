@@ -414,3 +414,11 @@ After NT03 artwork is added and Pages deploys, on iPhone:
 
 No third OT55 full-week acceptance is required. Verify NT03's actual
 devotional content and artwork as part of its first playthrough.
+
+## D071 - Authoring validation refinements
+
+Run test:curriculum, test:review, tests/maker.test.mjs and test:site.
+Verify numerical single-word choices validate while multiword phrases
+remain invalid. In a disposable Maker draft, trigger a duplicate answer
+error and confirm one-based locations, correct editor navigation and
+expandable technical details. Preserve approved curriculum.

@@ -2,9 +2,16 @@
 
 ## Current status — December 23, 2026
 
-D067 authoring simplification is owner-accepted. D068 multi-story support is working locally with OT55 and NT03. D069 Story Summary and approved curriculum reopening are implemented and locally accepted.
+D071 authoring refinements are implemented through Instant-first scripted local development.
 
-All current curriculum validation, Maker, Review Studio, preview and static site tests pass in the owner's local repository. D069 commit, push, CI and physical-device verification remain pending.
+- VAL-01: Maker displays readable, one-based validation locations, expandable technical details and navigation to affected editors.
+- VAL-02: Single-word answer formats accept standalone whole numbers.
+- Owner-local numerical validation: 89 curriculum and 51 Review Studio tests passed.
+- Maker location regression tests passed in the selective implementation workspace. Owner reports the presentation looks good.
+- No curriculum schema or approved lesson changes are required.
+- Final owner-local regression testing, commit and CI remain pending.
+
+D067 and D069 authoring changes are owner-accepted. D068 multi-story support is working locally. D070 Challenge refinements remain in PR #58 pending owner acceptance and merge.
 
 D066 device acceptance remains unconfirmed. Post-week polish and two full six-day playthroughs are owner-accepted; no third OT55 full-week test needed.
 

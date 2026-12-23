@@ -16,7 +16,7 @@ export const QUESTION_KINDS=Object.freeze({
  trueFalse:'True / false',matching:'Matching',sequence:'Sequence',fillBlank:'Fill in the blank',
  multipleSelect:'Multiple select',categorization:'Categorization (two groups)'
 });
-export const singleWord=text=>typeof text==='string'&&/^\p{L}[\p{L}\p{M}]*(?:[-'’][\p{L}\p{M}]+)*$/u.test(text.trim());
+export const singleWord=text=>typeof text==='string'&&/^(?:\p{L}[\p{L}\p{M}]*(?:[-'’][\p{L}\p{M}]+)*|[0-9]+)$/u.test(text.trim());
 export const charCount=text=>Array.from(text??'').length;
 export function questionLimitIssues(q,path){
  const l=QUESTION_LIMITS[q.kind],issues=[];
@@ -27,7 +27,7 @@ export function questionLimitIssues(q,path){
  length(q.prompt,l.prompt,'/prompt');
  if(q.choices){
   size(q.choices,l.minDecoys+1,l.maxDecoys+1,'/choices');
-  q.choices.forEach((c,i)=>{length(c.text,l.answer,'/choices/'+i+'/text');if(q.kind==='singleWordChoice'&&!singleWord(c.text))add('/choices/'+i+'/text','Use one word, without spaces or numbers.')});
+  q.choices.forEach((c,i)=>{length(c.text,l.answer,'/choices/'+i+'/text');if(q.kind==='singleWordChoice'&&!singleWord(c.text))add('/choices/'+i+'/text','Use one word or a whole number, without spaces.')});
  }
  if(q.pairs){size(q.pairs,l.min,l.max,'/pairs');q.pairs.forEach((p,i)=>{length(p.left,l.item,'/pairs/'+i+'/left');length(p.right,l.item,'/pairs/'+i+'/right')})}
  if(q.items){size(q.items,l.min,l.max,'/items');q.items.forEach((p,i)=>length(p.text,l.item,'/items/'+i+'/text'))}
