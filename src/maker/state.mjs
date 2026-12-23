@@ -278,8 +278,9 @@ export function prepareLessonForExport(draft) {
 }
 
 /**
- * Load an existing unapproved BibloQuest draft JSON into the Lesson Maker state.
- * Rejects approved lessons and Review Studio working sessions so responsibilities stay clean.
+ * Load an existing draft or approved BibloQuest lesson into Lesson Maker.
+ * Approved lessons become editable drafts requiring fresh approval.
+ * Review Studio working sessions must still be opened in Review Studio.
  */
 export function loadDraftFromJson(rawText) {
   let parsed;
@@ -293,9 +294,6 @@ export function loadDraftFromJson(rawText) {
   }
   if (parsed.format === 'bibloquest-review-session' || (Object.hasOwn(parsed, 'working') && Object.hasOwn(parsed, 'original'))) {
     throw new Error('This is a Review Studio working session file. Open it in Review Studio (review.html) instead.');
-  }
-  if (parsed.editorial?.status === 'approved' || parsed.editorial?.approval) {
-    throw new Error('This lesson is already approved. Approved lessons should be opened in Review Studio (review.html), not Lesson Maker.');
   }
   if (parsed.schemaVersion !== 1 || !Array.isArray(parsed.days) || parsed.days.length !== 6) {
     throw new Error('Expected a BibloQuest schemaVersion 1 lesson draft with 6 days.');
