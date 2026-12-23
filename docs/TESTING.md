@@ -414,3 +414,41 @@ After NT03 artwork is added and Pages deploys, on iPhone:
 
 No third OT55 full-week acceptance is required. Verify NT03's actual
 devotional content and artwork as part of its first playthrough.
+
+
+## D070 — Sequence, Matching and Categorization acceptance
+
+Run `node --test tests/question-engine.test.mjs tests/journey.test.mjs tests/profile-store.test.mjs`
+for focused transition, legacy-save, lock, pointer and persistence checks.
+Full Actions should run existing curriculum, preview and static site tests
+and verify artwork hashes. Test both authoring tools: create/switch to
+each format, customize its default text, export/reopen and confirm the
+custom prompt survives. No changes to approved lessons are required.
+
+Desktop and physical iPhone after owner-reviewed deployment:
+1. Open Visual Preview → Developer Playground → Microgames → Standard
+   answers; choose Fixture · Sequence, Matching or Categorization, and
+   Game default question area. These specimens do not save journey data.
+2. Sequence: compact card, no repeated deselection instruction, balanced
+   long text, select/deselect; submit wrong order, see red and popup,
+   then all buttons neutral in original shuffled order. Submit correct.
+3. Matching: distinct colors, all right buttons visible, equal aligned
+   columns and link icon. Select/deselect a left item, pair aligned and
+   nonaligned answers; check simultaneous swaps, stable left column and
+   displaced link removal. Submit partly correct, verify locked pairs
+   cannot move, then correct remaining pairs and automatically advance.
+4. Categorization: center names, drag into either whole target (hover
+   highlight/pulse), drag outside and cancel; tap alternative, undo a
+   circle, verify stable letters and unchanged target/pool/footer layout.
+   With eight answers, verify edge scrolling if needed. Submit a mixture;
+   only wrong answers return, correct faded letter circles cannot be
+   undone. Correct remaining answers and verify success.
+5. Enable system Reduce Motion; repeat a swap, collection and return.
+   Test desktop keyboard activation and narrow phone/iPad sizing.
+6. Guided App Testing only, using a story containing these formats: reload
+   during selection, swap, or wrong-answer feedback and verify consistent
+   arrangements/letters/colors/locks and correct auto-advance; switch
+   stories and resume. Normal saved progress and curriculum stay intact.
+
+Playground state is intentionally disposable on reload; use guided QA for
+persistence checks. No third full-week playthrough is required.

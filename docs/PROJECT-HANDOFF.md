@@ -2,11 +2,41 @@
 
 ## Current status — December 23, 2026
 
-D067 authoring simplification is owner-accepted. D068 multi-story support is working locally with OT55 and NT03. D069 Story Summary and approved curriculum reopening are implemented and locally accepted.
+D070 coordinated Challenge refinement candidate is based on verified main
+`6723733f006fc` (owner matching-link asset present; no open PRs at start).
+Owner authorized one PR for SEQ-01–04, MAT-01–06 and CAT-01–07.
+No multiple-profile UI, curriculum schema or approved lesson changes.
 
-All current curriculum validation, Maker, Review Studio, preview and static site tests pass in the owner's local repository. D069 commit, push, CI and physical-device verification remain pending.
+- Sequence uses compact instructions, balanced wrapping and resets a failed
+  selection after feedback (including interrupted feedback recovery).
+- Matching uses fixed colored left buttons, visible right answers, explicit
+  pair links and animated swaps. Correct pairs lock; displaced unconfirmed
+  pairs become unpaired. Saved arrangement, colors and locks are validated.
+- Categorization uses two colored drop targets, stable letter buttons,
+  pointer drag or tap selection, individual undo, and retry that returns
+  only wrong assignments while fading/locking confirmed circles.
+- Maker and Review Studio share editable default prompts for these formats.
+  Importing or reopening authored prompts leaves them unchanged.
+- Old dropdown saves are upgraded at presentation time. Duplicate legacy
+  matching selections retain the correct occurrence first, then the first
+  remaining occurrence; all other journey progress remains unchanged.
+- Isolated Playground specimens cover all three formats, including an
+  eight-item categorization question. The existing linked PNG is verified
+  and registered in the shared asset manifest.
+- Local Node: 47/47 focused question-engine, journey and profile-store
+  tests passed; changed runtime modules passed syntax checks. Mock DOM
+  tests are not browser tests. Full curriculum/preview/site/build and CI
+  verification are left to repository Actions (selective workspace).
+- Owner acceptance: follow TESTING.md D070 on desktop and physical
+  iPhone, plus guided QA resume when a lesson uses these formats.
+  No merge, deploy or device acceptance is claimed.
 
-D066 device acceptance remains unconfirmed. Post-week polish and two full six-day playthroughs are owner-accepted; no third OT55 full-week test needed.
+D067 authoring simplification is owner-accepted. D068 multi-story support
+is working with OT55 and NT03. D069 Story Summary and approved curriculum
+reopening are implemented and locally accepted; earlier local test results
+remain below. D066 device acceptance remains unconfirmed. Post-week polish
+and two full six-day playthroughs are owner-accepted; no third OT55
+full-week test needed.
 
 ## Latest accepted local implementation — D069
 
@@ -20,7 +50,7 @@ D066 device acceptance remains unconfirmed. Post-week polish and two full six-da
 - No changes to gameplay, navigation, visual design, Scripture content or progress storage were required.
 - Final owner-local validation: 4/4 curriculum artifacts valid; Maker 8/8, curriculum 88/88, Review Studio 51/51, preview 262/262 and site 2/2 tests passed. Static site build successful. Total 411 passing automated test executions, including repeated tests within the preview suite.
 - Implementation completed entirely in Instant through incremental owner-applied edits and testing, without an automated PR.
-- Owner-managed commit and push remain pending. Local acceptance does not establish physical-device acceptance or production release authorization.
+- D069 documentation is now on main. Local acceptance does not establish physical-device acceptance or production release authorization.
 
 ## Multi-story foundation — D068
 
@@ -186,7 +216,7 @@ owner-managed.
 
 ## Next tasks
 
-1. Commit and push D069 after owner review; verify GitHub Actions.
+1. Review D070 PR and Actions; perform focused physical iPhone acceptance.
 2. Add and test another one or two approved lessons using the Instant
    curriculum workflow to confirm multi-story versatility.
 3. Complete outstanding focused D066 and D068 device acceptance.

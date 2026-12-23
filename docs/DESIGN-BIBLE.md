@@ -278,3 +278,25 @@ Automatically discover approved curriculum and both same-ID artwork PNGs;
 no manual story registration. Use one implicit local child profile in
 this packet; profile creation, naming, avatars, switching and deletion
 are separate future work. Existing OT55 data must be preserved.
+
+
+## D070 — Standard Challenge interaction refinements
+
+Owner-approved: Sequence, Matching and Categorization use compact shared
+question cards and editable default prompts (respectively “Tap the events
+in the order they happened.”, “Tap an item on the left, then tap its match
+on the right.”, and “Drag each item into the group where it belongs.”).
+Sequence adds its deselection instruction inside the card and clears
+incorrect selections after feedback without reshuffling. Shared multiline
+answers balance wrapping. Matching uses distinct shuffled ROYGBP left
+buttons, equal-width off-white right buttons, a fixed center link lane,
+explicit pairing and animated right-side swaps. Correct pairs are visibly
+confirmed and locked; incorrect arrangements remain editable. Categorization
+uses two equal stacked colored targets with centered names, whole-area
+drop, stable A–H answer letters, and charcoal circles with white letters
+along their bottom centers. Tap an unconfirmed circle to undo. Wrong
+answers return after feedback; correct circles stay faded, readable and
+noninteractive with no extra characters. Tap item then category offers
+the accessible drag alternative. All three preserve shared feedback and
+automatic correct advancement, stationary shell, saved progress and reduced
+motion. Motion durations and responsive sizing are device-tuning defaults.

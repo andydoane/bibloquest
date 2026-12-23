@@ -14,10 +14,15 @@ export function migrateQuestions(lesson){
  return retired;
 }
 const entry=(i,text='')=>({id:'entry-'+(i+1),text});
+export const DEFAULT_QUESTION_PROMPTS=Object.freeze({
+ sequence:'Tap the events in the order they happened.',
+ matching:'Tap an item on the left, then tap its match on the right.',
+ categorization:'Drag each item into the group where it belongs.'
+});
 export function questionWithKind(q,kind){
  if(!Object.hasOwn(QUESTION_KINDS,kind))throw Error('Unknown question format');
  if(q.kind===kind)return structuredClone(q);
- const next={id:q.id,kind,prompt:q.prompt,...(q.origin?{origin:structuredClone(q.origin)}:{}),...(q.evidence?{evidence:structuredClone(q.evidence)}:{})};
+ const next={id:q.id,kind,prompt:DEFAULT_QUESTION_PROMPTS[kind]??q.prompt,...(q.origin?{origin:structuredClone(q.origin)}:{}),...(q.evidence?{evidence:structuredClone(q.evidence)}:{})};
  if(q.checkBible)next.checkBible=structuredClone(q.checkBible);
  const choiceKinds=['multipleChoice','singleWordChoice','fillBlank'];
  if(choiceKinds.includes(kind)){

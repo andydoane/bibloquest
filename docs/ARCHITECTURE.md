@@ -223,7 +223,21 @@ src/child/question-engine.mjs owns question presentation state,
 answer evaluation and validated answer transitions.
 
 question-view.mjs and question-area.mjs provide shared rendering
-and sizing behavior.
+and sizing behavior. D070 keeps Sequence, Matching and Categorization in
+this standard renderer rather than registering new microgames. The engine
+stores optional distinct palette names and confirmed row IDs for mapping
+questions; matching's secondary order is the visible right-column
+permutation and non-null answers explicitly link aligned rows. Existing
+dropdown sessions are accepted and upgraded on mounting; duplicate legacy
+selections are resolved without discarding other progress. Retry transition
+locks independently correct rows, clears Sequence, or returns incorrectly
+categorized items. Restoration performs the same transition if feedback was
+interrupted. Draws and animations never write curriculum; accepted state
+is saved before animation, callbacks guard connected root and generation,
+and reduced motion skips motion. Categorization drag is transient until a
+valid drop; keyboard/tap alternative uses the same assignment transition.
+The existing shared question format authoring helper supplies editable
+defaults only on creation or intentional format conversion.
 
 src/child/microgames/ contains the Challenge game registry,
 shared host and individual game implementations.
