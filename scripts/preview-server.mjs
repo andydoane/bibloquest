@@ -1,7 +1,7 @@
 import http from 'node:http';
-import {readFile} from 'node:fs/promises';
+import {readFile,readdir,lstat} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
-import {createHash} from 'node:crypto';
+import {storyById} from '../src/child/story-catalog.mjs';
 import {loadCanonicalBsbLibrary} from '../src/scripture/structured.mjs';
 import {createLessonValidator} from '../src/curriculum/validate.mjs';
 import {buildReading,buildChildReading} from '../src/scripture/reading.mjs';
@@ -9,7 +9,6 @@ import {previewPetition,openingPrayer,LORDS_PRAYER_SPANS} from '../src/curriculu
 import {BOOKS} from '../src/scripture/bsb.mjs';
 
 const root=new URL('../',import.meta.url);
-const expected='49ef688099c8b4d4ae4803ab4d2ee7d65b322f9066cbfc29717641e8d15008d8';
 const file=path=>readFile(new URL(path,root));
 const read=async path=>(await file(path)).toString('utf8');
 const names=new Map(BOOKS.map(b=>[b.id,b.name]));
@@ -32,18 +31,54 @@ export function reference(spans){
 export function storyReference(spans){
  return [...new Set(spans.map(s=>names.get(s.book)+' '+s.chapter))].join('; ');
 }
-export async function loadPreview(){
- const bytes=await file('content/approved/ot55.json');
- if(createHash('sha256').update(bytes).digest('hex')!==expected)throw Error('Approved OT55 does not match the supplied export');
- const lesson=JSON.parse(bytes);
- const bsb=await loadCanonicalBsbLibrary(p=>read('content/scripture/'+p));
- const validate=createLessonValidator(JSON.parse(await read('schemas/lesson-v1.schema.json')),bsb);
- const result=validate(lesson,{fileName:'ot55.json'});
- if(lesson.editorial.status!=='approved'||!result.valid)throw Error('Approved lesson validation failed: '+result.issues.map(i=>i.code+' '+i.path).join('; '));
+// Shared projection for local and static discovery. Validate the signed-off artifact
+// through the canonical validator (including its content and Scripture digests).
+function projectLesson(lesson,bsb){
  const passage=spans=>buildChildReading(bsb,spans);
  const question=q=>({id:q.id,kind:q.kind,prompt:q.prompt,...(q.choices?{choices:q.choices}:{}),...(q.items?{items:q.items.map(({id,text,correct,categoryId})=>({id,text,...(typeof correct==='boolean'?{correct}:{}),...(categoryId?{categoryId}:{})}))}:{}),...(q.correctChoiceId?{correctChoiceId:q.correctChoiceId}:{}),...(typeof q.correct==='boolean'?{correct:q.correct}:{}),...(q.pairs?{pairs:q.pairs}:{}),...(q.categories?{categories:q.categories}:{}),...(q.checkBible?.spans?.length?{help:passage(q.checkBible.spans)}:{})});
  return {id:lesson.id,title:lesson.title,storyReference:storyReference(lesson.days.flatMap(d=>d.reading.spans)),importantIdea:lesson.importantIdea,treasure:lesson.treasure,lordsPrayerReading:{reference:reference(LORDS_PRAYER_SPANS),blocks:buildReading(bsb,LORDS_PRAYER_SPANS)},days:lesson.days.map(d=>({day:d.day,intro:d.intro.kind==='intro'?{text:d.intro.text}:question(d.intro),lookFor:d.lookFor.prompt,reading:passage(d.reading.spans),wordHelps:d.reading.wordHelps??[],explanation:d.explanation,nugget:d.nugget.truth,prayer:d.prayer.readingPrompt,openingPrayer:openingPrayer(lesson.id,d.day),lordsPrayer:previewPetition(d.prayer.petition,lesson.id),questions:(d.challenge.questions??lesson.quiz.questions).map(question)}))};
 }
+export const storyArtworkPaths=id=>['public/assets/stories/'+id+'.png','public/assets/treasures/'+id+'.png'];
+async function isPng(path){
+ try{
+  if(!(await lstat(new URL(path,root))).isFile())return false;
+  const bytes=await file(path);
+  return bytes.length>=33&&bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))&&bytes.toString('ascii',12,16)==='IHDR'&&bytes.readUInt32BE(16)>0&&bytes.readUInt32BE(20)>0;
+ }catch{return false}
+}
+// Injectable directory/read/validation adapters keep the discovery rule testable
+// without creating or altering any owner's approved curriculum or artwork.
+export async function discoverStories({entries,readLesson,validate,hasArtwork,project,warn=console.warn}){
+ const lessons={};
+ for(const name of [...entries].sort()){
+  if(!name.endsWith('.json'))continue;
+  const id=name.slice(0,-5);
+  if(!storyById(id)){warn('Skipping unrecognized approved filename: '+JSON.stringify(name));continue}
+  let lesson;
+  try{
+   lesson=await readLesson(name);
+   if(lesson.id!==id||lesson.editorial?.status!=='approved'||!validate(lesson,{fileName:name}).valid)throw Error('Not a valid approved artifact');
+  }catch{warn('Story '+id+' unavailable: invalid approved curriculum');continue}
+  const paths=storyArtworkPaths(id),missing=[];
+  for(const path of paths)if(!await hasArtwork(path))missing.push(path);
+  if(missing.length){warn('Story '+id+' Coming Soon: missing or invalid PNG: '+missing.join(', '));continue}
+  try{lessons[id]=project(lesson)}catch{warn('Story '+id+' unavailable: could not prepare reading')}
+ }
+ return lessons;
+}
+export async function loadStories(){
+ const bsb=await loadCanonicalBsbLibrary(p=>read('content/scripture/'+p));
+ const validate=createLessonValidator(JSON.parse(await read('schemas/lesson-v1.schema.json')),bsb);
+ const entries=await readdir(new URL('content/approved/',root),{withFileTypes:true});
+ const lessons=await discoverStories({entries:entries.filter(e=>e.isFile()).map(e=>e.name),
+  readLesson:async name=>JSON.parse(await read('content/approved/'+name)),validate,
+  hasArtwork:isPng,project:lesson=>projectLesson(lesson,bsb)});
+ // The existing visual playground and fixture tests still use OT55 as their
+ // known specimen. A broken original lesson must fail the build, not disappear.
+ if(!lessons.ot55)throw Error('Approved OT55 and its two PNGs are required for the developer playground');
+ return lessons;
+}
+export async function loadPreview(){return (await loadStories()).ot55}
 // Developer specimens are separate from the verified OT55 journey payload.
 export async function loadScriptureSamples(){
  const index=await loadCanonicalBsbLibrary(p=>read('content/scripture/'+p));
@@ -63,10 +98,14 @@ const files=new Map([
  ['/src/curriculum/explanation.mjs','src/curriculum/explanation.mjs']
 ]);
 const types={html:'text/html; charset=utf-8',mjs:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',svg:'image/svg+xml',png:'image/png',ttf:'font/ttf'};
-export async function createPreviewServer(data){
+export async function createPreviewServer(data,lessons=undefined){
+ lessons??=await loadStories();
+ const allowed=new Map(files);
+ allowed.set('/src/child/profile-store.mjs','src/child/profile-store.mjs');
+ for(const id of Object.keys(lessons))for(const path of storyArtworkPaths(id))allowed.set('/'+path,path);
  const manifest=await read('docs/prototype-assets.sha256');
- for(const line of manifest.trim().split(/\r?\n/)){const path=line.split('  ')[1];if(/^public\/assets\/[a-z0-9-]+\/[a-z0-9-]+\.(svg|png)$/.test(path))files.set('/'+path,path)}
- for(const n of ['nunito.ttf','nunito-italic.ttf'])files.set('/public/assets/fonts/'+n,'public/assets/fonts/'+n);
+ for(const line of manifest.trim().split(/\r?\n/)){const path=line.split('  ')[1];if(/^public\/assets\/[a-z0-9-]+\/[a-z0-9-]+\.(svg|png)$/.test(path))allowed.set('/'+path,path)}
+ for(const n of ['nunito.ttf','nunito-italic.ttf'])allowed.set('/public/assets/fonts/'+n,'public/assets/fonts/'+n);
  return http.createServer(async(req,res)=>{
   const host='127.0.0.1:'+req.socket.localPort;
   const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"};
@@ -75,14 +114,15 @@ export async function createPreviewServer(data){
   if(req.method!=='GET'){reply(405,'Read-only preview');return}
   if(req.url==='/'){res.writeHead(302,{...headers,Location:'/preview.html'});res.end();return}
   if((req.url==='/api/preview'||req.url==='/api/preview.json')){reply(200,JSON.stringify(data),'application/json; charset=utf-8');return}
+  if(req.url==='/api/stories.json'){reply(200,JSON.stringify(lessons),'application/json; charset=utf-8');return}
   if(req.url==='/api/scripture-samples.json'){
    try{reply(200,JSON.stringify(await loadScriptureSamples()),'application/json; charset=utf-8')}catch{reply(500,'Scripture specimens unavailable')}return;
   }
-  const path=files.get(req.url==='/app.html?testing=1'?'/app.html':req.url);if(!path){reply(404,'Not found');return}
+  const path=allowed.get(req.url==='/app.html?testing=1'?'/app.html':req.url);if(!path){reply(404,'Not found');return}
   try{reply(200,await file(path),types[path.split('.').at(-1)])}catch{reply(500,'Preview asset missing')}
  });
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
- const data=await loadPreview();const server=await createPreviewServer(data);
+ const lessons=await loadStories();const server=await createPreviewServer(lessons.ot55,lessons);
  server.listen(4174,'127.0.0.1',()=>console.log('BibloQuest app: http://127.0.0.1:4174/app.html · Visual preview: http://127.0.0.1:4174/preview.html'));
 }

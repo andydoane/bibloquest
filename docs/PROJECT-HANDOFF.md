@@ -1,59 +1,32 @@
 # BibloQuest — Living Project Handoff
 
-## Current status — December 21, 2026
+## Current status — December 22, 2026
 
-PRs #50 through #53 are reported merged. Subsequent Local Edits
-refine daily completion layout, navigation and Footsteps particles.
-The owner reports PR #54 working on iPhone. R01 is accepted.
-The earlier diagnostic failures are superseded by the correction.
-D065 refines the Instant-first development workflow.
-Packet B (R02-R04) passed all 243 preview tests and
-owner local acceptance. Packet C (R05) passed all 247
-preview tests and owner Day 4 local visual acceptance.
-All five refinements are implemented and accepted on physical
-iPhone. The owner confirmed R02-R05 passed on 2026-12-20.
-No known playthrough refinement defects remain.
+Verified main 269e2cf9f9f83f79bef27db33b4173464a1111b2 contains the
+owner's approved NT03 artifact; no open PR at inspection. D067 authoring
+simplification is owner-accepted for NT03 approval. D066 device acceptance
+remains unconfirmed. Post-week polish and two full six-day playthroughs
+are owner-accepted; no third OT55 full-week test needed.
 
-Post-week polish is complete and owner-accepted as of
-December 20, 2026. The owner completed two full six-day
-playthroughs and concluded that a third is unnecessary.
-All 23 original observations are implemented and all five
-additional refinements are accepted on physical iPhone.
-No known owner-reported playthrough defects remain.
+## Current candidate implementation — D068
 
-Unconfirmed supplementary validation remains on the
-pre-release backlog, not as a blocker to development.
-
-The owner prioritized an Instant-friendly curriculum conversion workflow
-before multi-story and child-profile persistence planning. A Medium OT08
-conversion was edited and validated in Review Studio; the owner retained
-the result for later use. The owner combined the ten formerly two-part
-Day 6 devotional sources into single explanations. Additional approved
-stories still require runtime registration and persistence work.
-
-D066 is merged on main; physical-device acceptance remains unconfirmed. D067 is the current owner-authorized curriculum authoring candidate. No foundational persistence implementation is authorized.
-
-BibloQuest has one approved playable story, OT55 (David and Goliath),
-and a browsable catalog of 123 stories across six configurable paths.
-
-The actual browser app supports six-day guided devotional progression,
-daily calendar gating, saved progress, reading gems, questions, microgames,
-Footsteps, final quiz, treasure discovery, Vault and completed-story review.
-
-PR #50 activated 42 opening prayers, 36 Lord's Prayer prompts, stable
-prompt rotation, separate hints, Scripture and prayer helper popups,
-and the owner-supplied Last Time and Lord's Prayer artwork.
-
-## Current candidate implementation — D067
-
-- PR #56 initial curriculum CI: 80/81 tests passed on Windows and Ubuntu; Scripture verification passed. Follow-up preserves fixed day-kind diagnostics and adds three regression cases. Full rerun and owner acceptance pending; no merge authorized.
-
-- Verified base `dc16f97d8debb8708999da4c6d89acfa600485e3` includes Maker and the owner’s site-test correction; no open PR at inspection.
-- Maker authors drafts without mandatory source/evidence fields; Look For is independent and Check Bible is optional, exact and independent for recap, daily and finale items. Draft download requires fresh passing technical preflight; incomplete private backups remain available.
-- Review Studio keeps nine section reviews, explicit signoff, real blocker decisions and approval integrity; own-section edits reopen only that section. Legacy metadata/backups remain compatible. Browser download suffixes no longer block; export uses internal ID. No private lesson draft, approved OT55 data, corpus, or progress changed.
-- Local: Maker tests 6/6 passed; changed modules syntax-checked; Python Draft202012 schema check and structural checks on existing draft, fixture and approved OT55 passed. Full JS integration currently unavailable (offline npm cache misses require-from-string and full corpus/assets not collected); CI and owner browser checks pending.
-- Owner acceptance: reopen private NT03 Maker backup and Studio session; confirm no old evidence/source/Look For errors, edit a daily question and check other review marks stay; choose a valid Check Bible reference in another book, clear another, confirm invalid reference still blocks export; review nine sections and approve using canonical filename. Verify finale help appears only on explicit selections. Keep private originals/backups.
-- Next: after CI and acceptance, resume Instant-friendly conversion workflow. Additional stories still require approved content and registration; retain earlier D066 device test.
+- Owner-authorized multi-story and profile-ready storage foundation.
+  Preserve 123 stories/six paths, daily gate, independent journeys,
+  profile-wide gems/Vault, and completed-content review. No profile UI.
+- Automatic registration from approved JSON and two same-ID PNGs using
+  shared local/static preparation; NT03 JSON is already on main.
+  Owner needs public/assets/stories/nt03.png and
+  public/assets/treasures/nt03.png. No manual registry changes.
+- New normal and QA versioned profile keys; legacy saved state retained
+  unchanged. Daily reservation prevents same-day quest switching bypass.
+  The existing calibrated trail is reused for all stories.
+- Local targeted tests: 53/53 pass (profile-store, journey, app-testing,
+  story-catalog, reading-gems, story-review); changed modules syntax
+  checked. Full curriculum, assets, static build and CI/device acceptance
+  pending; selective workspace lacks complete corpus and artwork.
+- Owner acceptance: review CI, merge only if satisfied, add NT03 PNGs,
+  then follow TESTING.md D068 focused checks. No production publication
+  or merge is authorized by this implementation.
 
 ## Previous candidate implementation — D066
 
@@ -206,16 +179,10 @@ owner-managed.
 
 ## Next tasks
 
-1. Review D066, verify PR checks, then perform focused iPhone acceptance.
-2. Develop and test the staged Instant curriculum conversion workflow.
-3. Inspect the current story, journey and persistence architecture.
-   Coordinate multi-story and child-profile requirements before implementing
-   either foundational storage change; establish non-destructive migration.
-4. Implement approved foundational changes in manageable increments.
-5. Introduce another playable story through approved curriculum, runtime
-   registration, artwork and persistence work.
-6. Continue toward PWA installation and offline readiness; revisit deferred
-   supplementary validation during relevant development and pre-release tests.
+1. Review D068 CI and perform focused multi-story/device acceptance with NT03 artwork.
+2. Design and implement the separate local child-profile UI when authorized.
+3. Develop and test the staged Instant curriculum conversion workflow.
+4. Continue toward PWA installation and offline readiness; revisit deferred supplementary validation.
 
 Post-week polish and full-week owner acceptance are complete.
 No third full-week playthrough is required at this milestone.

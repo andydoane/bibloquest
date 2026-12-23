@@ -387,3 +387,30 @@ simulation; record actual device results separately.
 ### D067 owner-authored curriculum acceptance
 
 Run `node --test tests/maker.test.mjs`, `npm run test:curriculum`, `npm run test:review`, `npm run test:preview` and `npm run test:site`. Browser: work on a private copy, check optional provenance and unlinked Look For, cumulative questions, optional/cross-book Check Bible, invalid reference export blocking, backup reload, filename suffix import and approval, and only edited section review reopening. Finale help must appear only for questions with explicit selections. No full week replay is required.
+
+
+## D068 — Multi-story acceptance
+
+Run npm run test:preview, npm run test:site, npm run validate:curriculum,
+and the existing CI checks. profile-store tests exercise legacy migration,
+story switching, daily reservations, multiple rewards, profile ownership,
+QA isolation, malformed data and conflicting writes. Preview tests cover
+discovery and local/static payload and asset parity.
+
+After NT03 artwork is added and Pages deploys, on iPhone:
+1. Normal app: verify OT55 existing progress and collected gems remain.
+   Do not reset normal progress.
+2. Actual App Testing: reset only QA. Start OT55, get partway through a
+   day, switch to NT03 (Path 5). Confirm it cannot begin that same day.
+   Return to OT55 and confirm the same activity/session.
+3. Advance the QA clock, start NT03 and refresh; check title, art,
+   Scripture and individual progress. Switch back on another date and
+   confirm independent progress and shared gem total.
+4. If both stories are completed in QA, ensure both treasures open the
+   corresponding Story Info, readings and personal best; replay or
+   collect a missed gem without changing active quest/daily allowance.
+   Refresh and confirm ownership remains unique.
+5. Return to the normal app: QA clock/reset/progress did not affect it.
+
+No third OT55 full-week acceptance is required. Verify NT03's actual
+devotional content and artwork as part of its first playthrough.
