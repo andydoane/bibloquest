@@ -49,6 +49,15 @@ test('story summary is accepted independently of Day 1 introduction',()=>{
 mutate('reject empty story summary',d=>d.storySummary='','schema.minLength');
 mutate('reject whitespace-only story summary',d=>d.storySummary='   ','schema.pattern');
 mutate('reject nontext story summary',d=>d.storySummary=123,'schema.type');
+test('Story Reference is optional on existing lessons and accepts authored text',()=>{
+ const d=structuredClone(real);delete d.storyReference;
+ assert.deepEqual(check(d),{valid:true,issues:[]});
+ d.storyReference='1 Samuel 17; Psalm 23';
+ assert.deepEqual(check(d),{valid:true,issues:[]});assert.deepEqual(d.days,real.days);
+});
+mutate('reject empty Story Reference',d=>d.storyReference='','schema.minLength');
+mutate('reject whitespace-only Story Reference',d=>d.storyReference='   ','schema.pattern');
+mutate('reject nontext Story Reference',d=>d.storyReference=123,'schema.type');
 mutate('reject wrong translation',d=>d.translation='ESV','schema.const');
 mutate('reject Day 6 microgames',d=>d.days[5].challenge=structuredClone(d.days[0].challenge),'schema.const');
 mutate('reject early finale',d=>d.days[0].challenge={kind:'finale'},'schema.const');
@@ -171,6 +180,7 @@ import {approveLesson,approvalDigest} from '../src/curriculum/approval.mjs';
 import {REVIEW_SECTIONS,markSection,decideBlocker} from '../src/review/review-state.mjs';
 function ready(d) {
   d.storySummary = 'The story of a giant Philistine champion who challenged Israel and a young shepherd who trusted the LORD.';
+  d.storyReference = '1 Samuel 17';
   d.editorial.notes = d.editorial.notes.map(n => ({ ...n, acknowledged: true }));
   let s = { working: d, fileName: 'ot55.json' };
 
@@ -181,6 +191,8 @@ function ready(d) {
 
 test('approved partial reading needs no support IDs or private snapshots',()=>{
  const s=ready(day5Partial()),a=approveLesson(validate,s,'Test reviewer',true,new Date('2026-12-07T00:00:00.000Z'));
+ assert.equal(a.storyReference,'1 Samuel 17');
+ const changed=structuredClone(a);changed.storyReference='1 Samuel 18';assert.ok(check(changed).issues.some(i=>i.code==='editorial.integrity'));
  assert.ok(!Object.hasOwn(a.editorial.approval,'answerSupportQuestionIds'));
  assert.equal(a.editorial.approval.contentSha256,approvalDigest(a));assert.equal(a.editorial.approval.scriptureArchiveSha256,bsb.archiveSha256);
  assert.deepEqual(check(a),{valid:true,issues:[]});assert.equal(check(s.working).valid,true);

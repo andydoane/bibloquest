@@ -49,6 +49,7 @@ test('static workspace uses shared validator, reading and approval; only fetches
  assert.equal((await requestReview('reading',{spans:[]})).status,422);
  let session=createSession(draftText,'ot55.json');session.working.editorial.notes=session.working.editorial.notes.map(n=>({...n,acknowledged:true}));
  session.working.storySummary='The story of a giant Philistine champion who challenged Israel and a young shepherd who trusted the LORD.';
+ session.working.storyReference='1 Samuel 17';
  for(const section of REVIEW_SECTIONS)session=markSection(session,section);
  for(const [i] of session.working.editorial.blockers.entries())session=decideBlocker(session,i,'resolved');
  const payload={lesson:session.working,fileName:session.fileName,sectionReviews:session.sectionReviews,blockerDecisions:session.blockerDecisions,supportReviews:session.supportReviews??[],reviewer:'Test reviewer',confirmed:true};
@@ -56,6 +57,7 @@ test('static workspace uses shared validator, reading and approval; only fetches
  assert.equal((await requestReview('approve',{...payload,confirmed:false})).status,422);
  const result=await requestReview('approve',payload);assert.equal(result.status,200);
  const {lesson}=await result.json();
+ assert.equal(lesson.storyReference,session.working.storyReference);
  assert.deepEqual(lesson,approveLesson(validate,session,payload.reviewer,true,new Date(lesson.editorial.approval.approvedAt)));
  assert.ok(validate(lesson,{fileName:'ot55.json'}).valid);
  assert.equal(requests.length,68);

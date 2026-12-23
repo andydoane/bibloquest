@@ -9,7 +9,7 @@ import {renderExplanation,readExplanation} from '../curriculum/explanation.mjs';
 
 // Form controls edit only the working copy. Approval and source files are not editable here.
 export const sections=[['overview','Lesson details'],...Array.from({length:6},(_,i)=>['day'+(i+1),'Day '+(i+1)]),['quiz','Final quiz'],['treasure','Treasure & trail']];
-const roots={overview:['title','storySummary','importantIdea','memoryVerse'],quiz:['quiz'],treasure:['treasure','trail']};
+const roots={overview:['title','storySummary','storyReference','importantIdea','memoryVerse'],quiz:['quiz'],treasure:['treasure','trail']};
 const forbidden=new Set(['__proto__','constructor','prototype']);
 export function sectionPaths(section){
  if(/^day[1-6]$/.test(section))return [['days',Number(section.slice(3))-1]];
@@ -450,6 +450,7 @@ export function renderEditor(container,lesson,section,{onChange,onPreview,loadRe
  }else if(section==='overview'){
   field(container,['title'],'Lesson title');
   field(container,['storySummary'],'Story Summary',{rows:3});
+  field(container,['storyReference'],'Story Reference');
   if(current.memoryVerse)reading(container,['memoryVerse'],'Memory verse');
   for(const p of sectionPaths(section))technical(container,p,String(p[0]));
  }else if(section==='treasure'){

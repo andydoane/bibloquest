@@ -459,3 +459,18 @@ Verify numerical single-word choices validate while multiword phrases
 remain invalid. In a disposable Maker draft, trigger a duplicate answer
 error and confirm one-based locations, correct editor navigation and
 expandable technical details. Preserve approved curriculum.
+
+## D072 — Authored Story Reference
+
+Run `node --test tests/maker.test.mjs`, `npm run test:curriculum`,
+`npm run test:review`, `npm run test:preview` and `npm run test:site`.
+Use a disposable copy of an approved lesson. Confirm both tools show
+Story Reference below Story Summary; export/reopen and backup/restore
+retain exact wording. Missing reference blocks new approval; marking
+Lesson details again after an edit preserves all other section reviews.
+Approve via Review Studio (never edit signed JSON directly). Confirm the
+story-selection detail, active quest and completed Story Info display the
+authored reference, e.g. Genesis 6-7; existing lessons without the field
+still show their generated references. Daily Bible/Check Bible references
+and saved progression remain unchanged. Use isolated App Testing for
+journey checks; physical iPhone acceptance follows owner merge/deployment.
