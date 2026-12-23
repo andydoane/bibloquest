@@ -23,7 +23,7 @@ BibloQuest currently provides:
 
 - A child-facing web application.
 - A catalog of 123 stories organized into six Story Paths.
-- One playable six-day devotional: OT55, David and Goliath.
+- Multiple discoverable six-day devotionals (OT55 is the existing developer specimen).
 - Calendar-gated devotional progression.
 - Questions, Challenge games, prayer and trail activities.
 - A final scored quiz, reading gems and treasure discovery.
@@ -32,9 +32,7 @@ BibloQuest currently provides:
 - Review Studio for curriculum development and approval.
 - A static development workspace deployed through GitHub Pages.
 
-Independent child profiles, multiple playable story journeys,
-cross-story treasure collections, native applications and production
-distribution remain future capabilities.
+Multiple story journeys and cross-story treasures belong to one implicit local child profile. The child-profile chooser/editor, native applications and production distribution remain future capabilities.
 
 Do not infer release readiness from prototype functionality.
 
@@ -54,16 +52,22 @@ mounting, persistence, developer controls and cleanup.
 scripts/preview-server.mjs prepares runtime content through
 loadPreview() and serves explicitly registered assets.
 
-Runtime preparation currently loads the approved OT55 artifact
-from content/approved/ot55.json, checks its expected export
-SHA-256 hash, validates the lesson and requires approved
-editorial status.
+Runtime preparation scans regular JSON files in content/approved/ using
+stable catalog IDs. The shared curriculum validator verifies approved
+status, content digest and canonical Scripture integrity before projecting
+child-facing content. Both public/assets/stories/ID.png and
+public/assets/treasures/ID.png must be valid PNG candidates. Missing art
+keeps the story Coming Soon with a build diagnostic. Invalid approved
+artifacts fail curriculum verification. No per-story registry or hash
+entry is required. Existing shared/prototype asset hashes remain checked.
 
-The controller consumes prepared api/preview.json data rather
-than treating arbitrary curriculum drafts as playable content.
-
-Adding an approved lesson file alone does not register a new
-playable story.
+Local preview and static builds expose the same generated api/stories.json
+collection and allowlist the corresponding artwork; no raw approved or
+draft artifact is exposed by the child runtime. api/preview.json remains
+the OT55 developer specimen for compatibility. All stories currently use
+the calibrated existing Footsteps map. The complete projected collection
+is loaded once at startup; if size becomes a bottleneck, split into an
+index and on-demand story payloads without changing identities.
 
 ### Shared presentation
 
@@ -147,39 +151,42 @@ treasure entitlement together.
 
 ### Persistence and restoration
 
-The controller coordinates browser localStorage. Activity engines
-return validated state updates instead of writing storage directly.
+src/child/profile-store.mjs owns the versioned profile envelope:
+bibloquest.profiles.v1 (normal) and bibloquest.app-testing.profiles.v1
+(isolated actual-app QA). Each profile has activeStoryId, dayClaim, and
+a story-ID keyed map of existing journey.mjs v1 records. There is one
+implicit child-1 profile; selectedProfileId and the profiles map prepare
+for a future local profile UI. Each story retains activity, questions,
+trail steps, instruction preference, gem slots, finale and treasure.
 
-Normal journey storage:
-bibloquest.guided-prototype.v1
+Daily allowance is reserved on starting/resuming a lesson day using
+the local civil date and story/day identity. Switches pause the old
+quest; a different story cannot start or resume a new lesson day on
+the same reserved date. The child may resume that day's quest or review
+completed content. Calendar rollback cannot unlock another day; final
+checkoff/key transitions enforce the profile gate as well as journey
+validation. The active profile quest and the transient viewed story
+are separate, so Vault review/replay cannot change the active quest.
 
-Actual-app QA storage:
-bibloquest.app-testing.v1
+The controller owns localStorage writes via the profile store. It restores
+valid legacy bibloquest.guided-prototype.v1 OT55 progress only when the new
+normal key is absent, keeping the original byte-for-byte. A legacy
+unfinished day has no original start date, so its first migration reserves
+the current day when eligible. Legacy QA storage migrates separately;
+otherwise first QA launch copies the normal profile without modifying it.
+QA clock and reset remain isolated; visual and developer test-clock
+sessions remain temporary. Invalid/inaccessible storage is preserved and
+a warning identifies a temporary session. Compare-before-write detects
+changed storage from another tab; this is not atomic multi-tab sync.
+Use one active tab; reload after a conflict.
 
-Normal app and Guided Preview share normal storage on the same
-browser origin. Actual App Testing has separate persistent state.
-
-On initial QA launch, valid normal progress can initialize the
-isolated QA record. Subsequent QA sessions restore their own
-record. QA advancement, saves and resets do not modify normal
-journey storage.
-
-The journey record contains story identity, completed dates,
-active activity state, pending acknowledgement, instruction
-preferences, question sessions, trail progress, finale state,
-reading gems, treasure state and quiz personal bests.
-
-Restore through journey and activity validation. Preserve the
-existing safeguards for invalid or inaccessible saved records.
-
-Do not silently reset or overwrite incompatible saved progress.
-
-Temporary presentation state, Playground settings, developer
-test-clock state and unfinished Vault quiz replays are not
-equivalent to persistent journey ownership.
-
-Current storage represents one active story journey. A storyId
-field does not by itself provide multi-story persistence.
+Gem balance and Vault ownership are derived from per-story collected slots
+and earned/complete treasure states rather than duplicate mutable counters.
+Unavailable stories' saved records are retained for later restoration.
+Validate journey and available story activity state on load. Do not silently
+reset or overwrite incompatible progress. Presentation callbacks are torn
+down before story context changes; transient unfinished replay state is not
+persistent.
 
 ### Curriculum and Scripture
 
@@ -308,8 +315,7 @@ records ownership before its unlocking animation finishes.
 Restoration must not duplicate rewards or require an already
 earned treasure to be earned again.
 
-The Treasure Vault currently reflects the available story.
-It is not yet a general multi-story collection system.
+The Treasure Vault lists every available story with earned ownership; selecting an artifact opens its own reading, gems and quiz best without switching the active quest.
 
 ### Developer environments
 
@@ -395,8 +401,7 @@ Before introducing additional playable stories, investigate:
 - Story-specific gems, quiz records and treasure ownership.
 - Catalog availability and Vault aggregation.
 
-Before introducing independent child profiles, establish
-profile ownership and isolation across all persistent state.
+The versioned profile envelope establishes child ownership of story state; the profile chooser/editor and lifecycle operations remain future work.
 
 These are architectural requirements for future milestones,
 not implemented capabilities or approved storage designs.

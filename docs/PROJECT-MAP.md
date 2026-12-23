@@ -85,10 +85,10 @@ Use DESIGN-BIBLE.md for appearance and product behavior.
 | Task | Primary child files | Related child files | Tests |
 | --- | --- | --- | --- |
 | Daily activity order | journey.mjs | preview.mjs | journey, preview |
-| Calendar restrictions | journey.mjs | app-testing.mjs, preview.mjs | journey, app-testing |
+| Calendar restrictions | profile-store.mjs, journey.mjs | preview.mjs | profile-store, journey, app-testing |
 | Checklist completion | journey.mjs, preview.mjs | ui-shell.mjs | journey, preview |
-| Save and restore | journey.mjs, preview.mjs | Activity state engines | journey, app-testing, preview |
-| QA isolation | app-testing.mjs, preview.mjs | journey.mjs | app-testing, journey |
+| Save and restore | profile-store.mjs, journey.mjs, preview.mjs | Activity state engines | profile-store, journey, preview |
+| QA isolation | profile-store.mjs, app-testing.mjs, preview.mjs | journey.mjs | profile-store, app-testing, journey |
 | Pause-aware timing | active-time.mjs | Relevant activity host | reading-engagement, affected activity |
 | Instruction preferences | journey.mjs, preview.mjs | Activity instructions | journey, preview |
 
@@ -283,15 +283,12 @@ Playground and developer test-clock state are temporary.
 New runtime modules may require both local server and
 static build registration.
 
-Current runtime preparation is specifically bound to OT55.
-
-loadPreview() in scripts/preview-server.mjs loads
-content/approved/ot55.json and verifies its expected export
-hash, curriculum validity and approved editorial status.
-
-Additional approved files alone do not register playable stories.
-Runtime loading, integrity verification, story artwork,
-identity and persistence require coordinated consideration.
+Runtime preparation uses loadStories() in scripts/preview-server.mjs:
+approved content/approved/ID.json + public/assets/stories/ID.png +
+public/assets/treasures/ID.png. The catalog IDs are already defined.
+Both server and build generate api/stories.json; no manual registry or
+per-story hash edits. loadPreview() remains the OT55 developer specimen.
+See ARCHITECTURE.md and PROTOTYPE-ASSETS.md for validation details.
 
 ## Testing quick reference
 

@@ -22,7 +22,7 @@ test('owner catalog has exactly 123 unique OT/NT IDs in six ordered paths',()=>{
  assert.equal(pathForStory('ot55').id,'path-03');
  assert.equal(storyById('nt44').title,'Jesus is Coming Again');
  assert.equal(storyById('ot80'),null);
- assert.equal(STORIES.filter(s=>s.artwork).length,1);
+ assert.equal(STORIES.filter(s=>s.artwork).length,0);
 });
 test('path navigation wraps, arbitrary path collections work, and vertical gestures are not swipes',()=>{
  assert.equal(stepPath('path-01',-1),'path-06');assert.equal(stepPath('path-06',1),'path-01');
@@ -36,8 +36,9 @@ test('unapproved catalog rows never inherit the active lesson, score, progress o
  const playable=storyById('ot55');
  assert.equal(STORIES.filter(s=>storyStatus(s,lesson,p)!=='coming-soon').length,1);
  assert.equal(storyStatus(playable,lesson,freshProgress()),'available');
- assert.equal(storyStatus(playable,lesson,p),'in-progress');
- assert.equal(storyStatus(playable,lesson,{...p,completedDates:[...p.completedDates,'2026-12-18']}),'complete');
+ assert.equal(storyStatus(playable,lesson,p),'available');
+ assert.equal(storyStatus(playable,lesson,{...p,completedDates:[...p.completedDates,'2026-12-18'],treasureState:'earned'}),'completed');
+ assert.equal(storyStatus(playable,lesson,{...p,completedDates:[...p.completedDates,'2026-12-18'],treasureState:'pending'}),'available');
  assert.equal(storyStatus(playable,{...lesson,days:[]},p),'coming-soon');
  assert.equal(storyStatus(storyById('nt01'),lesson,p),'coming-soon');
  assert.equal(storySummary(storyById('nt01'),lesson),null);assert.equal(storySummary(playable,lesson),'David trusts God.');

@@ -75,3 +75,17 @@ No path cover PNGs were present on verified main. Reuse the already allowlisted 
 - `activities/lords-prayer.png`: 1212 × 1212 RGBA; owner blob 9614aeb4f0f501b43571a644f5ecb6cecf99ee9a. Above Lord’s Prayer ribbon, shared prompt-art sizing.
 - `activities/last-time.png`: 1254 × 1254 RGBA; owner blob e0178c64d9a52ee74db8d7e387b1391769cfe637. Above Last Time on days 2–6; day-one Story Intro art remains unchanged.
 - Both exact bytes from owner commit 9e82cc5b82ec2789be3796f3fff5121156118178; SHA-256 registered in prototype-assets manifest; HTTP/static copying uses that manifest. No art regenerated.
+
+
+## Additional playable story artwork (D068)
+
+Place the approved JSON at content/approved/ID.json and the owner's
+transparent PNG artwork at public/assets/stories/ID.png and
+public/assets/treasures/ID.png, using the lowercase stable story ID.
+For NT03 the filenames are nt03.json and nt03.png in the respective
+folders. The build validates the curriculum and checks that both artwork
+files are regular PNGs with a valid header and positive dimensions.
+Absent/invalid art leaves the story Coming Soon; no per-story manifest
+edit is needed. Existing shared assets retain their exact SHA-256
+manifest. This automatic registration does not grant public release or
+verify artwork quality/rights; owner review remains required.

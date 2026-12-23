@@ -21,11 +21,10 @@ const groups=[
   'The Lost Coin, Sheep, and Son','Jesus Teaches About Prayer','Parables about God’s Kingdom','Jesus and the Children','The Triumphal Entry & Cleansing of the Temple','The Last Supper','Judas’ Betrayal and the Garden of Gethsemane','Peter Denies Jesus','Jesus is Crucified','Jesus Rises From the Dead','Thomas Doubts','Jesus on the Road to Emmaus','The Great Commission and the Ascension','The Holy Spirit Comes','Peter Heals a Man Who Could Not Walk','Stephen and Philip','Saul Meets Jesus','Peter Escapes from Prison','Saul and Barnabas’ Missionary Journey','Paul and Silas in Prison','Paul’s Journey to Rome','Jesus is Coming Again'
  ]}
 ];
-// Artwork metadata is explicit and allowlisted. Missing images never trigger
-// broken-image network requests; add owner PNG paths here when registered.
+// Artwork is resolved from the validated runtime lesson, not the static catalog.
 export const STORIES=Object.freeze(groups.flatMap(g=>g.titles.map((title,i)=>{
  const number=String(g.first+i).padStart(2,'0'),id=g.prefix+number;
- return Object.freeze({id,code:g.prefix.toUpperCase()+' '+number,title,artwork:id==='ot55'?'stories/ot55.png':null});
+ return Object.freeze({id,code:g.prefix.toUpperCase()+' '+number,title,artwork:null});
 })));
 export const STORY_PATHS=Object.freeze(groups.map((g,i)=>Object.freeze({
  id:g.id,title:'Story Path '+(i+1),description:g.description,color:g.color,cover:null,
@@ -48,9 +47,10 @@ export function storyStatus(story,lesson,progress){
  // alone never grants reading, scoring, a treasure, or starts progress.
  if(!story||lesson?.id!==story.id||lesson.days?.length!==6)return 'coming-soon';
  if(progress?.storyId!==story.id)return 'available';
- if(progress.completedDates.length===6)return 'complete';
- return progress.started||progress.completedDates.length?'in-progress':'available';
+ if(progress.completedDates.length===6&&['earned','complete'].includes(progress.treasureState))return 'completed';
+ return 'available';
 }
+export function runtimeStory(id,lesson){const story=storyById(id);return story&&lesson?.id===id?{...story,title:lesson.title??story.title,artwork:'stories/'+id+'.png'}:story}
 export function storySummary(story,lesson){
  return storyStatus(story,lesson,null)==='available'?(lesson.days[0].intro?.text??null):null;
 }

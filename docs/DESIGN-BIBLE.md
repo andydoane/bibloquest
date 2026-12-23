@@ -260,3 +260,21 @@ Continue, Word Help, attribution, gem and completed-review behavior.
 Apply the passage grouping rules in READING-PRESENTATION.md to child Scripture
 and Check Bible; no second explanation or additional daily activity.
 Physical-device acceptance is pending.
+
+
+## D068 — Multi-story and profile persistence foundation
+
+Retain the six paths and 123 stable story IDs. One active quest per
+child, with preserved paused journeys. Available means ready to start
+or resume; Coming Soon means not playable, and Completed means treasure
+earned, even if discovery animation was interrupted. Active/paused
+progress labels are actions, not additional availability categories.
+Reserve one new lesson day per local calendar date across all stories;
+completed readings, optional missed gems and treasure quiz replay are
+exempt. Switching cannot create another daily lesson. Gems and Vault
+are child-wide collections derived from individual story awards and
+quiz records. Completed-story review does not select a new active quest.
+Automatically discover approved curriculum and both same-ID artwork PNGs;
+no manual story registration. Use one implicit local child profile in
+this packet; profile creation, naming, avatars, switching and deletion
+are separate future work. Existing OT55 data must be preserved.

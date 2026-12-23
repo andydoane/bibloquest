@@ -1,6 +1,6 @@
 import {el,button,img,icon} from './ui-shell.mjs';
 import {COLORS} from './layout.mjs';
-import {STORY_PATHS,storyById,storyStatus,storySummary,stepPath,swipeDirection} from './story-catalog.mjs';
+import {STORY_PATHS,storyById,runtimeStory,storyStatus,storySummary,stepPath,swipeDirection} from './story-catalog.mjs';
 
 // The charcoal header stays visually constant on all catalog screens.
 export function catalogHeader(ui){
@@ -50,21 +50,24 @@ export function pathView(ui,path,{onPath,onOpen,direction=0}){
  });
  return content;
 }
-export function storyListView(ui,path,{lesson,progress,onSelect,onScroll}){
+export function storyListView(ui,path,{lesson,progress,lessons,stories,activeStoryId,onSelect,onScroll}){
  const content=el('section','catalog-list-scroll');
  content.setAttribute('aria-label',path.title+' stories');content.tabIndex=0;
  const title=ui.banner(path.title,COLORS.charcoal,COLORS.offWhite);
  const grid=el('div','catalog-story-grid');
  for(const id of path.storyIds){
-  const story=storyById(id),status=storyStatus(story,lesson,progress);
+  const current=lessons?lessons[id]:lesson,p=stories?stories[id]:progress;
+  const story=runtimeStory(id,current),status=storyStatus(story,current,p);
   const tile=button('',()=>onSelect(id),'catalog-story-tile');
   tile.dataset.storyId=id;
   const label=el('div','catalog-story-label');label.append(el('span','catalog-story-code',story.code),el('span','catalog-story-name',story.title));
-  const secondary=({'complete':'Complete','in-progress':'In progress','coming-soon':'Coming Soon'})[status];
+  const secondary=({'completed':'Completed','available':'Available','coming-soon':'Coming Soon'})[status];
+  const progressLabel=status==='available'&&p?.storyId===id&&(p.started||p.completedDates.length)?(id===activeStoryId?'Continue':'Resume')+' · Day '+Math.min(6,p.completedDates.length+1):null;
   if(secondary)label.append(el('span','catalog-story-state',secondary));
+  if(progressLabel)label.append(el('span','catalog-story-state',progressLabel));
   tile.setAttribute('aria-label',story.code+' '+story.title+(secondary?', '+secondary:''));
   const portrait=storyPortrait(story);
-  if(status==='complete')portrait.append(ui.svg('ui/checkmark.svg',{circle:COLORS.green},'catalog-complete-check'));
+  if(status==='completed')portrait.append(ui.svg('ui/checkmark.svg',{circle:COLORS.green},'catalog-complete-check'));
   tile.append(portrait,label);grid.append(tile);
  }
  content.append(title,grid);
@@ -78,9 +81,9 @@ export function summaryDialog(ui,story,lesson,color){
 export function storyDetailView(ui,story,{lesson,progress,color,onBegin}){
  const content=el('section','catalog-detail-scroll');
  const status=storyStatus(story,lesson,progress);
- const action=button(status==='coming-soon'?'Coming Soon':'Begin Story',()=>{if(status==='available')onBegin()},'pill catalog-detail-action');
- action.disabled=status!=='available';
- content.append(storyPortrait(story,'catalog-detail-portrait'),el('h1','catalog-detail-title',story.title));
+ const action=button(status==='coming-soon'?'Coming Soon':status==='completed'?'View Treasure':progress?.started||progress?.completedDates.length?'Resume Story':'Begin Story',()=>{if(status!=='coming-soon')onBegin()},'pill catalog-detail-action');
+ action.disabled=status==='coming-soon';
+ content.append(storyPortrait(runtimeStory(story.id,lesson),'catalog-detail-portrait'),el('h1','catalog-detail-title',story.title));
  if(status!=='coming-soon'&&lesson.storyReference)content.append(el('p','catalog-detail-reference',lesson.storyReference));
  content.append(button('Summary',()=>summaryDialog(ui,story,lesson,color),'pill light catalog-detail-summary'),action);
  return content;
