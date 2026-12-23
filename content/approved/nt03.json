@@ -63,7 +63,7 @@
         "questions": [
           {
             "id": "nt03-d01-q01",
-            "kind": "matching",
+            "kind": "categorization",
             "prompt": "For each word, select a word that matches it.",
             "origin": {
               "kind": "adapted-devotional",
@@ -93,38 +93,48 @@
                 }
               ]
             },
-            "pairs": [
+            "categories": [
               {
                 "id": "entry-1",
-                "left": "Mary",
-                "right": "Mother"
+                "text": "Male"
               },
               {
                 "id": "entry-2",
-                "left": "Joseph",
-                "right": "Husband"
+                "text": "Female"
+              }
+            ],
+            "items": [
+              {
+                "id": "entry-1",
+                "text": "Caesar",
+                "categoryId": "entry-1"
+              },
+              {
+                "id": "entry-2",
+                "text": "Joseph",
+                "categoryId": "entry-1"
               },
               {
                 "id": "entry-3",
-                "left": "David",
-                "right": "King"
+                "text": "Jesus",
+                "categoryId": "entry-1"
               },
               {
                 "id": "entry-4",
-                "left": "Jesus",
-                "right": "Baby"
+                "text": "Mary",
+                "categoryId": "entry-2"
               },
               {
                 "id": "entry-5",
-                "left": "Caesar",
-                "right": "Law"
+                "text": "Quirinius",
+                "categoryId": "entry-1"
               }
             ]
           },
           {
             "id": "nt03-d01-q02",
-            "kind": "trueFalse",
-            "prompt": "It was a short walk from Nazareth to Bethlehem.",
+            "kind": "sequence",
+            "prompt": "Tap the events in the order they happened.",
             "origin": {
               "kind": "adapted-devotional",
               "locator": "New HTEYB NT 03.odt, Day 1, question 2"
@@ -153,7 +163,24 @@
                 }
               ]
             },
-            "correct": false
+            "items": [
+              {
+                "id": "entry-4",
+                "text": "Qurinius became governor of Syria."
+              },
+              {
+                "id": "entry-1",
+                "text": "Mary became preggers."
+              },
+              {
+                "id": "entry-2",
+                "text": "Caesar made a law."
+              },
+              {
+                "id": "entry-3",
+                "text": "Mary & Joseph went to Bethlehem."
+              }
+            ]
           }
         ]
       },
@@ -1461,10 +1488,10 @@
     "blockers": [],
     "approval": {
       "reviewer": "Andrew Doane",
-      "approvedAt": "2026-12-23T13:21:40.684Z",
+      "approvedAt": "2026-12-23T14:25:49.303Z",
       "scriptureArchiveSha256": "f7b2cb30d4cc527532252a2b527eb41de57487d37d4d00a737c9226879e2621f",
       "releaseReady": false,
-      "contentSha256": "1e837e93f2de19214f5324bea5439624ffbc5f247b882fc47c65694c85788222"
+      "contentSha256": "2671bae3cf5a962d80ab2da47e0f57129e341c213c3d4ab37ff0e0d8fb910aee"
     }
   },
   "storySummary": "The story of the birth of Jesus, the Son of God and Savior of the world."
