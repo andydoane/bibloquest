@@ -63,8 +63,23 @@
         "questions": [
           {
             "id": "nt03-d01-q01",
-            "kind": "categorization",
-            "prompt": "For each word, select a word that matches it.",
+            "kind": "multipleChoice",
+            "prompt": "What famous person was born in the city of Bethlehem?",
+            "choices": [
+              {
+                "id": "a",
+                "text": "King David"
+              },
+              {
+                "id": "b",
+                "text": "Goliath"
+              },
+              {
+                "id": "c",
+                "text": "Moses"
+              }
+            ],
+            "correctChoiceId": "a",
             "origin": {
               "kind": "adapted-devotional",
               "locator": "New HTEYB NT 03.odt, Day 1, question 1"
@@ -92,49 +107,12 @@
                   "endVerse": 4
                 }
               ]
-            },
-            "categories": [
-              {
-                "id": "entry-1",
-                "text": "Male"
-              },
-              {
-                "id": "entry-2",
-                "text": "Female"
-              }
-            ],
-            "items": [
-              {
-                "id": "entry-1",
-                "text": "Caesar",
-                "categoryId": "entry-1"
-              },
-              {
-                "id": "entry-2",
-                "text": "Joseph",
-                "categoryId": "entry-1"
-              },
-              {
-                "id": "entry-3",
-                "text": "Jesus",
-                "categoryId": "entry-1"
-              },
-              {
-                "id": "entry-4",
-                "text": "Mary",
-                "categoryId": "entry-2"
-              },
-              {
-                "id": "entry-5",
-                "text": "Quirinius",
-                "categoryId": "entry-1"
-              }
-            ]
+            }
           },
           {
             "id": "nt03-d01-q02",
-            "kind": "sequence",
-            "prompt": "Tap the events in the order they happened.",
+            "kind": "trueFalse",
+            "prompt": "It was a short walk from Nazareth to Bethlehem.",
             "origin": {
               "kind": "adapted-devotional",
               "locator": "New HTEYB NT 03.odt, Day 1, question 2"
@@ -163,24 +141,7 @@
                 }
               ]
             },
-            "items": [
-              {
-                "id": "entry-4",
-                "text": "Qurinius became governor of Syria."
-              },
-              {
-                "id": "entry-1",
-                "text": "Mary became preggers."
-              },
-              {
-                "id": "entry-2",
-                "text": "Caesar made a law."
-              },
-              {
-                "id": "entry-3",
-                "text": "Mary & Joseph went to Bethlehem."
-              }
-            ]
+            "correct": false
           }
         ]
       },
@@ -236,7 +197,7 @@
         ]
       },
       "lookFor": {
-        "prompt": "Where did Mary place the baby after he was born?",
+        "prompt": "Look for where Mary placed the baby after he was born.",
         "questionId": "nt03-d02-q01"
       },
       "explanation": [
@@ -384,7 +345,7 @@
         ]
       },
       "lookFor": {
-        "prompt": "How did the shepherds feel when they saw their surprise visitors.",
+        "prompt": "Look for how the shepherds felt when they saw their surprise visitors.",
         "questionId": "nt03-d03-q01"
       },
       "explanation": [
@@ -563,7 +524,7 @@
         ]
       },
       "lookFor": {
-        "prompt": "What sign did the angel tell the shepherds to look for?",
+        "prompt": "Look for the sign the angels told the shepherds to search for.",
         "questionId": "nt03-d04-q01"
       },
       "explanation": [
@@ -615,7 +576,7 @@
               },
               {
                 "id": "entry-2",
-                "text": "Wrapped in cloths",
+                "text": "Wrapped in cloth",
                 "correct": true
               },
               {
@@ -723,7 +684,7 @@
         ]
       },
       "lookFor": {
-        "prompt": "What did the shepherds do after seeing baby Jesus?",
+        "prompt": "Look for what the shepherds did after seeing the baby Jesus.",
         "questionId": "nt03-d05-q01"
       },
       "explanation": [
@@ -885,7 +846,7 @@
         ]
       },
       "lookFor": {
-        "prompt": "What did Micah say would happen in Bethlehem?",
+        "prompt": "Look for what Micah said would happen in Bethlehem.",
         "questionId": "nt03-fq09"
       },
       "explanation": [
@@ -1488,11 +1449,11 @@
     "blockers": [],
     "approval": {
       "reviewer": "Andrew Doane",
-      "approvedAt": "2026-12-23T14:25:49.303Z",
+      "approvedAt": "2026-12-23T14:36:02.339Z",
       "scriptureArchiveSha256": "f7b2cb30d4cc527532252a2b527eb41de57487d37d4d00a737c9226879e2621f",
       "releaseReady": false,
-      "contentSha256": "2671bae3cf5a962d80ab2da47e0f57129e341c213c3d4ab37ff0e0d8fb910aee"
+      "contentSha256": "562fa970081aed0797c696c7bbffdacb9c9132fe3a2a222565c85e00b210b756"
     }
   },
-  "storySummary": "The story of the birth of Jesus, the Son of God and Savior of the world."
+  "storySummary": "The story of the birth of Jesus, the Son of God and savior of the world!"
 }
