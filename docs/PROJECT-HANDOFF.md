@@ -38,7 +38,13 @@ No multiple-profile UI, curriculum schema or approved lesson changes.
   verification are left to repository Actions (selective workspace).
 - The original CI curriculum failure was a stale test setup for default
   prompts. The corrected boundary test passes locally with D071's numeric
-  validation retained. Updated PR CI and physical-device acceptance are pending.
+  validation retained. Subsequent CI passed curriculum (89/89), Review
+  Studio (51/51), Maker (9/9) and artwork verification on both platforms;
+  preview passed 279/280, failing only an outdated exact UI asset list.
+  The list now includes matching-link.png and matches the CI export and
+  the manifest. Full updated CI and device acceptance remain pending.
+  CI also warns that OT05 is Coming Soon because its expected story PNG
+  is missing or invalid; artwork naming remains a separate owner task.
 - Owner acceptance: follow TESTING.md D070 on desktop and physical
   iPhone, plus guided QA resume when a lesson uses these formats.
   No merge, deploy or device acceptance is claimed.
