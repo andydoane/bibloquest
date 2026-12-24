@@ -1,0 +1,1154 @@
+{
+  "schemaVersion": 1,
+  "id": "ot20",
+  "title": "Joseph and his Brothers",
+  "storySummary": "The story of Joseph, his God-given dreams, and the jealous brothers who wanted him dead.",
+  "storyReference": "Genesis 37",
+  "importantIdea": {
+    "text": "Even when things are going bad, God has a good plan"
+  },
+  "translation": "BSB",
+  "memoryVerse": {
+    "sourceReference": "Romans 8:28",
+    "spans": [
+      {
+        "book": "ROM",
+        "chapter": 8,
+        "startVerse": 28,
+        "endVerse": 28
+      }
+    ]
+  },
+  "days": [
+    {
+      "day": 1,
+      "intro": {
+        "kind": "intro",
+        "text": "Today, we begin the story of Joseph, his God-given dreams, and the jealous brothers who wanted him dead."
+      },
+      "reading": {
+        "sourceReference": "Genesis 37:1-4",
+        "spans": [
+          {
+            "book": "GEN",
+            "chapter": 37,
+            "startVerse": 1,
+            "endVerse": 4
+          }
+        ],
+        "wordHelps": [
+          {
+            "book": "GEN",
+            "chapter": 37,
+            "verse": 3,
+            "start": 4,
+            "end": 10,
+            "text": "Israel",
+            "explanation": "Israel is another name for Jacob."
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for what gift Jacob gave to his favorite son."
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "All siblings fight from time to time. Learning to get along with others is just a normal part of growing up. But the brotherly battles of Jacob’s twelve boys were far beyond ordinary! The reason his sons were at each other’s throats was simple: Joseph was his dad’s favorite child and everybody knew it! To make things worse, Jacob gave his star child (and no one else) a beautiful robe of many colors. To top it off, Joseph caught his brothers messing around while watching their father’s sheep and told on them. Put all these things together and you have a recipe for an explosive brotherly battle!"
+        }
+      ],
+      "challenge": {
+        "kind": "microgames",
+        "questions": [
+          {
+            "id": "ot20-d01-q01",
+            "kind": "multipleChoice",
+            "prompt": "What gift did Jacob give to his favorite son Joseph?",
+            "choices": [
+              {
+                "id": "a",
+                "text": "A robe of many colors"
+              },
+              {
+                "id": "b",
+                "text": "A golden sword"
+              },
+              {
+                "id": "c",
+                "text": "Colorful sandals"
+              }
+            ],
+            "correctChoiceId": "a",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 37,
+                  "startVerse": 3,
+                  "endVerse": 3
+                }
+              ]
+            }
+          },
+          {
+            "id": "ot20-d01-q02",
+            "kind": "trueFalse",
+            "prompt": "When Joseph’s brothers saw that he was their dad's favorite, they could not speak a kind word to him.",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 37,
+                  "startVerse": 4,
+                  "endVerse": 4
+                }
+              ]
+            },
+            "correct": true
+          }
+        ]
+      },
+      "nugget": {
+        "truth": "When we let jealousy grow, it can lead to total disaster!"
+      },
+      "prayer": {
+        "readingPrompt": "Ask God to help you be happy for others instead of being jealous of them.",
+        "petition": "praise"
+      }
+    },
+    {
+      "day": 2,
+      "intro": {
+        "kind": "recap",
+        "prompt": "When Jacob gave a colorful robe to Joseph, his brothers were ___.",
+        "choices": [
+          {
+            "id": "a",
+            "text": "jealous"
+          },
+          {
+            "id": "b",
+            "text": "happy"
+          },
+          {
+            "id": "c",
+            "text": "scared"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 37,
+              "startVerse": 4,
+              "endVerse": 4
+            }
+          ]
+        }
+      },
+      "reading": {
+        "sourceReference": "Genesis 37:5–11",
+        "spans": [
+          {
+            "book": "GEN",
+            "chapter": 37,
+            "startVerse": 5,
+            "endVerse": 11
+          }
+        ],
+        "wordHelps": [
+          {
+            "book": "GEN",
+            "chapter": 37,
+            "verse": 7,
+            "start": 16,
+            "end": 23,
+            "text": "sheaves",
+            "explanation": "Bundles"
+          },
+          {
+            "book": "GEN",
+            "chapter": 37,
+            "verse": 10,
+            "start": 48,
+            "end": 55,
+            "text": "rebuked",
+            "explanation": "Corrected"
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for how Joseph's brothers responded to his dreams."
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "Years earlier, God spoke to Joseph’s dad in a dream from atop an angel-covered ladder to heaven. When Joseph had his own set of God-given dreams, he was excited to share them with his brothers. In both dreams, things bowed down to Joseph like he was a king. His brothers’ bundles of crops bowed down to Joseph’s grain in the first dream. And the sun, moon, and eleven stars bowed down to Joseph in the second. These dreams were pictures from God about the future of their family. It’s no surprise that Joseph’s brothers didn’t like the idea of bowing down before their brat of a brother!"
+        }
+      ],
+      "challenge": {
+        "kind": "microgames",
+        "questions": [
+          {
+            "id": "ot20-d02-q01",
+            "kind": "multipleSelect",
+            "prompt": "Select all the things that appeared in Joseph's dreams.",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 37,
+                  "startVerse": 6,
+                  "endVerse": 9
+                }
+              ]
+            },
+            "items": [
+              {
+                "id": "entry-1",
+                "text": "Grain bundles",
+                "correct": true
+              },
+              {
+                "id": "entry-2",
+                "text": "Sun",
+                "correct": true
+              },
+              {
+                "id": "entry-3",
+                "text": "Stars",
+                "correct": true
+              },
+              {
+                "id": "entry-4",
+                "text": "Cows",
+                "correct": false
+              },
+              {
+                "id": "entry-5",
+                "text": "Robe",
+                "correct": false
+              },
+              {
+                "id": "entry-6",
+                "text": "Moon",
+                "correct": true
+              }
+            ]
+          },
+          {
+            "id": "ot20-d02-q02",
+            "kind": "matching",
+            "prompt": "Tap a dream word on the left, then tap the person it represented",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 37,
+                  "startVerse": 9,
+                  "endVerse": 10
+                }
+              ]
+            },
+            "pairs": [
+              {
+                "id": "entry-1",
+                "left": "Sun",
+                "right": "Joseph's dad"
+              },
+              {
+                "id": "entry-2",
+                "left": "Moon",
+                "right": "Joseph's mom"
+              },
+              {
+                "id": "entry-3",
+                "left": "11 Stars",
+                "right": "Joseph's brothers"
+              }
+            ]
+          }
+        ]
+      },
+      "nugget": {
+        "truth": "God knows the future long before it happens."
+      },
+      "prayer": {
+        "readingPrompt": "Praise God for knowing the future before it happens.",
+        "petition": "kingdom"
+      }
+    },
+    {
+      "day": 3,
+      "intro": {
+        "kind": "recap",
+        "prompt": "Joseph had two dreams where his brothers ___ to him.",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Bowed"
+          },
+          {
+            "id": "b",
+            "text": "Sang"
+          },
+          {
+            "id": "c",
+            "text": "Gave money"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 37,
+              "startVerse": 6,
+              "endVerse": 9
+            }
+          ]
+        }
+      },
+      "reading": {
+        "sourceReference": "Genesis 37:12-18",
+        "spans": [
+          {
+            "book": "GEN",
+            "chapter": 37,
+            "startVerse": 12,
+            "endVerse": 18
+          }
+        ],
+        "wordHelps": [
+          {
+            "book": "GEN",
+            "chapter": 37,
+            "verse": 14,
+            "start": 5,
+            "end": 11,
+            "text": "Israel",
+            "explanation": "Israel was a special name for Jacob."
+          },
+          {
+            "book": "GEN",
+            "chapter": 37,
+            "verse": 18,
+            "start": 75,
+            "end": 82,
+            "text": "plotted",
+            "explanation": "Planned"
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for what Joseph's brothers wanted to do to him."
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "Jacob’s older boys led their father’s flocks many miles away from home. They were searching for fields of grass for their sheep to snack on. Because he couldn’t call them on the phone and ask how things were going, Jacob sent Joseph to check things out. As he headed their way, Jacob’s sons spotted their baby brother coming from a mile away. How? Because Joseph was wearing his brightly-colored robe, the one that reminded them that Joseph was his father’s favorite. Far away from home and with no one else watching, an awful idea popped into their heads: “Let’s kill that dreamer!”"
+        }
+      ],
+      "challenge": {
+        "kind": "microgames",
+        "questions": [
+          {
+            "id": "ot20-d03-q01",
+            "kind": "sequence",
+            "prompt": "Tap the events in the order they happened.",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 37,
+                  "startVerse": 12,
+                  "endVerse": 18
+                }
+              ]
+            },
+            "items": [
+              {
+                "id": "entry-1",
+                "text": "Joseph's brothers travel with the sheep."
+              },
+              {
+                "id": "entry-2",
+                "text": "Jacob sent Joseph to check on his brothers."
+              },
+              {
+                "id": "entry-3",
+                "text": "The brothers saw him from far off."
+              },
+              {
+                "id": "entry-4",
+                "text": "The brothers talked about killing Joseph."
+              }
+            ]
+          },
+          {
+            "id": "ot20-d03-q02",
+            "kind": "multipleChoice",
+            "prompt": "How could the brothers recognize Joseph from so far away?",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 37,
+                  "startVerse": 23,
+                  "endVerse": 23
+                }
+              ]
+            },
+            "choices": [
+              {
+                "id": "entry-1",
+                "text": "His colorful robe"
+              },
+              {
+                "id": "entry-2",
+                "text": "His long hair"
+              },
+              {
+                "id": "entry-3",
+                "text": "He was very tall"
+              }
+            ],
+            "correctChoiceId": "entry-1"
+          }
+        ]
+      },
+      "nugget": {
+        "truth": "Little seeds of jealousy can grow into big sins."
+      },
+      "prayer": {
+        "readingPrompt": "Ask God to help you recognize and get rid of jealousy in your heart.",
+        "petition": "obedience"
+      }
+    },
+    {
+      "day": 4,
+      "intro": {
+        "kind": "recap",
+        "prompt": "When they saw Joseph coming, his brothers planned to ___ him.",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Kill"
+          },
+          {
+            "id": "b",
+            "text": "worship"
+          },
+          {
+            "id": "c",
+            "text": "eat"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 37,
+              "startVerse": 20,
+              "endVerse": 20
+            }
+          ]
+        }
+      },
+      "reading": {
+        "sourceReference": "Genesis 37:19-24",
+        "spans": [
+          {
+            "book": "GEN",
+            "chapter": 37,
+            "startVerse": 19,
+            "endVerse": 24
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for the brother who secretly wanted to rescue Joseph."
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "Joseph’s brothers were sick and tired of Joseph the daddy’s boy, with his fancy-schmancy robes and dumb dreams about being their king! Miles away from home, it would be a piece of cake to kill the little brat and totally get away with it. They even thought of a great lie to fool their father: “An animal ate him!” Hoping to rescue Joseph later, Reuben, the oldest brother, quickly came up with a back-up plan. “Let’s toss him into a pit and leave him there to die.” So that’s what they did. They ripped off his precious robe and dropped him into a hole so deep, he could never climb out."
+        }
+      ],
+      "challenge": {
+        "kind": "microgames",
+        "questions": [
+          {
+            "id": "ot20-d04-q01",
+            "kind": "multipleChoice",
+            "prompt": "What nickname did the brothers call Joseph?",
+            "choices": [
+              {
+                "id": "a",
+                "text": "Dreamer"
+              },
+              {
+                "id": "b",
+                "text": "Daddy's boy"
+              },
+              {
+                "id": "c",
+                "text": "Jojo"
+              }
+            ],
+            "correctChoiceId": "a",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 37,
+                  "startVerse": 19,
+                  "endVerse": 19
+                }
+              ]
+            }
+          },
+          {
+            "id": "ot20-d04-q02",
+            "kind": "fillBlank",
+            "prompt": "___ secretly wanted to save Joseph.",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 37,
+                  "startVerse": 21,
+                  "endVerse": 22
+                }
+              ]
+            },
+            "choices": [
+              {
+                "id": "entry-1",
+                "text": "Reuben"
+              },
+              {
+                "id": "entry-2",
+                "text": "Simeon"
+              },
+              {
+                "id": "entry-3",
+                "text": "Jacob"
+              }
+            ],
+            "correctChoiceId": "entry-1"
+          }
+        ]
+      },
+      "nugget": {
+        "truth": "We should do what's right even when everyone around us wants to do wrong."
+      },
+      "prayer": {
+        "readingPrompt": "Ask God to give you the courage to do what's right when others are doing wrong.",
+        "petition": "needs"
+      }
+    },
+    {
+      "day": 5,
+      "intro": {
+        "kind": "recap",
+        "prompt": "Joseph's brothers tore his robe and threw him ___.",
+        "choices": [
+          {
+            "id": "a",
+            "text": "into a pit"
+          },
+          {
+            "id": "b",
+            "text": "into a cave"
+          },
+          {
+            "id": "c",
+            "text": "into the sea"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 37,
+              "startVerse": 24,
+              "endVerse": 24
+            }
+          ]
+        }
+      },
+      "reading": {
+        "sourceReference": "Genesis 37:25-30",
+        "spans": [
+          {
+            "book": "GEN",
+            "chapter": 37,
+            "startVerse": 25,
+            "endVerse": 30
+          }
+        ],
+        "wordHelps": [
+          {
+            "book": "GEN",
+            "chapter": 37,
+            "verse": 28,
+            "start": 100,
+            "end": 124,
+            "text": "twenty shekels of silver",
+            "explanation": "About eight ounces of silver"
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for where the slave traders took Joseph."
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "While Joseph was stuck in a pit and probably begging for his life, his brothers ignored him. They sat down to enjoy their lunch as if nothing happened. As they ate, they saw men approaching with heavily-packed camels. These were traders, men who would travel from place to place selling goods and, sometimes, people. Seeing them gave Judah an idea: “How about we sell Joseph as a slave? That way, we still get rid of the brat and we’ll make some money, too!” So while their brother Reuben was away, they dragged Joseph out of the pit and sold him as a slave for twenty silver pieces."
+        }
+      ],
+      "challenge": {
+        "kind": "microgames",
+        "questions": [
+          {
+            "id": "ot20-d05-q01",
+            "kind": "singleWordChoice",
+            "prompt": "Where did the slave traders take Joseph?",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 37,
+                  "startVerse": 28,
+                  "endVerse": 28
+                }
+              ]
+            },
+            "choices": [
+              {
+                "id": "a",
+                "text": "Egypt"
+              },
+              {
+                "id": "b",
+                "text": "Rome"
+              },
+              {
+                "id": "c",
+                "text": "Israel"
+              }
+            ],
+            "correctChoiceId": "a"
+          },
+          {
+            "id": "ot20-d05-q02",
+            "kind": "multipleChoice",
+            "prompt": "What did Reuben do when he learned Joseph had been sold?",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 37,
+                  "startVerse": 29,
+                  "endVerse": 29
+                }
+              ]
+            },
+            "choices": [
+              {
+                "id": "entry-1",
+                "text": "Tore his clothes"
+              },
+              {
+                "id": "entry-2",
+                "text": "Chased after Joseph"
+              },
+              {
+                "id": "entry-3",
+                "text": "Fought his brothers"
+              }
+            ],
+            "correctChoiceId": "entry-1"
+          }
+        ]
+      },
+      "nugget": {
+        "truth": "Jealousy can make us forget to care about others."
+      },
+      "prayer": {
+        "readingPrompt": "Ask God to help you care more about people than money or possessions.",
+        "petition": "forgiveness"
+      }
+    },
+    {
+      "day": 6,
+      "intro": {
+        "kind": "recap",
+        "prompt": "The slave traders took Joseph to the land of ___.",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Egypt"
+          },
+          {
+            "id": "b",
+            "text": "Canaan"
+          },
+          {
+            "id": "c",
+            "text": "Greece"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 37,
+              "startVerse": 28,
+              "endVerse": 28
+            }
+          ]
+        }
+      },
+      "reading": {
+        "sourceReference": "Genesis 37:31-36",
+        "spans": [
+          {
+            "book": "GEN",
+            "chapter": 37,
+            "startVerse": 31,
+            "endVerse": 36
+          }
+        ],
+        "wordHelps": [
+          {
+            "book": "GEN",
+            "chapter": 37,
+            "verse": 35,
+            "start": 116,
+            "end": 121,
+            "text": "Sheol",
+            "explanation": "Sheol means \"the grave.\""
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for what Jacob said when his sons tried to comfort him."
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "After selling their younger brother as a slave, there was just one thing left for the brothers to do: fool their father into believing a wild animal had gobbled Joseph up! To make their sad story more believable, they dipped their brother’s beautiful robe in the blood of a goat. I imagine they probably gave it a few rips and tears, too. When they showed it to their father Jacob, they told him an absolute whopper of a lie: “We found this robe, father! Do you think it could be Joseph’s?”"
+        },
+        {
+          "kind": "paragraph",
+          "text": "The blood-soaked robe did the trick. As soon as he saw it, Jacob believed that his beloved son was dead. Except, of course, you and I know that he wasn’t dead at all! Instead of being in the belly of a beast, he was on his way with some traders to serve as a slave in the land of Egypt."
+        },
+        {
+          "kind": "paragraph",
+          "text": "The sad story of Joseph and his brothers is a pretty clear picture of the destructive power of hate and jealousy. Because Joseph was daddy’s favorite, they hated him. They hated him so much, they couldn’t say a kind word to him. And they let that hatred grow and grow until it was a big jealous monster ready to gobble Joseph up! Because of their hatred, their brother was all alone in Egypt, their father was heart-broken, and they had to live with a dark secret for many, many years."
+        },
+        {
+          "kind": "paragraph",
+          "text": "But in all this mess, there’s good news. You see, the story of Joseph and his brothers was far from over. This bit of the story ended in a total nightmare for Joseph. But as we journey on, we’ll see that God made Joseph's life a dream come true. Literally!"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Remember those two strange dreams Joseph had? The ones about his family members bowing to him? Over twenty years later, God brought those two dreams to life. Joseph was dragged to a far-off land as a lowly slave. But with God’s blessing, he rose to second-in-charge of the entire land of Egypt! His brothers bowed down to him like a king. And because of his powerful position, Joseph was able to save his family from starving during a time when food did not grow."
+        },
+        {
+          "kind": "paragraph",
+          "text": "That’s one of the great things about the Lord, the God we learn about in the Bible. He can take something that looks like a total disaster and turn it into a marvelous masterpiece. Though the brothers meant to harm Joseph, it was all part of God’s plan to make Joseph as powerful as the king of Egypt!"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Like the story of Joseph and his brothers, the story of God’s Son had its share of sad moments. After Jesus was arrested, beaten, and killed on a cross, things looked pretty bad. But this was all part of God’s plan. On the cross, it looked like Jesus had lost, but that was exactly how he won! His death paid for our sins and earned us a place in God’s forever kingdom. Like Joseph, God turned disaster into a dream come true!"
+        }
+      ],
+      "challenge": {
+        "kind": "finale"
+      },
+      "nugget": {
+        "truth": "When everything seems to be going wrong, God is still at work."
+      },
+      "prayer": {
+        "readingPrompt": "Thank God that He can use even terrible situations to accomplish His good plans.",
+        "petition": "protection"
+      }
+    }
+  ],
+  "quiz": {
+    "source": {
+      "kind": "adapted-quiz",
+      "locator": "eatyourbible quiz import (ot20.json)"
+    },
+    "questions": [
+      {
+        "id": "ot20-fq01",
+        "kind": "multipleChoice",
+        "prompt": "Which son did Jacob love more than the others?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Joseph"
+          },
+          {
+            "id": "b",
+            "text": "Benjamin"
+          },
+          {
+            "id": "c",
+            "text": "Reuben"
+          },
+          {
+            "id": "d",
+            "text": "Judah"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 37,
+              "startVerse": 3,
+              "endVerse": 3
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot20-fq02",
+        "kind": "multipleChoice",
+        "prompt": "What did Jacob give to Joseph?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "A beautiful robe"
+          },
+          {
+            "id": "b",
+            "text": "A sword and shield"
+          },
+          {
+            "id": "c",
+            "text": "100 sheep"
+          },
+          {
+            "id": "d",
+            "text": "A gold ring"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 37,
+              "startVerse": 3,
+              "endVerse": 3
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot20-fq03",
+        "kind": "multipleChoice",
+        "prompt": "What did Joseph see in his first dream?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "His brothers’ grain bundles bowed to his"
+          },
+          {
+            "id": "b",
+            "text": "A giant tree growing in the sky"
+          },
+          {
+            "id": "c",
+            "text": "Twelve lions chasing him"
+          },
+          {
+            "id": "d",
+            "text": "A river turning into gold"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 37,
+              "startVerse": 7,
+              "endVerse": 7
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot20-fq04",
+        "kind": "multipleChoice",
+        "prompt": "What did Joseph see in his second dream?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "The sun, moon, and 11 stars bowed to him"
+          },
+          {
+            "id": "b",
+            "text": "A bright chariot of fire"
+          },
+          {
+            "id": "c",
+            "text": "A giant ladder reaching heaven"
+          },
+          {
+            "id": "d",
+            "text": "Twelve stars forming a crown"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 37,
+              "startVerse": 9,
+              "endVerse": 9
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot20-fq05",
+        "kind": "multipleChoice",
+        "prompt": "After hearing his dreams, how did Joseph's brothers treat him?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "They couldn’t say a kind word to him"
+          },
+          {
+            "id": "b",
+            "text": "They were very kind to him"
+          },
+          {
+            "id": "c",
+            "text": "They punched him in the nose"
+          },
+          {
+            "id": "d",
+            "text": "They ignored the dreams completely"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 37,
+              "startVerse": 4,
+              "endVerse": 8
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot20-fq06",
+        "kind": "multipleChoice",
+        "prompt": "When the brothers saw Joseph coming to check on them, what did they say?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Let’s kill that dreamer!"
+          },
+          {
+            "id": "b",
+            "text": "I'm so glad to see Joseph!"
+          },
+          {
+            "id": "c",
+            "text": "Let’s play a prank on him!"
+          },
+          {
+            "id": "d",
+            "text": "Let's steal his robe!"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 37,
+              "startVerse": 20,
+              "endVerse": 20
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot20-fq07",
+        "kind": "multipleChoice",
+        "prompt": "Instead of killing Joseph, where did they put him?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "In an empty pit"
+          },
+          {
+            "id": "b",
+            "text": "In a tree"
+          },
+          {
+            "id": "c",
+            "text": "In jail"
+          },
+          {
+            "id": "d",
+            "text": "In a barrel"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 37,
+              "startVerse": 23,
+              "endVerse": 24
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot20-fq08",
+        "kind": "multipleChoice",
+        "prompt": "In the end, what did the brothers decide to do with Joseph?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Sell him to traders headed to Egypt"
+          },
+          {
+            "id": "b",
+            "text": "Set him free"
+          },
+          {
+            "id": "c",
+            "text": "Take his robe and sell it"
+          },
+          {
+            "id": "d",
+            "text": "Kill him"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 37,
+              "startVerse": 28,
+              "endVerse": 28
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot20-fq09",
+        "kind": "multipleChoice",
+        "prompt": "What did the brothers do with Joseph’s coat?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Ripped it up, soaked it in blood"
+          },
+          {
+            "id": "b",
+            "text": "Sold it for money"
+          },
+          {
+            "id": "c",
+            "text": "Burned it in a fire"
+          },
+          {
+            "id": "d",
+            "text": "Wore it"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 37,
+              "startVerse": 31,
+              "endVerse": 31
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot20-fq10",
+        "kind": "multipleChoice",
+        "prompt": "When Jacob saw the robe, what did he think happened?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "An animal ate Joseph"
+          },
+          {
+            "id": "b",
+            "text": "Joseph ran away from home"
+          },
+          {
+            "id": "c",
+            "text": "Joseph was kidnapped"
+          },
+          {
+            "id": "d",
+            "text": "Joseph left to find work"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 37,
+              "startVerse": 33,
+              "endVerse": 33
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "treasure": {
+    "id": "ot20-treasure",
+    "name": "Joseph's Robe",
+    "description": "A beautiful robe given to Joseph by his father, Jacob.",
+    "reference": "Genesis 37:3"
+  },
+  "trail": {
+    "theme": "unassigned"
+  },
+  "editorial": {
+    "status": "approved",
+    "blockers": [],
+    "approval": {
+      "reviewer": "Andrew Doane",
+      "approvedAt": "2026-12-24T03:25:54.412Z",
+      "scriptureArchiveSha256": "f7b2cb30d4cc527532252a2b527eb41de57487d37d4d00a737c9226879e2621f",
+      "releaseReady": false,
+      "contentSha256": "99e32515cbbb3e84192dfee99cb6444488d00c0ed6d234e0746b35160b242273"
+    }
+  }
+}
