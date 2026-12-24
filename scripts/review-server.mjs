@@ -37,8 +37,8 @@ const assets=new Map([
   ['/src/maker/paste-italics.mjs',['src/maker/paste-italics.mjs','text/javascript; charset=utf-8']]
 ]);
 const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"};
-function reply(res,status,data,type='application/json; charset=utf-8'){
-  res.writeHead(status,{...headers,'Content-Type':type});
+function reply(res,status,data,type='application/json; charset=utf-8',extraHeaders={}){
+  res.writeHead(status,{...headers,...extraHeaders,'Content-Type':type});
   res.end(type.startsWith('application/json')?JSON.stringify(data):data);
 }
 export async function loadReviewServices(){
@@ -63,7 +63,10 @@ export function createReviewServer(validate,preview){
     }
     if(req.method==='GET'&&assets.has(path)){
       const [file,type]=assets.get(path);
-      try{reply(res,200,await readFile(new URL(file,root)),type)}catch{reply(res,500,{error:'Studio asset unavailable'})}
+      const pageHeaders=path==='/maker.html'?{
+        'Content-Security-Policy':headers['Content-Security-Policy'].replace("connect-src 'self';","connect-src 'self' https://raw.githubusercontent.com/andydoane/eatyourbible/main/pwa/quiz/quiz_data/;")
+      }:{};
+      try{reply(res,200,await readFile(new URL(file,root)),type,pageHeaders)}catch{reply(res,500,{error:'Studio asset unavailable'})}
       return;
     }
     if(req.method!=='POST'||!['/api/validate','/api/reading','/api/approve'].includes(path)){reply(res,404,{error:'Not found'});return}

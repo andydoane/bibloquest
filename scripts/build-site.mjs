@@ -67,7 +67,8 @@ export async function buildSite(parent=join(root,'dist')){
  const csp='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'self\'; style-src \'self\'; connect-src \'self\'; img-src \'self\' blob:; base-uri \'none\'; form-action \'none\'">';
  const html=(await read('review.html')).replace('<title>',csp+'<title>');
  await writeFile(join(out,'review.html'),html);
- const makerHtml=(await read('maker.html')).replace('<title>',csp+'<title>');
+ const makerCsp=csp.replace("connect-src 'self';","connect-src 'self' https://raw.githubusercontent.com/andydoane/eatyourbible/main/pwa/quiz/quiz_data/;");
+ const makerHtml=(await read('maker.html')).replace('<title>',makerCsp+'<title>');
  await writeFile(join(out,'maker.html'),makerHtml);
  for(const p of ['active.json',USJ_DIRECTORY+'manifest.json',...BOOKS.map(b=>USJ_DIRECTORY+b.id+'.json')])await copy('content/scripture/'+p);
  await copy('node_modules/ajv/LICENSE','THIRD-PARTY-LICENSES/ajv.txt');

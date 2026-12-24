@@ -2,6 +2,11 @@
 
 ## Current status — December 23, 2026
 
+### D073 - Direct GitHub quiz import
+
+Owner-authorized implementation packet. Maker downloads the matching Eat Your Bible finale quiz by Lesson ID, preserving manual import and requiring confirmation before replacing existing questions. Failed or stale requests leave the draft unchanged. Maker-only connection permission; no curriculum schema or approved content changes. Browser acceptance and repository CI pending.
+
+
 D072 Story Reference candidate, based on main `1d85f39a2717` (no open PRs at start).
 
 - Add optional top-level `storyReference` to schema v1. Maker and Review Studio expose a single-line field immediately below Story Summary. Drafts and legacy approved artifacts remain compatible; new approval requires a nonblank reference. Editing invalidates only Lesson details.

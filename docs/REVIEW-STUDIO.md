@@ -2,6 +2,8 @@
 
 ## Current authoring workflow
 
+- Maker Finale Quiz supports direct Eat Your Bible GitHub import using the current Lesson ID. The explicit import button downloads the matching ten-question file, validates its structure and fills the questions and answer keys. Replacing existing quiz content requires confirmation. Manual JSON import remains available. Only Maker may connect to the designated read-only quiz directory; no draft content is uploaded.
+
 ### Story Summary, Story Reference and approved curriculum revisions
 
 - Lesson Maker includes Story Summary in Lesson Overview, above Important Idea.

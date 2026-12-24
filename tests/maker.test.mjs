@@ -13,9 +13,48 @@ import {
   prepareLessonForExport,
   loadDraftFromJson,
   importEatYourBibleQuiz,
+  fetchEatYourBibleQuiz,
   makerIssueLocation,
   computeSectionStatuses
 } from '../src/maker/state.mjs';
+
+test('GitHub quiz import loads the matching lesson and all ten zero-based answer keys', async () => {
+  const source = {lessonId: 'ot20', questions: Array.from({length: 10}, (_, i) => ({
+    text: 'Question ' + (i + 1), answers: ['One', 'Two', 'Three', 'Four'], correctIndex: i % 4
+  }))};
+  const result = await fetchEatYourBibleQuiz('ot20', async (url, options) => {
+    assert.equal(url, 'https://raw.githubusercontent.com/andydoane/eatyourbible/main/pwa/quiz/quiz_data/ot20.json');
+    assert.equal(options.method, 'GET');
+    assert.equal(options.credentials, 'omit');
+    assert.equal(options.redirect, 'error');
+    assert.equal(options.body, undefined);
+    return {ok: true, json: async () => source};
+  });
+  assert.equal(result.importedCount, 10);
+  assert.deepEqual(result.warnings, []);
+  assert.equal(result.quiz.questions[9].id, 'ot20-fq10');
+  assert.deepEqual(result.quiz.questions.map(q => q.correctChoiceId), ['a','b','c','d','a','b','c','d','a','b']);
+  assert.deepEqual(result.quiz.questions[0].choices.map(c => c.text), source.questions[0].answers);
+  assert.equal(result.quiz.questions[0].prompt, source.questions[0].text);
+  assert.deepEqual(result.quiz.questions[0].checkBible, {spans: []});
+});
+
+test('GitHub quiz import rejects unavailable, malformed and mismatched files before replacement', async () => {
+  await assert.rejects(fetchEatYourBibleQuiz('../ot20', () => assert.fail('Unexpected request')), /Lesson ID/);
+  await assert.rejects(fetchEatYourBibleQuiz('ot20', async () => {throw Error('offline');}), /connect to GitHub/);
+  await assert.rejects(fetchEatYourBibleQuiz('ot20', async () => ({status: 404, ok: false})), /No quiz found/);
+  await assert.rejects(fetchEatYourBibleQuiz('ot20', async () => ({status: 503, ok: false})), /503/);
+  await assert.rejects(fetchEatYourBibleQuiz('ot20', async () => ({ok: true, json: async () => {throw Error('bad JSON');}})), /valid quiz JSON/);
+  const question = {text: 'Question', answers: ['A','B','C','D'], correctIndex: 0};
+  const questions = Array.from({length: 10}, () => ({...question}));
+  const response = data => async () => ({ok: true, json: async () => data});
+  await assert.rejects(fetchEatYourBibleQuiz('ot20', response({lessonId: 'ot21', questions})), /match the Lesson ID/);
+  await assert.rejects(fetchEatYourBibleQuiz('ot20', response({lessonId: 'ot20', questions: questions.slice(1)})), /exactly 10/);
+  questions[9].correctIndex = 4;
+  await assert.rejects(fetchEatYourBibleQuiz('ot20', response({lessonId: 'ot20', questions})), /question 10/);
+  questions[9] = {...question, answers: ['A','B','C','']};
+  await assert.rejects(fetchEatYourBibleQuiz('ot20', response({lessonId: 'ot20', questions})), /question 10/);
+});
 
 test('parseReference parses complex multi-segment references and single-chapter books', () => {
   const r1 = parseReference('1 Samuel 17:1-11 and 16');

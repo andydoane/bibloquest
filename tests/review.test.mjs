@@ -82,6 +82,11 @@ test('real loopback server serves only Studio assets and validates through canon
  const post=(data,extra={})=>fetch(origin+'/api/validate',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json','X-Bibloquest-Review':'1',...extra},body:typeof data==='string'?data:JSON.stringify(data)});
  const page=await fetch(origin+'/review.html');assert.equal(page.status,200);assert.match(await page.text(),/Review Studio/);
  assert.match(page.headers.get('content-security-policy'),/frame-ancestors 'none'/);
+ const makerPage=await fetch(origin+'/maker.html');
+ assert.equal(makerPage.status,200);
+ assert.ok(makerPage.headers.get('content-security-policy').includes("connect-src 'self' https://raw.githubusercontent.com/andydoane/eatyourbible/main/pwa/quiz/quiz_data/;"));
+ assert.ok(page.headers.get('content-security-policy').includes("connect-src 'self';"));
+ assert.ok(!page.headers.get('content-security-policy').includes('raw.githubusercontent.com'));
  assert.equal(page.headers.get('cache-control'),'no-store');
  for(const path of ['/src/review/studio.mjs','/src/review/session.mjs','/src/review/review-state.mjs','/src/review/studio.css','/src/review/editor.mjs','/src/curriculum/explanation.mjs','/src/curriculum/editorial.mjs','/src/curriculum/answer-support.mjs','/src/curriculum/question-limits.mjs','/src/curriculum/questions.mjs','/src/curriculum/scripture-links.mjs','/src/curriculum/trails.mjs','/src/scripture/word-helps.mjs','/src/review/markdown.mjs','/src/scripture/reading.mjs','/src/scripture/bsb.mjs','/src/scripture/reading.css'])assert.equal((await fetch(origin+path)).status,200);
  for(const path of ['/content/lessons/ot55.json','/content/reviews/ot55.md','/schemas/lesson-v1.schema.json','/package.json','/node_modules/ajv/package.json','/content/scripture/active.json'])assert.equal((await fetch(origin+path)).status,404);

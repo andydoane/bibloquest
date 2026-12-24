@@ -19,6 +19,7 @@ import {
   prepareLessonForExport,
   loadDraftFromJson,
   importEatYourBibleQuiz,
+  fetchEatYourBibleQuiz,
   computeSectionStatuses,
   makerIssueLocation
 } from './state.mjs';
@@ -958,7 +959,43 @@ function renderQuiz() {
 
   // eatyourbible JSON import box
   const fileInput = el('input', {type: 'file', accept: '.json,application/json'});
-  const importMsg = el('p', {class: 'small'});
+  const importMsg = el('p', {class: 'small', id: 'maker-quiz-import-status', role: 'status'});
+  const githubButton = el('button', {
+    type: 'button',
+    text: 'Import ' + (draft.id || '').toUpperCase() + ' Quiz from GitHub',
+    disabled: !LESSON_ID_PATTERN.test(draft.id || '')
+  });
+  githubButton.addEventListener('click', async () => {
+    const target = draft;
+    const id = target.id;
+    const snapshot = JSON.stringify(target.quiz);
+    if (snapshot !== JSON.stringify(createEmptyDraft(id).quiz) &&
+        !window.confirm('Replace all 10 current quiz questions, including Check Bible passages, hints and feedback?')) return;
+    githubButton.disabled = true;
+    fileInput.disabled = true;
+    importMsg.textContent = 'Downloading quiz from GitHub...';
+    try {
+      const result = await fetchEatYourBibleQuiz(id);
+      if (!githubButton.isConnected || draft !== target || draft.id !== id ||
+          JSON.stringify(draft.quiz) !== snapshot) {
+        if (githubButton.isConnected) importMsg.textContent = 'Import canceled because the lesson changed. Try again.';
+        return;
+      }
+      draft.quiz = result.quiz;
+      saveDraft();
+      renderStage();
+      const message = 'Imported ' + result.importedCount + ' questions from GitHub. Add any Check Bible passages below.';
+      $('maker-quiz-import-status').textContent = message;
+      setStatus(message);
+    } catch (err) {
+      if (githubButton.isConnected) importMsg.textContent = err.message;
+    } finally {
+      if (githubButton.isConnected) {
+        githubButton.disabled = !LESSON_ID_PATTERN.test(draft.id || '');
+        fileInput.disabled = false;
+      }
+    }
+  });
   fileInput.addEventListener('change', async () => {
     const file = fileInput.files?.[0];
     if (!file) return;
@@ -978,7 +1015,9 @@ function renderQuiz() {
   stage.append(
     el('div', {class: 'maker-quiz-import'},
       el('strong', {text: 'Import existing quiz JSON (eatyourbible)'}),
-      el('p', {class: 'small', text: 'Load an existing quiz JSON file to pre-fill prompts, choices, and answer keys, then optionally choose Check Bible passages below.'}),
+      el('p', {class: 'small', text: 'Load the quiz for this Lesson ID to pre-fill prompts, choices and answer keys, then optionally choose Check Bible passages below.'}),
+      githubButton,
+      el('p', {class: 'small', text: 'Or import a downloaded quiz JSON file:'}),
       fileInput,
       importMsg
     )

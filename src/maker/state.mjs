@@ -514,6 +514,43 @@ export function importEatYourBibleQuiz(rawText, draft, fileName = '') {
   return {importedCount: count, warnings};
 }
 
+// Fetch the owner's canonical quiz without sending any draft content.
+export async function fetchEatYourBibleQuiz(lessonId, fetchImpl = globalThis.fetch) {
+  if (typeof lessonId !== 'string' || !LESSON_ID_PATTERN.test(lessonId)) {
+    throw new Error('Enter a valid Lesson ID first.');
+  }
+  const fileName = lessonId + '.json';
+  const url = 'https://raw.githubusercontent.com/andydoane/eatyourbible/main/pwa/quiz/quiz_data/' + fileName;
+  let response;
+  try {
+    response = await fetchImpl(url, {
+      method: 'GET', credentials: 'omit', referrerPolicy: 'no-referrer',
+      redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(15000)
+    });
+  } catch {
+    throw new Error('Could not connect to GitHub. Check your internet connection or use the JSON file import.');
+  }
+  if (response.status === 404) throw new Error('No quiz found for ' + lessonId.toUpperCase() + ' on GitHub.');
+  if (!response.ok) throw new Error('GitHub returned HTTP ' + response.status + '. Try again or use the JSON file import.');
+  let data;
+  try { data = await response.json(); }
+  catch { throw new Error('GitHub did not return valid quiz JSON.'); }
+  if (data?.lessonId !== lessonId || !Array.isArray(data.questions) || data.questions.length !== 10) {
+    throw new Error('The GitHub file must match the Lesson ID and contain exactly 10 questions.');
+  }
+  const questions = data.questions.map((q, i) => {
+    if (!hasText(q?.text) || !Array.isArray(q.answers) || q.answers.length !== 4 ||
+        !q.answers.every(hasText) || !Number.isInteger(q.correctIndex) ||
+        q.correctIndex < 0 || q.correctIndex > 3) {
+      throw new Error('Invalid GitHub quiz question ' + (i + 1) + '.');
+    }
+    return {text: q.text, answers: q.answers, correctIndex: q.correctIndex};
+  });
+  const temporary = createEmptyDraft(lessonId);
+  const result = importEatYourBibleQuiz({questions}, temporary, fileName);
+  return {...result, quiz: temporary.quiz};
+}
+
 /** Human-readable Maker validation location and navigation target. */
 export function makerIssueLocation(path = '') {
   const parts = String(path ?? '').split('/').filter(Boolean).map(p => p.replace(/~1/g, '/').replace(/~0/g, '~'));
