@@ -20,6 +20,7 @@ import {
   loadDraftFromJson,
   importEatYourBibleQuiz,
   fetchEatYourBibleQuiz,
+  nextUniqueId,
   computeSectionStatuses,
   makerIssueLocation
 } from './state.mjs';
@@ -627,7 +628,7 @@ function renderQuestionEditor(q, {index, total, isQuiz, contextSpans, onMove, on
         class: 'secondary',
         text: '+ Add choice',
         onclick: () => {
-          const nextId = `c${q.choices.length + 1}`;
+          const nextId = nextUniqueId(q.choices, 'c');
           q.choices.push({id: nextId, text: ''});
           saveDraft();
           renderStage();
@@ -665,7 +666,7 @@ function renderQuestionEditor(q, {index, total, isQuiz, contextSpans, onMove, on
         class: 'secondary',
         text: '+ Add pair',
         onclick: () => {
-          q.pairs.push({id: `entry-${q.pairs.length + 1}`, left: '', right: ''});
+          q.pairs.push({id: nextUniqueId(q.pairs), left: '', right: ''});
           saveDraft();
           renderStage();
         }
@@ -693,7 +694,7 @@ function renderQuestionEditor(q, {index, total, isQuiz, contextSpans, onMove, on
         class: 'secondary',
         text: '+ Add step',
         onclick: () => {
-          q.items.push({id: `entry-${q.items.length + 1}`, text: ''});
+          q.items.push({id: nextUniqueId(q.items), text: ''});
           saveDraft();
           renderStage();
         }
@@ -723,7 +724,7 @@ function renderQuestionEditor(q, {index, total, isQuiz, contextSpans, onMove, on
         class: 'secondary',
         text: '+ Add item',
         onclick: () => {
-          q.items.push({id: `entry-${q.items.length + 1}`, text: '', correct: false});
+          q.items.push({id: nextUniqueId(q.items), text: '', correct: false});
           saveDraft();
           renderStage();
         }
@@ -766,7 +767,7 @@ function renderQuestionEditor(q, {index, total, isQuiz, contextSpans, onMove, on
         class: 'secondary',
         text: '+ Add item',
         onclick: () => {
-          q.items.push({id: `entry-${q.items.length + 1}`, text: '', categoryId: cats[0].id});
+          q.items.push({id: nextUniqueId(q.items), text: '', categoryId: cats[0].id});
           saveDraft();
           renderStage();
         }

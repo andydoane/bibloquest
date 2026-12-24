@@ -2,6 +2,31 @@
 
 ## Current status — December 24, 2026
 
+### D075 — Unique Maker answer and item IDs
+
+Fixed duplicate IDs when authors delete an answer or item
+and subsequently add another. Maker now assigns the first
+available unique ID within the relevant collection.
+
+Applies to Sequence, Multiple Select, Matching,
+Categorization, Multiple Choice, Single Word Choice and
+Fill in the Blank. True/False is unaffected.
+
+Sequence answer checking follows array order, not numerical
+ID order. Existing answer assignments and validation rules
+remain unchanged. Previously duplicated IDs are not
+automatically repaired.
+
+Owner-local validation:
+- Maker regression tests: 16/16 passed, including three
+  new ID-generation regression tests.
+- Manual delete-and-re-add tests passed for Sequence
+  and Multiple Select, verified through Maker backups.
+- Remaining manual format checks are deferred by owner
+  decision until encountered during lesson authoring.
+  See TESTING.md D075.
+- Full repository CI pending.
+
 ### D074 — Two default Daily Challenge questions
 
 New Maker drafts initialize Days 1–5 with two blank multiple-choice questions instead of one. Authors can still add, remove or change question formats. Existing populated drafts, validation requirements and the Day 6 Finale Quiz remain unchanged.

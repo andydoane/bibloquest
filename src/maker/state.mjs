@@ -10,6 +10,13 @@ export const LESSON_ID_PATTERN = /^(?:ot(?:0[1-9]|[1-6][0-9]|7[0-9])|nt(?:0[1-9]
 const clone = value => JSON.parse(JSON.stringify(value));
 const hasText = value => typeof value === 'string' && value.trim().length > 0;
 
+export function nextUniqueId(entries, prefix = 'entry-') {
+  const used = new Set(entries.map(entry => entry.id));
+  let n = 1;
+  while (used.has(`${prefix}${n}`)) n++;
+  return `${prefix}${n}`;
+}
+
 export function makeStarterQuizQuestion(lessonId, index) {
   const num = String(index + 1).padStart(2, '0');
   return {

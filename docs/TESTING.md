@@ -474,3 +474,34 @@ authored reference, e.g. Genesis 6-7; existing lessons without the field
 still show their generated references. Daily Bible/Check Bible references
 and saved progression remain unchanged. Use isolated App Testing for
 journey checks; physical iPhone acceptance follows owner merge/deployment.
+
+## D075 — Unique Maker answer and item IDs
+
+Run `node --test tests/maker.test.mjs`.
+
+Regression tests cover unique ID generation after deletion,
+choice ID generation and empty collections.
+
+Owner-local results: 16/16 Maker tests passed.
+
+Manual delete-and-re-add acceptance:
+- [x] Sequence
+- [x] Multiple Select
+- [ ] Matching
+- [ ] Categorization
+- [ ] Multiple Choice
+- [ ] Single Word Choice
+- [ ] Fill in the Blank
+
+True/False is unaffected.
+
+For each remaining format, add several entries, delete an
+entry from the middle, and add another. Verify that all IDs
+are unique within the question and that existing answer
+assignments remain correct.
+
+Remaining manual checks are intentionally deferred until
+these formats are encountered during normal lesson authoring.
+They do not block the current commit.
+
+Private test backups must not be committed.

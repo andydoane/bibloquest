@@ -15,7 +15,8 @@ import {
   importEatYourBibleQuiz,
   fetchEatYourBibleQuiz,
   makerIssueLocation,
-  computeSectionStatuses
+  computeSectionStatuses,
+  nextUniqueId
 } from '../src/maker/state.mjs';
 
 test('GitHub quiz import loads the matching lesson and all ten zero-based answer keys', async () => {
@@ -255,4 +256,50 @@ test('new Maker drafts default to two daily challenge questions', () => {
   draft.days[0].challenge.questions.pop();
   const reopened = loadDraftFromJson(prepareLessonForExport(draft));
   assert.equal(reopened.days[0].challenge.questions.length, 1);
+});
+
+test('Maker generates unique item IDs after deletion', () => {
+  const entries = [1, 2, 3, 4, 5].map(n => ({
+    id: `entry-${n}`
+  }));
+
+  entries.splice(2, 1);
+
+  const newId = nextUniqueId(entries);
+  assert.equal(newId, 'entry-3');
+
+  entries.push({ id: newId });
+
+  assert.equal(new Set(entries.map(e => e.id)).size, 5);
+  assert.equal(nextUniqueId(entries), 'entry-6');
+
+  assert.deepEqual(entries.map(e => e.id), [
+    'entry-1',
+    'entry-2',
+    'entry-4',
+    'entry-5',
+    'entry-3'
+  ]);
+});
+
+test('Maker generates unique choice IDs after deletion', () => {
+  const choices = ['a', 'b', 'c', 'c4', 'c5'].map(id => ({
+    id
+  }));
+
+  choices.splice(3, 1);
+
+  const newId = nextUniqueId(choices, 'c');
+
+  assert.equal(newId, 'c1');
+  assert.ok(!choices.some(choice => choice.id === newId));
+
+  choices.push({ id: newId });
+
+  assert.equal(new Set(choices.map(c => c.id)).size, 5);
+});
+
+test('Maker generates unique IDs for empty collections', () => {
+  assert.equal(nextUniqueId([]), 'entry-1');
+  assert.equal(nextUniqueId([], 'c'), 'c1');
 });
