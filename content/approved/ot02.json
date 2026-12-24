@@ -1,0 +1,1103 @@
+{
+  "schemaVersion": 1,
+  "id": "ot02",
+  "title": "God Creates People",
+  "storySummary": "The story of how God created the very first people in His image.",
+  "storyReference": "Genesis 2",
+  "importantIdea": {
+    "text": "All human beings are made in God's image."
+  },
+  "translation": "BSB",
+  "memoryVerse": {
+    "sourceReference": "Genesis 1:27",
+    "spans": [
+      {
+        "book": "GEN",
+        "chapter": 1,
+        "startVerse": 27,
+        "endVerse": 27
+      }
+    ]
+  },
+  "days": [
+    {
+      "day": 1,
+      "intro": {
+        "kind": "intro",
+        "text": "Today we begin the story of how God created the very first two human beings."
+      },
+      "reading": {
+        "sourceReference": "Genesis 2:4-7",
+        "spans": [
+          {
+            "book": "GEN",
+            "chapter": 2,
+            "startVerse": 4,
+            "endVerse": 7
+          }
+        ],
+        "wordHelps": [
+          {
+            "book": "GEN",
+            "chapter": 2,
+            "verse": 5,
+            "start": 177,
+            "end": 197,
+            "text": "cultivate the ground",
+            "explanation": "This means to work and grow things in the ground."
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for what God used to make the first person"
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "If you remember, Genesis means “beginning.” Genesis is a book about the beginning. Chapter 1 describes how God created everything in the universe, from the unbelievably big to the impossibly tiny. Chapter 2 zooms in to give us details about how God created people. God’s man-making mission took place on day six. He masterfully shaped the dust of the ground into the shape of a person, sort of like making a sandcastle at the beach. But God did something amazing with the sandman he made: he breathed on him. And God’s breath turned this dust dude into a flesh-and-bone man!"
+        }
+      ],
+      "challenge": {
+        "kind": "microgames",
+        "questions": [
+          {
+            "id": "ot02-d01-q01",
+            "kind": "singleWordChoice",
+            "prompt": "What did God use to make the first man?",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 2,
+                  "startVerse": 7,
+                  "endVerse": 7
+                }
+              ]
+            },
+            "choices": [
+              {
+                "id": "a",
+                "text": "Dust"
+              },
+              {
+                "id": "b",
+                "text": "Wood"
+              },
+              {
+                "id": "c",
+                "text": "Stone"
+              }
+            ],
+            "correctChoiceId": "a"
+          },
+          {
+            "id": "ot02-d01-q02",
+            "kind": "multipleChoice",
+            "prompt": "What did God use to bring the man to life?",
+            "choices": [
+              {
+                "id": "a",
+                "text": "His breath"
+              },
+              {
+                "id": "b",
+                "text": "Magic"
+              },
+              {
+                "id": "c",
+                "text": "Electricity"
+              }
+            ],
+            "correctChoiceId": "a",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 2,
+                  "startVerse": 7,
+                  "endVerse": 7
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "nugget": {
+        "truth": "Only God has the power to turn lifeless dust into a living person."
+      },
+      "prayer": {
+        "readingPrompt": "Praise God for his amazing power to create life.",
+        "petition": "praise"
+      }
+    },
+    {
+      "day": 2,
+      "intro": {
+        "kind": "recap",
+        "prompt": "God made the first man out of ___.",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Dust"
+          },
+          {
+            "id": "b",
+            "text": "Air"
+          },
+          {
+            "id": "c",
+            "text": "Stone"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 2,
+              "startVerse": 7,
+              "endVerse": 7
+            }
+          ]
+        }
+      },
+      "reading": {
+        "sourceReference": "Genesis 2:8-10",
+        "spans": [
+          {
+            "book": "GEN",
+            "chapter": 2,
+            "startVerse": 8,
+            "endVerse": 10
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for the names of the two trees in the garden."
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "After creating the first human being, God also created a perfect place for this brand-new guy to live. It was a wonderful garden paradise in a place called Eden. The human’s habitat was like an all-you-can-eat restaurant, filled with gorgeous trees growing all kinds of delicious fruit. Whenever he needed a drink, the man could sip from the pure waters of the river that flowed through the garden. In the middle, God grew two special trees: the Tree of Life, whose fruit could give you everlasting life, and the Tree of the Knowledge of Good and Evil, which we'll learn more about in the next section."
+        }
+      ],
+      "challenge": {
+        "kind": "microgames",
+        "questions": [
+          {
+            "id": "ot02-d02-q01",
+            "kind": "multipleSelect",
+            "prompt": "Select the trees God placed in the garden.",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 2,
+                  "startVerse": 9,
+                  "endVerse": 9
+                }
+              ]
+            },
+            "items": [
+              {
+                "id": "entry-1",
+                "text": "Life",
+                "correct": true
+              },
+              {
+                "id": "entry-2",
+                "text": "Knowledge of Good & Evil",
+                "correct": true
+              },
+              {
+                "id": "entry-3",
+                "text": "Love",
+                "correct": false
+              },
+              {
+                "id": "entry-4",
+                "text": "Magic",
+                "correct": false
+              }
+            ]
+          },
+          {
+            "id": "ot02-d02-q02",
+            "kind": "multipleChoice",
+            "prompt": "Where did God place the man He formed?",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 2,
+                  "startVerse": 8,
+                  "endVerse": 8
+                }
+              ]
+            },
+            "choices": [
+              {
+                "id": "a",
+                "text": "In a garden"
+              },
+              {
+                "id": "b",
+                "text": "On a mountain"
+              },
+              {
+                "id": "c",
+                "text": "In the ocean"
+              }
+            ],
+            "correctChoiceId": "a"
+          }
+        ]
+      },
+      "nugget": {
+        "truth": "The God who made us knows how to take care of us, too."
+      },
+      "prayer": {
+        "readingPrompt": "Thank God for the delicious foods he created for us to enjoy.",
+        "petition": "kingdom"
+      }
+    },
+    {
+      "day": 3,
+      "intro": {
+        "kind": "recap",
+        "prompt": "God placed the first man in a ___.",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Garden"
+          },
+          {
+            "id": "b",
+            "text": "Prison"
+          },
+          {
+            "id": "c",
+            "text": "House"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 2,
+              "startVerse": 8,
+              "endVerse": 8
+            }
+          ]
+        }
+      },
+      "reading": {
+        "sourceReference": "Genesis 2:15-17",
+        "spans": [
+          {
+            "book": "GEN",
+            "chapter": 2,
+            "startVerse": 15,
+            "endVerse": 17
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for the job God gave to the man."
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "God didn’t drop his man in the Garden of Eden to lay around all day. He had a job for his human to do – gardening. The man needed to take care of the plants that were already growing and help plant new ones. His job was to take an already beautiful place and make it even more beautiful! For breakfast, lunch, and dinner, God told the man he could eat from every tree in the garden... except for one. In the middle of Eden stood the Tree of the Knowledge of Good and Evil. It’s fruit was forbidden. If the man even took just one naughty nibble, God promised the man he would surely die."
+        }
+      ],
+      "challenge": {
+        "kind": "microgames",
+        "questions": [
+          {
+            "id": "ot02-d03-q01",
+            "kind": "multipleChoice",
+            "prompt": "What job did God give to the man?",
+            "choices": [
+              {
+                "id": "a",
+                "text": "To take care of the garden"
+              },
+              {
+                "id": "b",
+                "text": "To watch the sheep"
+              },
+              {
+                "id": "c",
+                "text": "To build houses"
+              },
+              {
+                "id": "c4",
+                "text": "To repair cars"
+              }
+            ],
+            "correctChoiceId": "a",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 2,
+                  "startVerse": 15,
+                  "endVerse": 15
+                }
+              ]
+            }
+          },
+          {
+            "id": "ot02-d03-q02",
+            "kind": "matching",
+            "prompt": "Tap an item on the left, then tap its match on the right.",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 2,
+                  "startVerse": 16,
+                  "endVerse": 17
+                }
+              ]
+            },
+            "pairs": [
+              {
+                "id": "entry-1",
+                "left": "Other trees",
+                "right": "Okay to eat"
+              },
+              {
+                "id": "entry-2",
+                "left": "Tree of Knowledge...",
+                "right": "Not okay to eat"
+              }
+            ]
+          }
+        ]
+      },
+      "nugget": {
+        "truth": "Work was part of God's good plan even before sin entered the world."
+      },
+      "prayer": {
+        "readingPrompt": "Ask God to help you do your work cheerfully, with a good attitude.",
+        "petition": "obedience"
+      }
+    },
+    {
+      "day": 4,
+      "intro": {
+        "kind": "recap",
+        "prompt": "God told the man he could not ___ the Tree of the Knowledge of Good and Evil.",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Eat from"
+          },
+          {
+            "id": "b",
+            "text": "Climb"
+          },
+          {
+            "id": "c",
+            "text": "Chop down"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 2,
+              "startVerse": 17,
+              "endVerse": 17
+            }
+          ]
+        }
+      },
+      "reading": {
+        "sourceReference": "Genesis 2:18-20",
+        "spans": [
+          {
+            "book": "GEN",
+            "chapter": 2,
+            "startVerse": 18,
+            "endVerse": 20
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for the one thing God said was \"not good.\""
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "In Genesis chapter 1, after gazing out at all he had made, God called his world “very good.” But after he created the first human being, there was something “not good” in God’s “very good” world. What was it? The man was all alone with no one to help him! So the quest began to find him a helper. God called all the creatures he had made to parade past his lone human. As they walked, hopped, and trotted by, the man gave  each creature a name. But after naming everything from lizards to lions, he was still alone. Not a single one of these beasts was a perfect helper for God’s lonely man."
+        }
+      ],
+      "challenge": {
+        "kind": "microgames",
+        "questions": [
+          {
+            "id": "ot02-d04-q01",
+            "kind": "multipleChoice",
+            "prompt": "What did God say was not good?",
+            "choices": [
+              {
+                "id": "a",
+                "text": "The man was alone"
+              },
+              {
+                "id": "b",
+                "text": "The man was weak"
+              },
+              {
+                "id": "c",
+                "text": "The monkeys were silly"
+              }
+            ],
+            "correctChoiceId": "a",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 2,
+                  "startVerse": 18,
+                  "endVerse": 18
+                }
+              ]
+            }
+          },
+          {
+            "id": "ot02-d04-q02",
+            "kind": "multipleChoice",
+            "prompt": "What did the man do when God brought the animals to him?",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 2,
+                  "startVerse": 20,
+                  "endVerse": 20
+                }
+              ]
+            },
+            "choices": [
+              {
+                "id": "entry-1",
+                "text": "He named them"
+              },
+              {
+                "id": "entry-2",
+                "text": "He petted them"
+              },
+              {
+                "id": "entry-3",
+                "text": "He cooked and ate them"
+              }
+            ],
+            "correctChoiceId": "entry-1"
+          }
+        ]
+      },
+      "nugget": {
+        "truth": "God says that it's not good for people to be all alone."
+      },
+      "prayer": {
+        "readingPrompt": "Thank God for the friends and family He has placed in your life.",
+        "petition": "needs"
+      }
+    },
+    {
+      "day": 5,
+      "intro": {
+        "kind": "recap",
+        "prompt": "God said that it was ___ for the man to be alone.",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Not good"
+          },
+          {
+            "id": "b",
+            "text": "Good"
+          },
+          {
+            "id": "c",
+            "text": "Funny"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 2,
+              "startVerse": 18,
+              "endVerse": 18
+            }
+          ]
+        }
+      },
+      "reading": {
+        "sourceReference": "Genesis 2:21-25",
+        "spans": [
+          {
+            "book": "GEN",
+            "chapter": 2,
+            "startVerse": 21,
+            "endVerse": 25
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for what God used to make a helper for the man."
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "To solve the “not good” problem of the man being alone, God got back to creating! He caused the man to fall into a deep sleep. God made him so sleepy, he was able to remove one of the man’s ribs (the bones that go over your chest to protect your heart) and he snoozed through the whole surgery! From that bone, God formed a second human, a little bit different than the first. As soon as the man laid eyes on her, he knew the quest to find his perfect helper was over! Like he did with the animals, the man gave her a name: woman. And these two humans became the first husband and wife."
+        }
+      ],
+      "challenge": {
+        "kind": "microgames",
+        "questions": [
+          {
+            "id": "ot02-d05-q01",
+            "kind": "fillBlank",
+            "prompt": "God used one of Adam's ___ to make the woman.",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 2,
+                  "startVerse": 22,
+                  "endVerse": 22
+                }
+              ]
+            },
+            "choices": [
+              {
+                "id": "a",
+                "text": "Ribs"
+              },
+              {
+                "id": "b",
+                "text": "Hairs"
+              },
+              {
+                "id": "c",
+                "text": "Thumbs"
+              }
+            ],
+            "correctChoiceId": "a"
+          },
+          {
+            "id": "ot02-d05-q02",
+            "kind": "sequence",
+            "prompt": "Tap the events in the order they happened.",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 2,
+                  "startVerse": 1,
+                  "endVerse": 25
+                }
+              ]
+            },
+            "items": [
+              {
+                "id": "entry-1",
+                "text": "God made the man."
+              },
+              {
+                "id": "entry-2",
+                "text": "God placed the man in the garden."
+              },
+              {
+                "id": "entry-3",
+                "text": "God brought the animals to the man."
+              },
+              {
+                "id": "entry-4",
+                "text": "God put the man to sleep."
+              },
+              {
+                "id": "entry-5",
+                "text": "God made a woman from the man's rib."
+              }
+            ]
+          }
+        ]
+      },
+      "nugget": {
+        "truth": "Both men and women are God's wonderful creations."
+      },
+      "prayer": {
+        "readingPrompt": "Thank God for his good design, creating both men and women.",
+        "petition": "forgiveness"
+      }
+    },
+    {
+      "day": 6,
+      "intro": {
+        "kind": "recap",
+        "prompt": "God used one of the man's ribs to make a ___.",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Woman"
+          },
+          {
+            "id": "b",
+            "text": "Sword"
+          },
+          {
+            "id": "c",
+            "text": "Pencil"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 2,
+              "startVerse": 22,
+              "endVerse": 22
+            }
+          ]
+        }
+      },
+      "reading": {
+        "sourceReference": "Genesis 1:26-28",
+        "spans": [
+          {
+            "book": "GEN",
+            "chapter": 1,
+            "startVerse": 26,
+            "endVerse": 28
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for who God said was made in His image."
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "The first chapter of the book of Genesis tells us the history of the beginning of everything. It describes how God created all we see through the power of his words! After six days of making and filling an entire universe, God finished by creating human beings. And when he did, he spoke something about them that he didn’t say about anything else he had made."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Did you notice what God said? “Let us make human beings in our image, after our likeness.” Unlike the sun, the seas, the sheep, and the sloths, human beings were made to be like God. They were made “in his image.” But what does that mean?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Think about a statue of a person. A good image crafted by an amazing artist looks almost exactly like the person they are sculpting. When done well, a statue can tell you a lot about what the real person looked like."
+        },
+        {
+          "kind": "paragraph",
+          "text": "In a similar way, human beings were created to be “images” of God. Now, this doesn’t mean that we were made to look like God. Instead, it means we have the ability to do things that other creatures cannot. God gave us minds that could think deep thoughts, mouths that could speak all kinds of languages, hands that could write all kinds of words, and hearts that can choose between right and wrong."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Human beings aren’t exactly like God, though. Like a statue is nowhere near as wonderful as a living and breathing human being, our human abilities can’t even compare to the mind-melting powers of our universe-creating God!"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Why does this matter? Because it shows us why human beings are so valuable! You may love your pet dog or cat or goldfish, but you understand they are nowhere near as important as a mom or dad or brother or sister (no matter how much they bug you)! Because every person is made in God’s image, they are valuable and special. That’s why God gave us the command, “You shall love your neighbor (other people) like you love yourself.” He didn’t say “You shall love your cat” or “You shall love your fish!”"
+        },
+        {
+          "kind": "paragraph",
+          "text": "However, while every human being has been made to be like God, there’s something every single one of us has done that is precisely not like God. From our first human parents all the way to you and me, all of us have sinned. We’ve broken the commands God gave to us. We’ve failed to use our hearts and minds to love God. And we’ve been unloving to the other people God made in his image."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Through all this, God loved his homemade humans. He loved them even when they were unloving to him and unloving to each other. To rescue the men and women he made, God sent his own Son to earth to rescue us. Jesus came into our world and lived as a human being in order to rescue human beings from their sins!"
+        }
+      ],
+      "challenge": {
+        "kind": "finale"
+      },
+      "nugget": {
+        "truth": "Every human being is valuable because every human being is made in God's image."
+      },
+      "prayer": {
+        "readingPrompt": "Ask God to help you treat every person as someone made in his image.",
+        "petition": "protection"
+      }
+    }
+  ],
+  "quiz": {
+    "source": {
+      "kind": "adapted-quiz",
+      "locator": "eatyourbible quiz import (ot02.json)"
+    },
+    "questions": [
+      {
+        "id": "ot02-fq01",
+        "kind": "multipleChoice",
+        "prompt": "How did God create the first man?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Formed him out of dust and breathed life into him"
+          },
+          {
+            "id": "b",
+            "text": "Spoke and he appeared instantly"
+          },
+          {
+            "id": "c",
+            "text": "Formed him from water and clay"
+          },
+          {
+            "id": "d",
+            "text": "Shaped him from a tree trunk"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 2,
+              "startVerse": 7,
+              "endVerse": 7
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot02-fq02",
+        "kind": "multipleChoice",
+        "prompt": "Where did God put the man he made? What job did he give him?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "The Garden of Eden, to take care of it"
+          },
+          {
+            "id": "b",
+            "text": "A tent in the wilderness, to gather food"
+          },
+          {
+            "id": "c",
+            "text": "A mountain cave, to guard the animals"
+          },
+          {
+            "id": "d",
+            "text": "A tower, to watch over the land"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 2,
+              "startVerse": 15,
+              "endVerse": 15
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot02-fq03",
+        "kind": "multipleChoice",
+        "prompt": "What did God say was “not good”?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "That the man was alone"
+          },
+          {
+            "id": "b",
+            "text": "That the animals needed new names"
+          },
+          {
+            "id": "c",
+            "text": "That the garden was too quiet"
+          },
+          {
+            "id": "d",
+            "text": "That the man had no house"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 2,
+              "startVerse": 18,
+              "endVerse": 18
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot02-fq04",
+        "kind": "multipleChoice",
+        "prompt": "What did God say he would make for the man?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "A helper fit for him"
+          },
+          {
+            "id": "b",
+            "text": "A kingdom to rule"
+          },
+          {
+            "id": "c",
+            "text": "A shelter for the night"
+          },
+          {
+            "id": "d",
+            "text": "A servant to gather food"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 2,
+              "startVerse": 18,
+              "endVerse": 18
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot02-fq05",
+        "kind": "multipleChoice",
+        "prompt": "When God brought the animals to the man, what did the man do?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Name them"
+          },
+          {
+            "id": "b",
+            "text": "Count them"
+          },
+          {
+            "id": "c",
+            "text": "Choose some as pets"
+          },
+          {
+            "id": "d",
+            "text": "Build shelters for them"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 2,
+              "startVerse": 19,
+              "endVerse": 20
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot02-fq06",
+        "kind": "multipleChoice",
+        "prompt": "After naming all the animals, what did the man not find?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "A helper fit for him"
+          },
+          {
+            "id": "b",
+            "text": "A favorite animal"
+          },
+          {
+            "id": "c",
+            "text": "A friend to explore with"
+          },
+          {
+            "id": "d",
+            "text": "A creature that looked like him"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 2,
+              "startVerse": 20,
+              "endVerse": 20
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot02-fq07",
+        "kind": "multipleChoice",
+        "prompt": "How did God make a helper for the man?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Put him to sleep, took a rib from his side, and formed a woman"
+          },
+          {
+            "id": "b",
+            "text": "Asked the man to choose an animal to transform"
+          },
+          {
+            "id": "c",
+            "text": "Shaped her from the dust while Adam watched"
+          },
+          {
+            "id": "d",
+            "text": "Formed her from water and breathed life into her"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 2,
+              "startVerse": 21,
+              "endVerse": 22
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot02-fq08",
+        "kind": "multipleChoice",
+        "prompt": "When God brought the woman to the man, what did the man say?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "This is bone of my bones, flesh of my flesh; she’ll be called woman"
+          },
+          {
+            "id": "b",
+            "text": "Thank you, Lord, for giving me a companion"
+          },
+          {
+            "id": "c",
+            "text": "She is strong and beautiful"
+          },
+          {
+            "id": "d",
+            "text": "She will help me care for the animals"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 2,
+              "startVerse": 23,
+              "endVerse": 23
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot02-fq09",
+        "kind": "multipleChoice",
+        "prompt": "Both the man and the woman were made in God’s... what?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Image and likeness"
+          },
+          {
+            "id": "b",
+            "text": "Strength and beauty"
+          },
+          {
+            "id": "c",
+            "text": "Power and glory"
+          },
+          {
+            "id": "d",
+            "text": "Wisdom and knowledge"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 1,
+              "startVerse": 26,
+              "endVerse": 27
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot02-fq10",
+        "kind": "multipleChoice",
+        "prompt": "What did God tell the man and woman to do?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Fill the earth and rule over it"
+          },
+          {
+            "id": "b",
+            "text": "Stay in one place and keep the garden small"
+          },
+          {
+            "id": "c",
+            "text": "Build a tower and remain in Eden forever"
+          },
+          {
+            "id": "d",
+            "text": "Travel and name more animals"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 1,
+              "startVerse": 28,
+              "endVerse": 28
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "treasure": {
+    "id": "ot02-treasure",
+    "name": "Adam's Dust",
+    "description": "A handful of the dust God used to create Adam.",
+    "reference": "Genesis 2:7"
+  },
+  "trail": {
+    "theme": "unassigned"
+  },
+  "editorial": {
+    "status": "approved",
+    "blockers": [],
+    "approval": {
+      "reviewer": "Andrew Doane",
+      "approvedAt": "2026-12-24T20:48:03.672Z",
+      "scriptureArchiveSha256": "f7b2cb30d4cc527532252a2b527eb41de57487d37d4d00a737c9226879e2621f",
+      "releaseReady": false,
+      "contentSha256": "4cec1f93cecd4092758bb56da5b30c9d97983a3e30c1645c6de056915973f70f"
+    }
+  }
+}
