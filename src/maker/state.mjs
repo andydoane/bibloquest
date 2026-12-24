@@ -63,7 +63,10 @@ export function createEmptyDraft(id = 'ot01') {
           feedback: '',
           checkBible: {spans: []}
         };
-    const starterQuestion = isDay6 ? null : makeStarterDailyQuestion(safeId, day, 0);
+    const starterQuestions = isDay6 ? [] : [
+  makeStarterDailyQuestion(safeId, day, 0),
+  makeStarterDailyQuestion(safeId, day, 1)
+];
     return {
       day,
       intro,
@@ -72,7 +75,7 @@ export function createEmptyDraft(id = 'ot01') {
         prompt: ''
       },
       explanation: [{kind: 'paragraph', text: ''}],
-      challenge: isDay6 ? {kind: 'finale'} : {kind: 'microgames', questions: [starterQuestion]},
+      challenge: isDay6 ? {kind: 'finale'} : {kind: 'microgames', questions: starterQuestions},
       nugget: {truth: '', reflection: ''},
       prayer: {readingPrompt: '', petition: PETITION_ORDER[idx]}
     };

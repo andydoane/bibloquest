@@ -231,3 +231,28 @@ test('Story Reference is optional in legacy drafts and survives Maker import/exp
  assert.ok(!Object.hasOwn(prepareLessonForExport(reopened),'storyReference'));
  assert.deepEqual(makerIssueLocation('/storyReference'),{section:'overview',target:'storyReference',label:'Lesson Overview · Story Reference'});
 });
+
+test('new Maker drafts default to two daily challenge questions', () => {
+  const draft = createEmptyDraft('ot20');
+
+  for (let i = 0; i < 5; i++) {
+    const questions = draft.days[i].challenge.questions;
+    const prefix = `ot20-d0${i + 1}`;
+
+    assert.equal(questions.length, 2);
+    assert.equal(questions[0].id, `${prefix}-q01`);
+    assert.equal(questions[1].id, `${prefix}-q02`);
+
+    for (const q of questions) {
+      assert.equal(q.kind, 'multipleChoice');
+      assert.equal(q.prompt, '');
+    }
+  }
+
+  assert.deepEqual(draft.days[5].challenge, { kind: 'finale' });
+  assert.equal(draft.quiz.questions.length, 10);
+
+  draft.days[0].challenge.questions.pop();
+  const reopened = loadDraftFromJson(prepareLessonForExport(draft));
+  assert.equal(reopened.days[0].challenge.questions.length, 1);
+});

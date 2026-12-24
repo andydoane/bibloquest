@@ -1,6 +1,12 @@
 # BibloQuest — Living Project Handoff
 
-## Current status — December 23, 2026
+## Current status — December 24, 2026
+
+### D074 — Two default Daily Challenge questions
+
+New Maker drafts initialize Days 1–5 with two blank multiple-choice questions instead of one. Authors can still add, remove or change question formats. Existing populated drafts, validation requirements and the Day 6 Finale Quiz remain unchanged.
+
+All 13 Maker regression tests passed locally. Owner confirmed successful interface verification. Repository CI pending.
 
 ### D073 - Direct GitHub quiz import
 
