@@ -1,0 +1,1155 @@
+{
+  "schemaVersion": 1,
+  "id": "ot01",
+  "title": "God Creates the World",
+  "storySummary": "The story of how God created our amazing universe out of nothing simply by speaking.",
+  "storyReference": "Genesis 1-2",
+  "importantIdea": {
+    "text": "God created everything out of nothing just by speaking."
+  },
+  "translation": "BSB",
+  "memoryVerse": {
+    "sourceReference": "Genesis 1:1",
+    "spans": [
+      {
+        "book": "GEN",
+        "chapter": 1,
+        "startVerse": 1,
+        "endVerse": 1
+      }
+    ]
+  },
+  "days": [
+    {
+      "day": 1,
+      "intro": {
+        "kind": "intro",
+        "text": "Today we begin the story of how God created our amazing universe out of nothing simply by speaking."
+      },
+      "reading": {
+        "sourceReference": "Genesis 1:1-8",
+        "spans": [
+          {
+            "book": "GEN",
+            "chapter": 1,
+            "startVerse": 1,
+            "endVerse": 8
+          }
+        ],
+        "wordHelps": [
+          {
+            "book": "GEN",
+            "chapter": 1,
+            "verse": 2,
+            "start": 31,
+            "end": 35,
+            "text": "void",
+            "explanation": "Void means \"empty.\""
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for how God created the light, sky, and seas."
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "The word “Genesis” means “beginning.” It makes sense that the Bible begins with a book called “Genesis.” It tells the story of the beginning of everything. Before the beginning, there was only God – nothing else! When He created, he didn’t use any “stuff” to build his universe. Using his voice, he made everything out of nothing. He spoke and things appeared! God didn’t create everything at once. He chose to create something new each day. When he spoke on the first day, he created our planet and made light appear. And on day two, God’s powerful voice divided the sky from the sea."
+        }
+      ],
+      "challenge": {
+        "kind": "microgames",
+        "questions": [
+          {
+            "id": "ot01-d01-q01",
+            "kind": "multipleSelect",
+            "prompt": "Select all the things God made on days one and two.",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 1,
+                  "startVerse": 1,
+                  "endVerse": 8
+                }
+              ]
+            },
+            "items": [
+              {
+                "id": "entry-1",
+                "text": "Earth",
+                "correct": true
+              },
+              {
+                "id": "entry-2",
+                "text": "Sky",
+                "correct": true
+              },
+              {
+                "id": "entry-3",
+                "text": "Sea",
+                "correct": true
+              },
+              {
+                "id": "entry-4",
+                "text": "Light",
+                "correct": true
+              },
+              {
+                "id": "entry-5",
+                "text": "Plants",
+                "correct": false
+              },
+              {
+                "id": "entry-6",
+                "text": "People",
+                "correct": false
+              }
+            ]
+          },
+          {
+            "id": "ot01-d01-q02",
+            "kind": "multipleChoice",
+            "prompt": "How did God create things?",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 1,
+                  "startVerse": 3,
+                  "endVerse": 3
+                }
+              ]
+            },
+            "choices": [
+              {
+                "id": "entry-1",
+                "text": "By speaking"
+              },
+              {
+                "id": "entry-2",
+                "text": "By magic"
+              },
+              {
+                "id": "entry-3",
+                "text": "By using his hands"
+              }
+            ],
+            "correctChoiceId": "entry-1"
+          }
+        ]
+      },
+      "nugget": {
+        "truth": "God is so powerful that he can create things simply by speaking."
+      },
+      "prayer": {
+        "readingPrompt": "Praise God for his incredible power to create things out of nothing.",
+        "petition": "praise"
+      }
+    },
+    {
+      "day": 2,
+      "intro": {
+        "kind": "recap",
+        "prompt": "On day one of creation, God made the ___.",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Light"
+          },
+          {
+            "id": "b",
+            "text": "Sky"
+          },
+          {
+            "id": "c",
+            "text": "Sea"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 1,
+              "startVerse": 3,
+              "endVerse": 5
+            }
+          ]
+        }
+      },
+      "reading": {
+        "sourceReference": "Genesis 1:9-19",
+        "spans": [
+          {
+            "book": "GEN",
+            "chapter": 1,
+            "startVerse": 9,
+            "endVerse": 19
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for what God said about the things he made."
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "On the third and fourth days of creation week, God continued his pattern of “building by speaking.” After two days, God’s great big universe contained only one thing: our planet Earth. And that planet was empty, nothing but sky and sea! So on the third day, God gave our planet some land. It was the perfect thing for critters to crawl on and humans to stand on... except God hadn’t made any animals or people yet! On the fourth day, God gave our lonely little planet some company. His powerful voice filled our great big universe with light: the sun, the moon, and billions and billions of stars!"
+        }
+      ],
+      "challenge": {
+        "kind": "microgames",
+        "questions": [
+          {
+            "id": "ot01-d02-q01",
+            "kind": "categorization",
+            "prompt": "Drag each item into the group where it belongs.",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 1,
+                  "startVerse": 9,
+                  "endVerse": 12
+                }
+              ]
+            },
+            "categories": [
+              {
+                "id": "entry-1",
+                "text": "Day 3"
+              },
+              {
+                "id": "entry-2",
+                "text": "Day 4"
+              }
+            ],
+            "items": [
+              {
+                "id": "entry-1",
+                "text": "Land",
+                "categoryId": "entry-1"
+              },
+              {
+                "id": "entry-2",
+                "text": "Plants",
+                "categoryId": "entry-1"
+              },
+              {
+                "id": "entry-3",
+                "text": "Sun",
+                "categoryId": "entry-2"
+              },
+              {
+                "id": "entry-4",
+                "text": "Moon",
+                "categoryId": "entry-2"
+              },
+              {
+                "id": "entry-5",
+                "text": "Stars",
+                "categoryId": "entry-2"
+              }
+            ]
+          },
+          {
+            "id": "ot01-d02-q02",
+            "kind": "multipleChoice",
+            "prompt": "What did God say about the things he made?",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 1,
+                  "startVerse": 18,
+                  "endVerse": 18
+                }
+              ]
+            },
+            "choices": [
+              {
+                "id": "entry-1",
+                "text": "It was good"
+              },
+              {
+                "id": "entry-2",
+                "text": "It was okay"
+              },
+              {
+                "id": "entry-3",
+                "text": "It was bad"
+              }
+            ],
+            "correctChoiceId": "entry-1"
+          }
+        ]
+      },
+      "nugget": {
+        "truth": "The greatness of our universe reminds us of the greatness of our God."
+      },
+      "prayer": {
+        "readingPrompt": "Praise God for being powerful enough to create billions and billions of stars.",
+        "petition": "kingdom"
+      }
+    },
+    {
+      "day": 3,
+      "intro": {
+        "kind": "recap",
+        "prompt": "On day three, God made ___.",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Land and plants"
+          },
+          {
+            "id": "b",
+            "text": "Sun and Moon"
+          },
+          {
+            "id": "c",
+            "text": "Stars"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 1,
+              "startVerse": 9,
+              "endVerse": 11
+            }
+          ]
+        }
+      },
+      "reading": {
+        "sourceReference": "Genesis 1:20-25",
+        "spans": [
+          {
+            "book": "GEN",
+            "chapter": 1,
+            "startVerse": 20,
+            "endVerse": 25
+          }
+        ],
+        "wordHelps": [
+          {
+            "book": "GEN",
+            "chapter": 1,
+            "verse": 20,
+            "start": 30,
+            "end": 34,
+            "text": "teem",
+            "explanation": "Team means \"to be filled with.\""
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for what God filled the seas and skies with."
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "On day two of creation, God made the sky (but nothing to fly in it) and the sea (but nothing to swim in it). On day three of creation, God made the land (but nothing to walk, run, hop, or waddle across it) and plants (but nothing to munch on them). So God got to work filling up the great big world he had made. On day five, God filled the empty skies with flying birds and the empty seas with swimming fish. And on day six, he filled the empty land with all kinds of walking, running, hopping and waddling animals. But he wasn’t done. As we’ll learn tomorrow, he saved his best creation for last!"
+        }
+      ],
+      "challenge": {
+        "kind": "microgames",
+        "questions": [
+          {
+            "id": "ot01-d03-q01",
+            "kind": "categorization",
+            "prompt": "Drag each item into the group where it belongs.",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 1,
+                  "startVerse": 20,
+                  "endVerse": 25
+                }
+              ]
+            },
+            "categories": [
+              {
+                "id": "entry-1",
+                "text": "Day 5"
+              },
+              {
+                "id": "entry-2",
+                "text": "Day 6"
+              }
+            ],
+            "items": [
+              {
+                "id": "entry-1",
+                "text": "Fish",
+                "categoryId": "entry-1"
+              },
+              {
+                "id": "entry-2",
+                "text": "Birds",
+                "categoryId": "entry-1"
+              },
+              {
+                "id": "entry-3",
+                "text": "Animals",
+                "categoryId": "entry-2"
+              },
+              {
+                "id": "entry-4",
+                "text": "People",
+                "categoryId": "entry-2"
+              }
+            ]
+          },
+          {
+            "id": "ot01-d03-q02",
+            "kind": "trueFalse",
+            "prompt": "God said that everything he had made was bad.",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 1,
+                  "startVerse": 25,
+                  "endVerse": 25
+                }
+              ]
+            },
+            "correct": false
+          }
+        ]
+      },
+      "nugget": {
+        "truth": "God filled his world with wonderful living things."
+      },
+      "prayer": {
+        "readingPrompt": "Praise God for his creativity in making so many different kinds of animals.",
+        "petition": "obedience"
+      }
+    },
+    {
+      "day": 4,
+      "intro": {
+        "kind": "recap",
+        "prompt": "On day five, God filled the skies and seas with ___.",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Birds and fish"
+          },
+          {
+            "id": "b",
+            "text": "Plants"
+          },
+          {
+            "id": "c",
+            "text": "People"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 1,
+              "startVerse": 20,
+              "endVerse": 22
+            }
+          ]
+        }
+      },
+      "reading": {
+        "sourceReference": "Genesis 1:26-31",
+        "spans": [
+          {
+            "book": "GEN",
+            "chapter": 1,
+            "startVerse": 26,
+            "endVerse": 31
+          }
+        ],
+        "wordHelps": [
+          {
+            "book": "GEN",
+            "chapter": 1,
+            "verse": 28,
+            "start": 85,
+            "end": 91,
+            "text": "subdue",
+            "explanation": "Subdue means \"to take control of.\""
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for what God gave the man and woman to eat."
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "For the grand finale of his six-day creation project, God made two humans: a man and a woman. After he made them, he said something special, something he didn’t say about the light, sky, seas, stars, birds, fish, or the animals he had made. God said human beings were created in his image. The man and woman were God’s special creation. Unlike all of God’s other created critters, humans were given special qualities that made them like God. God gave his first two people a couple jobs to do: have lots of baby humans and rule over the earth, taking care of the home God made for them."
+        }
+      ],
+      "challenge": {
+        "kind": "microgames",
+        "questions": [
+          {
+            "id": "ot01-d04-q01",
+            "kind": "multipleSelect",
+            "prompt": "Who did God make in his image?",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 1,
+                  "startVerse": 27,
+                  "endVerse": 27
+                }
+              ]
+            },
+            "items": [
+              {
+                "id": "entry-1",
+                "text": "Man",
+                "correct": true
+              },
+              {
+                "id": "entry-2",
+                "text": "Woman",
+                "correct": true
+              },
+              {
+                "id": "entry-3",
+                "text": "Animals",
+                "correct": false
+              },
+              {
+                "id": "entry-4",
+                "text": "Plants",
+                "correct": false
+              }
+            ]
+          },
+          {
+            "id": "ot01-d04-q02",
+            "kind": "fillBlank",
+            "prompt": "God gave ___ for the man and woman to eat.",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 1,
+                  "startVerse": 29,
+                  "endVerse": 29
+                }
+              ]
+            },
+            "choices": [
+              {
+                "id": "entry-1",
+                "text": "Fruit from the trees"
+              },
+              {
+                "id": "entry-2",
+                "text": "Meat from the animals"
+              },
+              {
+                "id": "entry-3",
+                "text": "Dirt from the ground"
+              }
+            ],
+            "correctChoiceId": "entry-1"
+          }
+        ]
+      },
+      "nugget": {
+        "truth": "Being made in God's image makes humans different from all other creatures."
+      },
+      "prayer": {
+        "readingPrompt": "Ask God to help you treat every person as someone special who was made in his image.",
+        "petition": "needs"
+      }
+    },
+    {
+      "day": 5,
+      "intro": {
+        "kind": "recap",
+        "prompt": "God made ___ in his image.",
+        "choices": [
+          {
+            "id": "a",
+            "text": "People"
+          },
+          {
+            "id": "b",
+            "text": "Plants"
+          },
+          {
+            "id": "c",
+            "text": "Animals"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 1,
+              "startVerse": 27,
+              "endVerse": 27
+            }
+          ]
+        }
+      },
+      "reading": {
+        "sourceReference": "Genesis 2:1-3",
+        "spans": [
+          {
+            "book": "GEN",
+            "chapter": 2,
+            "startVerse": 1,
+            "endVerse": 3
+          }
+        ],
+        "wordHelps": [
+          {
+            "book": "GEN",
+            "chapter": 2,
+            "verse": 3,
+            "start": 37,
+            "end": 47,
+            "text": "sanctified",
+            "explanation": "Sanctified means \"to be made holy.\""
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for what God did on the seventh day of creation."
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "In the first chapter of the very first book of the Bible, we saw how God created everything in his great big universe. All that exists was made by God’s voice! After just six days, God’s work was complete; there was nothing left to make. On day seven, God did something we humans like to do after a long week of work: he rested. Did he take a break because he was worn out from building a universe? Nope! God never gets tired. Instead, he “blessed” the seventh day and made it special. Later, in the book of Exodus, God told his people to follow his example and rest on day seven of each week."
+        }
+      ],
+      "challenge": {
+        "kind": "microgames",
+        "questions": [
+          {
+            "id": "ot01-d05-q01",
+            "kind": "matching",
+            "prompt": "Tap an item on the left, then tap its match on the right.",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 1,
+                  "startVerse": 9,
+                  "endVerse": 31
+                }
+              ]
+            },
+            "pairs": [
+              {
+                "id": "entry-1",
+                "left": "Day 3",
+                "right": "Land & Plants"
+              },
+              {
+                "id": "entry-2",
+                "left": "Day 4",
+                "right": "Sun, Moon, Stars"
+              },
+              {
+                "id": "entry-3",
+                "left": "Day 5",
+                "right": "Birds & Fish"
+              },
+              {
+                "id": "entry-4",
+                "left": "Day 6",
+                "right": "Animals & People"
+              },
+              {
+                "id": "entry-5",
+                "left": "Day 7",
+                "right": "God rested"
+              }
+            ]
+          }
+        ]
+      },
+      "nugget": {
+        "truth": "God showed us that there is a time to work and a time to rest."
+      },
+      "prayer": {
+        "readingPrompt": "Praise God for having strength that never runs out, but giving us times to rest.",
+        "petition": "forgiveness"
+      }
+    },
+    {
+      "day": 6,
+      "intro": {
+        "kind": "recap",
+        "prompt": "On the seventh day, God ___.",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Rested"
+          },
+          {
+            "id": "b",
+            "text": "Made Bigfoot and aliens"
+          },
+          {
+            "id": "c",
+            "text": "Created heaven"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 2,
+              "startVerse": 2,
+              "endVerse": 2
+            }
+          ]
+        }
+      },
+      "reading": {
+        "sourceReference": "Colossians 1:15-20",
+        "spans": [
+          {
+            "book": "COL",
+            "chapter": 1,
+            "startVerse": 15,
+            "endVerse": 20
+          }
+        ],
+        "wordHelps": [
+          {
+            "book": "COL",
+            "chapter": 1,
+            "verse": 18,
+            "start": 133,
+            "end": 144,
+            "text": "preeminence",
+            "explanation": "Preeminence means \"to be supreme, in first place.\""
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for how many things God's Son created."
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "The beginning book of the Bible, Genesis, tells the story of how God created the universe. It makes sense to have a book like Genesis (which means “beginning”) at the beginning of our Bibles! But there are other places throughout God’s Word that give us extra details about God’s great creation project."
+        },
+        {
+          "kind": "paragraph",
+          "text": "The book of Colossians was written by a man named Paul. He lived around the time of Jesus. Colossians is thousands of years and thousands of pages away from the book of Genesis. But this short Bible book gives us a few extra details about what God’s Son did way back at the beginning of time."
+        },
+        {
+          "kind": "paragraph",
+          "text": "You might know God’s Son by the name his parents gave him: Jesus. God’s Son was born in Bethlehem and placed in a manger. When he grew up, he did many miracles and wonders. He walked on water, fed 5000 people with a little boys lunch, and even raised several people from the dead. At the end of his life on earth, he died on a cross to rescue the world from their sins, rose from the dead, then went back up to heaven to be with God his Father."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Christmas is the day we celebrate the birthday of Jesus. But did you know that God’s Son has been around forever? It’s confusing to think about, but the Son of God was around long before he was born as baby Jesus in Bethlehem! Verse 1:17 of the book of Colossians tells us that Jesus comes “before” everything else in the universe. Jesus was there before the beginning, before the words of Genesis 1:1!"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Because God’s Son has been around forever, he was there when everything was created. Jesus was there way back in the book of Genesis, in the beginning. Verse 16 lets us know that all things were created by him. Everything we read about this week, God’s Son created them all. He created the light, the sky, and the sea. He made the sun, the moon, the stars, the birds, the fish, the animals. And lastly, he built the first two people. To create so many wonders, God’s Son must be very powerful!"
+        },
+        {
+          "kind": "paragraph",
+          "text": "When we learn about the life of Jesus, God’s Son, we shouldn’t be surprised that he could do amazing miracles. We shouldn’t be amazed that he could die for the sins of everyone, even though he was just one person. And we shouldn’t be shocked that he could rise from the dead on the third day. If God’s Son Jesus could create a great big universe out of nothing, if he could fill it with stars and living creatures, then all the miracles he performed must have been a real piece of cake!"
+        }
+      ],
+      "challenge": {
+        "kind": "finale"
+      },
+      "nugget": {
+        "truth": "God's Son is both the Creator of our world and the Savior of sinners."
+      },
+      "prayer": {
+        "readingPrompt": "Thank Jesus for coming into the world he created to rescue us from our sins.",
+        "petition": "protection"
+      }
+    }
+  ],
+  "quiz": {
+    "source": {
+      "kind": "adapted-quiz",
+      "locator": "eatyourbible quiz import (ot01.json)"
+    },
+    "questions": [
+      {
+        "id": "ot01-fq01",
+        "kind": "multipleChoice",
+        "prompt": "What did God create on day one?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "The heavens and the earth and light"
+          },
+          {
+            "id": "b",
+            "text": "The sky and the sea"
+          },
+          {
+            "id": "c",
+            "text": "Dry land and plants"
+          },
+          {
+            "id": "d",
+            "text": "Sun, moon, and stars"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 1,
+              "startVerse": 1,
+              "endVerse": 5
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot01-fq02",
+        "kind": "multipleChoice",
+        "prompt": "What did God create on day two?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "He separated the sky and the sea"
+          },
+          {
+            "id": "b",
+            "text": "Dry land and plants"
+          },
+          {
+            "id": "c",
+            "text": "Birds and fish"
+          },
+          {
+            "id": "d",
+            "text": "Land animals and human beings"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 1,
+              "startVerse": 6,
+              "endVerse": 8
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot01-fq03",
+        "kind": "multipleChoice",
+        "prompt": "What did God create on day three?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Dry land and plants"
+          },
+          {
+            "id": "b",
+            "text": "The sky and the sea"
+          },
+          {
+            "id": "c",
+            "text": "Sun, moon, and stars"
+          },
+          {
+            "id": "d",
+            "text": "Birds and fish"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 1,
+              "startVerse": 9,
+              "endVerse": 13
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot01-fq04",
+        "kind": "multipleChoice",
+        "prompt": "What did God create on day four?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Sun, moon, and stars"
+          },
+          {
+            "id": "b",
+            "text": "Dry land and plants"
+          },
+          {
+            "id": "c",
+            "text": "Land animals and people"
+          },
+          {
+            "id": "d",
+            "text": "Birds and fish"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 1,
+              "startVerse": 14,
+              "endVerse": 19
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot01-fq05",
+        "kind": "multipleChoice",
+        "prompt": "What did God create on day five?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Birds and fish"
+          },
+          {
+            "id": "b",
+            "text": "The sky and the sea"
+          },
+          {
+            "id": "c",
+            "text": "Land animals and people"
+          },
+          {
+            "id": "d",
+            "text": "Sun, moon, and stars"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 1,
+              "startVerse": 20,
+              "endVerse": 23
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot01-fq06",
+        "kind": "multipleChoice",
+        "prompt": "What did God create on day six?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Land animals and human beings"
+          },
+          {
+            "id": "b",
+            "text": "Birds and fish"
+          },
+          {
+            "id": "c",
+            "text": "Dry land and plants"
+          },
+          {
+            "id": "d",
+            "text": "Nothing, He rested"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 1,
+              "startVerse": 24,
+              "endVerse": 27
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot01-fq07",
+        "kind": "multipleChoice",
+        "prompt": "How are human beings different than everything else God made?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "We’re made in His likeness and given the job to rule over His creation"
+          },
+          {
+            "id": "b",
+            "text": "We can swim and fly better than all animals"
+          },
+          {
+            "id": "c",
+            "text": "We were created before light and water"
+          },
+          {
+            "id": "d",
+            "text": "We live under the sea like fish"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 1,
+              "startVerse": 26,
+              "endVerse": 28
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot01-fq08",
+        "kind": "multipleChoice",
+        "prompt": "What did God create on day seven?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Nothing, He rested"
+          },
+          {
+            "id": "b",
+            "text": "Birds and fish"
+          },
+          {
+            "id": "c",
+            "text": "The sky and the sea"
+          },
+          {
+            "id": "d",
+            "text": "Sun, moon, and stars"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 2,
+              "startVerse": 1,
+              "endVerse": 3
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot01-fq09",
+        "kind": "multipleChoice",
+        "prompt": "How did God create everything?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Out of nothing, just by speaking"
+          },
+          {
+            "id": "b",
+            "text": "By using tools and machines"
+          },
+          {
+            "id": "c",
+            "text": "By asking the angels to build it"
+          },
+          {
+            "id": "d",
+            "text": "By finding pieces that were already there"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "HEB",
+              "chapter": 11,
+              "startVerse": 3,
+              "endVerse": 3
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot01-fq10",
+        "kind": "multipleChoice",
+        "prompt": "What did God say after seeing everything He made?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "It was very good"
+          },
+          {
+            "id": "b",
+            "text": "It was almost good enough"
+          },
+          {
+            "id": "c",
+            "text": "It needed to be fixed later"
+          },
+          {
+            "id": "d",
+            "text": "He wasn’t sure He liked it"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 1,
+              "startVerse": 31,
+              "endVerse": 31
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "treasure": {
+    "id": "ot01-treasure",
+    "name": "The North Star",
+    "description": "Also known as Polaris, it was one of the stars created on day four.",
+    "reference": "Genesis 1:16"
+  },
+  "trail": {
+    "theme": "unassigned"
+  },
+  "editorial": {
+    "status": "approved",
+    "blockers": [],
+    "approval": {
+      "reviewer": "Andrew Doane",
+      "approvedAt": "2026-12-24T16:23:17.845Z",
+      "scriptureArchiveSha256": "f7b2cb30d4cc527532252a2b527eb41de57487d37d4d00a737c9226879e2621f",
+      "releaseReady": false,
+      "contentSha256": "2e4f4aa71b53fba908cf4c391c1bd428443544404ef80ea2662e7163d6839188"
+    }
+  }
+}
