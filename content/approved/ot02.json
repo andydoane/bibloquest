@@ -1094,10 +1094,10 @@
     "blockers": [],
     "approval": {
       "reviewer": "Andrew Doane",
-      "approvedAt": "2026-12-24T20:48:03.672Z",
+      "approvedAt": "2026-12-25T03:16:34.069Z",
       "scriptureArchiveSha256": "f7b2cb30d4cc527532252a2b527eb41de57487d37d4d00a737c9226879e2621f",
       "releaseReady": false,
-      "contentSha256": "4cec1f93cecd4092758bb56da5b30c9d97983a3e30c1645c6de056915973f70f"
+      "contentSha256": "86582f4743e7ec23f98547fce4f6a2a0852e89344900f26bc5f7617e148842b4"
     }
   }
 }
