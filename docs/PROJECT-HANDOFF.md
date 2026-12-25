@@ -2,48 +2,46 @@
 
 ## Current status — December 24, 2026
 
-### D075 — Unique Maker answer and item IDs
+### D076 — Story Path title-page slide (candidate)
 
-Fixed duplicate IDs when authors delete an answer or item
-and subsequently add another. Maker now assigns the first
-available unique ID within the relevant collection.
+Automated PR based on verified main `43c7c051fe458` (no
+open PRs at start). Owner authorized a full-width slide of both
+path title pages, including their colored backgrounds and arrows.
+The shared charcoal header, wordmark, Back and Aa stay mounted and
+stationary. Both directions wrap; swipe and keyboard navigation
+use the same 350 ms transition. Additional path inputs are ignored
+until it settles; reduced motion changes pages immediately.
 
-Applies to Sequence, Multiple Select, Matching,
-Categorization, Multiple Choice, Single Word Choice and
-Fill in the Blank. True/False is unaffected.
+The old redraw/replacement and 5%-width fade-in caused the reported
+jerk. The new clipped track retains both pages during movement,
+disposes its animation and old banner observers on exit, and preserves
+the selected path, list scroll, availability and existing progress.
 
-Sequence answer checking follows array order, not numerical
-ID order. Existing answer assignments and validation rules
-remain unchanged. Previously duplicated IDs are not
-automatically repaired.
+Local verification: `node --test tests/story-catalog.test.mjs`
+11/11 passed; all three changed JavaScript modules pass syntax checks.
+Full preview/build and device visuals remain unverified locally
+(selective source snapshot; Chromium launcher has no executable).
+Repository CI and owner iPhone acceptance pending. See TESTING.md D076.
 
-Owner-local validation:
-- Maker regression tests: 16/16 passed, including three
-  new ID-generation regression tests.
-- Manual delete-and-re-add tests passed for Sequence
-  and Multiple Select, verified through Maker backups.
-- Remaining manual format checks are deferred by owner
-  decision until encountered during lesson authoring.
-  See TESTING.md D075.
-- Full repository CI pending.
+### Recent authoring refinements — D072–D075
 
-### D074 — Two default Daily Challenge questions
-
-New Maker drafts initialize Days 1–5 with two blank multiple-choice questions instead of one. Authors can still add, remove or change question formats. Existing populated drafts, validation requirements and the Day 6 Finale Quiz remain unchanged.
-
-All 13 Maker regression tests passed locally. Owner confirmed successful interface verification. Repository CI pending.
-
-### D073 - Direct GitHub quiz import
-
-Owner-authorized implementation packet. Maker downloads the matching Eat Your Bible finale quiz by Lesson ID, preserving manual import and requiring confirmation before replacing existing questions. Failed or stale requests leave the draft unchanged. Maker-only connection permission; no curriculum schema or approved content changes. Browser acceptance and repository CI pending.
-
-
-D072 Story Reference candidate, based on main `1d85f39a2717` (no open PRs at start).
-
-- Add optional top-level `storyReference` to schema v1. Maker and Review Studio expose a single-line field immediately below Story Summary. Drafts and legacy approved artifacts remain compatible; new approval requires a nonblank reference. Editing invalidates only Lesson details.
-- Local and static story projection prefer the authored reference, falling back to ordered unique assigned chapters. Story selection, active quest and completed Story Info share this value. Daily readings and Check Bible, approval integrity and saved progress are unchanged.
-- Local selective validation: Maker 10/10; seven focused Review Studio state/backup/approval-gap tests and one extracted reference-helper test passed (18 total); changed JavaScript passes syntax checks. Full curriculum/Review/preview/static integration and build verification rely on repository CI (complete Scripture, artwork and pinned dependencies unavailable locally). No browser or physical-device acceptance yet.
-- Owner should reopen OT05, OT55 and NT03 in Review Studio and reapprove with their preferred references after merge; no approved artifact is changed here.
+- D075: Maker assigns the first available unique item/answer ID
+  after deletion for seven formats. Sequence checks array order,
+  not ID numbering. Existing assignments, validation and approved
+  content are unchanged. Owner reports 16/16 Maker tests passed.
+  Manual delete/re-add passed for Sequence and Multiple Select;
+  remaining five checks intentionally deferred until encountered
+  during authoring (TESTING.md D075). No automatic repair of old duplicates.
+- D074: two default Daily Challenge questions (Days 1–5);
+  13/13 Maker tests passed locally and owner verified the UI.
+- D073: direct GitHub quiz import by Lesson ID with confirmation,
+  validation and manual-file fallback; authoring-only network access.
+- D072: merged Story Reference field in Maker and Review Studio;
+  child story-level display prefers authored text with legacy chapter
+  fallback. Existing approved lessons can be reapproved with their
+  desired reference; exact daily readings and progress are unchanged.
+- Later authoring-related CI and any outstanding device/UI checks
+  remain distinct from the local owner-reported results above.
 
 D070 Challenge refinements merged in PR #58 after passing Windows/Ubuntu curriculum, preview and static workspace checks and Scripture verification. Owner reports the Actions finished; physical iPhone acceptance remains pending (TESTING.md D070). D071 authoring refinements are on main, tested and owner-accepted. Owner renamed OT05 story artwork and reports that it is selectable; OT05 joins OT55 and NT03.
 
@@ -227,8 +225,9 @@ owner-managed.
 
 ## Next tasks
 
-1. Review D072 PR and Actions; merge when satisfactory, then edit and
-   reapprove existing lessons and verify the story reference displays.
+1. Review D076 PR and Actions; merge when satisfactory, then verify
+   the Story Path slide on iPhone (TESTING.md D076). Continue authoring
+   and reapproving lessons with their preferred Story Reference as needed.
 2. Perform focused D070 physical iPhone acceptance; continue adding and
    testing approved lessons using the Instant curriculum workflow.
 3. Complete outstanding focused D066 and D068 device acceptance.
