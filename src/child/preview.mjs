@@ -19,14 +19,14 @@ import {renderChildPassage,scriptureBody,explanationBody,storyInfoBody,storyRead
 import {gemSlot,addGem,createReadingGems} from './reading-gems.mjs';
 import {readingWordCount,pacingThreshold,pacingEligible,createPacingVisit,renderBiteWords} from './reading-engagement.mjs';
 import {STORY_PATHS,storyById,pathById,pathForStory,storyStatus} from './story-catalog.mjs';
-import {catalogHeader,pathView,storyListView,storyDetailView,summaryDialog} from './story-selection.mjs';
+import {catalogHeader,createPathCarousel,storyListView,storyDetailView,summaryDialog} from './story-selection.mjs';
 import {isAppTesting} from './app-testing.mjs';
 import {openProfiles,childProfile,replaceChild,journeyFor,gemBalance,ownedStories,selectQuest,questStatus,reserveDay,saveJourney,canAdvanceQA,advanceQA} from './profile-store.mjs';
 const appEntry=document.body.dataset.entry==='app';
 const appTesting=isAppTesting(document.body.dataset.entry,location.href);
 const $=id=>document.getElementById(id);
 const app=$('app'),stage=$('stage');
-let gameHost=null,questionFit=null,playEffects=null,trailHost=null,mapView=null,finaleView=null,treasureView=null,readingGemsView=null;
+let gameHost=null,questionFit=null,playEffects=null,trailHost=null,mapView=null,finaleView=null,treasureView=null,readingGemsView=null,pathCarousel=null;
 let visualFinale=null,playFinale=null,replayFinale=null,visualBest=null,visualGems=[];
 const trailDraft=newTrailDraft();let trailPlaySession=null,trailVisualSession=null;
 const newTrailSession=(count=0)=>({count,firstFoot:count?'left':null,elapsedMs:count?null:0,introduced:false});
@@ -48,7 +48,7 @@ function scheduleCorrectAdvance(next){
  for(const reason of presentationPauses)questionAdvance.setPaused(reason,true);
  questionAdvance.start(500);
 }
-function destroyPresentation(){questionAdvance?.destroy();questionAdvance=null;readingGemsView?.destroy();readingGemsView=null;treasureView?.destroy();treasureView=null;finaleView?.destroy();finaleView=null;trailHost?.destroy();trailHost=null;mapView?.destroy();mapView=null;gameHost?.destroy();gameHost=null;questionFit?.disconnect();questionFit=null;playEffects?.destroy();playEffects=null}
+function destroyPresentation(){pathCarousel?.destroy();pathCarousel=null;questionAdvance?.destroy();questionAdvance=null;readingGemsView?.destroy();readingGemsView=null;treasureView?.destroy();treasureView=null;finaleView?.destroy();finaleView=null;trailHost?.destroy();trailHost=null;mapView?.destroy();mapView=null;gameHost?.destroy();gameHost=null;questionFit?.disconnect();questionFit=null;playEffects?.destroy();playEffects=null}
 function modalChanged(open){setPresentationPaused('modal',open);readingGemsView?.setPaused('modal',open);treasureView?.setPaused('modal',open);finaleView?.setPaused('modal',open);gameHost?.setPaused('modal',open);trailHost?.setPaused('modal',open);mapView?.setPaused('modal',open)}
 document.addEventListener('visibilitychange',()=>{setPresentationPaused('hidden',document.hidden);readingGemsView?.setPaused('hidden',document.hidden);treasureView?.setPaused('hidden',document.hidden);finaleView?.setPaused('hidden',document.hidden);gameHost?.setPaused('hidden',document.hidden);trailHost?.setPaused('hidden',document.hidden);mapView?.setPaused('hidden',document.hidden)});
 window.addEventListener('pagehide',()=>{setPresentationPaused('pagehide',true);gameHost?.setPaused('pagehide',true);readingGemsView?.setPaused('pagehide',true);treasureView?.setPaused('pagehide',true);trailHost?.setPaused('pagehide',true);finaleView?.setPaused('pagehide',true)});window.addEventListener('pageshow',()=>{setPresentationPaused('pagehide',false);gameHost?.setPaused('pagehide',false);readingGemsView?.setPaused('pagehide',false);treasureView?.setPaused('pagehide',false);trailHost?.setPaused('pagehide',false);finaleView?.setPaused('pagehide',false)});
@@ -61,7 +61,7 @@ const {svg,currentColor,mark,banner,nav,surface,footer,actionSlot,particles,answ
 const choices=(node,entries)=>{node.replaceChildren(...entries.map(([value,label])=>{const o=el('option','',label);o.value=value;return o}))};
 const fillRange=(id,n,start=0)=>choices($(id),Array.from({length:n},(_,i)=>[String(i+start),String(i+start)]));
 let data,lessons,active='welcome',tablet=false,size=1,vaultReadingDay=1;
-let selectedPath=STORY_PATHS[0].id,selectedStory=STORY_PATHS[0].storyIds[0],pathDirection=0,storyReturn='welcome';
+let selectedPath=STORY_PATHS[0].id,selectedStory=STORY_PATHS[0].storyIds[0],storyReturn='welcome';
 const pathScroll=new Map();
 const state={day:1,progress:0,steps:0,question:0,theme:'default',unlocked:true};
 let mode='visual',saved=null,sandbox=null,visualSnapshot=null,storageWarning='',reviewDay=null,revisiting=false,celebration=null,timer=null,dailyCompletionPop=false;
@@ -108,7 +108,7 @@ function sync(){
  state.question=0;state.theme='default';state.unlocked=treasureEarned(p);
 }
 function openStory(){reviewDay=null;revisiting=false;go('story')}
-function openPaths(){pathDirection=0;go('story-paths')}
+function openPaths(){go('story-paths')}
 function choosePath(id){if(!pathById(id))return;selectedPath=id;go('story-list')}
 function browseStory(id){
  const item=storyById(id);if(!item||!pathById(selectedPath).storyIds.includes(id))return;
@@ -128,8 +128,9 @@ function beginCatalogStory(){
  if(guided())resume();else go('story');
 }
 function catalogPaths(){
- const path=pathById(selectedPath);surface(COLORS[path.color],'catalog-screen path-screen');app.append(catalogHeader(ui),pathView(ui,path,{direction:pathDirection,onPath:(id,delta)=>{selectedPath=id;pathDirection=delta;go('story-paths');if(app.dataset.input==='keyboard')app.querySelector('.catalog-path-arrow'+(delta>0?'.next':':not(.next)'))?.focus({preventScroll:true})},onOpen:choosePath}));
- pathDirection=0;
+ const path=pathById(selectedPath);surface(COLORS[path.color],'catalog-screen path-screen');
+ pathCarousel=createPathCarousel(ui,path,{onPath:id=>{selectedPath=id;app.style.setProperty('--theme',COLORS[pathById(id).color])},onOpen:choosePath,keyboard:()=>app.dataset.input==='keyboard'});
+ app.append(catalogHeader(ui),pathCarousel.node);
 }
 function catalogList(){
  const path=pathById(selectedPath);surface(COLORS[path.color],'catalog-screen list-screen');const scroll=storyListView(ui,path,{lesson:data,progress:guided()?progress():null,lessons:persistent()?lessons:null,stories:persistent()?profile().stories:null,activeStoryId:activeQuest(),onSelect:browseStory,onScroll:y=>pathScroll.set(path.id,y)});

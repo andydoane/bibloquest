@@ -15,9 +15,8 @@ export function storyPortrait(story,cls=''){
  }
  return frame;
 }
-export function pathView(ui,path,{onPath,onOpen,direction=0}){
+export function pathView(ui,path,{onPath,onOpen}){
  const content=el('section','catalog-path-content');
- if(direction)content.classList.add(direction>0?'path-enter-next':'path-enter-prev');
  const title=ui.banner(path.title,COLORS.charcoal,COLORS.offWhite);
  const card=button('',()=>onOpen(path.id),'catalog-path-cover');
  card.setAttribute('aria-label','Explore '+path.title);
@@ -49,6 +48,55 @@ export function pathView(ui,path,{onPath,onOpen,direction=0}){
   if(delta){event.preventDefault();onPath(stepPath(path.id,delta),delta)}
  });
  return content;
+}
+// Keep the header outside this clipped viewport. The single translating track
+// contains two full-width, independently themed pages, so their edges stay joined.
+export function createPathCarousel(ui,initialPath,{onPath,onOpen,keyboard=()=>false,reducedMotion=()=>globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches??false}){
+ const node=el('div','catalog-path-viewport'),track=el('div','catalog-path-track');
+ let current,animation=null,disposed=false;
+ function page(path){
+  const panel=el('div','catalog-path-page');
+  panel.style.setProperty('--theme',COLORS[path.color]);
+  panel.append(pathView(ui,path,{
+   onPath:(id,delta)=>{if(panel===current)move(id,delta)},
+   onOpen:id=>{if(!disposed&&!animation&&panel===current)onOpen(id)}
+  }));
+  return panel;
+ }
+ function release(panel){ui.releaseBanners(panel);panel.remove()}
+ function move(id,delta){
+  if(disposed||animation)return;
+  const path=STORY_PATHS.find(p=>p.id===id);if(!path)return;
+  const outgoing=current,incoming=page(path),restoreFocus=keyboard()&&node.contains(document.activeElement);
+  current=incoming;
+  if(delta>0)track.append(incoming);else track.prepend(incoming);
+  onPath(id);ui.fit();
+  function settle(){
+   release(outgoing);track.inert=false;
+   if(restoreFocus&&keyboard()&&node.isConnected&&(document.activeElement===document.body||node.contains(document.activeElement))){
+    incoming.querySelector('.catalog-path-arrow'+(delta>0?'.next':':not(.next)'))?.focus({preventScroll:true});
+   }
+  }
+  if(reducedMotion()||typeof track.animate!=='function'){settle();return}
+  track.inert=true;
+  const positions=delta>0?['0%','-100%']:['-100%','0%'];
+  const motion=track.animate(positions.map(x=>({transform:`translateX(${x})`})),{duration:350,easing:'ease-in-out',fill:'both'});
+  animation=motion;
+  const finish=()=>{
+   if(disposed||animation!==motion)return;
+   animation=null;
+   motion.cancel();settle();
+  };
+  motion.onfinish=finish;motion.oncancel=finish;
+ }
+ current=page(initialPath);track.append(current);node.append(track);
+ return {node,destroy(){
+  if(disposed)return;disposed=true;
+  const motion=animation;animation=null;
+  if(motion){motion.onfinish=null;motion.oncancel=null;motion.cancel()}
+  for(const panel of Array.from(track.children))release(panel);
+  node.remove();
+ }};
 }
 export function storyListView(ui,path,{lesson,progress,lessons,stories,activeStoryId,onSelect,onScroll}){
  const content=el('section','catalog-list-scroll');

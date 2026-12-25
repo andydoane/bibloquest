@@ -178,6 +178,7 @@ function fitShortBanners(){
  }
 }
 
+ function releaseBanners(root){for(const b of root.querySelectorAll('.banner'))bannerObserver?.unobserve(b)}
  function clear(){cancelFeedback();fadeObserver?.disconnect();fadeObserver=null;bannerObserver?.disconnect();bannerObserver=null;app.replaceChildren()}
  // Measure real wrapped text within a fixed available poster card. Keep a readable
  // minimum with scrolling for unusually long text; never use the Aa factor.
@@ -194,5 +195,5 @@ function fitShortBanners(){
  }
  function fit(){fitShortBanners();for(const b of app.querySelectorAll('.banner'))b.fitBanner();fitPoster()}
  function reposition(){fitShortBanners();fitPoster();const rect=app.getBoundingClientRect();for(const d of app.querySelectorAll('dialog[open]')){d.style.left=(rect.left+rect.width/2)+'px';d.style.top=(rect.top+rect.height/2)+'px';d.style.maxHeight=rect.height*.92+'px'}}
- return {svg,currentColor,mark,pattern,banner,nav,surface,footer,actionSlot,particles,answerFeedback,setFeedbackPaused,dialog,readPanel,updateFade,contentHeader,clear,fit,reposition};
+ return {svg,currentColor,mark,pattern,banner,nav,surface,footer,actionSlot,particles,answerFeedback,setFeedbackPaused,dialog,readPanel,updateFade,contentHeader,releaseBanners,clear,fit,reposition};
 }
