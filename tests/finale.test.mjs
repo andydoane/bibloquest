@@ -106,7 +106,7 @@ test('shared score panel distinguishes unplayed, zero, and independent best scor
 });
 
 import {registry,createEliminationHost} from '../src/child/finale/eliminations/host.mjs';
-import {CRT_FRAMES,CRT_MS,remotePlacement,vacuumPlacement,eraseClip} from '../src/child/finale/eliminations/novelty.mjs';
+import {CRT_FRAMES,CRT_MS,remotePlacement,vacuumPlacement,eraseClip,pencilPlan,snackPlan,suctionPlan} from '../src/child/finale/eliminations/novelty.mjs';
 
 test('all eleven effects appear in a shuffled deck; old three-effect saves still validate',()=>{
  assert.equal(ELIMINATIONS.length,11);assert.deepEqual(Object.keys(registry),ELIMINATIONS);
@@ -131,7 +131,7 @@ test('geometry and source CRT timing scale to phone and tablet',()=>{
   assert.equal(eraseClip(r,r.x+r.w,r.y,-1,false),'polygon(0 0,100% 0,100% 100%,0 100%)');
   assert.notEqual(eraseClip(r,r.x+r.w/2,r.y,1,true),eraseClip(r,r.x+r.w/2,r.y,1,false));
  }
- assert.equal(CRT_MS,380);assert.deepEqual(CRT_FRAMES.map(f=>f.offset),[0,.38,.58,.74,1]);assert.equal(CRT_FRAMES.at(-1).opacity,0);
+ assert.equal(CRT_MS,600);assert.deepEqual(CRT_FRAMES.map(f=>f.offset),[0,.25,.48,.52,1]);assert.equal(CRT_FRAMES[1].transform,'scale(1,.52)');assert.equal(CRT_FRAMES[1].opacity,1);assert.equal(CRT_FRAMES[2].transform,'scale(1,.075)');assert.equal(CRT_FRAMES[2].opacity,1);assert.equal(CRT_FRAMES.at(-1).opacity,0);
 });
 test('cat paw reuses hand geometry and variant selection',async()=>{
  for(let i=0;i<3;i++){const {ctx,card,calls}=fixtureContext();ctx.sprite=name=>{calls.push(['sprite',name]);return {id:name,style:{},remove(){}}};await pawGrab(ctx,card,i);assert.deepEqual(calls[0],['sprite','paw-grab-'+(i%2?'dark':'light')+'.png']);assert.ok(calls.some(c=>c[0]==='hide'))}
@@ -174,7 +174,7 @@ test('every forced effect removes exactly the wrong cards and cleans its sprites
   assert.equal(layer.children.length,0,effect);assert.equal(correct.style.visibility,undefined,effect);
   assert.ok(correct.classes.has('finale-survivor'));assert.ok(wrong.every(n=>n.style.visibility==='hidden'));
   const images=records.filter(n=>n.tag==='img').map(n=>n.src.split('/').at(-1));
-  if(effect==='tv-remote'){assert.deepEqual(images,['tv-remote.png']);assert.equal(motions.filter(m=>m.frames===CRT_FRAMES).length,3)}
+  if(effect==='tv-remote'){assert.deepEqual(images,['tv-remote.png']);const collapses=motions.filter(m=>m.frames===CRT_FRAMES);assert.equal(collapses.length,3);assert.ok(collapses.every(m=>m.node.className==='finale-card finale-card-copy'&&m.options.duration===600));assert.equal(records.filter(n=>n.className==='finale-crt-line').length,3)}
   if(effect==='vacuum'){assert.deepEqual(images,['vacuum-back.png','vacuum-front.png']);assert.equal(records.filter(n=>n.className==='finale-card finale-card-copy').length,3)}
   if(effect==='cars')assert.equal(images.filter(n=>n==='tire.png').length,6);
   if(effect==='boxing')assert.equal(records.filter(n=>n.className==='finale-square').length,66);
@@ -194,4 +194,82 @@ test('host pauses a shared prop for overlapping reasons and destroys an in-fligh
   host.setPaused('hidden',false);assert.equal(entering.paused,false);
   host.destroy();assert.equal(await running,false);assert.equal(entering.cancelled,true);assert.ok(!root.children.includes(layer));assert.equal(slots[0].style.visibility,undefined);
  },{automatic:false});
+});
+
+test('pencil keeps constant horizontal velocity, zigzags until full tilted sprite is offscreen, and never unerases',()=>{
+ for(const [width,height] of [[390,844],[1024,1366]])for(const sign of [1,-1]){
+  const r={x:width*.05,y:height*.55,w:width*.9,h:height*.12},p=pencilPlan(r,width,sign);
+  assert.ok(p.trail>p.h*.5);
+  if(sign===1){assert.ok(p.from+p.lead<0);assert.ok(p.to-p.trail>width)}
+  else{assert.ok(p.from-p.lead>width);assert.ok(p.to+p.trail<0)}
+  for(let i=1;i<p.points.length;i++){
+   const a=p.points[i-1],b=p.points[i];assert.ok(Math.abs(Math.abs(b.x-a.x)/((b.offset-a.offset)*p.duration)-p.speed)<1e-8);
+   assert.ok(Math.abs(Math.abs(b.y-a.y)-r.h)<1e-8);
+  }
+  assert.equal(p.maskFrames[0].offset,0);assert.equal(p.maskFrames.at(-1).offset,1);
+  const edges=f=>f.clipPath.match(/-?[\d.]+(?:e[+-]?\d+)?%/g).map(parseFloat);
+  for(let i=1;i<p.maskFrames.length;i++){
+   const a=edges(p.maskFrames[i-1]),b=edges(p.maskFrames[i]);
+   assert.ok(b.every((v,j)=>sign===1?v>=a[j]-1e-8:v<=a[j]+1e-8));
+  }
+  assert.ok(p.spriteFrames.length>4);
+ }
+});
+test('vacuum uses the former bottom-slot average speed for all slots, including when bottom is correct',()=>{
+ for(const [width,height] of [[390,844],[1024,1366]]){
+  const slots=Array.from({length:4},(_,i)=>({x:width*.05,y:(.28+i*.16)*height,w:width*.9,h:height*.12})),p=vacuumPlacement(slots[0],width);
+  const speed=suctionPlan(slots[3],p,1).distance/650,plans=slots.map(r=>suctionPlan(r,p,speed));
+  assert.ok(Math.abs(plans[3].duration-650)<1e-8);
+  for(let i=0;i<4;i++){
+   const plan=plans[i];assert.ok(Math.abs(plan.distance/plan.duration-speed)<1e-8);
+   if(i)assert.ok(plan.duration>plans[i-1].duration);
+   const second=p.h/3;assert.ok(Math.abs(second/(plan.duration*(1-plan.frames[1].offset))-speed)<1e-8);
+  }
+ }
+});
+test('Snack Man mouth and clip use the same continuous travel time in both directions',()=>{
+ for(const width of [390,1024])for(const sign of [1,-1]){
+  const r={x:width*.05,y:220,w:width*.9,h:90},p=snackPlan(r,width,sign);
+  for(const [frame,edge] of [[p.maskFrames[1],sign===1?r.x:r.x+r.w],[p.maskFrames[2],sign===1?r.x+r.w:r.x]]){
+   assert.ok(Math.abs(p.start+(p.end-p.start)*frame.offset+sign*p.mouth-edge)<1e-8);
+  }
+  assert.ok(p.maskFrames.every((f,i)=>i===0||f.offset>=p.maskFrames[i-1].offset));
+  for(const b of p.bursts)assert.ok(Math.abs(p.start+(p.end-p.start)*b.delay/p.duration+sign*p.mouth-b.x)<1e-8);
+ }
+});
+test('Snack Man uses a single linear mask and travel, visible colored delayed foreground crumbs; boxing holds before withdrawal',async()=>{
+ await withHost(async({host,slots,records,motions})=>{
+  assert.equal(await host.run('snackman',slots.slice(1),slots[0],{slots}),true);
+  const sprites=motions.filter(m=>m.node.src?.endsWith('/snackman.gif')),masks=motions.filter(m=>m.frames[0].clipPath);
+  assert.equal(sprites.length,3);assert.equal(masks.length,3);
+  assert.ok(sprites.every((m,i)=>m.options.duration===masks[i].options.duration&&m.options.easing==='linear'&&masks[i].options.easing==='linear'));
+  const crumbs=records.filter(n=>n.className==='finale-square');
+  assert.equal(crumbs.length,120);assert.ok(crumbs.every(n=>n.style.zIndex==='5'&&n.style.background==='#f00'));
+  const crumbMotions=motions.filter(m=>crumbs.includes(m.node));
+  assert.ok(crumbMotions.every(m=>m.options.duration===280&&m.options.delay>0&&m.frames[0].opacity===0&&m.frames[2].opacity===1));
+ });
+ await withHost(async({host,slots,motions})=>{
+  assert.equal(await host.run('boxing',slots.slice(1),slots[0],{slots}),true);
+  const glove=motions.filter(m=>m.node.src?.endsWith('/boxing-glove.png'));
+  assert.equal(glove.length,12);
+  for(let i=0;i<glove.length;i+=4){
+   assert.deepEqual(glove.slice(i,i+4).map(m=>m.options.duration),[360,125,250,400]);
+   assert.equal(glove[i+2].frames[0].transform,glove[i+2].frames[1].transform);
+   assert.equal(glove[i+2].frames[1].transform,glove[i+3].frames[0].transform);
+  }
+ });
+});
+
+test('vacuum host calibrates ascent against the fourth slot even if that card survives',async()=>{
+ await withHost(async({host,slots,motions})=>{
+  const r=slots.map(n=>({x:n.bounds.left,y:n.bounds.top,w:n.bounds.width,h:n.bounds.height})),p=vacuumPlacement(r[0],390),speed=suctionPlan(r[3],p,1).distance/650;
+  assert.equal(await host.run('vacuum',slots.slice(0,3),slots[3],{slots}),true);
+  const travel=motions.filter(m=>m.node.className==='finale-card finale-card-copy');
+  assert.equal(travel.length,3);
+  for(let i=0;i<3;i++){
+   assert.ok(Math.abs(travel[i].options.duration-suctionPlan(r[i],p,speed).duration)<1e-8);
+   assert.equal(travel[i].options.easing,'linear');
+  }
+  assert.equal(slots[3].style.visibility,undefined);
+ });
 });

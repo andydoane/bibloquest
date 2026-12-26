@@ -561,3 +561,25 @@ Retest previous three effects; test Quick reveals, Reduce Motion,
 exit/restart or background mid-motion, and normal Finale on an existing
 testing/completed story. Repeat key geometry checks on iPad/desktop.
 No normal-progress reset or full-week playthrough is needed.
+
+## D078 — Finale animation refinement acceptance
+
+Local: `node --test tests/finale.test.mjs` (27/27), syntax checks of
+the modified module and test. Geometry and deterministic host tests
+cover full-width visible CRT collapse, tilted pencil clearance and
+linear speed/monotone mask, common bottom-slot suction speed, continuous
+Snack Man mouth/clip and delayed foreground crumbs, and glove hold.
+Existing all-eleven, saved deck, quick reveal and lifecycle tests pass.
+Full integration/build relies on CI; browser and physical iPhone visuals
+are not verified locally.
+
+Owner: use Visual Preview → Developer Playground → Quiz Eliminations
+with Quick reveals off. Retest TV Remote (full card visibly collapses over
+600 ms), Eraser (constant horizontal travel, no cutoff, both directions),
+Vacuum (same suction speed for upper/lower cards, including fourth slot
+correct), Snack Man (mouth and mask track each other, colored crumbs visible),
+and Boxing (recognizable glove, distinct hold and withdrawal). Check
+correct survivor position and normal result, pause/background/exit and
+Quick reveals; repeat geometry on tablet if available. Cat's Paw, Plunger
+and Cars were owner-accepted in D077; other effects are unchanged.
+No full-week playthrough or progress reset required.

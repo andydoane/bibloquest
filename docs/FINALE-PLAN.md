@@ -65,6 +65,8 @@ and none across a shuffle boundary. Existing saved three-effect decks remain
 valid. Use the existing isolated Quiz Eliminations selector (all correct slots
 and Quick reveals). Card positions are unchanged; correct card is not a target.
 Timing/easing and particle size/count are implementation defaults for review.
+D077 owner-tested Cat's Paw, Plunger and Cars are accepted; the following
+five choreographies include D078 owner-approved adjustments.
 
 - Cat's Paw: same geometry, three directions and light/dark alternation as
   Hand Grab; reserve lowest incorrect slot for the bottom paw.
@@ -72,20 +74,28 @@ Timing/easing and particle size/count are implementation defaults for review.
   at slot 3 midpoint; bottom-right pivot wobble per randomly ordered wrong
   card. Adapt owner BibloZoo `verse_games/verse_invaders/game.css` CRT
   keyframes (commit `8ac3c94b6dd52b88d1354f0314413154d8ef4fca`,
-  lines 374–468, 918–961): 380 ms squash, flash line and dot, 260 ms
-  word fade; retreat below screen after all three.
+  lines 374–468, 918–961), adapted in D078 to 600 ms: entire card
+  (including text) collapses vertically at constant width and remains
+  visible until the full-width white line takes over, then line shrinks
+  to glowing dot and fades; retreat below screen after all three.
 - Eraser: pencil width 0.5 card height; alternating sides, ±30° tilt,
-  bottom-to-top zigzag contact and coordinated slanted polygon clip;
-  card-color crumbs.
+  bottom-to-top zigzag contact, coordinated slanted polygon clip and
+  card-color crumbs. One constant-speed horizontal path continues the
+  zigzag until the entire tilted sprite clears the viewport.
 - Vacuum: one descent, width 1.49 card height; back and front layer sandwich
   the traveling card, two wobbles, width 0.765 vacuum width at mouth,
-  zero scale one-third of vacuum height above bottom. Retreat after third.
+  zero scale one-third of vacuum height above bottom. All slots travel
+  at the fourth slot's former average speed (distance / 650 ms), even
+  if fourth is correct; mouth offset is distance-based. Retreat after third.
 - Plunger: width one card height, bottom contacts top with 1% card-height
   overlap; squash around bottom center, recover then lift card and plunger.
 - Snack Man: owner GIF faces right, mirrored on alternating approach sides;
-  center-aligned progressive clipping and card-color chunks at mouth.
+  continuous linear progressive clipping synchronized slightly ahead of
+  sprite center at the mouth, with clearly visible foreground card-color
+  chunks emitted along the path.
 - Boxing: arm geometry, alternating sides, compress card from contacted edge
-  to half width, then burst using Bomb Drop particles and retreat.
+  to half width, then burst using Bomb Drop particles. Slower entrance
+  (360 ms) and impact (125 ms), hold glove for 250 ms before 400 ms retreat.
 - Cars: two tires each 0.5 card height, centered on bottom edge one tire
   width inward from card sides; pop in, then whole assembly accelerates
   off alternating sides; wheel rotation follows direction.
