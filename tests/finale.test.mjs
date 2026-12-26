@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newFinale,validFinale,quizPoints,quizStars,remainingSeconds,saveElapsed,answerFinale,acknowledgeFinale,finaleComplete,finaleTotals,wrongOrder,createBonusClock,bonusBand,summaryRevealPlan} from '../src/child/finale/engine.mjs';
+import {ELIMINATIONS,newFinale,validFinale,quizPoints,quizStars,remainingSeconds,saveElapsed,answerFinale,acknowledgeFinale,finaleComplete,finaleTotals,wrongOrder,createBonusClock,bonusBand,summaryRevealPlan} from '../src/child/finale/engine.mjs';
 const qs=Array.from({length:10},(_,i)=>({id:String(i),choices:['a','b','c','d'].map(id=>({id,text:id})),correctChoiceId:'b'}));
 test('approved scoring: bonus only, max 400 per question, zero for wrong',()=>{
  assert.equal(quizPoints(true,0),400);assert.equal(quizPoints(true,5000),350);assert.equal(quizPoints(true,29999),100);assert.equal(quizPoints(true,30000),100);assert.equal(quizPoints(false,0),0);assert.equal(remainingSeconds(90000),0);
 });
 test('stable orders and shuffled elimination deck, one answer and ack per question',()=>{
- let s=newFinale(qs,()=>.4);assert.ok(validFinale(qs,s));assert.equal(new Set(s.deck.slice(0,3)).size,3);assert.ok(s.deck.every((v,i)=>i===0||v!==s.deck[i-1]));assert.equal(answerFinale(qs,s,'b',0),s);
+ let s=newFinale(qs,()=>.4);assert.ok(validFinale(qs,s));assert.equal(new Set(s.deck).size,qs.length);assert.ok(s.deck.every((v,i)=>i===0||v!==s.deck[i-1]));assert.equal(answerFinale(qs,s,'b',0),s);
  s={...s,tutorialSeen:true};s=saveElapsed(s,5000);s=answerFinale(qs,s,'b',4000);assert.equal(s.answers[0].points,350);assert.equal(answerFinale(qs,s,'a',0),s);assert.ok(validFinale(qs,JSON.parse(JSON.stringify(s))));
  s=acknowledgeFinale(s);assert.equal(s.index,1);assert.equal(acknowledgeFinale(s),s);assert.equal(s.elapsedMs,0);
  for(let i=1;i<10;i++){s=answerFinale(qs,s,i===1?'a':'b',30000);s=acknowledgeFinale(s)}
@@ -22,7 +22,7 @@ test('bonus clock pauses, freezes, caps and retains elapsed time',()=>{
 
 test('separate accuracy and points; zero and maximum results and time rounding',()=>{let s={...newFinale(qs,()=>.2),tutorialSeen:true};for(let i=0;i<10;i++){s=acknowledgeFinale(answerFinale(qs,s,'b',0))}assert.deepEqual(finaleTotals(s),{correct:10,points:4000});assert.equal(quizStars(10),3);s={...newFinale(qs),tutorialSeen:true};for(let i=0;i<10;i++){s=acknowledgeFinale(answerFinale(qs,s,'a',0))}assert.deepEqual(finaleTotals(s),{correct:0,points:0});assert.equal(quizStars(0),1);assert.equal(remainingSeconds(1001),28);assert.ok(validFinale(qs,s))});
 
-import {handPlacement,handGrab} from '../src/child/finale/eliminations/hand-grab.mjs';
+import {handPlacement,handGrab,pawGrab} from '../src/child/finale/eliminations/hand-grab.mjs';
 import {bombPlacement,bombDrop,bombFlight} from '../src/child/finale/eliminations/bomb-drop.mjs';
 import {swordPlacement,swordSlice} from '../src/child/finale/eliminations/sword-slice.mjs';
 test('bonus meter changes at 60 and 25 percent without changing scoring',()=>{assert.equal(bonusBand(0),'green');assert.equal(bonusBand(12000),'green');assert.equal(bonusBand(12001),'yellow');assert.equal(bonusBand(22500),'yellow');assert.equal(bonusBand(22501),'red');assert.equal(bonusBand(30000),'red')});
@@ -103,4 +103,95 @@ test('shared score panel distinguishes unplayed, zero, and independent best scor
   assert.equal(best.countRow.lastElementChild.textContent,'8/10');assert.equal(best.pointsRow.lastElementChild.textContent,'2400');assert.equal(best.earned.length,2);assert.equal(best.panel.lastElementChild.attributes['aria-label'],'2 of 3 stars');
   assert.equal(best.panel.lastElementChild.children.length,3);
  }finally{if(before===undefined)delete globalThis.document;else globalThis.document=before}
+});
+
+import {registry,createEliminationHost} from '../src/child/finale/eliminations/host.mjs';
+import {CRT_FRAMES,CRT_MS,remotePlacement,vacuumPlacement,eraseClip} from '../src/child/finale/eliminations/novelty.mjs';
+
+test('all eleven effects appear in a shuffled deck; old three-effect saves still validate',()=>{
+ assert.equal(ELIMINATIONS.length,11);assert.deepEqual(Object.keys(registry),ELIMINATIONS);
+ const long=newFinale([...qs,...qs,...qs],()=>.4);
+ assert.equal(new Set(long.deck.slice(0,11)).size,11);
+ assert.ok(long.deck.every((id,i)=>i===0||id!==long.deck[i-1]));
+ const old={...newFinale(qs),deck:qs.map((_,i)=>['hand-grab','bomb-drop','sword-slice'][i%3])};
+ assert.ok(validFinale(qs,old));assert.equal(validFinale(qs,{...old,deck:qs.map(()=> 'unknown')}),false);
+ for(const type of ELIMINATIONS)for(const correctChoiceId of ['a','b','c','d']){
+  const wrong=wrongOrder({correctChoiceId},['a','b','c','d'],()=>.3,type);
+  assert.equal(wrong.length,3);assert.equal(new Set(wrong).size,3);assert.ok(!wrong.includes(correctChoiceId));
+  if(type==='paw-grab')assert.equal(wrong.at(-1),correctChoiceId==='d'?'c':'d');
+ }
+});
+test('geometry and source CRT timing scale to phone and tablet',()=>{
+ for(const [width,height] of [[390,844],[1024,1366]]){
+  const r={x:width*.05,y:height*.65,w:width*.9,h:height*.12};
+  const remote=remotePlacement(r,height,width);
+  assert.ok(Math.abs(remote.y-remote.h/2-(r.y+r.h/2))<1e-8);assert.ok(Math.abs(remote.y+remote.h/2-height)<1e-8);assert.equal(remote.x,width/2);
+  const vacuum=vacuumPlacement(r,width);assert.equal(vacuum.w,r.h*1.49);assert.ok(Math.abs(vacuum.y+vacuum.h/2-vacuum.bottom)<1e-8);
+  assert.equal(eraseClip(r,r.x,r.y,1,false),'polygon(0% 0,100% 0,100% 100%,0% 100%)');
+  assert.equal(eraseClip(r,r.x+r.w,r.y,-1,false),'polygon(0 0,100% 0,100% 100%,0 100%)');
+  assert.notEqual(eraseClip(r,r.x+r.w/2,r.y,1,true),eraseClip(r,r.x+r.w/2,r.y,1,false));
+ }
+ assert.equal(CRT_MS,380);assert.deepEqual(CRT_FRAMES.map(f=>f.offset),[0,.38,.58,.74,1]);assert.equal(CRT_FRAMES.at(-1).opacity,0);
+});
+test('cat paw reuses hand geometry and variant selection',async()=>{
+ for(let i=0;i<3;i++){const {ctx,card,calls}=fixtureContext();ctx.sprite=name=>{calls.push(['sprite',name]);return {id:name,style:{},remove(){}}};await pawGrab(ctx,card,i);assert.deepEqual(calls[0],['sprite','paw-grab-'+(i%2?'dark':'light')+'.png']);assert.ok(calls.some(c=>c[0]==='hide'))}
+});
+
+// Deterministic WAAPI/DOM harness exercises the same production host lifecycle,
+// including group entry/exit, z-layered vacuum copies, and no-layout-reflow hiding.
+async function withHost(run,{automatic=true,width=390,height=844}={}){
+ const previous={document:globalThis.document,getComputedStyle:globalThis.getComputedStyle};
+ const records=[],motions=[];
+ class Node{
+  constructor(tag){this.tag=tag;this.children=[];this.style={};this.attrs={};this.classes=new Set();this.classList={add:c=>this.classes.add(c),contains:c=>this.classes.has(c)}}
+  append(...nodes){for(const n of nodes){n.parent=this;this.children.push(n)}}
+  remove(){if(this.parent){this.parent.children=this.parent.children.filter(n=>n!==this);this.parent=null}}
+  replaceChildren(){for(const n of [...this.children])n.remove()}
+  get firstElementChild(){return this.children[0]}
+  setAttribute(k,v){this.attrs[k]=v}
+  cloneNode(){return new Node(this.tag)}
+  getBoundingClientRect(){return this.bounds}
+  animate(frames,options){
+   let resolve,reject;const finished=new Promise((a,b)=>{resolve=a;reject=b});
+   const motion={node:this,frames,options,finished,paused:false,settled:false,
+    pause(){this.paused=true},play(){this.paused=false;if(automatic)this.finish()},
+    finish(){if(!this.settled){this.settled=true;resolve()}},
+    cancel(){this.cancelled=true;if(!this.settled){this.settled=true;reject(Error('canceled'))}}
+   };motions.push(motion);if(automatic)queueMicrotask(()=>{if(!motion.paused)motion.finish()});return motion;
+  }
+ }
+ globalThis.document={createElement:tag=>{const n=new Node(tag);records.push(n);return n}};
+ globalThis.getComputedStyle=()=>({backgroundColor:'#f00',color:'#fff',borderRadius:'16px'});
+ const root=new Node('main');Object.assign(root,{clientWidth:width,clientHeight:height,bounds:{left:0,top:0,width,height}});
+ const slots=Array.from({length:4},(_,i)=>{const n=new Node('button');n.bounds={left:.05*width,top:(.28+i*.16)*height,width:.9*width,height:.12*height};n.append(new Node('span'));root.append(n);return n});
+ const host=createEliminationHost(root),layer=root.children.at(-1);
+ try{await run({host,layer,slots,records,motions,root})}finally{host.destroy();for(const [key,value] of Object.entries(previous)){if(value===undefined)delete globalThis[key];else globalThis[key]=value}}
+}
+test('every forced effect removes exactly the wrong cards and cleans its sprites; TV/vacuum enter once',async()=>{
+ for(const [width,height] of [[390,844],[1024,1366]])for(const effect of ELIMINATIONS)await withHost(async({host,layer,slots,records,motions})=>{
+  const correct=slots[2],wrong=[slots[3],slots[0],slots[1]];
+  assert.equal(await host.run(effect,wrong,correct,{slots}),true,effect);
+  assert.equal(layer.children.length,0,effect);assert.equal(correct.style.visibility,undefined,effect);
+  assert.ok(correct.classes.has('finale-survivor'));assert.ok(wrong.every(n=>n.style.visibility==='hidden'));
+  const images=records.filter(n=>n.tag==='img').map(n=>n.src.split('/').at(-1));
+  if(effect==='tv-remote'){assert.deepEqual(images,['tv-remote.png']);assert.equal(motions.filter(m=>m.frames===CRT_FRAMES).length,3)}
+  if(effect==='vacuum'){assert.deepEqual(images,['vacuum-back.png','vacuum-front.png']);assert.equal(records.filter(n=>n.className==='finale-card finale-card-copy').length,3)}
+  if(effect==='cars')assert.equal(images.filter(n=>n==='tire.png').length,6);
+  if(effect==='boxing')assert.equal(records.filter(n=>n.className==='finale-square').length,66);
+ },{width,height});
+});
+test('quick reveal skips every sprite and retains survivor',async()=>{
+ for(const effect of ELIMINATIONS)await withHost(async({host,slots,records,layer})=>{
+  assert.equal(await host.run(effect,slots.slice(1),slots[0],{slots,quick:true}),true);assert.equal(records.filter(n=>n.tag==='img').length,0);assert.equal(slots[0].style.visibility,undefined);assert.equal(layer.children.length,0);
+ });
+});
+test('host pauses a shared prop for overlapping reasons and destroys an in-flight elimination',async()=>{
+ await withHost(async({host,slots,layer,motions,root})=>{
+  const running=host.run('tv-remote',slots.slice(1),slots[0],{slots});
+  motions[0].finish();await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(layer.children.length,1);const entering=motions.at(-1);
+  host.setPaused('modal',true);host.setPaused('hidden',true);assert.equal(entering.paused,true);host.setPaused('modal',false);assert.equal(entering.paused,true);
+  host.setPaused('hidden',false);assert.equal(entering.paused,false);
+  host.destroy();assert.equal(await running,false);assert.equal(entering.cancelled,true);assert.ok(!root.children.includes(layer));assert.equal(slots[0].style.visibility,undefined);
+ },{automatic:false});
 });

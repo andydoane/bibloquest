@@ -1,6 +1,24 @@
 # BibloQuest — Living Project Handoff
 
-## Current status — December 24, 2026
+## Current status — December 26, 2026
+
+### D077 — Eight additional Finale quiz eliminations (candidate)
+
+Owner-authorized PR based on main `cb1e6389094d`; no open PRs
+at start. Eleven effects now share the existing shuffled deck and
+Quiz Eliminations Playground. New: Cat's Paw, TV Remote, Eraser,
+Vacuum, Plunger, Snack Man, Boxing and Cars. Ten exact owner files
+are registered (including animated GIF support). The remote reuses
+the owner's Verse Invaders CRT keyframes and the vacuum uses both
+artwork layers. All three wrong cards disappear individually without
+reflow; no scoring, rewards, curriculum, profiles or saved-data
+contract changes. Existing three-effect saves remain valid.
+
+Local: 22/22 Finale tests passed, all ten new asset hashes verified,
+changed JS syntax checked. Complete preview integration/build and
+physical iPhone/iPad acceptance remain pending; see TESTING.md D077.
+Timing, eraser/particle details and visual fit may need owner tuning.
+D076 is merged; device acceptance still pending.
 
 ### D076 — Story Path title-page slide (candidate)
 
@@ -225,9 +243,10 @@ owner-managed.
 
 ## Next tasks
 
-1. Review D076 PR and Actions; merge when satisfactory, then verify
-   the Story Path slide on iPhone (TESTING.md D076). Continue authoring
-   and reapproving lessons with their preferred Story Reference as needed.
+1. Review D077 PR and Actions; merge only when satisfactory, then
+   verify the eight effects in Quiz Eliminations Playground (TESTING.md
+   D077). Verify D076 Story Path slide on iPhone when convenient.
+   Continue authoring lessons with their preferred Story Reference.
 2. Perform focused D070 physical iPhone acceptance; continue adding and
    testing approved lessons using the Instant curriculum workflow.
 3. Complete outstanding focused D066 and D068 device acceptance.

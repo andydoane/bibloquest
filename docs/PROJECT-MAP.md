@@ -164,7 +164,7 @@ Phone and tablet artwork have separate geometry.
 | --- | --- | --- | --- |
 | Quiz scoring and stars | finale/engine.mjs | journey.mjs | finale, journey |
 | Quiz layout and results | finale/view.mjs, finale/finale.css | layout.mjs, ui-shell.mjs | finale, preview |
-| Quiz elimination mechanics | finale/eliminations/ | finale/engine.mjs | finale |
+| Quiz elimination mechanics (11 variants) | finale/eliminations/host.mjs, novelty.mjs and original modules | finale/engine.mjs | finale |
 | Quiz personal bests | journey.mjs | finale/engine.mjs, preview.mjs | journey, finale |
 | Final key entitlement | journey.mjs | trail/footsteps/game.mjs, preview.mjs | journey, trail |
 | Treasure unlocking | treasure/view.mjs | treasure/geometry.mjs, discovery.css | treasure |

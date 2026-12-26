@@ -65,3 +65,7 @@
 .finale-motion-paused .effect-instance,.finale-motion-paused .shared-spark{animation-play-state:paused}
 
 .finale-no-score{font-size:calc(3 * var(--u));font-weight:900;text-align:center;text-wrap:balance}
+
+/* D077: CRT glow is an independent overlay, like the original Verse Invaders
+   shutter. The effect layer stays above the header and never intercepts input. */
+.finale-crt-line,.finale-crt-dot{position:absolute;transform:translate(-50%,-50%);background:#fff;box-shadow:0 0 8px #fff,0 0 16px #8cd5ff;border-radius:999px;pointer-events:none;opacity:0}

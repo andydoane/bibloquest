@@ -535,3 +535,29 @@ Owner acceptance after merge and Pages publication, on iPhone
   Catalog availability, active quest and saved progress stay intact.
 
 No full-week playthrough or normal-progress reset is required.
+
+## D077 — Finale elimination expansion
+
+Local: `node --test tests/finale.test.mjs` (22/22), changed runtime,
+test and build script syntax, all ten new SHA-256 hashes. Exercises
+all eleven registry entries on phone/tablet geometry, each survivor
+slot in the engine, old deck compatibility, one group entry for
+TV/Vacuum, correct-card survival, individual cleanup, shared pause/
+destroy and quick reveals. HTTP/static integration now asserts all
+paths; full suite/build relies on CI (selective source snapshot,
+missing full Scripture and dependencies; Chromium executable absent).
+No browser or device visual acceptance is claimed.
+
+Owner acceptance: Visual Preview → Developer Playground →
+Quiz Eliminations, disable Quick reveals, choose each of the eight
+new effects and tap an answer. Use Replay or change Correct slot to
+exercise different positions (including third and fourth); test
+right/wrong choices. Check specified geometry and direction, CRT
+collapse/flash/dot, eraser mask/crumbs, two vacuum layers, plunger squash,
+Snack Man clip/chunks, glove compression/burst, tire pop/rotation.
+Remote and vacuum enter only once. Verify the survivor stays in place,
+no lingering overlay or answer reflow, and normal feedback/replay.
+Retest previous three effects; test Quick reveals, Reduce Motion,
+exit/restart or background mid-motion, and normal Finale on an existing
+testing/completed story. Repeat key geometry checks on iPad/desktop.
+No normal-progress reset or full-week playthrough is needed.
