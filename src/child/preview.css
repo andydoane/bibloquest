@@ -423,6 +423,13 @@ button.day-circle{padding:0;border:0;font:inherit;cursor:pointer}
 .catalog-header{position:relative;isolation:isolate;flex:none;width:100%;height:calc(16 * var(--u));min-height:76px;overflow:hidden;background:var(--charcoal);border-radius:0 0 calc(3.5 * var(--u)) calc(3.5 * var(--u))}
 .catalog-header .nav{height:auto;padding-top:max(calc(2.6 * var(--u)),env(safe-area-inset-top));padding-inline:max(calc(2.6 * var(--u)),env(safe-area-inset-left));grid-template-columns:max(44px,calc(5.5 * var(--u))) 1fr max(44px,calc(5.5 * var(--u)))}
 .catalog-header .wordmark{width:calc(26 * var(--u))}
+/* The rounded header overlaps its original color boundary, without moving.
+   The page itself reserves that same space so its content layout is unchanged. */
+.path-screen{--path-header-radius:calc(3.5 * var(--u))}
+.path-screen>.catalog-header{z-index:1}
+.catalog-path-viewport{width:100%;flex:1;min-height:0;overflow:hidden;overflow:clip;margin-top:calc(-1 * var(--path-header-radius))}
+.catalog-path-track{display:flex;width:100%;height:100%;min-height:0}
+.catalog-path-page{flex:0 0 100%;min-width:0;height:100%;display:flex;flex-direction:column;background:var(--theme);padding-top:var(--path-header-radius)}
 .catalog-path-content,.catalog-list-scroll,.catalog-detail-scroll{width:100%;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;padding-bottom:max(calc(2.6 * var(--u)),env(safe-area-inset-bottom))}
 .catalog-path-content{display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:calc(1.6 * var(--u));padding-top:calc(2.5 * var(--u));touch-action:pan-y}
 .catalog-path-content>.banner,.catalog-list-scroll>.banner{width:min(76%,calc(36 * var(--u)));min-width:0;max-width:90%}
@@ -435,9 +442,6 @@ button.day-circle{padding:0;border:0;font:inherit;cursor:pointer}
 .catalog-path-arrow.next .nav-art{transform:rotate(180deg)}
 .catalog-path-description{background:var(--off-white);border-radius:calc(2.4 * var(--u));width:min(89%,calc(43 * var(--u)));padding:calc(1.5 * var(--u)) calc(2 * var(--u));font-size:clamp(18px,calc(3.1 * var(--u) * var(--reading-factor)),39px);font-weight:900;text-align:center;line-height:1.18}
 .catalog-path-position{color:var(--charcoal);font-size:clamp(13px,calc(1.85 * var(--u)),22px);font-weight:900}
-.path-enter-next{animation:catalog-enter-next .24s ease-out both}.path-enter-prev{animation:catalog-enter-prev .24s ease-out both}
-@keyframes catalog-enter-next{from{transform:translateX(5%);opacity:.5}to{transform:translateX(0);opacity:1}}
-@keyframes catalog-enter-prev{from{transform:translateX(-5%);opacity:.5}to{transform:translateX(0);opacity:1}}
 .catalog-list-scroll{padding-top:calc(3 * var(--u))}
 .catalog-story-grid{display:grid;grid-template-columns:1fr;gap:calc(5 * var(--u));width:min(92%,calc(43 * var(--u)));margin:calc(2.3 * var(--u)) auto 0}
 .catalog-story-tile{display:flex;flex-direction:column;align-items:center;gap:calc(1.9 * var(--u));background:none;border:0;padding:0;min-width:0;text-align:center}
@@ -469,7 +473,7 @@ body[data-entry=app] .welcome .nav>.nav-btn:first-child{visibility:hidden}
 body[data-entry=app] .welcome-center{justify-content:space-evenly;overflow:auto}
 body[data-entry=app] .welcome-center .pill{width:min(96%,calc(36 * var(--u)));font-size:clamp(19px,calc(3.4 * var(--u)),38px)}
 
-#app.catalog-screen{transition:background-color .22s ease-out}
+#app.catalog-screen:not(.path-screen){transition:background-color .22s ease-out}
 
 /* Opt-in app QA label; never rendered by the normal journey. */
 .testing-journey-label{color:var(--charcoal);font-weight:800;text-align:center;font-size:clamp(14px,calc(1.8 * var(--u)),22px)}

@@ -505,3 +505,33 @@ these formats are encountered during normal lesson authoring.
 They do not block the current commit.
 
 Private test backups must not be committed.
+
+## D076 — Story Path title-page slide
+
+Local: `node --test tests/story-catalog.test.mjs` (11/11 passed);
+`node --check` passed for story-selection.mjs, preview.mjs and
+ui-shell.mjs. Tests exercise both slide directions and wrapping,
+per-page colors, fixed header identity, input locking, reduced-motion
+swipe/keyboard navigation, focus restoration and teardown/stale callbacks.
+Existing catalog and progress-browsing tests still pass. The selective
+workspace lacks the complete integration data and Chromium executable;
+full repository CI and physical-device acceptance remain pending.
+
+Owner acceptance after merge and Pages publication, on iPhone
+(use Actual App Testing, no reset needed):
+
+- Welcome → Select a Story → tap right and left arrows. Both whole
+  page bodies, including the colors and arrows, slide together in
+  the expected direction, without a fade, gap, bounce or horizontal
+  overflow. The header, Back, wordmark and Aa remain stationary.
+- Navigate through all six paths, including wrap from 6 to 1 and
+  1 to 6. Try rapid taps, horizontal swipes and a vertical scroll.
+  No lost page, mismatched title/color or accidental cover selection.
+- Tap Back during a slide; reopen the carousel, open a path cover,
+  open a story and return to the same list/path. Verify Aa during
+  or after a slide, including larger text.
+- Repeat on tablet/desktop if available; keyboard arrows and focus
+  work, and the system Reduce Motion preference removes the slide.
+  Catalog availability, active quest and saved progress stay intact.
+
+No full-week playthrough or normal-progress reset is required.

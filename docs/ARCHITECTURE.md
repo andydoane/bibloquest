@@ -217,6 +217,14 @@ Catalog entries are not automatically playable lessons.
 Runtime registration, approved content, artwork and persistence
 must agree on story identity.
 
+Story Path title-page navigation (D076) retains the shared catalog
+header while story-selection.mjs moves a single clipped track of
+adjacent, individually themed pages. preview.mjs owns the selected path
+and destroys the carousel on screen changes/redraws; the carousel locks
+navigation during motion and releases outgoing banner observations
+through the shared shell. Reduced motion switches immediately. No story
+or profile persistence is written by the carousel.
+
 ### Questions and interactive activities
 
 src/child/question-engine.mjs owns question presentation state,
