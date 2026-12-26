@@ -131,7 +131,7 @@ test('geometry and source CRT timing scale to phone and tablet',()=>{
   assert.equal(eraseClip(r,r.x+r.w,r.y,-1,false),'polygon(0 0,100% 0,100% 100%,0 100%)');
   assert.notEqual(eraseClip(r,r.x+r.w/2,r.y,1,true),eraseClip(r,r.x+r.w/2,r.y,1,false));
  }
- assert.equal(CRT_MS,600);assert.deepEqual(CRT_FRAMES.map(f=>f.offset),[0,.25,.48,.52,1]);assert.equal(CRT_FRAMES[1].transform,'scale(1,.52)');assert.equal(CRT_FRAMES[1].opacity,1);assert.equal(CRT_FRAMES[2].transform,'scale(1,.075)');assert.equal(CRT_FRAMES[2].opacity,1);assert.equal(CRT_FRAMES.at(-1).opacity,0);
+ assert.equal(CRT_MS,500);assert.deepEqual(CRT_FRAMES.map(f=>f.offset),[0,.25,.48,.52,1]);assert.equal(CRT_FRAMES[1].transform,'scale(1,.52)');assert.equal(CRT_FRAMES[1].opacity,1);assert.equal(CRT_FRAMES[2].transform,'scale(1,.075)');assert.equal(CRT_FRAMES[2].opacity,1);assert.equal(CRT_FRAMES.at(-1).opacity,0);
 });
 test('cat paw reuses hand geometry and variant selection',async()=>{
  for(let i=0;i<3;i++){const {ctx,card,calls}=fixtureContext();ctx.sprite=name=>{calls.push(['sprite',name]);return {id:name,style:{},remove(){}}};await pawGrab(ctx,card,i);assert.deepEqual(calls[0],['sprite','paw-grab-'+(i%2?'dark':'light')+'.png']);assert.ok(calls.some(c=>c[0]==='hide'))}
@@ -143,7 +143,7 @@ async function withHost(run,{automatic=true,width=390,height=844}={}){
  const previous={document:globalThis.document,getComputedStyle:globalThis.getComputedStyle};
  const records=[],motions=[];
  class Node{
-  constructor(tag){this.tag=tag;this.children=[];this.style={};this.attrs={};this.classes=new Set();this.classList={add:c=>this.classes.add(c),contains:c=>this.classes.has(c)}}
+  constructor(tag){this.tag=tag;this.children=[];this.style={};this.attrs={};this.classes=new Set();this.classList={add:c=>this.classes.add(c),contains:c=>this.classes.has(c),remove:c=>this.classes.delete(c)}}
   append(...nodes){for(const n of nodes){n.parent=this;this.children.push(n)}}
   remove(){if(this.parent){this.parent.children=this.parent.children.filter(n=>n!==this);this.parent=null}}
   replaceChildren(){for(const n of [...this.children])n.remove()}
@@ -153,7 +153,7 @@ async function withHost(run,{automatic=true,width=390,height=844}={}){
   getBoundingClientRect(){return this.bounds}
   animate(frames,options){
    let resolve,reject;const finished=new Promise((a,b)=>{resolve=a;reject=b});
-   const motion={node:this,frames,options,finished,paused:false,settled:false,
+   const motion={node:this,frames,options,finished,paused:false,settled:false,selectedAtStart:slots.map(n=>n.classes.has('selected')),ownSelectionAtStart:this.classes.has('selected'),
     pause(){this.paused=true},play(){this.paused=false;if(automatic)this.finish()},
     finish(){if(!this.settled){this.settled=true;resolve()}},
     cancel(){this.cancelled=true;if(!this.settled){this.settled=true;reject(Error('canceled'))}}
@@ -174,7 +174,7 @@ test('every forced effect removes exactly the wrong cards and cleans its sprites
   assert.equal(layer.children.length,0,effect);assert.equal(correct.style.visibility,undefined,effect);
   assert.ok(correct.classes.has('finale-survivor'));assert.ok(wrong.every(n=>n.style.visibility==='hidden'));
   const images=records.filter(n=>n.tag==='img').map(n=>n.src.split('/').at(-1));
-  if(effect==='tv-remote'){assert.deepEqual(images,['tv-remote.png']);const collapses=motions.filter(m=>m.frames===CRT_FRAMES);assert.equal(collapses.length,3);assert.ok(collapses.every(m=>m.node.className==='finale-card finale-card-copy'&&m.options.duration===600));assert.equal(records.filter(n=>n.className==='finale-crt-line').length,3)}
+  if(effect==='tv-remote'){assert.deepEqual(images,['tv-remote.png']);const collapses=motions.filter(m=>m.frames===CRT_FRAMES);assert.equal(collapses.length,3);assert.ok(collapses.every(m=>m.node.className==='finale-card finale-card-copy'&&m.options.duration===500));assert.equal(records.filter(n=>n.className==='finale-crt-line').length,3);const remote=records.find(n=>n.src?.endsWith('/tv-remote.png'));const otherLayers=records.filter(n=>n!==remote&&n.style.zIndex);assert.ok(otherLayers.every(n=>Number(remote.style.zIndex)>Number(n.style.zIndex)))}
   if(effect==='vacuum'){assert.deepEqual(images,['vacuum-back.png','vacuum-front.png']);assert.equal(records.filter(n=>n.className==='finale-card finale-card-copy').length,3)}
   if(effect==='cars')assert.equal(images.filter(n=>n==='tire.png').length,6);
   if(effect==='boxing')assert.equal(records.filter(n=>n.className==='finale-square').length,66);
@@ -230,6 +230,7 @@ test('vacuum uses the former bottom-slot average speed for all slots, including 
 test('Snack Man mouth and clip use the same continuous travel time in both directions',()=>{
  for(const width of [390,1024])for(const sign of [1,-1]){
   const r={x:width*.05,y:220,w:width*.9,h:90},p=snackPlan(r,width,sign);
+  assert.ok(Math.abs(p.h-r.h*1.15)<1e-8);assert.ok(Math.abs(Math.abs(p.end-p.start)/p.duration-r.w/630)<1e-8);
   for(const [frame,edge] of [[p.maskFrames[1],sign===1?r.x:r.x+r.w],[p.maskFrames[2],sign===1?r.x+r.w:r.x]]){
    assert.ok(Math.abs(p.start+(p.end-p.start)*frame.offset+sign*p.mouth-edge)<1e-8);
   }
@@ -272,4 +273,28 @@ test('vacuum host calibrates ascent against the fourth slot even if that card su
   }
   assert.equal(slots[3].style.visibility,undefined);
  });
+});
+
+test('only the wrong target loses its selection ring at the start of its individual clipping animation',async()=>{
+ for(const effect of ['eraser','snackman']){
+  await withHost(async({host,slots,motions})=>{
+   const selected=slots[1];selected.classList.add('selected');selected.setAttribute('aria-pressed','true');
+   assert.equal(await host.run(effect,[slots[0],selected,slots[2]],slots[3],{slots}),true);
+   const masks=motions.filter(m=>m.frames[0].clipPath);
+   assert.equal(masks.length,3);
+   assert.equal(masks[0].selectedAtStart[1],true);
+   assert.equal(masks[1].selectedAtStart[1],false);
+   assert.ok(masks.every(m=>!m.ownSelectionAtStart));
+   assert.equal(selected.style.boxShadow,'none');assert.equal(selected.style.outline,'none');
+   assert.equal(selected.attrs['aria-pressed'],'true');
+   assert.equal(slots[3].style.outline,undefined);
+  });
+  await withHost(async({host,slots,motions})=>{
+   const correct=slots[3];correct.classList.add('selected');correct.setAttribute('aria-pressed','true');
+   assert.equal(await host.run(effect,slots.slice(0,3),correct,{slots}),true);
+   assert.ok(motions.filter(m=>m.frames[0].clipPath).every(m=>m.selectedAtStart[3]));
+   assert.ok(correct.classes.has('selected'));assert.ok(correct.classes.has('finale-survivor'));
+   assert.equal(correct.style.outline,undefined);assert.equal(correct.style.boxShadow,undefined);
+  });
+ }
 });
