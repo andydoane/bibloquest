@@ -27,8 +27,8 @@ async function crumbs(ctx,x,y,h,color,sign,count=4,{delay=0,duration=240,foregro
 }
 
 // D078: a deliberately readable full-width collapse, then the familiar
-// Verse Invaders bright line and point. All three share a 600 ms timeline.
-export const CRT_MS=600,CRT_EASE='linear';
+// Verse Invaders bright line and point. All three share a 500 ms timeline.
+export const CRT_MS=500,CRT_EASE='linear';
 export const CRT_FRAMES=[
  {offset:0,transform:'scale(1,1)',opacity:1,filter:'brightness(1)'},
  {offset:.25,transform:'scale(1,.52)',opacity:1,filter:'brightness(1.15)'},
@@ -45,7 +45,7 @@ export async function tvRemote(ctx,card,index,state){
  const r=ctx.rect(card),c=center(r),remote=state.remote;
  const turn=a=>anchored()+' rotate('+a+'deg)';
  await ctx.animate(remote,[{transform:turn(0)},{transform:turn(-9),offset:.32},{transform:turn(5),offset:.66},{transform:turn(0)}],290,{easing:'ease-in-out'});
- // Animate a complete visual copy above the remote. Live grid geometry,
+ // Animate a complete visual copy beneath the foreground remote. Live grid geometry,
  // including the selected outline and the survivor, never changes.
  const copy=ctx.clone(card);copy.style.zIndex='5';ctx.hide(card);
  const line=ctx.shape('finale-crt-line',c.x,c.y,r.w,Math.max(5,r.h*.075)),dot=ctx.shape('finale-crt-dot',c.x,c.y,r.h*.13,r.h*.13);
@@ -64,7 +64,7 @@ tvRemote.begin=async(ctx,cards,state)=>{
  const slot=state.slots[2]??cards[1],p=remotePlacement(ctx.rect(slot),ctx.height,ctx.width);
  state.remote=ctx.sprite('tv-remote.png',p.x,p.y,p.w,p.h);state.remote.style.transformOrigin='100% 100%';state.remoteTravel=p.h+16;
  // Keep above the shutter effects; the remote remains mounted for all three.
- state.remote.style.zIndex='4';
+ state.remote.style.zIndex='7';
  await motion(ctx,state.remote,anchored(0,state.remoteTravel),anchored(),420,'ease-out');
 };
 tvRemote.end=async(ctx,state)=>{await motion(ctx,state.remote,anchored(),anchored(0,state.remoteTravel),380,'ease-in');state.remote.remove()};
@@ -152,7 +152,16 @@ export function pencilPlan(r,width,sign){
  }
  return {w,h,lead,trail,from,to,duration,speed,points,spriteFrames,maskFrames};
 }
+// A clipped rectangle cannot retain the outside selection ring. Only clear
+// the individual wrong target immediately before clipping or cloning it;
+// the selected answer's aria-pressed state and the survivor remain intact.
+function clearClipOutline(card){
+ card.classList.remove('selected');
+ card.style.boxShadow='none';
+ card.style.outline='none';
+}
 export async function eraser(ctx,card,index,state){
+ clearClipOutline(card);
  const r=ctx.rect(card),sign=direction(index,state),plan=pencilPlan(r,ctx.width,sign);
  const sprite=ctx.sprite('pencil.png',0,0,plan.w,plan.h);sprite.style.transformOrigin='50% 100%';sprite.style.zIndex='4';
  const color=colorOf(card);
@@ -168,7 +177,7 @@ export async function eraser(ctx,card,index,state){
 // One shared linear traversal and exact edge-crossing offsets prevent the
 // mask from lagging at the start/end or between separate chewing segments.
 export function snackPlan(r,width,sign){
- const h=r.h,w=h*388/404,mouth=w*.16,near=sign===1?r.x:r.x+r.w,far=sign===1?r.x+r.w:r.x;
+ const h=r.h*1.15,w=h*388/404,mouth=w*.16,near=sign===1?r.x:r.x+r.w,far=sign===1?r.x+r.w:r.x;
  const start=sign===1?-w/2:width+w/2,end=sign===1?width+w/2:-w/2;
  const distance=Math.abs(end-start),speed=r.w/630,duration=distance/speed;
  const timeAt=x=>(x-start)/(end-start),centerAt=x=>x-sign*mouth;
@@ -181,6 +190,7 @@ export function snackPlan(r,width,sign){
  return {w,h,mouth,start,end,duration,spriteFrames,maskFrames,bursts};
 }
 export async function snackman(ctx,card,index,state){
+ clearClipOutline(card);
  const r=ctx.rect(card),sign=direction(index,state),c=center(r),plan=snackPlan(r,ctx.width,sign);
  const copy=ctx.clone(card);copy.style.zIndex='2';const color=colorOf(card);ctx.hide(card);
  const sprite=ctx.sprite('snackman.gif',0,c.y,plan.w,plan.h);sprite.style.zIndex='4';

@@ -2,21 +2,20 @@
 
 ## Current status — December 26, 2026
 
-### D078 — Finale elimination refinements (candidate)
+### D079 — Finale animation finishing touches (candidate)
 
-Based on verified main `e2d8dc815a51` (no open PRs at start).
-D077 / PR #61 is merged and owner-tested: Cat's Paw, Plunger and
-Cars accepted. Owner requested refinements to five effects:
-TV Remote (visible full-width CRT collapse over 600 ms), Eraser
-(constant horizontal speed and complete tilted-pencil clearance),
-Vacuum (same speed referenced to fourth slot), Snack Man (one
-continuous matching mouth/clip timeline and foreground crumbs),
-Boxing (slower approach and 250 ms post-impact hold). No changes to
-the other six effects, scoring, curriculum or persistence.
+Based on verified main `2e6b2e5b4c24` (no open PRs).
+D078 / PR #62 is merged and owner-tested; Vacuum and Boxing
+need no further adjustments. D077 Cat's Paw, Plunger and Cars
+were previously accepted. D079: 500 ms TV collapse with remote
+always in foreground; remove the selection/focus outline from each
+wrong Eraser or Snack Man target just as its clipping starts, without
+changing selection state or the survivor; Snack Man height 115% of
+card, vertically centered with unchanged horizontal travel speed.
 
-Local: 27/27 Finale tests and changed JS syntax checks passed.
-Complete integration/build relies on CI; physical iPhone appearance
-remains pending. See TESTING.md D078 for focused acceptance.
+Local: 28/28 Finale tests, changed JavaScript syntax checks passed.
+Full integration/build relies on CI; physical iPhone appearance
+pending. See TESTING.md D079. No other gameplay or artwork changes.
 D076 is merged; its device acceptance remains pending.
 
 ### D076 — Story Path title-page slide (candidate)
@@ -242,9 +241,9 @@ owner-managed.
 
 ## Next tasks
 
-1. Review D078 PR and Actions; merge only when satisfactory, then
-   verify the five refined effects in Quiz Eliminations Playground
-   (TESTING.md D078). Verify D076 Story Path slide on iPhone when convenient.
+1. Review D079 PR and Actions; merge only when satisfactory, then
+   verify the three refined effects in Quiz Eliminations Playground
+   (TESTING.md D079). Verify D076 Story Path slide on iPhone when convenient.
    Continue authoring lessons with their preferred Story Reference.
 2. Perform focused D070 physical iPhone acceptance; continue adding and
    testing approved lessons using the Instant curriculum workflow.

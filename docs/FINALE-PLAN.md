@@ -66,7 +66,9 @@ valid. Use the existing isolated Quiz Eliminations selector (all correct slots
 and Quick reveals). Card positions are unchanged; correct card is not a target.
 Timing/easing and particle size/count are implementation defaults for review.
 D077 owner-tested Cat's Paw, Plunger and Cars are accepted; the following
-five choreographies include D078 owner-approved adjustments.
+five choreographies include D078 owner-approved adjustments and the
+D079 finishing touches. Vacuum and Boxing require no further changes
+following owner testing of D078.
 
 - Cat's Paw: same geometry, three directions and light/dark alternation as
   Hand Grab; reserve lowest incorrect slot for the bottom paw.
@@ -74,10 +76,12 @@ five choreographies include D078 owner-approved adjustments.
   at slot 3 midpoint; bottom-right pivot wobble per randomly ordered wrong
   card. Adapt owner BibloZoo `verse_games/verse_invaders/game.css` CRT
   keyframes (commit `8ac3c94b6dd52b88d1354f0314413154d8ef4fca`,
-  lines 374–468, 918–961), adapted in D078 to 600 ms: entire card
+  lines 374–468, 918–961), adapted in D078 and shortened in D079
+  to 500 ms: entire card
   (including text) collapses vertically at constant width and remains
   visible until the full-width white line takes over, then line shrinks
-  to glowing dot and fades; retreat below screen after all three.
+  to glowing dot and fades beneath the foreground remote; retreat below
+  screen after all three.
 - Eraser: pencil width 0.5 card height; alternating sides, ±30° tilt,
   bottom-to-top zigzag contact, coordinated slanted polygon clip and
   card-color crumbs. One constant-speed horizontal path continues the
@@ -92,13 +96,19 @@ five choreographies include D078 owner-approved adjustments.
 - Snack Man: owner GIF faces right, mirrored on alternating approach sides;
   continuous linear progressive clipping synchronized slightly ahead of
   sprite center at the mouth, with clearly visible foreground card-color
-  chunks emitted along the path.
+  chunks emitted along the path. D079: GIF height 115% of card height,
+  vertically centered, unchanged horizontal speed; mouth and crumb
+  positions follow resized sprite.
 - Boxing: arm geometry, alternating sides, compress card from contacted edge
   to half width, then burst using Bomb Drop particles. Slower entrance
   (360 ms) and impact (125 ms), hold glove for 250 ms before 400 ms retreat.
 - Cars: two tires each 0.5 card height, centered on bottom edge one tire
   width inward from card sides; pop in, then whole assembly accelerates
   off alternating sides; wheel rotation follows direction.
+
+For Pencil and Snack Man only, remove the wrong target's selection/focus
+outline immediately before its individual clip begins (before cloning
+Snack Man); preserve selection ARIA state and the correct survivor.
 
 The shared host supports optional effect-level begin/end for TV and Vacuum,
 a full-card clone for layered effects, and existing pausable WAAPI cleanup.

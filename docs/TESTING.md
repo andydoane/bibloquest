@@ -583,3 +583,20 @@ correct survivor position and normal result, pause/background/exit and
 Quick reveals; repeat geometry on tablet if available. Cat's Paw, Plunger
 and Cars were owner-accepted in D077; other effects are unchanged.
 No full-week playthrough or progress reset required.
+
+## D079 — Finale finishing touches
+
+Local: `node --test tests/finale.test.mjs` (28/28); syntax checks
+of the modified module and test. Covers 500 ms CRT and remote z-order,
+115% Snack Man size with matching mask/particle geometry and unchanged
+travel speed, selected wrong target outline removal at individual clip
+start and selected correct survivor retention; prior regressions pass.
+Full integration/build relies on CI; physical-device appearance unverified.
+
+Owner: Developer Playground → Quiz Eliminations (Quick reveals off).
+Set each of TV Remote, Eraser and Snack Man. For TV Remote, check
+500 ms collapse and that the remote overlays lower-button effects.
+For Eraser and Snack Man select an incorrect answer, then a correct
+one; verify the wrong selection ring is removed just before clipping,
+the correct selection remains, and Snack Man is 15% taller and centered.
+Other eight effects unchanged. No need to reset or replay a week.
