@@ -535,3 +535,68 @@ Owner acceptance after merge and Pages publication, on iPhone
   Catalog availability, active quest and saved progress stay intact.
 
 No full-week playthrough or normal-progress reset is required.
+
+## D077 — Finale elimination expansion
+
+Local: `node --test tests/finale.test.mjs` (22/22), changed runtime,
+test and build script syntax, all ten new SHA-256 hashes. Exercises
+all eleven registry entries on phone/tablet geometry, each survivor
+slot in the engine, old deck compatibility, one group entry for
+TV/Vacuum, correct-card survival, individual cleanup, shared pause/
+destroy and quick reveals. HTTP/static integration now asserts all
+paths; full suite/build relies on CI (selective source snapshot,
+missing full Scripture and dependencies; Chromium executable absent).
+No browser or device visual acceptance is claimed.
+
+Owner acceptance: Visual Preview → Developer Playground →
+Quiz Eliminations, disable Quick reveals, choose each of the eight
+new effects and tap an answer. Use Replay or change Correct slot to
+exercise different positions (including third and fourth); test
+right/wrong choices. Check specified geometry and direction, CRT
+collapse/flash/dot, eraser mask/crumbs, two vacuum layers, plunger squash,
+Snack Man clip/chunks, glove compression/burst, tire pop/rotation.
+Remote and vacuum enter only once. Verify the survivor stays in place,
+no lingering overlay or answer reflow, and normal feedback/replay.
+Retest previous three effects; test Quick reveals, Reduce Motion,
+exit/restart or background mid-motion, and normal Finale on an existing
+testing/completed story. Repeat key geometry checks on iPad/desktop.
+No normal-progress reset or full-week playthrough is needed.
+
+## D078 — Finale animation refinement acceptance
+
+Local: `node --test tests/finale.test.mjs` (27/27), syntax checks of
+the modified module and test. Geometry and deterministic host tests
+cover full-width visible CRT collapse, tilted pencil clearance and
+linear speed/monotone mask, common bottom-slot suction speed, continuous
+Snack Man mouth/clip and delayed foreground crumbs, and glove hold.
+Existing all-eleven, saved deck, quick reveal and lifecycle tests pass.
+Full integration/build relies on CI; browser and physical iPhone visuals
+are not verified locally.
+
+Owner: use Visual Preview → Developer Playground → Quiz Eliminations
+with Quick reveals off. Retest TV Remote (full card visibly collapses over
+600 ms), Eraser (constant horizontal travel, no cutoff, both directions),
+Vacuum (same suction speed for upper/lower cards, including fourth slot
+correct), Snack Man (mouth and mask track each other, colored crumbs visible),
+and Boxing (recognizable glove, distinct hold and withdrawal). Check
+correct survivor position and normal result, pause/background/exit and
+Quick reveals; repeat geometry on tablet if available. Cat's Paw, Plunger
+and Cars were owner-accepted in D077; other effects are unchanged.
+No full-week playthrough or progress reset required.
+
+## D079 — Finale finishing touches
+
+Local: `node --test tests/finale.test.mjs` (28/28); syntax checks
+of the modified module and test. Covers 500 ms CRT and remote z-order,
+115% Snack Man size with matching mask/particle geometry and unchanged
+travel speed, selected wrong target outline removal at individual clip
+start and selected correct survivor retention; prior regressions pass.
+Full integration/build relies on CI; physical-device appearance unverified.
+
+Owner: Developer Playground → Quiz Eliminations (Quick reveals off).
+Set each of TV Remote, Eraser and Snack Man. For TV Remote, check
+500 ms collapse and that the remote overlays lower-button effects.
+For Eraser and Snack Man select an incorrect answer, then a correct
+one; verify the wrong selection ring is removed just before clipping,
+the correct selection remains, and Snack Man is 15% taller and centered.
+Other eight effects unchanged. No need to reset or replay a week.

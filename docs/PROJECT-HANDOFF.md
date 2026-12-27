@@ -1,6 +1,22 @@
 # BibloQuest — Living Project Handoff
 
-## Current status — December 24, 2026
+## Current status — December 26, 2026
+
+### D079 — Finale animation finishing touches (candidate)
+
+Based on verified main `2e6b2e5b4c24` (no open PRs).
+D078 / PR #62 is merged and owner-tested; Vacuum and Boxing
+need no further adjustments. D077 Cat's Paw, Plunger and Cars
+were previously accepted. D079: 500 ms TV collapse with remote
+always in foreground; remove the selection/focus outline from each
+wrong Eraser or Snack Man target just as its clipping starts, without
+changing selection state or the survivor; Snack Man height 115% of
+card, vertically centered with unchanged horizontal travel speed.
+
+Local: 28/28 Finale tests, changed JavaScript syntax checks passed.
+Full integration/build relies on CI; physical iPhone appearance
+pending. See TESTING.md D079. No other gameplay or artwork changes.
+D076 is merged; its device acceptance remains pending.
 
 ### D076 — Story Path title-page slide (candidate)
 
@@ -225,9 +241,10 @@ owner-managed.
 
 ## Next tasks
 
-1. Review D076 PR and Actions; merge when satisfactory, then verify
-   the Story Path slide on iPhone (TESTING.md D076). Continue authoring
-   and reapproving lessons with their preferred Story Reference as needed.
+1. Review D079 PR and Actions; merge only when satisfactory, then
+   verify the three refined effects in Quiz Eliminations Playground
+   (TESTING.md D079). Verify D076 Story Path slide on iPhone when convenient.
+   Continue authoring lessons with their preferred Story Reference.
 2. Perform focused D070 physical iPhone acceptance; continue adding and
    testing approved lessons using the Instant curriculum workflow.
 3. Complete outstanding focused D066 and D068 device acceptance.

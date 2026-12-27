@@ -56,3 +56,63 @@ PR #37 merged; owner approved final Trail key and supplied PNGs. See Day 6 in DE
 
 ### D051 — Vault replay (December 18)
 Owner confirms one quiz mode, always Bible, bonus clock pauses in help. Original valid Day 6 finale and completed replay attempts contribute independent personal best accuracy and points, stars derived from best accuracy. Use existing question-specific help, fallback to approved selected story readings for the one question lacking specific help. No partial replay record, score loss, treasure re-award or progress modification. Static Best Score with identical result component in treasure details; Story Info/readings and hidden gems subsequent packets.
+
+## D077 — Additional elimination variants
+
+Owner-approved eight additions (eleven total); choose once per question using
+the existing shuffled deck, with no repeats until the deck is exhausted
+and none across a shuffle boundary. Existing saved three-effect decks remain
+valid. Use the existing isolated Quiz Eliminations selector (all correct slots
+and Quick reveals). Card positions are unchanged; correct card is not a target.
+Timing/easing and particle size/count are implementation defaults for review.
+D077 owner-tested Cat's Paw, Plunger and Cars are accepted; the following
+five choreographies include D078 owner-approved adjustments and the
+D079 finishing touches. Vacuum and Boxing require no further changes
+following owner testing of D078.
+
+- Cat's Paw: same geometry, three directions and light/dark alternation as
+  Hand Grab; reserve lowest incorrect slot for the bottom paw.
+- TV Remote: single entry from bottom; image center horizontally, image top
+  at slot 3 midpoint; bottom-right pivot wobble per randomly ordered wrong
+  card. Adapt owner BibloZoo `verse_games/verse_invaders/game.css` CRT
+  keyframes (commit `8ac3c94b6dd52b88d1354f0314413154d8ef4fca`,
+  lines 374–468, 918–961), adapted in D078 and shortened in D079
+  to 500 ms: entire card
+  (including text) collapses vertically at constant width and remains
+  visible until the full-width white line takes over, then line shrinks
+  to glowing dot and fades beneath the foreground remote; retreat below
+  screen after all three.
+- Eraser: pencil width 0.5 card height; alternating sides, ±30° tilt,
+  bottom-to-top zigzag contact, coordinated slanted polygon clip and
+  card-color crumbs. One constant-speed horizontal path continues the
+  zigzag until the entire tilted sprite clears the viewport.
+- Vacuum: one descent, width 1.49 card height; back and front layer sandwich
+  the traveling card, two wobbles, width 0.765 vacuum width at mouth,
+  zero scale one-third of vacuum height above bottom. All slots travel
+  at the fourth slot's former average speed (distance / 650 ms), even
+  if fourth is correct; mouth offset is distance-based. Retreat after third.
+- Plunger: width one card height, bottom contacts top with 1% card-height
+  overlap; squash around bottom center, recover then lift card and plunger.
+- Snack Man: owner GIF faces right, mirrored on alternating approach sides;
+  continuous linear progressive clipping synchronized slightly ahead of
+  sprite center at the mouth, with clearly visible foreground card-color
+  chunks emitted along the path. D079: GIF height 115% of card height,
+  vertically centered, unchanged horizontal speed; mouth and crumb
+  positions follow resized sprite.
+- Boxing: arm geometry, alternating sides, compress card from contacted edge
+  to half width, then burst using Bomb Drop particles. Slower entrance
+  (360 ms) and impact (125 ms), hold glove for 250 ms before 400 ms retreat.
+- Cars: two tires each 0.5 card height, centered on bottom edge one tire
+  width inward from card sides; pop in, then whole assembly accelerates
+  off alternating sides; wheel rotation follows direction.
+
+For Pencil and Snack Man only, remove the wrong target's selection/focus
+outline immediately before its individual clip begins (before cloning
+Snack Man); preserve selection ARIA state and the correct survivor.
+
+The shared host supports optional effect-level begin/end for TV and Vacuum,
+a full-card clone for layered effects, and existing pausable WAAPI cleanup.
+No storage access from effects. Quick/reduced-motion hides the wrong cards
+without motion or sprite loads. Native GIF chewing has its own browser
+frame clock; host pauses its position, clipping and particles with all
+other motion. The supplied GIF is not modified. No new audio.

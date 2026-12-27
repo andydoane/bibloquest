@@ -83,6 +83,7 @@ export function createFinaleView({root,ui,questions,initial,onUpdate,onFinish,on
  function draw(entrance=false){
   if(disposed)return;if(finaleComplete(s)){summary(entrance||!!onReplay);return}if(s.answers.length>s.index){result();return}
   resetBody();busy=false;syncHelp();showMeter(true);const q=questions[s.index],question=addQuestion(q.prompt),answers=el('div','finale-answers'),cards=new Map();body.append(answers);
+  if(!quick&&!reduced.matches)host.preload(forceElimination??s.deck[s.index]);
   const colors=[COLORS.red,COLORS.yellow,COLORS.blue,COLORS.green];
   s.orders[s.index].forEach((id,i)=>{
    const c=q.choices.find(x=>x.id===id),b=button('',()=>select(id),'finale-card'),label=el('span','',c.text);b.append(label);b.style.background=colors[i];b.style.color=i===0||i===2?COLORS.offWhite:COLORS.charcoal;b.setAttribute('aria-pressed','false');cards.set(id,b);answers.append(b);
@@ -93,7 +94,7 @@ export function createFinaleView({root,ui,questions,initial,onUpdate,onFinish,on
    for(const [key,b] of cards){b.disabled=true;b.setAttribute('aria-pressed',String(key===id));if(key===id)b.classList.add('selected')}
    const elimination=forceElimination??s.deck[s.index];
    const wrong=wrongOrder(q,s.orders[s.index],Math.random,elimination).map(key=>cards.get(key)),correct=cards.get(q.correctChoiceId);
-   if(await host.run(elimination,wrong,correct,{quick:quick||reduced.matches,question:question.node})&&!disposed)result(true);
+   if(await host.run(elimination,wrong,correct,{quick:quick||reduced.matches,question:question.node,slots:[...cards.values()]})&&!disposed)result(true);
   }
   clock=createBonusClock({initial:s.elapsedMs,onTick:meterValue,onSave:ms=>commit(saveElapsed(s,ms))});meterValue(s.elapsedMs);
   for(const reason of pauses)clock.pause(reason,true);

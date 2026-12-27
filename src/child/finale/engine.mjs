@@ -1,7 +1,7 @@
 import {shuffle} from '../question-engine.mjs';
 export const BONUS_MS=30000;
 export const bonusBand=ms=>1-ms/BONUS_MS>=.60?'green':1-ms/BONUS_MS>=.25?'yellow':'red';
-export const ELIMINATIONS=Object.freeze(['hand-grab','bomb-drop','sword-slice']);
+export const ELIMINATIONS=Object.freeze(['hand-grab','bomb-drop','sword-slice','paw-grab','tv-remote','eraser','vacuum','plunger','snackman','boxing','cars']);
 export const remainingSeconds=ms=>Math.max(0,Math.floor((BONUS_MS-Math.max(0,ms))/1000));
 export const quizPoints=(correct,ms)=>correct?100+10*remainingSeconds(ms):0;
 export const quizStars=correct=>correct===10?3:correct>=8?2:1;
@@ -31,7 +31,7 @@ export const finaleComplete=s=>!!s&&s.index===s.orders.length&&s.answers.length=
 export function finaleTotals(s){return {correct:s.answers.filter(a=>a.correct).length,points:s.answers.reduce((n,a)=>n+a.points,0)}}
 export function wrongOrder(q,order,random=Math.random,elimination=null){
  const wrong=order.filter(id=>id!==q.correctChoiceId);
- if(elimination==='hand-grab'){const bottom=wrong.pop();return [...shuffle(wrong,random),bottom]}
+ if(elimination==='hand-grab'||elimination==='paw-grab'){const bottom=wrong.pop();return [...shuffle(wrong,random),bottom]}
  return shuffle(wrong,random);
 }
 // One presentation plan for every score, independent of the scoring formula.

@@ -93,3 +93,22 @@ verify artwork quality/rights; owner review remains required.
 ## D070 — Matching link art
 
 Owner commit `6723733f006fc` supplies `public/assets/ui/matching-link.png` (512 × 512 RGBA). Exact bytes verified, SHA-256 registered in the manifest for local and static builds. No asset modification.
+
+## D077 — Finale variants
+
+The ten exact owner assets already on main are now included in the
+runtime SHA-256 manifest (79 rows), local HTTP and static export:
+
+| Files under public/assets/quiz/ | Intrinsic dimensions |
+|---|---:|
+| paw-grab-light.png, paw-grab-dark.png, boxing-glove.png | 1468 × 664 |
+| tv-remote.png | 1642 × 2006 |
+| pencil.png | 154 × 1177 |
+| vacuum-front.png, vacuum-back.png | 648 × 1007 |
+| plunger.png | 536 × 1084 |
+| snackman.gif | 388 × 404 |
+| tire.png | 854 × 854 |
+
+Exact Git blob IDs and SHA-256 hashes verified on fetched owner bytes.
+GIF explicitly accepted by the verifier, local HTTP MIME and static allowlist.
+No artwork modified.

@@ -300,3 +300,13 @@ noninteractive with no extra characters. Tap item then category offers
 the accessible drag alternative. All three preserve shared feedback and
 automatic correct advancement, stationary shell, saved progress and reduced
 motion. Motion durations and responsive sizing are device-tuning defaults.
+
+## D077 — Finale animation expansion
+Owner approves eight additional wrong-answer removals (Cat's Paw, TV Remote, Eraser, Vacuum, Plunger, Snack Man, Boxing and Cars), retaining the three accepted originals. Match the supplied sprites and relative geometry in [FINALE-PLAN.md](FINALE-PLAN.md#d077--additional-elimination-variants). One randomly selected effect per question; correct survivor stays put. No additional scoring or reward rules. Timing and device fit remain subject to owner acceptance.
+
+D078 owner feedback: Cat's Paw, Plunger and Cars approved unchanged.
+For the other five, use the refined full-button CRT collapse, continuous
+eraser exit, common vacuum travel speed, mouth-aligned Snack Man mask
+and foreground crumbs, and slower boxing impact/hold specified in
+[FINALE-PLAN.md](FINALE-PLAN.md#d077--additional-elimination-variants).
+No change to other effects or gameplay.
