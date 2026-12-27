@@ -1,0 +1,1140 @@
+{
+  "schemaVersion": 1,
+  "id": "ot03",
+  "title": "The First Sin",
+  "storySummary": "The story of how sin and death entered into God's good world.",
+  "storyReference": "Genesis 3",
+  "importantIdea": {
+    "text": "Our world is suffering from the curse of sin and death."
+  },
+  "translation": "BSB",
+  "memoryVerse": {
+    "sourceReference": "1 Corinthians 15:22",
+    "spans": [
+      {
+        "book": "1CO",
+        "chapter": 15,
+        "startVerse": 22,
+        "endVerse": 22
+      }
+    ]
+  },
+  "days": [
+    {
+      "day": 1,
+      "intro": {
+        "kind": "intro",
+        "text": "Today we begin the story of how sin and death entered into God's good world."
+      },
+      "reading": {
+        "sourceReference": "Genesis 3:1-5",
+        "spans": [
+          {
+            "book": "GEN",
+            "chapter": 3,
+            "startVerse": 1,
+            "endVerse": 5
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for how the serpent tried to trick the woman."
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "After today’s reading, you might have thought, “Animals can’t talk!” But this sneaky serpent was no ordinary snake – he was the devil himself, an evil angel and God's #1 enemy! What was the devil deviously doing that day in the Garden of Eden? Trying his best to trick the only woman on the planet into breaking God’s command! If you remember, God had forbidden the woman and her husband from eating from the Tree of the Knowledge of Good and Evil. “If you eat it,” God warned, “you’ll surely die.” But the serpent disagreed. “That fruit is fine!” he lied. “God is lying. You won’t be dying!”"
+        }
+      ],
+      "challenge": {
+        "kind": "microgames",
+        "questions": [
+          {
+            "id": "ot03-d01-q01",
+            "kind": "multipleChoice",
+            "prompt": "What did the serpent say would happen when the woman ate the fruit?",
+            "choices": [
+              {
+                "id": "a",
+                "text": "You'll be like God."
+              },
+              {
+                "id": "b",
+                "text": "You'll surely die."
+              },
+              {
+                "id": "c",
+                "text": "You will become a serpent."
+              }
+            ],
+            "correctChoiceId": "a",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 3,
+                  "startVerse": 5,
+                  "endVerse": 5
+                }
+              ]
+            }
+          },
+          {
+            "id": "ot03-d01-q02",
+            "kind": "singleWordChoice",
+            "prompt": "Who was the serpent?",
+            "checkBible": {
+              "spans": []
+            },
+            "choices": [
+              {
+                "id": "a",
+                "text": "Devil"
+              },
+              {
+                "id": "b",
+                "text": "Adam"
+              },
+              {
+                "id": "c",
+                "text": "Samson"
+              }
+            ],
+            "correctChoiceId": "a"
+          }
+        ]
+      },
+      "nugget": {
+        "truth": "God always tells the truth, but the devil wants us to believe his lies."
+      },
+      "prayer": {
+        "readingPrompt": "Ask God to help you trust his Word instead of believing the devil's lies.",
+        "petition": "praise"
+      }
+    },
+    {
+      "day": 2,
+      "intro": {
+        "kind": "recap",
+        "prompt": "___ wanted the woman to eat the forbidden fruit.",
+        "choices": [
+          {
+            "id": "a",
+            "text": "The serpent"
+          },
+          {
+            "id": "b",
+            "text": "God"
+          },
+          {
+            "id": "c",
+            "text": "Adam"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 3,
+              "startVerse": 5,
+              "endVerse": 5
+            }
+          ]
+        }
+      },
+      "reading": {
+        "sourceReference": "Genesis 3:6-11",
+        "spans": [
+          {
+            "book": "GEN",
+            "chapter": 3,
+            "startVerse": 6,
+            "endVerse": 11
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for what the man and woman used to make clothes."
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "God had promised, “If you eat of the Tree of the Knowledge of Good and Evil, you’ll surely die.” But the serpent promised the opposite would happen: instead of dying, she’d become like God himself! The woman had a choice to make: do I believe God’s words or the serpent’s? Sadly, the woman made a disastrous decision. She took a bite of the forbidden fruit, then gave some to her husband. The second they snacked, our first human parents had two thoughts they’d never had before. The first: “Why am I not wearing any clothes?” And the second? “God is coming! Let’s run away and hide!”"
+        }
+      ],
+      "challenge": {
+        "kind": "microgames",
+        "questions": [
+          {
+            "id": "ot03-d02-q01",
+            "kind": "multipleSelect",
+            "prompt": "Select everything that happened in today's reading",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 3,
+                  "startVerse": 6,
+                  "endVerse": 10
+                }
+              ]
+            },
+            "items": [
+              {
+                "id": "entry-1",
+                "text": "The man ate the fruit",
+                "correct": true
+              },
+              {
+                "id": "entry-2",
+                "text": "The woman ate the fruit",
+                "correct": true
+              },
+              {
+                "id": "entry-3",
+                "text": "The serpent ate the fruit",
+                "correct": false
+              },
+              {
+                "id": "entry-4",
+                "text": "They made clothes",
+                "correct": true
+              },
+              {
+                "id": "entry-5",
+                "text": "They hid from God.",
+                "correct": true
+              },
+              {
+                "id": "entry-6",
+                "text": "God destroyed the serpent.",
+                "correct": false
+              }
+            ]
+          },
+          {
+            "id": "ot03-d02-q02",
+            "kind": "trueFalse",
+            "prompt": "The man and woman made clothing out of animal skins.",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 3,
+                  "startVerse": 7,
+                  "endVerse": 7
+                }
+              ]
+            },
+            "correct": false
+          }
+        ]
+      },
+      "nugget": {
+        "truth": "We should believe God's words rather than our own sinful desires."
+      },
+      "prayer": {
+        "readingPrompt": "Ask God to help you say no to temptation, even when sin looks enjoyable.",
+        "petition": "kingdom"
+      }
+    },
+    {
+      "day": 3,
+      "intro": {
+        "kind": "recap",
+        "prompt": "When they heard God in the garden, the man and woman ___.",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Tried to hide"
+          },
+          {
+            "id": "b",
+            "text": "Ran right to God"
+          },
+          {
+            "id": "c",
+            "text": "Asked the serpent to help"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 3,
+              "startVerse": 8,
+              "endVerse": 8
+            }
+          ]
+        }
+      },
+      "reading": {
+        "sourceReference": "Genesis 3:12-15",
+        "spans": [
+          {
+            "book": "GEN",
+            "chapter": 3,
+            "startVerse": 12,
+            "endVerse": 15
+          }
+        ],
+        "wordHelps": [
+          {
+            "book": "GEN",
+            "chapter": 3,
+            "verse": 15,
+            "start": 15,
+            "end": 21,
+            "text": "enmity",
+            "explanation": "Enmity here means \"hatred.\""
+          },
+          {
+            "book": "GEN",
+            "chapter": 3,
+            "verse": 15,
+            "start": 61,
+            "end": 83,
+            "text": "your seed and her seed",
+            "explanation": "Seed here means \"children, offspring.\""
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for who Adam and Eve blamed for their sin."
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "Knowing they were caught red-handed, the man and woman played the blame game. The man said, “It’s the woman’s fault!” The woman said, “It’s the serpent’s fault.” Really, it was everyone's fault! God gave all three of them curses, punishments for their sin. God cursed the serpent to crawl on its belly forever. God also promised to destroy this devil. One day, a special son would be born to the woman’s family. As the boy and serpent battled, both of them would be wounded: the serpent in his head and the boy in his heel (foot). By the end of this week, you’ll learn the secret identity of this boy!"
+        }
+      ],
+      "challenge": {
+        "kind": "microgames",
+        "questions": [
+          {
+            "id": "ot03-d03-q01",
+            "kind": "matching",
+            "prompt": "Match each person with who they blamed",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 3,
+                  "startVerse": 12,
+                  "endVerse": 13
+                }
+              ]
+            },
+            "pairs": [
+              {
+                "id": "entry-1",
+                "left": "Man",
+                "right": "Blamed woman"
+              },
+              {
+                "id": "entry-2",
+                "left": "Woman",
+                "right": "Blamed serpent"
+              }
+            ]
+          },
+          {
+            "id": "ot03-d03-q02",
+            "kind": "sequence",
+            "prompt": "Tap the events in the order they happened.",
+            "checkBible": {
+              "spans": []
+            },
+            "items": [
+              {
+                "id": "entry-2",
+                "text": "The woman ate the fruit."
+              },
+              {
+                "id": "entry-3",
+                "text": "The man ate the fruit."
+              },
+              {
+                "id": "entry-4",
+                "text": "The man and woman hid from God."
+              },
+              {
+                "id": "entry-5",
+                "text": "The man blamed the woman."
+              },
+              {
+                "id": "entry-1",
+                "text": "The woman blamed the serpent."
+              }
+            ]
+          }
+        ]
+      },
+      "nugget": {
+        "truth": "From the beginning, God had a plan to defeat sin, death, and the devil."
+      },
+      "prayer": {
+        "readingPrompt": "Thank God for his plan from the very beginning to save us from sin.",
+        "petition": "obedience"
+      }
+    },
+    {
+      "day": 4,
+      "intro": {
+        "kind": "recap",
+        "prompt": "God cursed the serpent to be ___ by a son of Eve.",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Crushed"
+          },
+          {
+            "id": "b",
+            "text": "Blessed"
+          },
+          {
+            "id": "c",
+            "text": "Eaten"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 3,
+              "startVerse": 14,
+              "endVerse": 15
+            }
+          ]
+        }
+      },
+      "reading": {
+        "sourceReference": "Genesis 3:16-20",
+        "spans": [
+          {
+            "book": "GEN",
+            "chapter": 3,
+            "startVerse": 16,
+            "endVerse": 20
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for the curses God gave to the man and the woman."
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "As he did with the serpent, God spoke curses to the man and the woman, too. Because they ate the forbidden fruit, God gave them two curses each. For the woman, birthing a brand-new baby would produce plenty of pain. And now, her perfect marriage would become a struggle, a battle to be in charge. For the man, his joyful job as a gardener would turn into a sweaty struggle to grow enough food to feed his family. But his second curse? That was the worst of all. Because he sinned, the man was destined for death. He’d been made from dust. And one day, his body would decay back into it!"
+        }
+      ],
+      "challenge": {
+        "kind": "microgames",
+        "questions": [
+          {
+            "id": "ot03-d04-q01",
+            "kind": "categorization",
+            "prompt": "Drag each item into the group where it belongs.",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 3,
+                  "startVerse": 16,
+                  "endVerse": 19
+                }
+              ]
+            },
+            "categories": [
+              {
+                "id": "entry-1",
+                "text": "Woman's curse"
+              },
+              {
+                "id": "entry-2",
+                "text": "Man's Curse"
+              }
+            ],
+            "items": [
+              {
+                "id": "entry-1",
+                "text": "Pain in birth",
+                "categoryId": "entry-1"
+              },
+              {
+                "id": "entry-2",
+                "text": "Trouble in marriage",
+                "categoryId": "entry-1"
+              },
+              {
+                "id": "entry-3",
+                "text": "Hard work",
+                "categoryId": "entry-2"
+              },
+              {
+                "id": "entry-4",
+                "text": "Death",
+                "categoryId": "entry-2"
+              }
+            ]
+          },
+          {
+            "id": "ot03-d04-q02",
+            "kind": "matching",
+            "prompt": "Match the person with their name.",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 3,
+                  "startVerse": 17,
+                  "endVerse": 17
+                },
+                {
+                  "book": "GEN",
+                  "chapter": 3,
+                  "startVerse": 20,
+                  "endVerse": 20
+                }
+              ]
+            },
+            "pairs": [
+              {
+                "id": "entry-1",
+                "left": "Man",
+                "right": "Adam"
+              },
+              {
+                "id": "entry-2",
+                "left": "Woman",
+                "right": "Eve"
+              },
+              {
+                "id": "entry-3",
+                "left": "Serpent",
+                "right": "Devil"
+              }
+            ]
+          }
+        ]
+      },
+      "nugget": {
+        "truth": "The troubles we experience today remind us that our world has been broken by sin."
+      },
+      "prayer": {
+        "readingPrompt": "Ask God to help you remember how serious sin is.",
+        "petition": "needs"
+      }
+    },
+    {
+      "day": 5,
+      "intro": {
+        "kind": "recap",
+        "prompt": "God cursed the man with hard work and ___.",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Death"
+          },
+          {
+            "id": "b",
+            "text": "Forever life"
+          },
+          {
+            "id": "c",
+            "text": "Pain in birth"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 3,
+              "startVerse": 19,
+              "endVerse": 19
+            }
+          ]
+        }
+      },
+      "reading": {
+        "sourceReference": "Genesis 3:21-24",
+        "spans": [
+          {
+            "book": "GEN",
+            "chapter": 3,
+            "startVerse": 21,
+            "endVerse": 24
+          }
+        ],
+        "wordHelps": [
+          {
+            "book": "GEN",
+            "chapter": 3,
+            "verse": 24,
+            "start": 38,
+            "end": 46,
+            "text": "cherubim",
+            "explanation": "Cherubim means \"angel.\""
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for the final punishment Adam and Eve received for their sin."
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "The man and woman had never been bothered by the fact that they were naked. It was simply how God made them! But after feasting on the forbidden fruit, they tried to hide their shame by sewing suits of leaves. These poor plant clothes were soon replaced by better animal-skin clothes given by God. This shows us a couple of things. First, even though they sinned, God continued to care for his humans. Second, to make clothes to cover their shame, several animals had to die. This is a reminder that sin brings death, and that God would someday send his Son to die to save us from sin!"
+        }
+      ],
+      "challenge": {
+        "kind": "microgames",
+        "questions": [
+          {
+            "id": "ot03-d05-q01",
+            "kind": "multipleChoice",
+            "prompt": "What did God say would happen if they ate from the Tree of Life?",
+            "choices": [
+              {
+                "id": "a",
+                "text": "They'd live forever"
+              },
+              {
+                "id": "b",
+                "text": "They'd surely die"
+              },
+              {
+                "id": "c",
+                "text": "They would live a long time"
+              }
+            ],
+            "correctChoiceId": "a",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 3,
+                  "startVerse": 22,
+                  "endVerse": 22
+                }
+              ]
+            }
+          },
+          {
+            "id": "ot03-d05-q02",
+            "kind": "multipleSelect",
+            "prompt": "Select everything that happened in today's reading.",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 3,
+                  "startVerse": 21,
+                  "endVerse": 24
+                }
+              ]
+            },
+            "items": [
+              {
+                "id": "entry-1",
+                "text": "God made clothing for Adam and Eve.",
+                "correct": true
+              },
+              {
+                "id": "entry-2",
+                "text": "God kicked them out of the garden",
+                "correct": true
+              },
+              {
+                "id": "entry-3",
+                "text": "God let them eat from the Tree of Life.",
+                "correct": false
+              },
+              {
+                "id": "entry-4",
+                "text": "The serpent got to stay in the garden.",
+                "correct": false
+              },
+              {
+                "id": "entry-5",
+                "text": "An angel guarded the garden.",
+                "correct": false
+              }
+            ]
+          }
+        ]
+      },
+      "nugget": {
+        "truth": "Even after Adam and Eve sinned, God continued to care for them."
+      },
+      "prayer": {
+        "readingPrompt": "Thank God for showing kindness to us even though we have sinned against him.",
+        "petition": "forgiveness"
+      }
+    },
+    {
+      "day": 6,
+      "intro": {
+        "kind": "recap",
+        "prompt": "God made clothes for Adam and Eve using ___.",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Animal skins"
+          },
+          {
+            "id": "b",
+            "text": "Fig leaves"
+          },
+          {
+            "id": "c",
+            "text": "Cotton"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 3,
+              "startVerse": 21,
+              "endVerse": 21
+            }
+          ]
+        }
+      },
+      "reading": {
+        "sourceReference": "1 Corinthians 15:21-22",
+        "spans": [
+          {
+            "book": "1CO",
+            "chapter": 15,
+            "startVerse": 21,
+            "endVerse": 22
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for how the Bible compares Adam to Jesus Christ."
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "When our first parents, Adam and Eve, feasted on the forbidden fruit, they earned curses from God. There was pain when babies were born. Their marriage was a battle. Adam’s work was frustrating and difficult. And eventually, the two of them died and returned to dust. But that wasn’t the end of their sad, sinful story."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Like a deadly disease, Adam and Eve’s curses spread to all the human beings born after them. Giving birth to a baby is still really painful. Work is still a sweat-filled struggle. And every human being, no matter who they are, has a date with death one day!"
+        },
+        {
+          "kind": "paragraph",
+          "text": "The verses we looked at today describe the details of Adam’s disastrous deed. Because of Adam’s sin, all people die. Because of Adam’s sin so many years ago, every single one of his children, grandchildren, great-grandchildren, and on and on and on suffer from the curse of death. All of our bodies will one day return to the dust!"
+        },
+        {
+          "kind": "paragraph",
+          "text": "You might be tempted to say, “That’s not fair! I’m being punished for something Adam did!” But you and I are not innocent little lambs. Like Adam and Eve, we’ve broken God’s commands, too. Without a doubt, if we were there that day in the garden, we would have done the exact same thing our first human parents did and brought the contagious curse of sin into the world."
+        },
+        {
+          "kind": "paragraph",
+          "text": "But it isn’t all bad news! Earlier this week, we talked about the confusing curse God gave the serpent. Do you remember it? God said a son would be born from Eve’s family. That chosen child would struggle with the serpent. In the battle, both the boy and the serpent would be injured. The serpent would strike at the child’s heel (by his foot), but the child of Eve would deliver a deadly blow to the serpent’s head."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Because we live in the far-off future, we now know the secret identity of this chosen child: it was Jesus, the Son of God! Since he was born to a human mother named Mary, Jesus was the chosen child of Eve sent to battle the serpent (the devil). That battle took place when Jesus allowed himself to be nailed to a cross. When Jesus died, it looked like the devil had won and Jesus had lost. But on the third day, Jesus rose from the dead, proving he’d defeated sin, death, and the devil, once and for all!"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Because of one man, Adam, the curse of sin and death entered our world and spread to all of us. But because of another man, Jesus, the curse of sin and death has been destroyed! And God has promised to give forever life in his curse-free kingdom to anyone who believes this good news!"
+        }
+      ],
+      "challenge": {
+        "kind": "finale"
+      },
+      "nugget": {
+        "truth": "Jesus is the promised serpent-crusher who defeated sin, death, and the devil."
+      },
+      "prayer": {
+        "readingPrompt": "Praise Jesus for defeating sin, death, and the devil.",
+        "petition": "protection"
+      }
+    }
+  ],
+  "quiz": {
+    "source": {
+      "kind": "adapted-quiz",
+      "locator": "eatyourbible quiz import (ot03.json)"
+    },
+    "questions": [
+      {
+        "id": "ot03-fq01",
+        "kind": "multipleChoice",
+        "prompt": "What did God say would happen if they ate from the Tree of the Knowledge of Good and Evil?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "They would die"
+          },
+          {
+            "id": "b",
+            "text": "They would live forever"
+          },
+          {
+            "id": "c",
+            "text": "They would become angels"
+          },
+          {
+            "id": "d",
+            "text": "Nothing bad would happen"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 2,
+              "startVerse": 16,
+              "endVerse": 17
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot03-fq02",
+        "kind": "multipleChoice",
+        "prompt": "Who was the serpent who came to Eve?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "The devil"
+          },
+          {
+            "id": "b",
+            "text": "Just an ordinary clever snake"
+          },
+          {
+            "id": "c",
+            "text": "An angel testing her"
+          },
+          {
+            "id": "d",
+            "text": "Adam in disguise"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "REV",
+              "chapter": 12,
+              "startVerse": 9,
+              "endVerse": 9
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot03-fq03",
+        "kind": "multipleChoice",
+        "prompt": "What did the serpent say to Eve?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "You won’t die; you’ll know good and evil like God"
+          },
+          {
+            "id": "b",
+            "text": "God will be happier with you if you eat it"
+          },
+          {
+            "id": "c",
+            "text": "The fruit will make the garden grow faster"
+          },
+          {
+            "id": "d",
+            "text": "If you eat it, all the animals will obey you"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 3,
+              "startVerse": 4,
+              "endVerse": 5
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot03-fq04",
+        "kind": "multipleChoice",
+        "prompt": "After talking with the serpent, what did Eve do?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "She ate the fruit and gave some to her husband"
+          },
+          {
+            "id": "b",
+            "text": "She threw the fruit away and ran to God"
+          },
+          {
+            "id": "c",
+            "text": "She told Adam but didn’t eat it"
+          },
+          {
+            "id": "d",
+            "text": "She hid the fruit so no one could find it"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 3,
+              "startVerse": 6,
+              "endVerse": 6
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot03-fq05",
+        "kind": "multipleChoice",
+        "prompt": "What did Adam and Eve do after eating the fruit?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Made clothes and hid"
+          },
+          {
+            "id": "b",
+            "text": "Went to look for God"
+          },
+          {
+            "id": "c",
+            "text": "Escaped the garden"
+          },
+          {
+            "id": "d",
+            "text": "Kept on eating more fruit"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 3,
+              "startVerse": 7,
+              "endVerse": 8
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot03-fq06",
+        "kind": "multipleChoice",
+        "prompt": "What curses did God give to the serpent?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "To crawl on his belly, be crushed by Eve's son"
+          },
+          {
+            "id": "b",
+            "text": "To lose his voice and never speak again"
+          },
+          {
+            "id": "c",
+            "text": "Hard work and death"
+          },
+          {
+            "id": "d",
+            "text": "To sleep for a thousand years"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 3,
+              "startVerse": 14,
+              "endVerse": 15
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot03-fq07",
+        "kind": "multipleChoice",
+        "prompt": "What curses did God give to the woman?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Pain in childbirth and struggles with her husband"
+          },
+          {
+            "id": "b",
+            "text": "Hard work and death"
+          },
+          {
+            "id": "c",
+            "text": "She was transformed into a snake"
+          },
+          {
+            "id": "d",
+            "text": "She would never be able to see her children"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 3,
+              "startVerse": 16,
+              "endVerse": 16
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot03-fq08",
+        "kind": "multipleChoice",
+        "prompt": "What curses did God give to the man?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Hard work and death"
+          },
+          {
+            "id": "b",
+            "text": "He would be the serpent's servant"
+          },
+          {
+            "id": "c",
+            "text": "He had to leave Eve and live by himself"
+          },
+          {
+            "id": "d",
+            "text": "He had to name all the animals again"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 3,
+              "startVerse": 17,
+              "endVerse": 19
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot03-fq09",
+        "kind": "multipleChoice",
+        "prompt": "After giving them curses, what did God do to the man and woman?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Clothed them, kicked them out of the garden"
+          },
+          {
+            "id": "b",
+            "text": "Destroyed them forever"
+          },
+          {
+            "id": "c",
+            "text": "Brought them to heaven"
+          },
+          {
+            "id": "d",
+            "text": "Let them stay in the garden"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 3,
+              "startVerse": 21,
+              "endVerse": 24
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot03-fq10",
+        "kind": "multipleChoice",
+        "prompt": "Who was the mysterious son of Eve who came to crush the serpent?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Jesus"
+          },
+          {
+            "id": "b",
+            "text": "Adam"
+          },
+          {
+            "id": "c",
+            "text": "David"
+          },
+          {
+            "id": "d",
+            "text": "Moses"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "HEB",
+              "chapter": 2,
+              "startVerse": 14,
+              "endVerse": 15
+            },
+            {
+              "book": "1CO",
+              "chapter": 15,
+              "startVerse": 20,
+              "endVerse": 22
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "treasure": {
+    "id": "ot03-treasure",
+    "name": "Angel's Sword",
+    "description": "The fiery sword that guarded the way to the Tree of Life after Adam and Eve were sent out of the Garden of Eden.",
+    "reference": "Genesis 3:24"
+  },
+  "trail": {
+    "theme": "unassigned"
+  },
+  "editorial": {
+    "status": "approved",
+    "blockers": [],
+    "approval": {
+      "reviewer": "Andrew Doane",
+      "approvedAt": "2026-12-27T03:36:29.648Z",
+      "scriptureArchiveSha256": "f7b2cb30d4cc527532252a2b527eb41de57487d37d4d00a737c9226879e2621f",
+      "releaseReady": false,
+      "contentSha256": "65c0c527a3c5923f90a9a670c1fc4350f65306ce35d4487f126ebde5089f056c"
+    }
+  }
+}
