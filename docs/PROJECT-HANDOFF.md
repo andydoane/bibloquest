@@ -1,43 +1,26 @@
 # BibloQuest — Living Project Handoff
 
-## Current status — December 26, 2026
+## Current status — December 27, 2026
 
-### D079 — Finale animation finishing touches (candidate)
+### D080 — Thirteen Story Paths (candidate)
 
-Based on verified main `2e6b2e5b4c24` (no open PRs).
-D078 / PR #62 is merged and owner-tested; Vacuum and Boxing
-need no further adjustments. D077 Cat's Paw, Plunger and Cars
-were previously accepted. D079: 500 ms TV collapse with remote
-always in foreground; remove the selection/focus outline from each
-wrong Eraser or Snack Man target just as its clipping starts, without
-changing selection state or the survivor; Snack Man height 115% of
-card, vertically centered with unchanged horizontal travel speed.
+Verified main `a6e60f5fa0a4`, PR #63 merged, no open PRs at start.
+Owner confirms D079 Finale finishing touches work well. D076 Story Path
+slide is merged; device acceptance can be combined with D080.
 
-Local: 28/28 Finale tests, changed JavaScript syntax checks passed.
-Full integration/build relies on CI; physical iPhone appearance
-pending. See TESTING.md D079. No other gameplay or artwork changes.
-D076 is merged; its device acceptance remains pending.
+D080 expands the catalog to eight OT and five NT paths, preserving
+all 123 original curriculum IDs and canonical ordering; Path 11
+uses the owner's explicit revised display order. Existing carousel
+and list layouts, 350 ms slide, availability and saved progress are
+unchanged. Child-facing Story numbers restart in each path; path colors
+apply to existing catalog and devotional surfaces with legible text.
+The original six cover files remain unassigned until revised artwork
+is supplied. Exact groups and colors: DESIGN-BIBLE.md D080.
 
-### D076 — Story Path title-page slide (candidate)
-
-Automated PR based on verified main `43c7c051fe458` (no
-open PRs at start). Owner authorized a full-width slide of both
-path title pages, including their colored backgrounds and arrows.
-The shared charcoal header, wordmark, Back and Aa stay mounted and
-stationary. Both directions wrap; swipe and keyboard navigation
-use the same 350 ms transition. Additional path inputs are ignored
-until it settles; reduced motion changes pages immediately.
-
-The old redraw/replacement and 5%-width fade-in caused the reported
-jerk. The new clipped track retains both pages during movement,
-disposes its animation and old banner observers on exit, and preserves
-the selected path, list scroll, availability and existing progress.
-
-Local verification: `node --test tests/story-catalog.test.mjs`
-11/11 passed; all three changed JavaScript modules pass syntax checks.
-Full preview/build and device visuals remain unverified locally
-(selective source snapshot; Chromium launcher has no executable).
-Repository CI and owner iPhone acceptance pending. See TESTING.md D076.
+Local: 53/53 targeted catalog, profile, QA, journey, prayer and
+story-review tests passed; all changed JS syntax checks passed.
+Full integration/build CI, physical iPhone and tablet acceptance pending.
+See TESTING.md D080; no full-week reset required.
 
 ### Recent authoring refinements — D072–D075
 
@@ -80,7 +63,7 @@ D067 and D069 authoring changes are owner-accepted. D068 multi-story support is 
 ## Multi-story foundation — D068
 
 - Multi-story and profile-ready storage foundation implemented through PR #57 and reported working by the owner.
-- Preserves 123 stories across six paths, independent journeys, profile-wide gems and Vault, and completed-content review. No multiple-profile UI yet.
+- Preserves 123 stable stories (thirteen paths in D080), independent journeys, profile-wide gems and Vault, and completed-content review. No multiple-profile UI yet.
 - Automatic registration from validated approved JSON and two same-ID PNGs using shared local/static preparation. OT55 and NT03 are available locally. No manual registry changes are required for additional stories.
 - Child-facing availability states are Coming Soon, Available and Completed.
 - New normal and QA versioned profile keys preserve legacy saved state. Daily reservation prevents same-day quest switching from bypassing the daily allowance.
@@ -241,10 +224,11 @@ owner-managed.
 
 ## Next tasks
 
-1. Review D079 PR and Actions; merge only when satisfactory, then
-   verify the three refined effects in Quiz Eliminations Playground
-   (TESTING.md D079). Verify D076 Story Path slide on iPhone when convenient.
-   Continue authoring lessons with their preferred Story Reference.
+1. Review D080 PR and Actions; merge only when satisfactory, then
+   verify the thirteen-path carousel/list and existing journeys on
+   iPhone (TESTING.md D080 includes D076 slide checks). Owner will
+   prepare thirteen revised covers separately. Continue authoring
+   lessons with their preferred Story Reference.
 2. Perform focused D070 physical iPhone acceptance; continue adding and
    testing approved lessons using the Instant curriculum workflow.
 3. Complete outstanding focused D066 and D068 device acceptance.

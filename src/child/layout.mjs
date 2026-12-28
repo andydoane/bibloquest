@@ -16,12 +16,24 @@ export function wordmarkColors(background){
 }
 export const completedCircleColor=background=>background===COLORS.green?'#8aa560':COLORS.green;
 export const contrastingText=background=>background===COLORS.charcoal?COLORS.offWhite:COLORS.charcoal;
-// The path is the single source of truth for devotional accents. A developer
-// preview may still inspect a different named theme. Keep small verse numbers
-// readable against the cream paper by tinting charcoal with the path hue.
+// Prefer the owner's path foreground, but retain readable text when a
+// light background cannot support white (or charcoal) at the required ratio.
+const luminance=hex=>hex.slice(1).match(/../g).map(n=>parseInt(n,16)/255)
+ .map(n=>n<=.04045?n/12.92:((n+.055)/1.055)**2.4)
+ .reduce((sum,n,i)=>sum+n*[.2126,.7152,.0722][i],0);
+const contrast=(a,b)=>(Math.max(luminance(a),luminance(b))+.05)/(Math.min(luminance(a),luminance(b))+.05);
+export function pathTextColor(path,large=false){
+ if(!path)return COLORS.charcoal;
+ const minimum=large?3:4.5;
+ return [path.accentInk,COLORS.charcoal,'#222222','#ffffff','#000000'].find(ink=>contrast(ink,path.color)>=minimum);
+}
+// The path is the single source of truth for devotional accents. Named
+// developer overrides still use the original shared palette.
 export function devotionalPalette(storyId,override='default'){
- const color=Object.hasOwn(COLORS,override)?override:pathForStory(storyId)?.color??'green';
- const accent=COLORS[color],ink=color==='purple'?'#ffffff':color==='red'?'#222222':contrastingText(accent);
+ const path=pathForStory(storyId);
+ const color=Object.hasOwn(COLORS,override)?override:null;
+ const accent=color?COLORS[color]:path?.color??COLORS.green;
+ const ink=color?(color==='purple'?'#ffffff':color==='red'?'#222222':contrastingText(accent)):path?pathTextColor(path):COLORS.charcoal;
  const verseInk='#'+accent.slice(1).match(/../g).map(n=>Math.round(parseInt(n,16)*.35+51*.65).toString(16).padStart(2,'0')).join('');
  return {accent,ink,verseInk};
 }

@@ -14,7 +14,7 @@ import {TRAIL_GAMES} from './trail/registry.mjs';
 import {createProgressMap} from './trail/progress-map.mjs';
 import {createTrailDesigner,newTrailDraft} from './trail/designer.mjs';
 import {el,button,img,icon,createShell,loadShellAssets,activeDelay,promptText,renderPromptText} from './ui-shell.mjs';
-import {COLORS,devotionalPalette,ACTIVITIES,SCREENS,TRAILS,tabletLayout,wordmarkColors,completedCircleColor,contrastingText,checklistRowState} from './layout.mjs';
+import {COLORS,devotionalPalette,pathTextColor,ACTIVITIES,SCREENS,TRAILS,tabletLayout,wordmarkColors,completedCircleColor,contrastingText,checklistRowState} from './layout.mjs';
 import {renderChildPassage,scriptureBody,explanationBody,storyInfoBody,storyReadingBody,readingNavigation,framedStory,dailyCompletionBody} from './story-review.mjs';
 import {gemSlot,addGem,createReadingGems} from './reading-gems.mjs';
 import {readingWordCount,pacingThreshold,pacingEligible,createPacingVisit,renderBiteWords} from './reading-engagement.mjs';
@@ -128,16 +128,20 @@ function beginCatalogStory(){
  if(guided())resume();else go('story');
 }
 function catalogPaths(){
- const path=pathById(selectedPath);surface(COLORS[path.color],'catalog-screen path-screen');
- pathCarousel=createPathCarousel(ui,path,{onPath:id=>{selectedPath=id;app.style.setProperty('--theme',COLORS[pathById(id).color])},onOpen:choosePath,keyboard:()=>app.dataset.input==='keyboard'});
+ const path=pathById(selectedPath);surface(path.color,'catalog-screen path-screen');
+ pathCarousel=createPathCarousel(ui,path,{onPath:id=>{selectedPath=id;app.style.setProperty('--theme',pathById(id).color)},onOpen:choosePath,keyboard:()=>app.dataset.input==='keyboard'});
  app.append(catalogHeader(ui),pathCarousel.node);
 }
 function catalogList(){
- const path=pathById(selectedPath);surface(COLORS[path.color],'catalog-screen list-screen');const scroll=storyListView(ui,path,{lesson:data,progress:guided()?progress():null,lessons:persistent()?lessons:null,stories:persistent()?profile().stories:null,activeStoryId:activeQuest(),onSelect:browseStory,onScroll:y=>pathScroll.set(path.id,y)});
+ const path=pathById(selectedPath);surface(path.color,'catalog-screen list-screen');const scroll=storyListView(ui,path,{lesson:data,progress:guided()?progress():null,lessons:persistent()?lessons:null,stories:persistent()?profile().stories:null,activeStoryId:activeQuest(),onSelect:browseStory,onScroll:y=>pathScroll.set(path.id,y)});
  app.append(catalogHeader(ui),scroll);scroll.scrollTop=pathScroll.get(path.id)??0;
 }
+function setPathText(path){
+ app.style.setProperty('--path-ink',pathTextColor(path));
+ app.style.setProperty('--path-title-ink',pathTextColor(path,true));
+}
 function catalogDetail(){
- const item=storyById(selectedStory),path=pathForStory(item.id);surface(COLORS[path.color],'catalog-screen detail-screen');app.append(catalogHeader(ui),storyDetailView(ui,item,{lesson:persistent()?lessons[item.id]:data,progress:persistent()?journeyFor(profile(),item.id):guided()?progress():null,color:COLORS[path.color],onBegin:beginCatalogStory}));
+ const item=storyById(selectedStory),path=pathForStory(item.id);surface(path.color,'catalog-screen detail-screen');setPathText(path);app.append(catalogHeader(ui),storyDetailView(ui,item,{lesson:persistent()?lessons[item.id]:data,progress:persistent()?journeyFor(profile(),item.id):guided()?progress():null,color:path.color,onBegin:beginCatalogStory}));
 }
 function resume(){
  const p=progress(),date=today(),st=currentStatus();
@@ -318,10 +322,10 @@ function welcome(){
 }
 function story(){
  const path=pathForStory(data.id);
- surface(appEntry?COLORS[path.color]:theme('green'),appEntry?'story catalog-active-story':'story');app.append(appEntry?catalogHeader(ui):nav({logo:false}));
+ surface(appEntry?path.color:theme('green'),appEntry?'story catalog-active-story':'story');if(appEntry)setPathText(path);app.append(appEntry?catalogHeader(ui):nav({logo:false}));
  const center=el('div','story-center'),art=framedStory(data,collectedGems());
  center.append(art,el('h1','story-title',data.title));
- if(appEntry)center.append(el('p','catalog-detail-reference',data.storyReference),button('Summary',()=>summaryDialog(ui,storyById(data.id),data,COLORS[path.color]),'pill light'));
+ if(appEntry)center.append(el('p','catalog-detail-reference',data.storyReference),button('Summary',()=>summaryDialog(ui,storyById(data.id),data,path.color),'pill light'));
  const p=guided()?progress():null;
   const st = guided() ? currentStatus() : null;
   if (st === 'waiting') {
@@ -674,7 +678,8 @@ function tomorrow(){
   surface(COLORS.blue,'story');app.append(nav());const center=el('div','story-center');
   center.append(icon('treasure','header-art-placeholder'),el('h1','story-title','Quest Complete!'),button('View Treasure Vault',()=>go('vault')),button('Back to Story',openStory,'pill light'));app.append(center);return;
  }
- surface(readingPalette().accent,'story daily-completion');app.append(nav());
+ const palette=readingPalette();surface(palette.accent,'story daily-completion');
+ app.style.setProperty('--path-title-ink',state.theme==='default'?pathTextColor(pathForStory(data.id),true):palette.ink);app.append(nav());
  const day=guided()?progress().completedDates.length:state.day;
  const {center,check}=dailyCompletionBody(ui,data,day,collectedGems(),{
   onExit:()=>go('welcome')

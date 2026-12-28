@@ -54,7 +54,7 @@ test('Story Info shows the supplied frame, title, chapter, six labeled functiona
  assert.equal(all.find(n=>n.tag==='img').alt,story.title);
  const days=all.filter(n=>n.tag==='button');assert.equal(days.length,6);
  days.forEach((node,i)=>{assert.equal(node.attrs['aria-label'],'Read Day '+(i+1));node.click()});
- assert.deepEqual(selected,[1,2,3,4,5,6]);assert.equal(all.find(n=>n.textContent==='Readings').color,COLORS.orange);
+ assert.deepEqual(selected,[1,2,3,4,5,6]);assert.equal(all.find(n=>n.textContent==='Readings').color,COLORS.blue);
 }));
 test('review scrolls its Scripture reference without duplicating the fixed Bible icon, uses upright Scripture and author italics, and dispatches only navigation',()=>withDom(ui=>{
  const selected=[],help=[];let exit=0;
@@ -67,8 +67,8 @@ test('review scrolls its Scripture reference without duplicating the fixed Bible
  assert.ok(text(thought).includes('Think About It'));assert.equal(walk(thought).find(n=>n.tag==='em').textContent,'explanation');
  const [reading]=scripture.childNodes,header=reading.childNodes[0].childNodes[0];
  assert.equal(reading.className,'reading-body scripture-reading');assert.ok(!walk(scripture).some(n=>n.tag==='img'&&n.src.endsWith('/bible.png')));
- assert.equal(header.textContent,day.reading.reference);assert.equal(header.tag,'h1');assert.equal(header.color,COLORS.orange);
- assert.equal(thought.childNodes[1].color,COLORS.orange);
+ assert.equal(header.textContent,day.reading.reference);assert.equal(header.tag,'h1');assert.equal(header.color,COLORS.blue);
+ assert.equal(thought.childNodes[1].color,COLORS.blue);
  assert.equal(text(reading),text(scriptureBody(ui,day,()=>{},devotionalPalette('ot55'))));assert.ok(!walk(reading).some(n=>n.tag==='em'));assert.ok(walk(reading).some(n=>n.className==='scripture-supplied-upright'));assert.equal(text(thought.childNodes.at(-1)),text(explanationBody(day)));
  const word=walk(scripture).find(n=>n.attrs['role']==='button');word.click();assert.equal(help[0].explanation,'A meaning.');
  const [arrows,exitButton]=actions.childNodes;assert.equal(arrows.childNodes[1].textContent,'Day 3 of 6');

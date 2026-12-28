@@ -3,29 +3,48 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {STORIES,STORY_PATHS,storyById,pathById,pathForStory,stepPath,swipeDirection,storyStatus,storySummary} from '../src/child/story-catalog.mjs';
 import {freshProgress,readProgress,seedTestProgress,startDay,finishScreen,checkActivity,status} from '../src/child/journey.mjs';
-import {COLORS,devotionalPalette} from '../src/child/layout.mjs';
+import {COLORS,devotionalPalette,pathTextColor} from '../src/child/layout.mjs';
 import {pathView,createPathCarousel,storyListView,storyDetailView} from '../src/child/story-selection.mjs';
 
 const lesson={id:'ot55',storyReference:'1 Samuel 17',days:Array.from({length:6},()=>({intro:{text:'David trusts God.'}}))};
-test('owner catalog has exactly 123 unique OT/NT IDs in six ordered paths',()=>{
- const expected=[['ot',1,19],['ot',20,38],['ot',39,60],['ot',61,79],['nt',1,22],['nt',23,44]];
- assert.equal(STORIES.length,123);assert.equal(new Set(STORIES.map(s=>s.id)).size,123);
- assert.deepEqual(STORY_PATHS.map(p=>p.storyIds.length),[19,19,22,19,22,22]);
- assert.equal(new Set(STORY_PATHS.map(p=>p.color)).size,6);
+const range=(prefix,start,end)=>Array.from({length:end-start+1},(_,i)=>prefix+String(start+i).padStart(2,'0'));
+test('owner catalog retains 123 stable OT/NT IDs and exact thirteen-path order, names and themes',()=>{
+ const expected=[
+  ['In the Beginning','#a7cb6f','#333333',range('ot',1,7)],
+  ["God's Promised Family",'#ffa351','#333333',range('ot',8,19)],
+  ['From Slavery to Freedom','#ffc751','#333333',range('ot',20,31)],
+  ['The Promised Land','#74c29a','#ffffff',range('ot',32,43)],
+  ['From Judges to Kings','#7f66c6','#ffffff',range('ot',44,52)],
+  ['The Life of David','#40b9c5','#ffffff',range('ot',53,60)],
+  ['Kings and Prophets','#bf608b','#ffffff',range('ot',61,70)],
+  ['Exile and Return','#ff5a51','#ffffff',range('ot',71,79)],
+  ['The Coming of Jesus','#5f90c6','#ffffff',range('nt',1,9)],
+  ['The Miracles of Jesus','#ffb551','#333333',[...range('nt',10,17),'nt19']],
+  ['The Teachings of Jesus','#a7cb6f','#333333',['nt22','nt18','nt24','nt23','nt25','nt26','nt20','nt21']],
+  ['Death and Resurrection','#ff7e51','#ffffff',range('nt',27,35)],
+  ['The Early Church','#7f66c6','#ffffff',range('nt',36,44)]
+ ];
+ const stableIds=[...range('ot',1,79),...range('nt',1,44)];
+ assert.deepEqual(STORIES.map(s=>s.id),stableIds);
+ assert.deepEqual(STORY_PATHS.flatMap(p=>p.storyIds).sort(),[...stableIds].sort());
+ assert.equal(STORY_PATHS.length,13);
  STORY_PATHS.forEach((path,i)=>{
-  assert.ok(COLORS[path.color]);const [prefix,start,end]=expected[i];
-  const ids=Array.from({length:end-start+1},(_,j)=>prefix+String(start+j).padStart(2,'0'));
-  assert.deepEqual(path.storyIds,ids);assert.equal(pathById(path.id),path);assert.ok(ids.every(id=>storyById(id)&&pathForStory(id)===path));
+  const [description,color,accentInk,ids]=expected[i];
+  assert.equal(path.title,'Story Path '+(i+1));assert.equal(path.id,'path-'+String(i+1).padStart(2,'0'));
+  assert.deepEqual([path.description,path.color,path.accentInk,path.storyIds],expected[i]);
+  assert.equal(path.cover,null);assert.equal(pathById(path.id),path);
+  assert.ok(ids.every(id=>storyById(id)&&pathForStory(id)===path));
  });
  assert.equal(storyById('ot01').title,'God Creates the Universe');
  assert.equal(storyById('ot55').title,'David and Goliath');
- assert.equal(pathForStory('ot55').id,'path-03');
+ assert.equal(pathForStory('ot55').id,'path-06');
  assert.equal(storyById('nt44').title,'Jesus is Coming Again');
+ assert.equal(storyById('nt21').code,'NT 21');
  assert.equal(storyById('ot80'),null);
  assert.equal(STORIES.filter(s=>s.artwork).length,0);
 });
 test('path navigation wraps, arbitrary path collections work, and vertical gestures are not swipes',()=>{
- assert.equal(stepPath('path-01',-1),'path-06');assert.equal(stepPath('path-06',1),'path-01');
+ assert.equal(stepPath('path-01',-1),'path-13');assert.equal(stepPath('path-13',1),'path-01');
  assert.equal(stepPath('path-03',1),'path-04');assert.equal(stepPath('path-03',-1),'path-02');
  const changed=[{id:'other'},{id:'path-03'},{id:'new'}];assert.equal(stepPath('path-03',1,changed),'new');
  assert.equal(swipeDirection(-90,10),1);assert.equal(swipeDirection(70,12),-1);
@@ -91,30 +110,47 @@ function withDom(run){
 test('story cards and carousel controls dispatch navigation; unavailable story has disabled begin and honest summary',()=>withDom((ui,dialogs)=>{
  const selection=[],paths=[];
  const view=pathView(ui,pathById('path-01'),{onPath:(id,delta)=>paths.push([id,delta]),onOpen:id=>selection.push(id)});
- const [title,cover,arrows]=view.children;
+ const [title,cover,arrows,description,position]=view.children;
+ assert.equal(description.textContent,'In the Beginning');assert.equal(position.textContent,'1 of 13');
+ assert.equal(cover.children[0].children[1].textContent,'Cover coming soon');
  assert.equal(title.textContent,'Story Path 1');cover.click();arrows.children[0].click();arrows.children[1].click();
- assert.deepEqual(selection,['path-01']);assert.deepEqual(paths,[['path-06',-1],['path-02',1]]);
- const list=storyListView(ui,pathById('path-03'),{lesson,progress:freshProgress(),onSelect:id=>selection.push(id),onScroll:()=>{}});
- const cards=list.children[1].children;assert.equal(cards.length,22);
- cards[16].click();assert.equal(selection.at(-1),'ot55');assert.match(cards[16].attrs['aria-label'],/OT 55 David and Goliath/);
+ assert.deepEqual(selection,['path-01']);assert.deepEqual(paths,[['path-13',-1],['path-02',1]]);
+ const list=storyListView(ui,pathById('path-06'),{lesson,progress:freshProgress(),onSelect:id=>selection.push(id),onScroll:()=>{}});
+ const cards=list.children[1].children;assert.equal(cards.length,8);
+ cards[2].click();assert.equal(selection.at(-1),'ot55');assert.match(cards[2].attrs['aria-label'],/Story 3 David and Goliath/);
+ assert.equal(cards[2].children[1].children[0].textContent,'STORY 3');
  let begins=0;
  const unavailable=storyDetailView(ui,storyById('nt01'),{lesson,progress:freshProgress(),color:COLORS.blue,onBegin:()=>begins++});
  assert.equal(unavailable.children.at(-1).textContent,'Coming Soon');unavailable.children.at(-1).click();
  unavailable.children.at(-2).click();assert.equal(dialogs[0].body.textContent,'A summary will be available when this story is ready.');
  assert.equal(begins,0);
- const available=storyDetailView(ui,storyById('ot55'),{lesson,progress:freshProgress(),color:COLORS.orange,onBegin:()=>begins++});
+ const available=storyDetailView(ui,storyById('ot55'),{lesson,progress:freshProgress(),color:COLORS.blue,onBegin:()=>begins++});
  available.children.at(-2).click();assert.equal(dialogs[1].body.textContent,'David trusts God.');
  available.children.at(-1).click();assert.equal(begins,1);
+}));
+
+test('reordered NT stories retain curriculum IDs, availability and saved-progress labels',()=>withDom(ui=>{
+ const selected=[],path=pathById('path-11');
+ const active={id:'nt18',days:lesson.days};
+ const progress={...freshProgress('nt18'),started:true};
+ const view=storyListView(ui,path,{lessons:{nt18:active},stories:{nt18:progress},activeStoryId:'nt18',onSelect:id=>selected.push(id),onScroll:()=>{}});
+ const cards=view.children[1].children;
+ assert.deepEqual(cards.map(c=>c.dataset.storyId),['nt22','nt18','nt24','nt23','nt25','nt26','nt20','nt21']);
+ cards.forEach((c,i)=>assert.equal(c.children[1].children[0].textContent,'STORY '+(i+1)));
+ assert.match(cards[1].attrs['aria-label'],/Story 2 Mary, Martha, and Worry, Available/);
+ assert.equal(cards[1].children[1].children.at(-1).textContent,'Continue · Day 1');
+ cards[1].click();assert.deepEqual(selected,['nt18']);
+ assert.match(cards[7].attrs['aria-label'],/Story 8 The Great Commandments, Coming Soon/);
 }));
 
 test('devotional accents follow every configured path, retain override, and meet contrast on paper and banners',()=>{
  const luminance=hex=>hex.slice(1).match(/../g).map(n=>parseInt(n,16)/255).map(n=>n<=.04045?n/12.92:((n+.055)/1.055)**2.4).reduce((sum,n,i)=>sum+n*[.2126,.7152,.0722][i],0);
  const contrast=(a,b)=>(Math.max(luminance(a),luminance(b))+.05)/(Math.min(luminance(a),luminance(b))+.05);
  for(const path of STORY_PATHS)for(const id of path.storyIds){
-  const p=devotionalPalette(id);assert.equal(p.accent,COLORS[path.color]);assert.ok(contrast(p.ink,p.accent)>=4.5,path.color);assert.ok(contrast(p.verseInk,'#f8f5e9')>=4.5,path.color);
+  const p=devotionalPalette(id);assert.equal(p.accent,path.color);assert.equal(p.ink,pathTextColor(path));assert.ok(contrast(pathTextColor(path,true),p.accent)>=3);assert.ok(contrast(p.ink,p.accent)>=4.5,path.color);assert.ok(contrast(p.verseInk,'#f8f5e9')>=4.5,path.color);
  }
- assert.equal(devotionalPalette('ot55').accent,COLORS.orange);assert.equal(devotionalPalette('ot55','blue').accent,COLORS.blue);
- assert.equal(devotionalPalette('ot55','not-a-color').accent,COLORS.orange);assert.equal(devotionalPalette('future').accent,COLORS.green);
+ assert.equal(devotionalPalette('ot55').accent,COLORS.blue);assert.equal(devotionalPalette('ot55','orange').accent,COLORS.orange);
+ assert.equal(devotionalPalette('ot55','not-a-color').accent,COLORS.blue);assert.equal(devotionalPalette('future').accent,COLORS.green);
  for(const name of Object.keys(COLORS)){const p=devotionalPalette('ot55',name);assert.ok(contrast(p.ink,p.accent)>=4.5,name)}
 });
 test('authored story summary takes precedence over Day 1 introduction', () => {
@@ -132,7 +168,7 @@ const pageArrows=page=>page.children[0].children[2].children;
 const pageCover=page=>page.children[0].children[1];
 test('path carousel moves full-width colored pages together, locks navigation and keeps keyboard focus',()=>withDom(ui=>{
  const selected=[],opened=[];
- const carousel=createPathCarousel(ui,pathById('path-06'),{onPath:id=>selected.push(id),onOpen:id=>opened.push(id),keyboard:()=>true,reducedMotion:()=>false});
+ const carousel=createPathCarousel(ui,pathById('path-13'),{onPath:id=>selected.push(id),onOpen:id=>opened.push(id),keyboard:()=>true,reducedMotion:()=>false});
  const header=document.createElement('header');document.body.append(header,carousel.node);
  const track=carousel.node.children[0],original=track.children[0],next=pageArrows(original)[1];
  next.focus();next.click();
@@ -154,7 +190,7 @@ test('path carousel moves full-width colored pages together, locks navigation an
  const prev=track.children[0],reverse=track.motion;
  assert.equal(track.children[1],incoming);assert.equal(prev.style['--theme'],COLORS.purple);
  assert.deepEqual(reverse.frames,[{transform:'translateX(-100%)'},{transform:'translateX(0%)'}]);
- assert.deepEqual(selected,['path-01','path-06']);
+ assert.deepEqual(selected,['path-01','path-13']);
  header.focus();reverse.onfinish();
  assert.deepEqual(track.children,[prev]);assert.equal(document.activeElement,header);
  carousel.destroy();assert.ok(prev.released);assert.deepEqual(document.body.children,[header]);
