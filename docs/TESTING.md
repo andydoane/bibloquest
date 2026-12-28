@@ -259,6 +259,8 @@ Local: `node --test tests/reading-gems.test.mjs tests/story-review.test.mjs test
 Owner quick test: Visual preview, Day 1, bible; close any modal and wait ~10s in visible text. Tap the gently wavy word or its dotted underline; a gem pops and the word returns to normal. Change to think, repeat, then story or Story Info to see the two actual slots. Reopen bible; no further cue. Reset visual gems to repeat without touching guided progress. On an earned Guided profile, Story Info → a day with missed gems, collect one in Scripture and one after scrolling to Think, return to frame, reload and verify persistence and no duplicate. Check actual Guided story title after any daily reading award, Word Help, keyboard/reduced motion, Aa, scrolling/dark section, interruption/navigation, phone/tablet, and ordinary day/checklist Continue without collecting. No changes to score, completion dates or treasure.
 
 ## F2e — Real app and Story Paths
+
+Historical six-path checks: use D080 for the current thirteen-path navigation and colors.
 Local: `node --test tests/story-catalog.test.mjs tests/reading-gems.test.mjs tests/story-review.test.mjs tests/journey.test.mjs tests/trail.test.mjs tests/treasure.test.mjs tests/finale.test.mjs tests/microgames.test.mjs tests/question-engine.test.mjs tests/reading.test.mjs` (87 passed); `node scripts/verify-prototype-assets.mjs` (68 hashes); changed module syntax checks. New tests cover exact 123 unique stable IDs/path ranges, wrapping and flexible path sets, swipe threshold, one available lesson, unapproved placeholders with disabled Begin and honest summary, DOM callbacks, same saved state/read-only browsing, app entry HTML without dev controls, one-second gem clock. HTTP/static/Pages tests assert app entry, catalog modules, exact export filenames, workspace link and CSP. Full `npm run test:preview` attempted locally but blocked by missing ajv; Chromium executable missing, actual rendering and full week not verified locally; CI pending at commit.
 
 Owner: after candidate merge and Pages checks, open app.html (not Preview) from workspace Play BibloQuest or URL. Home has no preview sidebar, clock, fake child name or mode control. Select a Story → swipe/arrows through green/yellow/orange/red/blue/purple path cards, wrap and return; tap placeholder cover. Browse all lists (19/19/22/19/22/22), select placeholder and Summary, Coming Soon cannot start progress; back returns to scroll position. Path 3 → OT55 David and Goliath → Summary and Begin Story → Get Ready. Complete a day, close/reopen app in same browser, Continue Story returns to saved current activity or waiting state; cannot advance same date, next date opens next quest. Use a new normal browser profile/device for a fresh week if existing real Guided progress is already present; do not clear saved data. After six dates/day-six activities, chest and Vault, replay/Story Info still work. Gems wiggle after ~1 active second, no duplicate, pause on scroll/dialog. Test phone/iPad, keyboard, reduced motion and browser text sizing; Preview remains separate for clock/Playground. Offline/install not promised. One tab and same browser origin for saved progress.
@@ -524,8 +526,8 @@ Owner acceptance after merge and Pages publication, on iPhone
   page bodies, including the colors and arrows, slide together in
   the expected direction, without a fade, gap, bounce or horizontal
   overflow. The header, Back, wordmark and Aa remain stationary.
-- Navigate through all six paths, including wrap from 6 to 1 and
-  1 to 6. Try rapid taps, horizontal swipes and a vertical scroll.
+- Navigate through all thirteen paths (D080), including wrap from 13 to 1 and
+  1 to 13. Try rapid taps, horizontal swipes and a vertical scroll.
   No lost page, mismatched title/color or accidental cover selection.
 - Tap Back during a slide; reopen the carousel, open a path cover,
   open a story and return to the same list/path. Verify Aa during
@@ -600,3 +602,33 @@ For Eraser and Snack Man select an incorrect answer, then a correct
 one; verify the wrong selection ring is removed just before clipping,
 the correct selection remains, and Snack Man is 15% taller and centered.
 Other eight effects unchanged. No need to reset or replay a week.
+
+
+## D080 — Thirteen Story Paths
+
+Local: `node --test tests/story-catalog.test.mjs tests/profile-store.test.mjs tests/app-testing.test.mjs tests/journey.test.mjs tests/prayer.test.mjs tests/story-review.test.mjs`
+(53/53 passed); syntax checks of four changed runtime modules and both
+test modules passed. Exact membership/order, themes, stable ID order,
+unique coverage of all 123 stories, local numbering, available/saved
+story labels, placeholder, carousel wrap and contrast are tested.
+Full integration/build and browser/device visuals rely on CI and owner
+acceptance (selective local snapshot).
+
+Owner iPhone acceptance after merge and green Pages checks, preferably
+Actual App Testing (no reset or full-week replay needed):
+
+- Welcome → Select a Story: browse all 13 covers. Confirm names, colors,
+  numbered headings, placeholder art and 1 of 13 through 13 of 13.
+  Swipe and use arrows in both directions, including 13 ↔ 1; header
+  remains fixed and pages slide together (also D076 acceptance).
+- Open each list: Story numbering restarts at 1. Confirm counts
+  7/12/12/12/9/8/10/9/9/9/8/9/9. Path 10 ends with NT19 (Lazarus);
+  Path 11 begins NT22, NT18, NT24, NT23 and ends NT20, NT21.
+- Open OT55 (Path 6, Story 3), NT03 (Path 9, Story 3) and another
+  available story: check title, summary, new accent in Bible/Think/
+  Prayer and completion/review where accessible. Return to the same
+  path/list; verify readable text and larger Aa on light/dark paths.
+- Resume an existing journey and open an earned treasure if available.
+  Verify progress, gems, status, Vault and daily reservation are unchanged.
+  Coming Soon remains disabled. Verify tablet layout and Reduce Motion
+  if convenient. No old cover should appear.

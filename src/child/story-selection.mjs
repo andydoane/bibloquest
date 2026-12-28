@@ -1,6 +1,6 @@
 import {el,button,img,icon} from './ui-shell.mjs';
-import {COLORS} from './layout.mjs';
-import {STORY_PATHS,storyById,runtimeStory,storyStatus,storySummary,stepPath,swipeDirection} from './story-catalog.mjs';
+import {COLORS,pathTextColor} from './layout.mjs';
+import {STORY_PATHS,storyById,pathForStory,runtimeStory,storyStatus,storySummary,stepPath,swipeDirection} from './story-catalog.mjs';
 
 // The charcoal header stays visually constant on all catalog screens.
 export function catalogHeader(ui){
@@ -17,6 +17,7 @@ export function storyPortrait(story,cls=''){
 }
 export function pathView(ui,path,{onPath,onOpen}){
  const content=el('section','catalog-path-content');
+ content.style.setProperty('--path-ink',pathTextColor(path));
  const title=ui.banner(path.title,COLORS.charcoal,COLORS.offWhite);
  const card=button('',()=>onOpen(path.id),'catalog-path-cover');
  card.setAttribute('aria-label','Explore '+path.title);
@@ -56,7 +57,7 @@ export function createPathCarousel(ui,initialPath,{onPath,onOpen,keyboard=()=>fa
  let current,animation=null,disposed=false;
  function page(path){
   const panel=el('div','catalog-path-page');
-  panel.style.setProperty('--theme',COLORS[path.color]);
+  panel.style.setProperty('--theme',path.color);
   panel.append(pathView(ui,path,{
    onPath:(id,delta)=>{if(panel===current)move(id,delta)},
    onOpen:id=>{if(!disposed&&!animation&&panel===current)onOpen(id)}
@@ -103,17 +104,18 @@ export function storyListView(ui,path,{lesson,progress,lessons,stories,activeSto
  content.setAttribute('aria-label',path.title+' stories');content.tabIndex=0;
  const title=ui.banner(path.title,COLORS.charcoal,COLORS.offWhite);
  const grid=el('div','catalog-story-grid');
- for(const id of path.storyIds){
+ for(const [index,id] of path.storyIds.entries()){
+  const storyNumber='Story '+(index+1);
   const current=lessons?lessons[id]:lesson,p=stories?stories[id]:progress;
   const story=runtimeStory(id,current),status=storyStatus(story,current,p);
   const tile=button('',()=>onSelect(id),'catalog-story-tile');
   tile.dataset.storyId=id;
-  const label=el('div','catalog-story-label');label.append(el('span','catalog-story-code',story.code),el('span','catalog-story-name',story.title));
+  const label=el('div','catalog-story-label');label.append(el('span','catalog-story-code',storyNumber.toUpperCase()),el('span','catalog-story-name',story.title));
   const secondary=({'completed':'Completed','available':'Available','coming-soon':'Coming Soon'})[status];
   const progressLabel=status==='available'&&p?.storyId===id&&(p.started||p.completedDates.length)?(id===activeStoryId?'Continue':'Resume')+' · Day '+Math.min(6,p.completedDates.length+1):null;
   if(secondary)label.append(el('span','catalog-story-state',secondary));
   if(progressLabel)label.append(el('span','catalog-story-state',progressLabel));
-  tile.setAttribute('aria-label',story.code+' '+story.title+(secondary?', '+secondary:''));
+  tile.setAttribute('aria-label',storyNumber+' '+story.title+(secondary?', '+secondary:''));
   const portrait=storyPortrait(story);
   if(status==='completed')portrait.append(ui.svg('ui/checkmark.svg',{circle:COLORS.green},'catalog-complete-check'));
   tile.append(portrait,label);grid.append(tile);
@@ -124,7 +126,7 @@ export function storyListView(ui,path,{lesson,progress,lessons,stories,activeSto
 }
 export function summaryDialog(ui,story,lesson,color){
  const summary=storySummary(story,lesson);
- return ui.dialog('Summary',el('p','help-copy',summary??'A summary will be available when this story is ready.'),{color});
+ return ui.dialog('Summary',el('p','help-copy',summary??'A summary will be available when this story is ready.'),{color,ink:pathTextColor(pathForStory(story.id))});
 }
 export function storyDetailView(ui,story,{lesson,progress,color,onBegin}){
  const content=el('section','catalog-detail-scroll');

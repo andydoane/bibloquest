@@ -22,7 +22,7 @@ documentation describes the current implementation.
 BibloQuest currently provides:
 
 - A child-facing web application.
-- A catalog of 123 stories organized into six Story Paths.
+- A catalog of 123 stable curriculum IDs organized into thirteen Story Paths (D080).
 - Multiple discoverable six-day devotionals (OT55 is the existing developer specimen).
 - Calendar-gated devotional progression.
 - Questions, Challenge games, prayer and trail activities.
@@ -31,6 +31,12 @@ BibloQuest currently provides:
 - Developer preview and isolated actual-app QA environments.
 - Review Studio for curriculum development and approval.
 - A static development workspace deployed through GitHub Pages.
+
+The child catalog keeps canonical OT/NT story order and IDs independent of
+path membership, display order, preferred foreground and theme. The path
+list derives one-based Story labels from its ordered IDs. The path color
+flows into the catalog and existing devotional accent surfaces; named
+preview overrides and the shared game palette remain unchanged.
 
 Multiple story journeys and cross-story treasures belong to one implicit local child profile. The child-profile chooser/editor, native applications and production distribution remain future capabilities.
 
