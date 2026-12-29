@@ -2,6 +2,29 @@
 
 ## Current status — December 29, 2026
 
+### Next development initiative — Challenge microgames
+
+- The owner has established a collection of 18 Challenge microgames,
+  including the existing Food Slice implementation for True/False.
+- CHALLENGE-MICROGAMES.md is the authoritative living tracker for
+  microgame specifications, question-type compatibility, artwork,
+  implementation status, proposed development order and open decisions.
+- Read CHALLENGE-MICROGAMES.md before planning or implementing any
+  Challenge microgame work. Use PROJECT-MAP.md to locate relevant
+  source files and tests.
+- Extend the existing Challenge host, microgame registry and shared
+  effects where practical. Preserve approved curriculum, default
+  presentations, answer validation, rewards and journey progression.
+- Proposed D083 scope: review existing infrastructure and implement
+  Inflate the Answer (CM06), Tap the Answer (CM07) and Spin the
+  Answer (CM08). No new artwork is anticipated for these three games.
+- The owner has not yet authorized D083 implementation. Resolve
+  relevant design decisions and agree on scope before proceeding.
+- Update the dedicated microgame document as development progresses.
+  Keep this handoff focused on current status and next steps.
+- Continue curriculum authoring in parallel. Trail Jump is working
+  and further gameplay polish is deferred.
+
 ### D082 — Trail Jump and activity rotation (candidate)
 
 Verified main `91e6e7621079` and no open PRs at start. Owner confirms

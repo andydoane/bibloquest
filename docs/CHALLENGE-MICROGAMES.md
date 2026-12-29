@@ -1,0 +1,612 @@
+# BibloQuest — Challenge Microgames
+
+## Purpose
+
+This living document tracks the design, development, artwork requirements, implementation status and acceptance of Daily Challenge microgames.
+
+The goal is to provide a wide variety of playful, interactive ways for children to answer Bible questions without changing the underlying approved curriculum. Microgames should make Daily Challenges feel fresh and entertaining as children progress through their devotional journeys.
+
+This document is the primary planning reference for Challenge microgame development. Update it as games are designed, implemented, tested and refined.
+
+Individual implementation tasks require owner authorization. Inclusion in this document does not constitute implementation approval.
+
+## Current status — December 29, 2026
+
+- All eight Challenge question types have their existing default presentations.
+- Food Slice is implemented for True/False questions.
+- Seventeen additional microgames have been proposed.
+- Expanding the Challenge microgame collection is the next major gameplay development initiative following D082.
+- Trail Jump polish is deferred while Challenge microgame development proceeds.
+- No new microgame artwork has been finalized for this initiative.
+
+## Question types
+
+The eight supported Challenge question types are:
+
+1. Multiple Choice — One Word
+2. Multiple Choice — Phrase Answers
+3. True/False
+4. Fill in the Blank
+5. Matching
+6. Sequence
+7. Multiple Select
+8. Categorization
+
+Many microgames can support multiple question types through shared presentation and interaction mechanics.
+
+## Proposed design principles
+
+- Preserve the approved question, correct answer and biblical meaning.
+- Separate gameplay presentation from curriculum answer validation.
+- Make interactions playful, intuitive and forgiving.
+- Avoid penalizing children for accidental taps, missed moving targets or incomplete gestures.
+- Keep the focus on Bible knowledge rather than demanding arcade skills.
+- Support touch, mouse and appropriate keyboard interaction.
+- Maintain responsive layouts for phones and tablets.
+- Preserve existing Challenge rewards, progression, feedback and Check Bible functionality.
+- Reuse existing design tokens, effects, particles and shared UI components where practical.
+- Keep gameplay timing, sizes, speeds and other adjustable variables in clearly identified configuration files.
+- Provide isolated Developer Playground testing for every implemented microgame.
+- Support pause, resume, interruption and teardown without duplicate answers, rewards or progression.
+- Respect instruction and reduced-motion preferences.
+- Do not introduce new curriculum authoring requirements merely to support a microgame.
+
+These principles should be reviewed against the existing Challenge architecture before implementation.
+
+## Compatibility matrix
+
+The following matrix describes intended eligibility, not current implementation.
+
+| ID | Microgame | One Word | Phrase | T/F | Fill Blank |
+|---|---|---|---|---|---|
+| CM01 | Rotate the Arrow | Yes | Yes | Yes | Yes |
+| CM02 | Rotating Answers | Yes | Yes | Yes | Yes |
+| CM03 | Plug In the Answer | Yes | Yes | Yes | Yes |
+| CM04 | Insert the Key | Yes | Yes | Yes | Yes |
+| CM05 | Poke the Wrong Answers | Yes | Yes | Yes | Yes |
+| CM06 | Inflate the Answer | Yes | Yes | Yes | Yes |
+| CM07 | Tap the Answer | Yes | Yes | Yes | Yes |
+| CM08 | Spin the Answer | Yes | Yes | Yes | Yes |
+| CM09 | Fish the Answer | Yes | Yes | Yes | Yes |
+| CM10 | Car Answers | Yes | Yes | Yes | Yes |
+| CM11 | Feed the Dog | Yes | Yes | Yes | Yes |
+| CM12 | Feed the Cat | Yes | Yes | Yes | Yes |
+| CM13 | Trash the Wrong Answers | Yes | Yes | Yes | Yes |
+| CM14 | Burn the Wrong Answers | Yes | Yes | Yes | Yes |
+| CM15 | Step on the Answer | Yes | Yes | Yes | Yes |
+| CM16 | Bouncing Answers | Yes | No | Yes | Conditional |
+| CM17 | Food Slice | Yes | No | Yes | Conditional |
+| CM18 | Unscramble | Yes | No | No | Conditional |
+
+Conditional Fill in the Blank eligibility requires all answer choices to be single words.
+
+Additional answer-length and layout restrictions may be established during implementation.
+
+## Development tracker
+
+| ID | Microgame | Status | Anticipated artwork |
+|---|---|---|---|
+| CM01 | Rotate the Arrow | Proposed | Arrow, possibly code-drawn |
+| CM02 | Rotating Answers | Proposed | Colorful beach ball |
+| CM03 | Plug In the Answer | Proposed | Plug and outlet |
+| CM04 | Insert the Key | Proposed | Key and lock |
+| CM05 | Poke the Wrong Answers | Proposed | Balloon and needle |
+| CM06 | Inflate the Answer | Proposed | None anticipated |
+| CM07 | Tap the Answer | Proposed | None anticipated |
+| CM08 | Spin the Answer | Proposed | None anticipated |
+| CM09 | Fish the Answer | Proposed | Fish head, tail and hook |
+| CM10 | Car Answers | Proposed | Wheels; investigate Finale asset reuse |
+| CM11 | Feed the Dog | Proposed | Dog, expressions and bone caps |
+| CM12 | Feed the Cat | Proposed | Cat, expressions and fish pieces |
+| CM13 | Trash the Wrong Answers | Proposed | Trash can |
+| CM14 | Burn the Wrong Answers | Proposed | Match; flame generated by code |
+| CM15 | Step on the Answer | Proposed | Giant foot |
+| CM16 | Bouncing Answers | Proposed | None anticipated |
+| CM17 | Food Slice | Implemented for T/F; expansion proposed | Existing artwork |
+| CM18 | Unscramble | Proposed | None anticipated |
+
+Suggested status terminology:
+
+- Proposed
+- Design in progress
+- Ready for implementation
+- Implemented — testing pending
+- Owner accepted
+- Polish pending
+
+Record implementation decision numbers, PR references and acceptance results as each game progresses. Do not mark physical-device acceptance without owner confirmation.
+
+---
+
+## Microgame specifications
+
+### CM01 — Rotate the Arrow
+
+**Supported types:** One Word, Phrase Answers, True/False, Fill in the Blank.
+
+Display only the correct answer and one randomly selected incorrect answer, arranged vertically.
+
+An arrow is positioned between the two answers, initially pointing sideways.
+
+- The child taps and holds the arrow to rotate it slowly.
+- After sufficient holding, the arrow snaps into position pointing toward an answer.
+- The child presses the Check Answer button at the bottom to submit the selected answer.
+- The child should be able to change the arrow's selection before submitting.
+
+Rotation direction, speed, snapping behavior and initial orientation remain to be determined.
+
+### CM02 — Rotating Answers
+
+**Supported types:** One Word, Phrase Answers, True/False, Fill in the Blank.
+
+Display the correct answer and one incorrect answer, with a colorful beach ball-style circle between them.
+
+- The two answers and the ball rotate together around the center of the ball.
+- The child taps the central ball to stop the rotation when the correct answer is at the top.
+- Stopping the rotation submits the selected answer.
+- Reveal whether the selection was correct.
+
+Determine how answers remain readable during rotation and how stopping near a boundary is handled. Timing should be forgiving.
+
+### CM03 — Plug In the Answer
+
+**Supported types:** One Word, Phrase Answers, True/False, Fill in the Blank.
+
+Display an electrical outlet to the left of each answer. Position a draggable plug at the bottom of the gameplay area.
+
+- Draw the electrical cord dynamically using code.
+- The cord follows the plug as the child drags it.
+- The child inserts the plug into the outlet beside the chosen answer.
+- A correct answer lights up.
+- An incorrect answer produces an explosion effect, followed by resetting the plug and answers.
+
+Artwork: plug and outlet.
+
+### CM04 — Insert the Key
+
+**Supported types:** One Word, Phrase Answers, True/False, Fill in the Blank.
+
+Use a similar interaction to CM03.
+
+- Display a lock beside each answer.
+- Position a draggable key at the bottom.
+- The child drags the key into the lock beside the chosen answer.
+- Reveal whether the selection was correct.
+
+Consider unlocking animations and appropriate incorrect-answer effects.
+
+Artwork: key and lock.
+
+### CM05 — Poke the Wrong Answers
+
+**Supported types:** One Word, Phrase Answers, True/False, Fill in the Blank.
+
+Display a colorful balloon to the left of each answer and a draggable needle at the bottom.
+
+- The child drags the needle toward the balloons beside incorrect answers.
+- When the needle tip contacts a balloon, the entire associated answer pops.
+- Continue until only one answer remains.
+- Reveal whether the remaining answer is correct.
+
+The interaction should support the actual number of available answers, including True/False questions.
+
+Artwork: balloons and needle.
+
+### CM06 — Inflate the Answer
+
+**Supported types:** One Word, Phrase Answers, True/False, Fill in the Blank.
+
+The child taps and holds the answer they believe is correct.
+
+- The selected answer gradually inflates while held.
+- After reaching a predetermined size, the answer bursts in a particle explosion.
+- Reveal whether the selected answer was correct.
+
+Determine inflation duration, maximum scale and behavior when the child releases early.
+
+No additional artwork anticipated.
+
+### CM07 — Tap the Answer
+
+**Supported types:** One Word, Phrase Answers, True/False, Fill in the Blank.
+
+A variation of CM06 using repeated taps instead of a continuous hold.
+
+- Each separate tap increases the selected answer's size.
+- After a predetermined number of taps, the answer bursts in a particle explosion.
+- Reveal whether the selected answer was correct.
+
+Approximately ten taps is the initial owner suggestion. Keep the required tap count configurable.
+
+Determine what happens when the child switches between answers before completing the interaction.
+
+No additional artwork anticipated.
+
+### CM08 — Spin the Answer
+
+**Supported types:** One Word, Phrase Answers, True/False, Fill in the Blank.
+
+The child taps and holds the selected answer.
+
+- The answer begins spinning like a helicopter viewed from above.
+- The longer the child holds, the faster the answer spins.
+- Eventually the answer scales up while continuing to spin, creating the appearance of a helicopter taking off.
+- Reveal whether the selected answer was correct.
+
+Keep acceleration, maximum rotation speed, hold duration and takeoff scaling configurable.
+
+No additional artwork anticipated.
+
+### CM09 — Fish the Answer
+
+**Supported types:** One Word, Phrase Answers, True/False, Fill in the Blank.
+
+Transform the answer area into an underwater scene.
+
+- A water overlay rises into the gameplay area, stopping below the question.
+- The water surface oscillates in a sine-wave pattern.
+- Answers float through the water as fish.
+- Each fish consists of a colored rectangular answer with attached head and tail artwork.
+- The child taps the desired fish.
+- A fishing hook descends, catches the selected fish and pulls it upward.
+- Reveal whether the selected answer was correct.
+
+Phrase answers should support two-line text to avoid excessively long fish.
+
+Determine swimming speed, direction, spacing, water appearance and hook timing.
+
+Artwork: fish head, fish tail and fishing hook. Water and wave effects should be generated by code.
+
+### CM10 — Car Answers
+
+**Supported types:** One Word, Phrase Answers, True/False, Fill in the Blank.
+
+Answers move through the gameplay area as cars, using colored answer rectangles with attached wheels.
+
+- The child taps the desired car.
+- A correct answer accelerates and zooms off the screen.
+- An incorrect answer explodes in a poof.
+- Provide appropriate answer feedback.
+
+Phrase answers should support two-line text to avoid excessively long cars.
+
+Investigate reuse of wheel artwork and movement techniques from the existing Finale car elimination animation.
+
+### CM11 — Feed the Dog
+
+**Supported types:** One Word, Phrase Answers, True/False, Fill in the Blank.
+
+Display each answer as a white dog bone, using bone-shaped end caps attached to a rectangular answer area.
+
+A dog is positioned at the bottom of the gameplay area.
+
+- The child drags the selected bone to the dog.
+- A correct answer displays a happy dog face.
+- An incorrect answer displays a disgusted dog face.
+- The dog expressions replace the ordinary correct/incorrect visual popup while retaining the underlying answer feedback and progression behavior.
+
+Artwork: dog, happy and disgusted dog expressions, bone end caps.
+
+### CM12 — Feed the Cat
+
+**Supported types:** One Word, Phrase Answers, True/False, Fill in the Blank.
+
+A variation of CM11.
+
+- Display each answer as a fish.
+- Position a cat at the bottom of the gameplay area.
+- The child drags the selected fish to the cat.
+- Display a happy or disgusted cat expression according to the result.
+
+Artwork: cat, happy and disgusted cat expressions, fish head and tail pieces.
+
+Investigate sharing fish artwork with CM09.
+
+### CM13 — Trash the Wrong Answers
+
+**Supported types:** One Word, Phrase Answers, True/False, Fill in the Blank.
+
+Position a trash can at the bottom of the gameplay area.
+
+- The child drags incorrect answers into the trash can.
+- Discarded answers disappear.
+- Continue until only one answer remains.
+- Reveal whether the remaining answer is correct.
+
+Support the actual number of answer choices rather than requiring a fixed number of incorrect answers.
+
+Artwork: trash can.
+
+### CM14 — Burn the Wrong Answers
+
+**Supported types:** One Word, Phrase Answers, True/False, Fill in the Blank.
+
+Display answers as parchment-colored rectangles with a circular ignition target to the left of each answer.
+
+Position a draggable lit match at the bottom of the gameplay area.
+
+- The match has a code-generated flame effect.
+- The child drags the match tip to the ignition target of an incorrect answer.
+- The answer burns away from left to right.
+- A moving burn edge emits white, orange and yellow particles.
+- The child burns away all but one answer.
+- Reveal whether the remaining answer is correct.
+
+Support questions with different numbers of answer choices.
+
+Artwork: match. Flame, clipping and burn particles should be generated by code where practical.
+
+### CM15 — Step on the Answer
+
+**Supported types:** One Word, Phrase Answers, True/False, Fill in the Blank.
+
+The child taps the answer they believe is correct.
+
+- A giant cartoon foot descends from above, inspired by the Monty Python giant-foot gag.
+- The foot stomps the selected answer flat.
+- A particle burst accompanies the impact.
+- Reveal whether the selected answer was correct.
+
+Artwork: original giant-foot sprite.
+
+Investigate reuse of existing Finale impact animation and particle techniques.
+
+### CM16 — Bouncing Answers
+
+**Supported types:** True/False, One Word, eligible Fill in the Blank.
+
+Display three answers, or both answers for True/False, moving around the answer area like a bouncing DVD screensaver.
+
+- Answers bounce off the boundaries of the gameplay area.
+- The child taps the desired moving answer.
+- The selected answer splats.
+- Reveal whether the selected answer was correct.
+
+For questions with more than three choices, use the correct answer and two randomly selected incorrect answers.
+
+Determine movement speed, collision behavior, answer spacing and splat effects. Keep targets sufficiently large and movement sufficiently forgiving for children.
+
+No additional artwork anticipated.
+
+### CM17 — Food Slice
+
+**Current implementation:** True/False.
+
+**Proposed expanded eligibility:** One Word and eligible Fill in the Blank.
+
+Retain the existing Food Slice gameplay and visual design.
+
+Investigate adapting the existing implementation to support single-word answers and questions with more than two choices.
+
+Review the current source and tests before defining expansion requirements. Do not unnecessarily rewrite the working True/False implementation.
+
+### CM18 — Unscramble
+
+**Supported types:** One Word and eligible Fill in the Blank.
+
+Use only the correct answer, with its letters scattered around the gameplay area.
+
+- The child taps the letters in the correct order to reconstruct the word.
+- Selected letters move into their appropriate positions.
+- Completing the word successfully answers the question.
+
+Determine handling of repeated letters, capitalization, punctuation, numbers, unusually long words and incorrect letter selections.
+
+Eligibility must account for the actual answer text, not just the question type.
+
+No additional artwork anticipated.
+
+---
+
+## Remaining question types
+
+The owner has not yet established microgame designs for Matching, Sequence, Multiple Select or Categorization.
+
+Retain their existing default presentations while developing the initial microgame collection.
+
+The following are brainstorming suggestions only, not owner-approved designs.
+
+### Matching — Connect the Wires
+
+Connect matching items by dragging colored electrical wires between terminals. Correct connections light up.
+
+### Sequence — Build the Train
+
+Represent items as train carriages. Arrange the carriages in the correct order, then animate the completed train driving away.
+
+### Multiple Select — UFO Collector
+
+Tap selected answers to have a UFO collect them with a tractor beam. Provide a way to undo selections before checking the answer.
+
+### Categorization — Sorting Factory
+
+Present items on a conveyor belt and allow children to move them into the appropriate colored containers.
+
+Revisit these ideas after establishing the initial shared microgame framework.
+
+## Shared mechanics and architecture
+
+Investigate the existing Challenge host, Food Slice implementation, microgame registry and shared effects before introducing new infrastructure.
+
+Extend existing architecture where practical rather than replacing working systems.
+
+### Eligibility and registration
+
+The proposed framework should allow each registered microgame to declare:
+
+- Supported question types.
+- Answer-count requirements.
+- Answer-length and text-format restrictions.
+- Any additional eligibility requirements.
+- Instructions and presentation requirements.
+- Gameplay implementation and configuration.
+
+Newly implemented games should become eligible through registration rather than requiring repeated changes throughout the Challenge host.
+
+Questions without an eligible microgame must retain their existing default presentation.
+
+### Answer selection
+
+Some games use fewer answer choices than the authored question contains.
+
+- Always include the authored correct answer.
+- Randomly select the required number of incorrect answers from the authored choices.
+- Randomize answer positions where appropriate.
+- Never invent new incorrect answers.
+- Preserve original answer identifiers for validation.
+- Keep the selected answer set stable during an active attempt.
+
+Elimination games should generally use all available authored choices.
+
+### Shared interaction components
+
+Potential reusable components include:
+
+| Component | Applicable games |
+|---|---|
+| Drag an object to an answer | CM03, CM04, CM05, CM14 |
+| Drag an answer to a target | CM11, CM12, CM13 |
+| Press-and-hold interaction | CM01, CM06, CM08 |
+| Repeated tap interaction | CM07 |
+| Moving answer targets | CM02, CM09, CM10, CM16 |
+| Eliminate incorrect answers | CM05, CM13, CM14 |
+| Answer scaling and particle bursts | CM05, CM06, CM07, CM15, CM16 |
+| Rotation and acceleration | CM01, CM02, CM08 |
+| Composite answer artwork | CM09, CM10, CM11, CM12 |
+| Specialized word interactions | CM17, CM18 |
+
+These are opportunities for reuse, not requirements to create a large generic abstraction before implementing individual games.
+
+Develop shared components incrementally as actual implementation needs become clear.
+
+### State and lifecycle
+
+Microgames must integrate with the existing Challenge lifecycle.
+
+Investigate and preserve:
+
+- Answer validation and feedback.
+- Incorrect-answer retries.
+- Check Bible assistance.
+- Instruction preferences.
+- Current-version progress persistence.
+- Pause and resume.
+- Backgrounding and navigation.
+- Daily completion and rewards.
+- Isolated QA and Playground state.
+- Completed-story review behavior.
+
+Do not add special cross-version migration or test-save reconciliation solely to accommodate ongoing prototype development unless separately authorized.
+
+## Artwork planning
+
+The owner will supply custom artwork as needed.
+
+Before requesting artwork for a particular implementation, establish:
+
+- Required sprites and variants.
+- Recommended source dimensions and aspect ratios.
+- Transparency requirements.
+- Attachment points and alignment.
+- Whether existing assets can be reused.
+- Which effects are better generated through code.
+
+A possible shared asset directory is `public/assets/challenge-microgames/`. Confirm the appropriate location against existing repository conventions before implementation.
+
+Register and verify new shared assets according to PROTOTYPE-ASSETS.md and the existing asset verification workflow.
+
+Do not alter existing owner artwork unnecessarily.
+
+## Developer Playground
+
+Every implemented microgame should be individually selectable in Developer Playground.
+
+Where applicable, provide representative examples of:
+
+- One Word Multiple Choice.
+- Phrase Multiple Choice.
+- True/False.
+- Fill in the Blank.
+- Different answer counts and lengths.
+- Correct and incorrect interactions.
+- Retry and reset behavior.
+
+Expose useful gameplay tuning controls where practical, using the same defaults as the normal app.
+
+Playground testing must not modify normal devotional progress, rewards or saved answers.
+
+## Proposed implementation order
+
+The following development sequence is provisional. The owner may change priorities at any time.
+
+| Phase | Scope |
+|---|---|
+| 1 | Review existing framework; CM06 Inflate, CM07 Tap, CM08 Spin |
+| 2 | Shared object dragging; CM03 Plug, CM04 Key |
+| 3 | Shared answer dragging; CM11 Dog, CM12 Cat, CM13 Trash |
+| 4 | Elimination and impact effects; CM05 Balloons, CM14 Burn, CM15 Foot |
+| 5 | Rotation interactions; CM01 Arrow, CM02 Rotating Answers |
+| 6 | Moving targets; CM16 Bouncing, CM09 Fish, CM10 Cars |
+| 7 | CM18 Unscramble and CM17 Food Slice expansion |
+| 8 | Explore Matching, Sequence, Multiple Select and Categorization |
+
+### Proposed first implementation — D083
+
+Review the existing Challenge architecture and implement the first group of new microgames:
+
+- CM06 — Inflate the Answer.
+- CM07 — Tap the Answer.
+- CM08 — Spin the Answer.
+
+These games require no anticipated new artwork and provide an opportunity to establish shared interaction, animation, registration and testing patterns.
+
+The precise implementation scope and game behavior must be discussed and authorized before development begins.
+
+## Outstanding design decisions
+
+Resolve these decisions incrementally, before implementing the affected functionality.
+
+- Should default question presentations participate in randomized microgame selection, or serve only as fallbacks?
+- How should microgames be randomized across questions, days and lessons?
+- Should a microgame repeat within a lesson when other compatible games are available?
+- Should retries retain the same microgame and answer arrangement?
+- Should completed-story review use microgames or default presentations?
+- How should early release and switching between answers behave in hold and repeated-tap games?
+- What answer-length limits are needed for moving and composite answer layouts?
+- How should timing-based interactions remain accessible and forgiving?
+- How should Unscramble handle incorrect letter selections and unusual answer text?
+- Which gameplay parameters should be exposed in Developer Playground?
+- What reduced-motion alternatives are appropriate for each game?
+- What artwork dimensions and attachment conventions should be standardized?
+
+Do not treat proposed answers to these questions as established product decisions until confirmed by the owner.
+
+## Validation and acceptance
+
+Each implementation should include proportional automated and owner testing.
+
+Verify applicable eligibility, answer selection, correct and incorrect results, retries, duplicate-input prevention, progress persistence, pause/resume, teardown, responsive layout, accessibility and QA isolation.
+
+Confirm that existing default question presentations and previously implemented microgames remain functional.
+
+Record automated test results and limitations accurately. Record physical-device acceptance only when confirmed by the owner.
+
+Use TESTING.md for detailed validation procedures and outstanding acceptance checks.
+
+## Documentation maintenance
+
+- CHALLENGE-MICROGAMES.md — living microgame specifications, compatibility, development tracker and remaining decisions.
+- PROJECT-HANDOFF.md — current priority, latest implementation and next authorized task.
+- PROJECT-MAP.md — relevant implementation files, tests and documentation lookup.
+- ARCHITECTURE.md — implemented technical architecture and state boundaries.
+- DESIGN-BIBLE.md — confirmed product and visual decisions.
+- DECISION-LOG.md — significant approved development decisions.
+- TESTING.md — validation and acceptance requirements.
+- PROTOTYPE-ASSETS.md — registered and verified artwork.
+- IDEAS.md — future features outside the active microgame initiative.
+
+Avoid duplicating the complete microgame inventory across multiple documents.
+
+Follow AGENTS.md and DEVELOPMENT-WORKFLOW.md. Prefer Instant for planning and manageable development increments. Obtain owner authorization before implementation or escalation.
+
+The owner retains control of product decisions, artwork, curriculum approval, merging and release.
