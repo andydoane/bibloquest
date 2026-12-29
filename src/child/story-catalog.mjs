@@ -42,10 +42,9 @@ const pathDefinitions=[
  ['Death and Resurrection','#ff7e51','#ffffff',range('nt',27,35)],
  ['The Early Church','#7f66c6','#ffffff',range('nt',36,44)]
 ];
-// Revised covers are not yet available. The original six covers are not
-// assigned to these new paths.
+// D081: the owner-supplied 3:4 cover number matches the path number.
 export const STORY_PATHS=Object.freeze(pathDefinitions.map(([description,color,accentInk,storyIds],i)=>Object.freeze({
- id:'path-'+String(i+1).padStart(2,'0'),title:'Story Path '+(i+1),description,color,accentInk,cover:null,
+ id:'path-'+String(i+1).padStart(2,'0'),title:'Story Path '+(i+1),description,color,accentInk,cover:`story-path/story-path-cover-${i+1}.png`,
  storyIds:Object.freeze(storyIds)
 })));
 export const storyById=(id)=>STORIES.find(s=>s.id===id)??null;

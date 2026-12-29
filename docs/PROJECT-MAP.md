@@ -223,6 +223,7 @@ Consider both Node.js and browser validation environments.
 | public/assets/gems/ | Gem artwork |
 | public/assets/quiz/ | Quiz elimination artwork |
 | public/assets/stories/ | Story artwork |
+| public/assets/story-path/ | Numbered Story Path covers |
 | public/assets/trail-games/ | Footsteps scenery and prints |
 | public/assets/trails/ | Trail maps and markers |
 | public/assets/treasures/ | Collectible artwork |

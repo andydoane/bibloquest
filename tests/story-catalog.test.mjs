@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
 import {STORIES,STORY_PATHS,storyById,pathById,pathForStory,stepPath,swipeDirection,storyStatus,storySummary} from '../src/child/story-catalog.mjs';
 import {freshProgress,readProgress,seedTestProgress,startDay,finishScreen,checkActivity,status} from '../src/child/journey.mjs';
 import {COLORS,devotionalPalette,pathTextColor} from '../src/child/layout.mjs';
@@ -32,7 +33,7 @@ test('owner catalog retains 123 stable OT/NT IDs and exact thirteen-path order, 
   const [description,color,accentInk,ids]=expected[i];
   assert.equal(path.title,'Story Path '+(i+1));assert.equal(path.id,'path-'+String(i+1).padStart(2,'0'));
   assert.deepEqual([path.description,path.color,path.accentInk,path.storyIds],expected[i]);
-  assert.equal(path.cover,null);assert.equal(pathById(path.id),path);
+  assert.equal(path.cover,'story-path/story-path-cover-'+(i+1)+'.png');assert.equal(pathById(path.id),path);
   assert.ok(ids.every(id=>storyById(id)&&pathForStory(id)===path));
  });
  assert.equal(storyById('ot01').title,'God Creates the Universe');
@@ -42,6 +43,18 @@ test('owner catalog retains 123 stable OT/NT IDs and exact thirteen-path order, 
  assert.equal(storyById('nt21').code,'NT 21');
  assert.equal(storyById('ot80'),null);
  assert.equal(STORIES.filter(s=>s.artwork).length,0);
+});
+test('all thirteen cover PNGs have the intended dimensions and registered checksums',async()=>{
+ const manifest=(await readFile(new URL('../docs/prototype-assets.sha256',import.meta.url),'utf8')).trim().split(/\r?\n/);
+ const registered=manifest.filter(row=>row.includes('  public/assets/story-path/'));
+ assert.equal(registered.length,13);
+ for(const path of STORY_PATHS){
+  const file='public/assets/'+path.cover;
+  const bytes=await readFile(new URL('../'+file,import.meta.url));
+  assert.equal(bytes.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
+  assert.equal(bytes.readUInt32BE(16),1086);assert.equal(bytes.readUInt32BE(20),1448);
+  assert.ok(registered.includes(createHash('sha256').update(bytes).digest('hex')+'  '+file),file);
+ }
 });
 test('path navigation wraps, arbitrary path collections work, and vertical gestures are not swipes',()=>{
  assert.equal(stepPath('path-01',-1),'path-13');assert.equal(stepPath('path-13',1),'path-01');
@@ -107,12 +120,30 @@ function withDom(run){
  ui.releaseBanners=node=>{node.released=true};ui.fit=()=>{};
  try{return run(ui,dialogs)}finally{if(before===undefined)delete globalThis.document;else globalThis.document=before}
 }
+test('every path renders its own cover; missing or failed artwork retains the clickable Bible placeholder',()=>withDom(ui=>{
+ const opened=[];
+ for(const path of STORY_PATHS){
+  const view=pathView(ui,path,{onPath:()=>{},onOpen:id=>opened.push(id)});
+  const card=view.children[1],art=card.children[0];
+  assert.equal(art.className,'catalog-cover-art');assert.ok(art.src.endsWith('/public/assets/'+path.cover));
+  card.click();
+ }
+ assert.deepEqual(opened,STORY_PATHS.map(path=>path.id));
+ const path=STORY_PATHS[0],callbacks={onPath:()=>{},onOpen:id=>opened.push(id)};
+ const card=pathView(ui,path,callbacks).children[1];
+ card.children[0].handlers.error();
+ assert.equal(card.children.length,1);
+ assert.equal(card.children[0].children[1].textContent,'Cover coming soon');card.click();
+ const missing=pathView(ui,{...path,cover:null},callbacks).children[1];
+ assert.equal(missing.children[0].children[1].textContent,'Cover coming soon');missing.click();
+ assert.deepEqual(opened.slice(-2),[path.id,path.id]);
+}));
 test('story cards and carousel controls dispatch navigation; unavailable story has disabled begin and honest summary',()=>withDom((ui,dialogs)=>{
  const selection=[],paths=[];
  const view=pathView(ui,pathById('path-01'),{onPath:(id,delta)=>paths.push([id,delta]),onOpen:id=>selection.push(id)});
  const [title,cover,arrows,description,position]=view.children;
  assert.equal(description.textContent,'In the Beginning');assert.equal(position.textContent,'1 of 13');
- assert.equal(cover.children[0].children[1].textContent,'Cover coming soon');
+ assert.equal(cover.children[0].className,'catalog-cover-art');assert.ok(cover.children[0].src.endsWith('/public/assets/story-path/story-path-cover-1.png'));
  assert.equal(title.textContent,'Story Path 1');cover.click();arrows.children[0].click();arrows.children[1].click();
  assert.deepEqual(selection,['path-01']);assert.deepEqual(paths,[['path-13',-1],['path-02',1]]);
  const list=storyListView(ui,pathById('path-06'),{lesson,progress:freshProgress(),onSelect:id=>selection.push(id),onScroll:()=>{}});

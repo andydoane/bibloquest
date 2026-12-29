@@ -1,26 +1,26 @@
 # BibloQuest — Living Project Handoff
 
-## Current status — December 27, 2026
+## Current status — December 28, 2026
 
-### D080 — Thirteen Story Paths (candidate)
+### D081 — Story Path covers (candidate)
 
-Verified main `a6e60f5fa0a4`, PR #63 merged, no open PRs at start.
-Owner confirms D079 Finale finishing touches work well. D076 Story Path
-slide is merged; device acceptance can be combined with D080.
+Verified main `2bdbd3d37d09`, PR #64 merged and no open PRs at start.
+Owner confirms the thirteen Story Paths are working. D080 catalog
+membership, order, colors and story numbers are accepted as reported;
+no separate full-week replay required. D079 Finale finishing touches
+are owner-accepted. Other outstanding focused device checks remain below.
 
-D080 expands the catalog to eight OT and five NT paths, preserving
-all 123 original curriculum IDs and canonical ordering; Path 11
-uses the owner's explicit revised display order. Existing carousel
-and list layouts, 350 ms slide, availability and saved progress are
-unchanged. Child-facing Story numbers restart in each path; path colors
-apply to existing catalog and devotional surfaces with legible text.
-The original six cover files remain unassigned until revised artwork
-is supplied. Exact groups and colors: DESIGN-BIBLE.md D080.
+The owner supplied thirteen 1086 × 1448 PNG covers; their exact bytes
+match the repository. D081 maps each path to its numbered artwork in
+`public/assets/story-path/` and registers all thirteen SHA-256 entries.
+The existing shared allowlist/build handles the images. The Bible
+placeholder remains available for an unassigned or failed cover.
+No artwork, screen layout, slide, curriculum or progress changes.
 
-Local: 53/53 targeted catalog, profile, QA, journey, prayer and
-story-review tests passed; all changed JS syntax checks passed.
-Full integration/build CI, physical iPhone and tablet acceptance pending.
-See TESTING.md D080; no full-week reset required.
+Local: 55/55 targeted catalog/profile/QA/journey/prayer/story-review
+tests; covers match checksums and exact dimensions, changed JS syntax
+checks pass. Full HTTP/static build checks rely on repository CI;
+browser/iPhone appearance and loading remain pending. See TESTING.md D081.
 
 ### Recent authoring refinements — D072–D075
 
@@ -224,11 +224,9 @@ owner-managed.
 
 ## Next tasks
 
-1. Review D080 PR and Actions; merge only when satisfactory, then
-   verify the thirteen-path carousel/list and existing journeys on
-   iPhone (TESTING.md D080 includes D076 slide checks). Owner will
-   prepare thirteen revised covers separately. Continue authoring
-   lessons with their preferred Story Reference.
+1. Review D081 PR and Actions; merge only when satisfactory, then
+   verify the thirteen covers on iPhone (TESTING.md D081).
+   Continue authoring lessons with their preferred Story Reference.
 2. Perform focused D070 physical iPhone acceptance; continue adding and
    testing approved lessons using the Instant curriculum workflow.
 3. Complete outstanding focused D066 and D068 device acceptance.
