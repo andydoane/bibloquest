@@ -1149,10 +1149,10 @@
     "blockers": [],
     "approval": {
       "reviewer": "Andrew Doane",
-      "approvedAt": "2026-12-29T15:29:11.438Z",
+      "approvedAt": "2026-12-29T16:07:33.947Z",
       "scriptureArchiveSha256": "f7b2cb30d4cc527532252a2b527eb41de57487d37d4d00a737c9226879e2621f",
       "releaseReady": false,
-      "contentSha256": "00cc68f8b3f047159a13c9a7062b511e77fe6cd79cbc9303a136746263cdbb55"
+      "contentSha256": "cd322f3b36f624cb65884737424c1fb3f262e6729a600dc6ed25b338587d8f57"
     }
   }
 }
