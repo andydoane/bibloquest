@@ -107,3 +107,71 @@ trail activities. Cosmetic only; no gameplay advantage, no purchase
 requirement for devotional progress. Reuse one right shoe sprite per
 design and mirror it for the left shoe. Economy, ownership, selection
 and profile integration require separate owner decisions; not implemented.
+
+## I009 — Trail shoe shop and customization
+
+**Status:** Owner idea, D082; future enhancement, not implemented.
+
+Allow children to spend collected gems on different shoes to wear during Trail activities. Children can build a collection of shoes and choose which pair to equip.
+
+- Offer different colors, patterns, styles and novelty shoes.
+- Reuse one right shoe sprite per design, mirrored for the left shoe.
+- Use the selected shoes across compatible Trail games.
+- Save purchased shoes and the currently equipped pair independently for each child profile.
+- Shoes are cosmetic only and provide no gameplay advantage.
+
+Gem prices, starting shoes, shop layout and the distinction between collected and spendable gems remain future design decisions. Spending gems should not remove earned gems from completed story frames.
+
+## I010 — Treasure Match
+
+**Status:** Owner idea, December 29, 2026; future unlockable game.
+
+Create a game in which children match treasure pictures to the corresponding Bible story title images. Use the existing story and treasure artwork to reinforce associations between Bible stories and their collected treasures.
+
+The available pool of matching pairs grows as the child unlocks more stories and collects more treasures.
+
+Possible variations include matching several pairs on one screen, selecting the correct story for a displayed treasure, and selecting the correct treasure for a displayed story.
+
+Unlock requirements, round length, difficulty and scoring remain open.
+
+## I011 — Name That Bible Story
+
+**Status:** Owner idea, December 29, 2026; future unlockable game.
+
+Display a Bible story image and present three Bible story titles. The child selects the title that correctly identifies the illustrated story.
+
+Draw from stories the child has already unlocked, with randomized image selection and answer positions. The game naturally expands as the child progresses through more Story Paths.
+
+The goal is to reinforce visual recognition and familiarity with Bible stories.
+
+## I012 — Bible Story Review Quiz
+
+**Status:** Owner idea, December 29, 2026; future unlockable game.
+
+Create a cumulative review quiz that randomly selects questions from the existing Finale quizzes of all Bible stories the child has already unlocked.
+
+- Reuse existing approved quiz questions and answers.
+- Mix questions from different stories and Story Paths.
+- Avoid repeating questions within a single quiz session.
+- Automatically expand the available question pool as additional stories are unlocked.
+- Consider reusing the existing Finale quiz presentation, scoring and elimination animations.
+
+This provides an opportunity to revisit previously learned Bible stories and reinforce long-term retention without replaying entire devotional journeys.
+
+Quiz length, unlock requirements, personal records and rewards remain future design decisions. Review results should not alter original story completion records or Finale scores.
+
+## I013 — Bible Story Sliding Puzzles
+
+**Status:** Owner idea, December 29, 2026; future unlockable game requiring additional artwork.
+
+Create sliding tile puzzles using square versions of the Bible story illustrations. Children slide individual tiles into the empty space to reconstruct the original picture.
+
+- Begin with a 3 × 3 puzzle.
+- Consider 4 × 4 and larger puzzles as optional difficulty levels.
+- Ensure every randomized puzzle is solvable.
+- Provide an optional reference image.
+- Expand the available puzzle collection as the child unlocks more Bible stories.
+
+The owner will generate square versions of the story illustrations specifically for this activity. Existing story artwork should remain unchanged.
+
+Puzzle selection, difficulty levels, move counters, timers, personal records and completion rewards remain future design decisions.
