@@ -68,8 +68,18 @@ Owner main commit 4f1860b1e7b04cf96795d7d109a3f758c9b9996b supplies activities/k
 ### Completed Story Info frame (D052)
 Owner-provided `public/assets/ui/story frame.png` normalized to `public/assets/ui/story-frame.png` with identical PNG bytes (1000×1010 RGBA, SHA-256 `48d1b9f5e16ca3d6f0e7ff2991219582391be7a22afba82bd669448753c99558`). Add to prototype asset manifest for loopback and static builds. Center story art behind frame at width 117.21768/156.45474 of frame width, as supplied in the owner SVG; visual composite checked. Empty settings intact. D053 adds all twelve individual unmodified gem PNGs (gem-01.png through gem-12.png) to the SHA-256 manifest. Shared frame renders only saved slots, each width 14.8675/156.45474 of frame with preserved aspect and exact normalized centers recorded in I001. Both loopback/static runtime allowlists include the gem module and PNGs.
 
-### Story Path covers and catalog placeholders (D054)
-D080: The six old cover PNGs (`public/assets/story-path/story-path-cover-1.png` through `story-path-cover-6.png`) are present but do not correspond to the new thirteen paths. Leave all covers unassigned; reuse the already allowlisted Bible activity icon and irregular story-image-background.svg for placeholders. The owner will supply thirteen revised 3:4 covers in a later packet; only then map them explicitly and register the assets for local/static delivery. No artwork is changed by this packet.
+### Story Path covers and catalog placeholders (D081)
+
+Owner supplied thirteen 1086 × 1448 PNGs (exact 3:4), at
+`public/assets/story-path/story-path-cover-1.png` through
+`story-path-cover-13.png`. Each number matches its D080 path.
+All exact bytes from main `2bdbd3d37d09` are SHA-256 registered in
+`docs/prototype-assets.sha256`; local preview and static export use
+that shared manifest. Keep the existing 3:4 cover frame, with Bible
+icon and “Cover coming soon” for absent or failed artwork. Story
+portraits still use the existing irregular frame and Bible placeholder
+where appropriate. No images regenerated, renamed, or compressed.
+
 
 ### D061 exact owner prayer / recap artwork
 - `activities/lords-prayer.png`: 1212 × 1212 RGBA; owner blob 9614aeb4f0f501b43571a644f5ecb6cecf99ee9a. Above Lord’s Prayer ribbon, shared prompt-art sizing.

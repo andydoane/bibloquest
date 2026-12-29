@@ -618,7 +618,7 @@ Owner iPhone acceptance after merge and green Pages checks, preferably
 Actual App Testing (no reset or full-week replay needed):
 
 - Welcome → Select a Story: browse all 13 covers. Confirm names, colors,
-  numbered headings, placeholder art and 1 of 13 through 13 of 13.
+  numbered headings, cover area (see D081 for revised art) and 1 of 13 through 13 of 13.
   Swipe and use arrows in both directions, including 13 ↔ 1; header
   remains fixed and pages slide together (also D076 acceptance).
 - Open each list: Story numbering restarts at 1. Confirm counts
@@ -631,4 +631,23 @@ Actual App Testing (no reset or full-week replay needed):
 - Resume an existing journey and open an earned treasure if available.
   Verify progress, gems, status, Vault and daily reservation are unchanged.
   Coming Soon remains disabled. Verify tablet layout and Reduce Motion
-  if convenient. No old cover should appear.
+  if convenient. No old cover should appear (superseded by D081’s revised artwork).
+
+
+## D081 — Story Path cover artwork
+
+Local: `node --test tests/story-catalog.test.mjs tests/profile-store.test.mjs tests/app-testing.test.mjs tests/journey.test.mjs tests/prayer.test.mjs tests/story-review.test.mjs` (55/55 passed).
+Four changed JS modules pass syntax checks. All 13 PNGs match
+the owner-uploaded Git blobs, dimensions and manifest checksums.
+DOM tests check each cover, clickable placeholder and image-error
+fallback. Preview integration adds exact HTTP PNG delivery and
+static export byte comparisons. Full integration/build and full
+asset verification rely on CI (selective local source snapshot).
+
+Owner acceptance after merge and green Pages checks: open Actual App
+Testing → Select a Story. Browse all thirteen paths and verify
+numbered covers, correct artwork/title pairings, unchanged framing
+and colors; swipe/tap both directions including 13 ↔ 1. Open a
+cover and return; check phone and tablet if available. On a slow
+connection verify loading settles without layout shifts. No progress
+reset or full-week playthrough needed.

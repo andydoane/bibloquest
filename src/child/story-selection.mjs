@@ -21,10 +21,14 @@ export function pathView(ui,path,{onPath,onOpen}){
  const title=ui.banner(path.title,COLORS.charcoal,COLORS.offWhite);
  const card=button('',()=>onOpen(path.id),'catalog-path-cover');
  card.setAttribute('aria-label','Explore '+path.title);
- if(path.cover)card.append(img(path.cover,'catalog-cover-art'));
- else{
+ function placeholder(){
   const art=el('div','catalog-cover-placeholder');art.append(icon('bible','catalog-cover-icon'),el('span','catalog-cover-note','Cover coming soon'));card.append(art);
  }
+ if(path.cover){
+  const art=img(path.cover,'catalog-cover-art');
+  art.addEventListener('error',()=>{art.remove();placeholder()},{once:true});
+  card.append(art);
+ }else placeholder();
  const arrows=el('div','catalog-path-arrows');
  for(const [delta,label] of [[-1,'Previous Story Path'],[1,'Next Story Path']]){
   const control=button('',()=>onPath(stepPath(path.id,delta),delta),'nav-btn catalog-path-arrow'+(delta>0?' next':''));
