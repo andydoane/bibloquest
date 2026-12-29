@@ -1,0 +1,1158 @@
+{
+  "schemaVersion": 1,
+  "id": "ot04",
+  "title": "Cain and Abel",
+  "storySummary": "The story of the first two brothers, and how anger and jealousy led to a deadly decision.",
+  "storyReference": "Genesis 4",
+  "importantIdea": {
+    "text": "Without faith, it is impossible to please God."
+  },
+  "translation": "BSB",
+  "memoryVerse": {
+    "sourceReference": "Hebrews 11:6",
+    "spans": [
+      {
+        "book": "HEB",
+        "chapter": 11,
+        "startVerse": 6,
+        "endVerse": 6
+      }
+    ]
+  },
+  "days": [
+    {
+      "day": 1,
+      "intro": {
+        "kind": "intro",
+        "text": "Today we begin the story of the first two brothers, and how anger and jealousy led to a deadly decision."
+      },
+      "reading": {
+        "sourceReference": "Genesis 4:1-2",
+        "spans": [
+          {
+            "book": "GEN",
+            "chapter": 4,
+            "startVerse": 1,
+            "endVerse": 2
+          }
+        ],
+        "wordHelps": [
+          {
+            "book": "GEN",
+            "chapter": 4,
+            "verse": 2,
+            "start": 94,
+            "end": 100,
+            "text": "tiller",
+            "explanation": "A farmer who works the soil to grow crops."
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for what jobs Eve's sons did."
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "When God made the first two human beings, he gave them a command: “Have lots of babies and fill my earth!” Adam and Eve got right to work following God’s orders and Eve soon became pregnant. The first human ever born was a baby boy named Cain. A little while later came his baby brother, Abel. As they grew, Adam and Eve gave jobs to their sons to help out the family. Abel was a shepherd who spent his days watching sheep. Their meat was good for food and their wool was great for clothing. His big brother Cain was a farmer, growing plants and vegetables to feed his family."
+        }
+      ],
+      "challenge": {
+        "kind": "microgames",
+        "questions": [
+          {
+            "id": "ot04-d01-q01",
+            "kind": "singleWordChoice",
+            "prompt": "Who did Eve say helped her have a baby?",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 4,
+                  "startVerse": 1,
+                  "endVerse": 1
+                }
+              ]
+            },
+            "choices": [
+              {
+                "id": "a",
+                "text": "God"
+              },
+              {
+                "id": "b",
+                "text": "Serpent"
+              },
+              {
+                "id": "c",
+                "text": "Adam"
+              }
+            ],
+            "correctChoiceId": "a"
+          },
+          {
+            "id": "ot04-d01-q02",
+            "kind": "matching",
+            "prompt": "Tap an item on the left, then tap its match on the right.",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 4,
+                  "startVerse": 2,
+                  "endVerse": 2
+                }
+              ]
+            },
+            "pairs": [
+              {
+                "id": "entry-1",
+                "left": "Cain",
+                "right": "Farmer"
+              },
+              {
+                "id": "entry-2",
+                "left": "Abel",
+                "right": "Shepherd"
+              }
+            ]
+          }
+        ]
+      },
+      "nugget": {
+        "truth": "Children are good gifts from God."
+      },
+      "prayer": {
+        "readingPrompt": "Thank God for the family he has given you.",
+        "petition": "praise"
+      }
+    },
+    {
+      "day": 2,
+      "intro": {
+        "kind": "recap",
+        "prompt": "Eve had two boys named ___.",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Cain and Abel"
+          },
+          {
+            "id": "b",
+            "text": "Bert and Ernie"
+          },
+          {
+            "id": "c",
+            "text": "Adam and Andy"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 4,
+              "startVerse": 1,
+              "endVerse": 1
+            }
+          ]
+        }
+      },
+      "reading": {
+        "sourceReference": "Genesis 4:3-5",
+        "spans": [
+          {
+            "book": "GEN",
+            "chapter": 4,
+            "startVerse": 3,
+            "endVerse": 5
+          }
+        ],
+        "wordHelps": [
+          {
+            "book": "GEN",
+            "chapter": 4,
+            "verse": 5,
+            "start": 83,
+            "end": 94,
+            "text": "countenance",
+            "explanation": "The look or expression on someone’s face."
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for what Cain and Abel offered to God."
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "Giving an offering to God was sort of like giving him a gift. Of course, God really doesn’t need anything. Offerings were simply a way to worship him or say “thank you” for his good gifts. Abel the shepherd offered God some of the best and tastiest meat from his flock of sheep. Cain the farmer offered God some food he had grown. When the brothers brought their gifts to God, he was pleased with Abel’s offering, but not with Cain’s. Why? Did God just not like veggies? Of course he does – he created them! Later this week, we learn why God accepted Abel’s gift, but rejected Cain’s."
+        }
+      ],
+      "challenge": {
+        "kind": "microgames",
+        "questions": [
+          {
+            "id": "ot04-d02-q01",
+            "kind": "matching",
+            "prompt": "Match the brother on the left with what they offered to God.",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 4,
+                  "startVerse": 3,
+                  "endVerse": 4
+                }
+              ]
+            },
+            "pairs": [
+              {
+                "id": "entry-1",
+                "left": "Cain",
+                "right": "Crops"
+              },
+              {
+                "id": "entry-2",
+                "left": "Abel",
+                "right": "Sheep"
+              }
+            ]
+          },
+          {
+            "id": "ot04-d02-q02",
+            "kind": "trueFalse",
+            "prompt": "When God didn't accept his offering, Cain was very angry.",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 4,
+                  "startVerse": 5,
+                  "endVerse": 5
+                }
+              ]
+            },
+            "correct": true
+          }
+        ]
+      },
+      "nugget": {
+        "truth": "Giving to God is a way to worship him and thank him for his good gifts."
+      },
+      "prayer": {
+        "readingPrompt": "Thank God for three good gifts he has given you.",
+        "petition": "kingdom"
+      }
+    },
+    {
+      "day": 3,
+      "intro": {
+        "kind": "recap",
+        "prompt": "God accepted the offering from ___.",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Abel"
+          },
+          {
+            "id": "b",
+            "text": "Cain"
+          },
+          {
+            "id": "c",
+            "text": "Adam"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 4,
+              "startVerse": 4,
+              "endVerse": 5
+            }
+          ]
+        }
+      },
+      "reading": {
+        "sourceReference": "Genesis 4:6-8",
+        "spans": [
+          {
+            "book": "GEN",
+            "chapter": 4,
+            "startVerse": 6,
+            "endVerse": 8
+          }
+        ],
+        "wordHelps": [
+          {
+            "book": "GEN",
+            "chapter": 4,
+            "verse": 6,
+            "start": 62,
+            "end": 73,
+            "text": "countenance",
+            "explanation": "The look or expression on someone’s face."
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for the warning God gave to Cain."
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "When God accepted Abel’s offering but wouldn’t take his, Cain was super sad and mighty mad! Knowing how Cain felt, God came to offer him a warning. Cain was so angry, sin was like a wild animal, waiting outside his door and ready to pounce! He needed to master his anger. If he let it loose, sin would swallow him in one bite! Sadly, Cain ignored God’s words and let his anger run wild! He took his brother out into a field where they wouldn’t be seen. Without anyone watching, he attacked and killed his little brother. Just as God warned, Cain’s wild anger exploded into a deadly disaster!"
+        }
+      ],
+      "challenge": {
+        "kind": "microgames",
+        "questions": [
+          {
+            "id": "ot04-d03-q01",
+            "kind": "fillBlank",
+            "prompt": "God told Cain that ___ was crouching at his door, waiting to get him.",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 4,
+                  "startVerse": 7,
+                  "endVerse": 7
+                }
+              ]
+            },
+            "choices": [
+              {
+                "id": "a",
+                "text": "Sin"
+              },
+              {
+                "id": "b",
+                "text": "Abel's ghost"
+              },
+              {
+                "id": "c",
+                "text": "Adam"
+              }
+            ],
+            "correctChoiceId": "a"
+          },
+          {
+            "id": "ot04-d03-q02",
+            "kind": "multipleSelect",
+            "prompt": "Select all the things that happened in today's reading.",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 4,
+                  "startVerse": 8,
+                  "endVerse": 8
+                }
+              ]
+            },
+            "items": [
+              {
+                "id": "entry-1",
+                "text": "God warned Cain.",
+                "correct": true
+              },
+              {
+                "id": "entry-2",
+                "text": "Cain and Abel went to a field.",
+                "correct": true
+              },
+              {
+                "id": "entry-3",
+                "text": "Cain killed Abel.",
+                "correct": true
+              },
+              {
+                "id": "entry-4",
+                "text": "Cain apologized to God.",
+                "correct": false
+              },
+              {
+                "id": "entry-5",
+                "text": "Cain ran away from home.",
+                "correct": false
+              }
+            ]
+          }
+        ]
+      },
+      "nugget": {
+        "truth": "If we let our anger run wild, it can lead us into terrible sin."
+      },
+      "prayer": {
+        "readingPrompt": "Ask God to help you listen to his warnings instead of following sinful desires.",
+        "petition": "obedience"
+      }
+    },
+    {
+      "day": 4,
+      "intro": {
+        "kind": "recap",
+        "prompt": "Cain invited Abel out to a field and ___ him.",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Killed"
+          },
+          {
+            "id": "b",
+            "text": "Scared"
+          },
+          {
+            "id": "c",
+            "text": "Worshiped"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 4,
+              "startVerse": 8,
+              "endVerse": 8
+            }
+          ]
+        }
+      },
+      "reading": {
+        "sourceReference": "Genesis 4:9-12",
+        "spans": [
+          {
+            "book": "GEN",
+            "chapter": 4,
+            "startVerse": 9,
+            "endVerse": 12
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for the curses God gave to Cain for his secret sin."
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "God asked Cain, “Where’s your brother?” but he already knew the answer. After all, he knows everything! He was giving Cain a chance to spill the beans about his deadly deed. But Cain pretended he didn’t know or even care where Abel was. Since Cain wouldn’t share his sinful secret, God spoke it for him. Like he’d done with Cain’s mom and dad, God cursed Cain for the sinful thing he had done to Abel. Cain’s farming days were done. Never again would even a single seed sprout for him. Instead, Cain would wander all over the earth, far away from his family and, sadly, away from God, too!"
+        }
+      ],
+      "challenge": {
+        "kind": "microgames",
+        "questions": [
+          {
+            "id": "ot04-d04-q01",
+            "kind": "multipleChoice",
+            "prompt": "How did God know about what Cain did to Abel?",
+            "choices": [
+              {
+                "id": "a",
+                "text": "God sees everything"
+              },
+              {
+                "id": "b",
+                "text": "God guessed"
+              },
+              {
+                "id": "c",
+                "text": "The serpent told him"
+              }
+            ],
+            "correctChoiceId": "a",
+            "checkBible": {
+              "spans": []
+            }
+          },
+          {
+            "id": "ot04-d04-q02",
+            "kind": "multipleSelect",
+            "prompt": "Select the curses God gave to Cain.",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 4,
+                  "startVerse": 12,
+                  "endVerse": 12
+                }
+              ]
+            },
+            "items": [
+              {
+                "id": "entry-1",
+                "text": "Wander the earth",
+                "correct": true
+              },
+              {
+                "id": "entry-2",
+                "text": "Crops won't grow",
+                "correct": true
+              },
+              {
+                "id": "entry-3",
+                "text": "Pain in childbirth",
+                "correct": false
+              },
+              {
+                "id": "entry-4",
+                "text": "Animals will attack",
+                "correct": false
+              },
+              {
+                "id": "entry-5",
+                "text": "Haunted by ghosts",
+                "correct": false
+              }
+            ]
+          }
+        ]
+      },
+      "nugget": {
+        "truth": "We may be able to hide our sins from others, but we can never hide them from God."
+      },
+      "prayer": {
+        "readingPrompt": "Praise God for knowing everything, even the things no one else knows.",
+        "petition": "needs"
+      }
+    },
+    {
+      "day": 5,
+      "intro": {
+        "kind": "recap",
+        "prompt": "God cursed Cain to ___ the earth.",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Wander"
+          },
+          {
+            "id": "b",
+            "text": "Rule"
+          },
+          {
+            "id": "c",
+            "text": "Destroy"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 4,
+              "startVerse": 12,
+              "endVerse": 12
+            }
+          ]
+        }
+      },
+      "reading": {
+        "sourceReference": "Genesis 4:13-16",
+        "spans": [
+          {
+            "book": "GEN",
+            "chapter": 4,
+            "startVerse": 13,
+            "endVerse": 16
+          }
+        ],
+        "wordHelps": [
+          {
+            "book": "GEN",
+            "chapter": 4,
+            "verse": 14,
+            "start": 113,
+            "end": 121,
+            "text": "fugitive",
+            "explanation": "Someone who is running away or hiding."
+          },
+          {
+            "book": "GEN",
+            "chapter": 4,
+            "verse": 15,
+            "start": 77,
+            "end": 86,
+            "text": "sevenfold",
+            "explanation": "Seven times as much."
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for how God protected Cain."
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "For killing Abel, God cursed Cain to wander the earth, restlessly searching for food. Cain complained about his curses. \"This is more than I can take! And anyone who finds me will kill me!\" Who was he talking about? Perhaps Cain thought his parents or any of their future kids would hunt him down to get revenge. Killer Cain didn’t deserve it, but God helped him anyway. He put a visible mark on the man to warn anyone who would dare hurt him. So Cain left his home, wandering across the empty earth. He lived his days far away from his loving family and far away from the goodness of God."
+        }
+      ],
+      "challenge": {
+        "kind": "microgames",
+        "questions": [
+          {
+            "id": "ot04-d05-q01",
+            "kind": "sequence",
+            "prompt": "Tap the events in the order they happened.",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 4,
+                  "startVerse": 1,
+                  "endVerse": 16
+                }
+              ]
+            },
+            "items": [
+              {
+                "id": "entry-1",
+                "text": "Cain and Abel offered gifts to God."
+              },
+              {
+                "id": "entry-2",
+                "text": "God accepted Abel's offering, but not Cain's."
+              },
+              {
+                "id": "entry-3",
+                "text": "God warned Cain about sin."
+              },
+              {
+                "id": "entry-4",
+                "text": "Cain killed Abel."
+              },
+              {
+                "id": "entry-5",
+                "text": "God cursed Cain."
+              }
+            ]
+          },
+          {
+            "id": "ot04-d05-q02",
+            "kind": "multipleChoice",
+            "prompt": "What did God do to keep others from killing Cain?",
+            "choices": [
+              {
+                "id": "a",
+                "text": "Put a mark on Cain"
+              },
+              {
+                "id": "b",
+                "text": "Gave Cain a sword"
+              },
+              {
+                "id": "c",
+                "text": "Sent an angel"
+              }
+            ],
+            "correctChoiceId": "a",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 4,
+                  "startVerse": 15,
+                  "endVerse": 15
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "nugget": {
+        "truth": "Even though Cain deserved punishment, God showed him mercy."
+      },
+      "prayer": {
+        "readingPrompt": "Thank God for the mercy he shows you even though you have sinned.",
+        "petition": "forgiveness"
+      }
+    },
+    {
+      "day": 6,
+      "intro": {
+        "kind": "recap",
+        "prompt": "To protect Cain, God put a ___ on him.",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Mark"
+          },
+          {
+            "id": "b",
+            "text": "Helmet"
+          },
+          {
+            "id": "c",
+            "text": "Cloud"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 4,
+              "startVerse": 15,
+              "endVerse": 15
+            }
+          ]
+        }
+      },
+      "reading": {
+        "sourceReference": "Hebrews 11:1-6",
+        "spans": [
+          {
+            "book": "HEB",
+            "chapter": 11,
+            "startVerse": 1,
+            "endVerse": 6
+          }
+        ],
+        "wordHelps": [
+          {
+            "book": "HEB",
+            "chapter": 11,
+            "verse": 1,
+            "start": 17,
+            "end": 26,
+            "text": "assurance",
+            "explanation": "Being sure that something is true or will happen."
+          },
+          {
+            "book": "HEB",
+            "chapter": 11,
+            "verse": 2,
+            "start": 30,
+            "end": 39,
+            "text": "commended",
+            "explanation": "Praised or spoken well of."
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for why Abel's offering was pleasing to God, but Cain's was not."
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "Earlier this week, we left an important question unanswered: Why did God accept Abel's offering, but not Cain's? Has not knowing the answer been bugging you? The book of Genesis doesn't actually give us enough info to solve this mystery. But there’s good news. A book from the other end of the Bible has all the details we need!"
+        },
+        {
+          "kind": "paragraph",
+          "text": "The Bible book of Hebrews was written a long, long time after the days of Cain and Abel. But just like Genesis, it is part of God’s message to us. Knowing this, we can trust that what the book of Hebrews tells us is true. And these verses from chapter 11 solve the mystery of why Abel's offering was pleasing to God, but Cain's was not."
+        },
+        {
+          "kind": "paragraph",
+          "text": "The reason didn’t have to do with meat and veggies; it had to do with faith! So what in the world is faith? It’s believing that God’s words and promises are true, even if we can’t always see it with our eyes. Faith is trusting that the Lord God is a good God and God’s ways are the right ways."
+        },
+        {
+          "kind": "paragraph",
+          "text": "The writer of Hebrews tells us Abel had faith. He believed that God's words were true. He believed God’s ways were the right ways. Because Abel had faith, God was pleased with the meat he brought as his offering."
+        },
+        {
+          "kind": "paragraph",
+          "text": "That's the big difference between these two brothers. Unlike Abel, Cain didn't have faith. He didn't believe God's words were true or trust that God's ways were the right ways. That’s why God turned down Cain’s offering – he didn’t have faith!"
+        },
+        {
+          "kind": "paragraph",
+          "text": "After God rejected his faithless offering, Cain continued to show that he didn’t have faith. He made it crystal clear that he didn’t believe God’s words were true. God said, “Sin is waiting to grab you!” But Cain completely ignored God’s words of warning. Instead of believing God and keeping his anger under control, he let it run wild. Sadly, Cain’s faithless foolishness cost Abel his life."
+        },
+        {
+          "kind": "paragraph",
+          "text": "The book of Hebrews tells us that it’s impossible to please God... unless we have faith! We have no hope of pleasing God at all unless we believe his words and trust that his promises are true. But what does that mean? What do we need to believe?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "The most important thing God wants us to have faith in, the #1 thing he wants us to believe, is the good news of Jesus. It’s the good news that God sent his only Son into our world to rescue us from sin. To finish that mission, Jesus died on a cross to pay our curse. And to prove he finished his mission, Jesus rose to life on the third day!"
+        },
+        {
+          "kind": "paragraph",
+          "text": "If we want to please God like Abel, we need to have faith. We need to trust that Jesus is the only one who can save us from our sins. And the best news of all? God has made a promise: anyone who believes in Jesus will be saved from the forever-fiery curse of sin. Instead, we'll spend forever in God’s good kingdom!"
+        }
+      ],
+      "challenge": {
+        "kind": "finale"
+      },
+      "nugget": {
+        "truth": "Without faith, it is impossible to please God."
+      },
+      "prayer": {
+        "readingPrompt": "Ask God to help you trust his words and promises, even when you don't understand everything.",
+        "petition": "protection"
+      }
+    }
+  ],
+  "quiz": {
+    "source": {
+      "kind": "adapted-quiz",
+      "locator": "eatyourbible quiz import (ot04.json)"
+    },
+    "questions": [
+      {
+        "id": "ot04-fq01",
+        "kind": "multipleChoice",
+        "prompt": "What were the names of Eve’s first two sons?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Cain and Abel"
+          },
+          {
+            "id": "b",
+            "text": "Cain and Seth"
+          },
+          {
+            "id": "c",
+            "text": "Jacob and Esau"
+          },
+          {
+            "id": "d",
+            "text": "Abraham and Isaac"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 4,
+              "startVerse": 1,
+              "endVerse": 2
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot04-fq02",
+        "kind": "multipleChoice",
+        "prompt": "What job did Cain do?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Farmer"
+          },
+          {
+            "id": "b",
+            "text": "Fisherman"
+          },
+          {
+            "id": "c",
+            "text": "Shepherd"
+          },
+          {
+            "id": "d",
+            "text": "Carpenter"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 4,
+              "startVerse": 2,
+              "endVerse": 2
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot04-fq03",
+        "kind": "multipleChoice",
+        "prompt": "What job did Abel do?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Shepherd"
+          },
+          {
+            "id": "b",
+            "text": "Farmer"
+          },
+          {
+            "id": "c",
+            "text": "Hunter"
+          },
+          {
+            "id": "d",
+            "text": "Pizza Delivery"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 4,
+              "startVerse": 2,
+              "endVerse": 2
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot04-fq04",
+        "kind": "multipleChoice",
+        "prompt": "What did Cain and Abel offer to God?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Crops and sheep"
+          },
+          {
+            "id": "b",
+            "text": "Gold and silver"
+          },
+          {
+            "id": "c",
+            "text": "Pizza and tacos"
+          },
+          {
+            "id": "d",
+            "text": "Bread and wine"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 4,
+              "startVerse": 3,
+              "endVerse": 4
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot04-fq05",
+        "kind": "multipleChoice",
+        "prompt": "Whose offering was God pleased with?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Abel's offering"
+          },
+          {
+            "id": "b",
+            "text": "Cain's offering"
+          },
+          {
+            "id": "c",
+            "text": "Neither of them"
+          },
+          {
+            "id": "d",
+            "text": "Both of them"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 4,
+              "startVerse": 4,
+              "endVerse": 5
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot04-fq06",
+        "kind": "multipleChoice",
+        "prompt": "How did Cain feel about God accepting Abel’s offering, but not his?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Angry and sad"
+          },
+          {
+            "id": "b",
+            "text": "Depressed"
+          },
+          {
+            "id": "c",
+            "text": "Annoyed"
+          },
+          {
+            "id": "d",
+            "text": "Excited"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 4,
+              "startVerse": 5,
+              "endVerse": 5
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot04-fq07",
+        "kind": "multipleChoice",
+        "prompt": "What warning did God give to Cain?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Sin is at your door"
+          },
+          {
+            "id": "b",
+            "text": "Do whatever you feel like"
+          },
+          {
+            "id": "c",
+            "text": "Give me a better offering next time"
+          },
+          {
+            "id": "d",
+            "text": "Leave your brother alone"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 4,
+              "startVerse": 6,
+              "endVerse": 7
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot04-fq08",
+        "kind": "multipleChoice",
+        "prompt": "Because he was angry, what did Cain do?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Killed Abel"
+          },
+          {
+            "id": "b",
+            "text": "Punched Abel"
+          },
+          {
+            "id": "c",
+            "text": "Ran away from home"
+          },
+          {
+            "id": "d",
+            "text": "Worshiped other gods"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 4,
+              "startVerse": 8,
+              "endVerse": 8
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot04-fq09",
+        "kind": "multipleChoice",
+        "prompt": "Which of the following is a curse God gave to Cain?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Crops wouldn't grow"
+          },
+          {
+            "id": "b",
+            "text": "He would never die"
+          },
+          {
+            "id": "c",
+            "text": "Abel's ghost would haunt him"
+          },
+          {
+            "id": "d",
+            "text": "He had to eat vegetables"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 4,
+              "startVerse": 11,
+              "endVerse": 12
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot04-fq10",
+        "kind": "multipleChoice",
+        "prompt": "Why was God pleased with Abel’s sacrifice, but not Cain’s?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Abel had faith"
+          },
+          {
+            "id": "b",
+            "text": "God doesn't like vegetables"
+          },
+          {
+            "id": "c",
+            "text": "Abel was a good guy"
+          },
+          {
+            "id": "d",
+            "text": "Abel was the oldest child"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "HEB",
+              "chapter": 11,
+              "startVerse": 4,
+              "endVerse": 6
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "treasure": {
+    "id": "ot04-treasure",
+    "name": "Cain's Plant",
+    "description": "A withered plant that reminds us of the curse of Cain's sin.",
+    "reference": "Genesis 4:12"
+  },
+  "trail": {
+    "theme": "unassigned"
+  },
+  "editorial": {
+    "status": "approved",
+    "blockers": [],
+    "approval": {
+      "reviewer": "Andrew Doane",
+      "approvedAt": "2026-12-29T15:29:11.438Z",
+      "scriptureArchiveSha256": "f7b2cb30d4cc527532252a2b527eb41de57487d37d4d00a737c9226879e2621f",
+      "releaseReady": false,
+      "contentSha256": "00cc68f8b3f047159a13c9a7062b511e77fe6cd79cbc9303a136746263cdbb55"
+    }
+  }
+}
