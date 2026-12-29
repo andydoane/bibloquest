@@ -30,3 +30,21 @@ export function createTrailHost({initial=0,total=50,firstFoot=initial?'left':nul
   destroy(){if(disposed)return;if(stopClock())onTiming(count,timing());disposed=true;game.destroy()},
   get count(){return count}};
 }
+
+// Timed games own their simulation, but the host owns persistence, completion,
+// pause aggregation and stale callback rejection, just as for walking.
+export function createTimedTrailHost({initial=0,total,makeGame,onProgress,onContinue,saveIntervalMs=500}){
+ let count=initial,saved=initial,started=false,disposed=false,continued=false;const pauses=new Set();
+ function flush(){if(count!==saved){onProgress(count);saved=count}}
+ function report(n){
+  if(!started||disposed||pauses.size||!Number.isInteger(n)||n<count||n>total)return false;
+  count=n;if(count===total||count-saved>=saveIntervalMs)flush();return true;
+ }
+ const game=makeGame({initial,total,report,continueTrail:()=>{
+  if(started&&!disposed&&!continued&&!pauses.size&&count===total){flush();continued=true;onContinue()}
+ }});
+ return {start(){if(started||disposed)return;started=true;game.setPaused(pauses.size>0);game.start()},
+  setPaused(reason,value){if(disposed)return;if(value)pauses.add(reason);else pauses.delete(reason);game.setPaused(pauses.size>0);if(pauses.size)flush()},
+  settings(){return disposed?[]:game.settings?.()??[]},forcePit(){return !disposed&&!pauses.size&&game.forcePit?.()},
+  destroy(){if(disposed)return;flush();disposed=true;game.destroy()},get count(){return count}};
+}

@@ -1,5 +1,5 @@
 import {showLordsPrayerInfo,prayerHint} from './prayer-view.mjs';
-import {STEPS,stepsForDay,localDate,validDate,freshProgress,seedTestProgress,status,resumeScreen,startDay,dismissInstruction,shouldInstruct,instructionPreference,finishScreen,checkActivity,canReview,reviewScreen,saveTrailStep,markTrailMapSeen,saveTrailTiming,collectFinalKey,treasureEarned,awardTreasure,finishTreasure,bestQuizRecord,recordQuizReplay,collectReadingGem,canCollectReadingGem} from './journey.mjs';
+import {STEPS,stepsForDay,localDate,validDate,freshProgress,seedTestProgress,status,resumeScreen,startDay,dismissInstruction,shouldInstruct,instructionPreference,finishScreen,checkActivity,canReview,reviewScreen,saveTrailStep,assignTrailSchedule,saveTimedTrailProgress,markTrailMapSeen,saveTrailTiming,collectFinalKey,treasureEarned,awardTreasure,finishTreasure,bestQuizRecord,recordQuizReplay,collectReadingGem,canCollectReadingGem} from './journey.mjs';
 import {newPresentation,filledPrompt,displayPrompt,validateQuestionSessions,nextQuestion,recapKey} from './question-engine.mjs';
 import {questionView} from './question-view.mjs';
 import {questionArea} from './question-area.mjs';
@@ -9,8 +9,9 @@ import {createTreasureView} from './treasure/view.mjs';
 import {createEffects,EFFECT_NAMES} from './effects/effects.mjs';
 import {MICROGAMES,selectMicrogame} from './microgames/registry.mjs';
 import {createMicrogameHost} from './microgames/host.mjs';
-import {createTrailHost} from './trail/host.mjs';
-import {TRAIL_GAMES} from './trail/registry.mjs';
+import {createTrailHost,createTimedTrailHost} from './trail/host.mjs';
+import {TRAIL_GAMES,gameById,assignedTrailGame} from './trail/registry.mjs';
+import {JUMP_CONFIG,jumpConfig} from './trail/trail-jump/config.mjs';
 import {createProgressMap} from './trail/progress-map.mjs';
 import {createTrailDesigner,newTrailDraft} from './trail/designer.mjs';
 import {el,button,img,icon,createShell,loadShellAssets,activeDelay,promptText,renderPromptText} from './ui-shell.mjs';
@@ -26,7 +27,7 @@ const appEntry=document.body.dataset.entry==='app';
 const appTesting=isAppTesting(document.body.dataset.entry,location.href);
 const $=id=>document.getElementById(id);
 const app=$('app'),stage=$('stage');
-let gameHost=null,questionFit=null,playEffects=null,trailHost=null,mapView=null,finaleView=null,treasureView=null,readingGemsView=null,pathCarousel=null;
+let gameHost=null,questionFit=null,playEffects=null,trailHost=null,activeTrailGame=null,activeTrailTotal=null,mapView=null,finaleView=null,treasureView=null,readingGemsView=null,pathCarousel=null;
 let visualFinale=null,playFinale=null,replayFinale=null,visualBest=null,visualGems=[];
 const trailDraft=newTrailDraft();let trailPlaySession=null,trailVisualSession=null;
 const newTrailSession=(count=0)=>({count,firstFoot:count?'left':null,elapsedMs:count?null:0,introduced:false});
@@ -48,7 +49,7 @@ function scheduleCorrectAdvance(next){
  for(const reason of presentationPauses)questionAdvance.setPaused(reason,true);
  questionAdvance.start(500);
 }
-function destroyPresentation(){pathCarousel?.destroy();pathCarousel=null;questionAdvance?.destroy();questionAdvance=null;readingGemsView?.destroy();readingGemsView=null;treasureView?.destroy();treasureView=null;finaleView?.destroy();finaleView=null;trailHost?.destroy();trailHost=null;mapView?.destroy();mapView=null;gameHost?.destroy();gameHost=null;questionFit?.disconnect();questionFit=null;playEffects?.destroy();playEffects=null}
+function destroyPresentation(){pathCarousel?.destroy();pathCarousel=null;questionAdvance?.destroy();questionAdvance=null;readingGemsView?.destroy();readingGemsView=null;treasureView?.destroy();treasureView=null;finaleView?.destroy();finaleView=null;trailHost?.destroy();trailHost=null;activeTrailGame=null;activeTrailTotal=null;mapView?.destroy();mapView=null;gameHost?.destroy();gameHost=null;questionFit?.disconnect();questionFit=null;playEffects?.destroy();playEffects=null}
 function modalChanged(open){setPresentationPaused('modal',open);readingGemsView?.setPaused('modal',open);treasureView?.setPaused('modal',open);finaleView?.setPaused('modal',open);gameHost?.setPaused('modal',open);trailHost?.setPaused('modal',open);mapView?.setPaused('modal',open)}
 document.addEventListener('visibilitychange',()=>{setPresentationPaused('hidden',document.hidden);readingGemsView?.setPaused('hidden',document.hidden);treasureView?.setPaused('hidden',document.hidden);finaleView?.setPaused('hidden',document.hidden);gameHost?.setPaused('hidden',document.hidden);trailHost?.setPaused('hidden',document.hidden);mapView?.setPaused('hidden',document.hidden)});
 window.addEventListener('pagehide',()=>{setPresentationPaused('pagehide',true);gameHost?.setPaused('pagehide',true);readingGemsView?.setPaused('pagehide',true);treasureView?.setPaused('pagehide',true);trailHost?.setPaused('pagehide',true);finaleView?.setPaused('pagehide',true)});window.addEventListener('pageshow',()=>{setPresentationPaused('pagehide',false);gameHost?.setPaused('pagehide',false);readingGemsView?.setPaused('pagehide',false);treasureView?.setPaused('pagehide',false);trailHost?.setPaused('pagehide',false);finaleView?.setPaused('pagehide',false)});
@@ -593,8 +594,8 @@ function storyReading(){
  mountReadingGems(day,[['scripture',page.querySelector('.story-review-scripture .reading-body')],['explanation',page.querySelector('.story-review-think .reading-body')]]);
 }
 function instructions(auto=false){
- if(active==='trail-task'&&trailHost){trailInstruction(TRAIL_GAMES[0],auto);return}
- if(active==='playground'&&trailHost){trailInstruction(TRAIL_GAMES[0],false,Number($('trail-total').value));return}
+ if(active==='trail-task'&&trailHost){trailInstruction(activeTrailGame,auto,activeTrailTotal);return}
+ if(active==='playground'&&trailHost){trailInstruction(activeTrailGame,false,activeTrailTotal);return}
  const info={ready:['Get Ready','get-ready','Prepare your heart to read God’s Word.','green'],bible:['Bible Reading','look-for',data.days[state.day-1].lookFor,'green'],think:['Think About It','think','Read the explanation and consider what God is teaching you through this passage.','green'],bite:['Today’s Bible Bite','bible-bite','Remember this truth from today’s reading.','green'],challenge:state.day===6?['Finale Quiz','challenge','Answer ten questions. Earn points for correct answers and bonus points for answering quickly. You can check the Bible for help.','red']:['Story Challenge','challenge','Answer questions about today’s reading. You can check the Bible for help.','red'],prayer:['Prayer Time','prayer','Talk to God.','green'],trail:['Trail','trail','See how far you have traveled.','purple']};
  if(!info[active]){if(guided()||active==='playground')return;go('challenge')}
  const [title,art,text,color]=info[active]??info.challenge;
@@ -611,7 +612,7 @@ function instructions(auto=false){
 }
 function trailInstruction(game,auto=false,total=game.total){
  const host=trailHost,shown=active,shownMode=mode;
- const body=el('div','instruction-copy');body.append(el('p','help-copy',game.instructions),el('p','help-copy','Take '+total+' steps to reach the destination.'));
+ const body=el('div','instruction-copy');body.append(el('p','help-copy',game.instructions),el('p','help-copy',game.kind==='timed'?'Travel for '+total/1000+' seconds to reach the destination.':'Take '+total+' steps to reach the destination.'));
  dialog(game.name,body,{color:COLORS.green,art:'trail',action:"Let's Go!",instruction:true,onDismiss:()=>{
   if(auto&&guided()&&mode===shownMode&&active===shown&&trailHost===host&&progress().screen==='trail-task'){const p=progress();if(!p.instructed)persist(dismissInstruction(p))}
  }});
@@ -626,23 +627,30 @@ function trailInfo(game){
  }
  dialog(game.name,body,{color:COLORS.green});
 }
-function mountTrail({dev=false,initial=0,total=50,firstFoot=initial?'left':null,elapsedMs=initial?null:0,distance=.076,speed=160,destination='checkmark',onStep,onTiming,onContinue}){
+function mountTrail({game=TRAIL_GAMES[0],dev=false,initial=0,total=game.total,firstFoot=initial?'left':null,elapsedMs=initial?null:0,distance=.076,speed=160,destination='checkmark',config={},debug=false,showOverlay=true,onStep,onTiming,onProgress,onContinue}){
  surface('#c17f4d','footsteps-screen');
- const game=TRAIL_GAMES[0];
- trailHost=createTrailHost({initial,total,firstFoot,elapsedMs,makeGame:options=>game.create({...options,root:app,distance,speed,destination,makeActionSlot:()=>actionSlot({floating:true,onInfo:()=>trailInfo(game),infoLabel:'Trail information and settings'})}),onStep,onTiming,onContinue});
+ activeTrailGame=game;activeTrailTotal=total;
+ const makeGame=options=>game.create({...options,root:app,distance,speed,destination,config,debug,showOverlay,makeActionSlot:()=>actionSlot({floating:true,onInfo:()=>trailInfo(game),infoLabel:'Trail information and settings'})});
+ trailHost=game.kind==='timed'?createTimedTrailHost({initial,total,makeGame,onProgress,onContinue,saveIntervalMs:config.saveIntervalMs??JUMP_CONFIG.saveIntervalMs}):
+  createTrailHost({initial,total,firstFoot,elapsedMs,makeGame,onStep,onTiming,onContinue});
  const host=trailHost;
  app.append(nav({center:dev?el('span','playground-wordmark','Dev Playground'):null}));
- host.setPaused('hidden',document.hidden);host.start();
+ for(const reason of presentationPauses)host.setPaused(reason,true);
+ host.start();
 }
 function trailTask(){
  if(guided()){
-  const p=progress(),mountedMode=mode,mountedDay=p.completedDates.length,mountedStory=data.id;
+  let p=progress();const assigned=assignTrailSchedule(p);
+  if(assigned!==p){persist(assigned);p=assigned}
+  const game=assignedTrailGame(p),mountedMode=mode,mountedDay=p.completedDates.length,mountedStory=data.id;
   const final=p.completedDates.length===5;
-  mountTrail({initial:p.trailSteps,firstFoot:p.trailFirstFoot,elapsedMs:p.trailElapsedMs,destination:final?'key':'checkmark',
-   onStep:(n,t)=>{if(mode===mountedMode&&data.id===mountedStory)persist(saveTrailStep(progress(),n,t))},
-   onTiming:(n,t)=>{if(mode!==mountedMode||data.id!==mountedStory||!guided()||progress().completedDates.length!==mountedDay)return;const current=progress(),next=saveTrailTiming(current,n,t);if(next!==current)persist(next)},
+  const currentMount=()=>mode===mountedMode&&data.id===mountedStory&&guided()&&progress().completedDates.length===mountedDay;
+  mountTrail({game,initial:game.kind==='timed'?p.trailProgressMs:p.trailSteps,firstFoot:p.trailFirstFoot,elapsedMs:p.trailElapsedMs,destination:final?'key':'checkmark',showOverlay:p.showInstructions,
+   onStep:(n,t)=>{if(currentMount())persist(saveTrailStep(progress(),n,t))},
+   onTiming:(n,t)=>{if(!currentMount())return;const current=progress(),next=saveTrailTiming(current,n,t);if(next!==current)persist(next)},
+   onProgress:n=>{if(!currentMount())return;const current=progress(),next=saveTimedTrailProgress(current,n);if(next!==current)persist(next)},
    onContinue:()=>{
-    if(mode!==mountedMode||data.id!==mountedStory||progress().completedDates.length!==mountedDay)return;
+    if(!currentMount())return;
     if(!final){advance('trail');return}
     if(persistent()&&(activeQuest()!==data.id||currentStatus()!=='resume')){openStory();return}
     const current=progress(),next=collectFinalKey(current,today());
@@ -698,7 +706,7 @@ function render(){
  ({welcome,'story-paths':catalogPaths,'story-list':catalogList,'story-detail':catalogDetail,story,checklist,ready:()=>plainContent(day,'ready'),bible:()=>bible(day),think:()=>think(day),bite:()=>bite(day),challenge:()=>challenge(day,auto),prayer:()=>plainContent(day,'prayer'),trail,'trail-task':trailTask,'treasure-discovery':()=>treasureDiscovery(),tomorrow,vault,treasure,'treasure-quiz':treasureQuiz,'story-info':storyInfo,'story-reading':storyReading,playground})[active]();ui.fit();
  if(!appEntry){
  $('playground-controls').hidden=guided()||active!=='playground';
- $('trail-activity-controls').hidden=$('playground-section').value!=='trail-activity';$('trail-designer-controls').hidden=$('playground-section').value!=='trail-designer';
+ $('trail-activity-controls').hidden=$('playground-section').value!=='trail-activity';$('footsteps-controls').hidden=gameById($('trail-game').value)?.kind==='timed';$('trail-jump-controls').hidden=$('footsteps-controls').hidden===false;$('trail-designer-controls').hidden=$('playground-section').value!=='trail-designer';
  $('scripture-controls').hidden=$('playground-section').value!=='scripture';
  $('quiz-controls').hidden=!['finale','quiz-eliminations','quiz-results'].includes($('playground-section').value);
  }
@@ -740,11 +748,18 @@ function playground(){
  if(section==='treasure-discovery'){treasureDiscovery(true);return}
  if(['finale','quiz-eliminations','quiz-results'].includes(section)){mountFinale({dev:true,section});return}
  if(section==='trail-activity'){
-  const total=Number($('trail-total').value),initial=Math.min(total,Number($('trail-start').value));
+  const game=gameById($('trail-game').value)??TRAIL_GAMES[0],timed=game.kind==='timed';
+  let config={};
+  if(timed){
+   config=Object.fromEntries([...$('trail-jump-settings').querySelectorAll('input')].map(n=>[n.dataset.setting,Number(n.value)]));
+   try{config=jumpConfig(config);$('trail-jump-error').hidden=true}
+   catch(e){$('trail-jump-error').textContent=e.message+' Using defaults until settings are valid.';$('trail-jump-error').hidden=false;config=JUMP_CONFIG}
+  }
+  const total=timed?config.goalMs:Number($('trail-total').value),initial=timed?0:Math.min(total,Number($('trail-start').value));
   const session=trailPlaySession??(trailPlaySession=newTrailSession(initial));
   const update=(n,t)=>Object.assign(session,{count:n,...t});
-  mountTrail({dev:true,total,initial:session.count,firstFoot:session.firstFoot,elapsedMs:session.elapsedMs,distance:Number($('trail-distance').value),speed:Number($('trail-speed').value),destination:$('trail-destination').value,onStep:update,onTiming:update,onContinue:()=>{trailPlaySession=null;$('playground-section').value=$('trail-destination').value==='key'?'treasure-discovery':'trail-designer';render()}});
-  if(!session.introduced){session.introduced=true;trailInstruction(TRAIL_GAMES[0],false,total)}return;
+  mountTrail({game,dev:true,total,initial:session.count,firstFoot:session.firstFoot,elapsedMs:session.elapsedMs,config,debug:$('trail-jump-debug').checked,distance:Number($('trail-distance').value),speed:Number($('trail-speed').value),destination:$('trail-destination').value,onStep:update,onTiming:update,onProgress:update,onContinue:()=>{trailPlaySession=null;$('playground-section').value=$('trail-destination').value==='key'?'treasure-discovery':'trail-designer';render()}});
+  if(!session.introduced){session.introduced=true;trailInstruction(game,false,total)}return;
  }
  if(section==='trail-designer'){
   surface(COLORS.purple,'trail');app.append(nav({center:el('span','playground-wordmark','Dev Playground')}));
@@ -774,8 +789,15 @@ async function init(){
  await loadShellAssets();
  if(appEntry){mode='guided';loadSaved();showWarning();observeApp();render();document.fonts.ready.then(ui.fit);return}
  choices($('screen'),SCREENS.map(s=>[s,s==='playground'?'Developer Playground':s]));
+ choices($('trail-game'),TRAIL_GAMES.map(g=>[g.id,g.name]));
+ const trailTunables={goalMs:'Goal (ms)',scrollPerSecond:'Scroll (field heights/s)',stepMs:'Walking step (ms)',stepLift:'Step scale',shoeHeight:'Shoe height (field fraction)',shoeSpacing:'Shoe spacing (width fraction)',jumpMs:'Jump (ms)',jumpLift:'Jump scale',pitHeight:'Pit height (field fraction)',pitWidth:'Pit width (field width multiplier)',openingSafeMs:'Opening safe time (ms)',pitMinMs:'Minimum pit interval (ms)',pitMaxMs:'Maximum pit interval (ms)',collisionInset:'Pit inset (field fraction)',contactHalfHeight:'Player collision half-height',fallMs:'Fall (ms)',respawnDelayMs:'Respawn delay (ms)',blinkMs:'Respawn blink (ms)',blinkIntervalMs:'Blink interval (ms)',recoverySafeMs:'Safe recovery (ms)',overlayMs:'Instruction overlay (ms)'};
+ for(const [setting,label] of Object.entries(trailTunables)){
+  const row=el('label','',label+' '),input=el('input');input.type='number';input.min='0.001';input.step='any';input.value=String(JUMP_CONFIG[setting]);input.dataset.setting=setting;
+  input.addEventListener('change',()=>{trailPlaySession=null;go('playground')});row.append(input);$('trail-jump-settings').append(row);
+ }
+ $('force-trail-pit').addEventListener('click',()=>{if(!guided()&&active==='playground')trailHost?.forcePit?.()});
  choices($('playground-game'),[['standard','Standard answers'],...MICROGAMES.map(g=>[g.id,g.name])]);$('playground-game').value='food-slice';choices($('playground-question'),playgroundQuestions().map((entry,i)=>[String(i),entry.label]));
- for(const id of ['playground-section','playground-game','playground-question','question-preset','question-length','trail-total','trail-start','trail-distance','trail-speed','trail-destination','trail-variant','trail-day','quiz-elimination','quiz-correct-slot','quiz-score','quiz-quick','scripture-sample','scripture-view'])$(id).addEventListener('change',()=>{if(!guided()){playgroundSession=null;trailPlaySession=null;playFinale=null;go('playground')}});
+ for(const id of ['playground-section','playground-game','playground-question','question-preset','question-length','trail-game','trail-jump-debug','trail-total','trail-start','trail-distance','trail-speed','trail-destination','trail-variant','trail-day','quiz-elimination','quiz-correct-slot','quiz-score','quiz-quick','scripture-sample','scripture-view'])$(id).addEventListener('change',()=>{if(!guided()){playgroundSession=null;trailPlaySession=null;playFinale=null;go('playground')}});
  $('restart-playground').addEventListener('click',()=>{if(!guided()){scriptureSamplesFailed=false;playgroundSession=null;trailPlaySession=null;playFinale=null;go('playground')}});fillRange('day',6,1);fillRange('progress',7);fillRange('steps',7);updateQuestions();
  for(const key of ['day','progress','steps','question','theme','unlocked'])$(key).addEventListener('change',()=>{if(guided())return;state[key]=key==='unlocked'?$(key).checked:key==='theme'?$(key).value:Number($(key).value);if(key==='day'){visualFinale=null;if(active==='story-reading')vaultReadingDay=state.day;updateQuestions()}render()});
  for(const key of Object.keys(COLORS)){const o=el('option','',key);o.value=key;$('theme').append(o)}

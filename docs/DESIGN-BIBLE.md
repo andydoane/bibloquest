@@ -345,3 +345,29 @@ charcoal cards/banners and their existing contrasting text. Do not
 redefine the shared ROYGBP game palette. D081 assigns the thirteen
 revised covers; retain “Cover coming soon” and the Bible icon when
 artwork is absent or fails to load.
+
+
+## D082 — Trail Jump and six-day trail variety
+
+Owner approves a second trail game using existing grass, dirt and
+scenery and supplied right shoe (mirrored left) and three equal-size
+pit PNGs. Shoes alternate automatically with small lifts and dirt
+particles. Tap anywhere on the playable trail (keyboard/assistive
+alternative) to align both shoes side by side, lift higher, clear a
+gap and land with twice the normal particles. Motion uses constant
+scroll speed and fixed pit height; pit art edges extend beneath grass.
+A missed jump shrinks the shoes into the moving pit, then respawns
+with blinking and a safe interval. Falling/recovery pauses rather
+than resets the 30-second successful travel goal; no penalty or
+failure limit. A jump must land safely before the destination.
+No L/R or other visible gameplay buttons in Trail Jump; brief
+“Tap to Jump” near the top, shared instructions/settings and
+reduced-motion behavior. Existing checkmark/map or day-six key and
+chest progression, rewards and daily allowance stay unchanged.
+
+Target six different trail activities per six-day lesson, randomly
+ordered with no repeats. While fewer are implemented, use every
+registered game before repeating, with no consecutive repeat when
+there is a choice. All games immediately eligible in the normal app.
+Tuning defaults live in one config; device acceptance determines
+final visual sizes, jump timing and difficulty. No shoe shop yet.

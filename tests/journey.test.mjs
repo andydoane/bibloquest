@@ -230,3 +230,33 @@ test('Day 5 and Day 6 share one day-aware order for progression, checkoff, instr
   assert.ok(canReview(p,day-1,4));
  }
 });
+
+test('scheduled timed trail persists across reload and checkoff; timed final key remains exactly once',async()=>{
+ const {assignTrailSchedule,saveTimedTrailProgress,collectFinalKey,trailComplete,awardTreasure}=await import('../src/child/journey.mjs');
+ const {assignedTrailGame}=await import('../src/child/trail/registry.mjs');
+ const date='2027-01-02',enter=day=>{
+  let p=startDay(seedTestProgress('ot55',day,date),date);
+  for(const screen of stepsForDay(day).slice(0,5)){
+   if(screen==='challenge'&&day===6)p={...p,finaleSession:{index:10,answers:Array(10).fill({})}};
+   if(screen==='think')p=finishScreen(p,'think');
+   p=checkActivity(finishScreen(p,screen==='think'?'bite':screen),date);
+  }
+  return p;
+ };
+ for(const day of [1,6]){
+  let p=assignTrailSchedule(enter(day),day===1?()=>0:()=>.99);
+  assert.equal(assignedTrailGame(p).id,'trail-jump');
+  const schedule=p.trailSchedule;assert.equal(assignTrailSchedule(p),p);
+  assert.equal(saveTrailStep(p,1),p);assert.equal(finishScreen(p,'trail-task'),p);assert.equal(collectFinalKey(p,date),p);
+  p=saveTimedTrailProgress(p,12000);p=readProgress(JSON.stringify(p));
+  assert.deepEqual(p.trailSchedule,schedule);assert.equal(p.trailProgressMs,12000);
+  assert.equal(saveTimedTrailProgress(p,11000),p);assert.equal(saveTimedTrailProgress(p,30001),p);
+  assert.throws(()=>readProgress(JSON.stringify({...p,trailProgressMs:30001})));
+  assert.throws(()=>readProgress(JSON.stringify({...p,trailSchedule:['bogus']})));
+  p=saveTimedTrailProgress(p,30000);assert.ok(trailComplete(p));
+  if(day===1){p=finishScreen(p,'trail-task');p=checkActivity(finishScreen(p,'trail'),date)}
+  else {p=collectFinalKey(p,date);assert.equal(collectFinalKey(p,date),p);assert.equal(p.treasureState,'pending');p=awardTreasure(p);assert.equal(awardTreasure(p),p)}
+  assert.equal(p.completedDates.length,day);assert.equal(p.trailProgressMs,0);assert.deepEqual(p.trailSchedule,schedule);
+  assert.deepEqual(readProgress(JSON.stringify(p)),p);
+ }
+});

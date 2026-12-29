@@ -1,0 +1,27 @@
+/* Trail Jump uses the same stationary dirt surface, scenery and grass as Footsteps. */
+.trail-jump-game{position:absolute;inset:0;overflow:hidden;isolation:isolate;background:#c17f4d}
+.trail-jump-world,.trail-jump-pits{position:absolute;inset:0;pointer-events:none}
+.trail-jump-world{z-index:1}
+.trail-jump-pit{position:absolute;transform:translate(-50%,-50%)}
+.trail-jump-pit-art{width:100%;height:100%;display:block;object-fit:fill}
+.trail-jump-shoe{position:absolute;z-index:3;transform:translate(-50%,-50%);width:auto;aspect-ratio:256/479;will-change:transform,top}
+.trail-jump-shoe img{display:block;width:100%;height:100%;object-fit:contain}
+.trail-jump-left{transform:scaleX(-1)}
+.trail-jump-input{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;z-index:3;touch-action:none;cursor:pointer;padding:0}
+.trail-jump-input:focus-visible{outline:3px solid var(--off-white);outline-offset:-5px}
+.trail-jump-game .trail-progress-bar,.trail-jump-overlay{pointer-events:none}
+.trail-jump-game .trail-progress-fill{transition:none}
+.trail-jump-overlay{position:absolute;z-index:4;left:50%;top:max(14cqh,calc(env(safe-area-inset-top) + 75px));transform:translateX(-50%);background:var(--charcoal);color:var(--off-white);padding:.35em 1em;border-radius:999px;font-weight:900;white-space:nowrap}
+.trail-jump-goal{z-index:5}
+.trail-jump-check{pointer-events:none;opacity:1}
+.trail-jump-check .footsteps-goal-art:not(.effect-motion-pop){animation:none}
+.trail-jump-debug,.trail-jump-hit{position:absolute;z-index:4;border:2px dashed #ffc751;pointer-events:none}
+.trail-jump-debug{left:0;right:0}
+.trail-jump-game [hidden]{display:none!important}
+
+.trail-jump-overlay{transition:opacity .25s ease-out}
+.trail-jump-overlay-gone{opacity:0}
+@media(prefers-reduced-motion:reduce){.trail-jump-overlay{transition:none}.trail-jump-game[data-phase=jump] .trail-jump-shoe img{filter:drop-shadow(0 0 4px #ffc751)}}
+
+#trail-jump-settings{display:grid;gap:5px}
+#trail-jump-settings input{width:100%;max-width:100%;font:inherit}

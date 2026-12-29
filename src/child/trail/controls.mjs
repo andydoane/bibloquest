@@ -9,8 +9,8 @@ export function arcadeButton(label,accessible,fn){
  b.addEventListener('click',e=>{if(e.detail===0&&!e.pointerType&&!b.disabled)fn()});
  b.addEventListener('contextmenu',e=>e.preventDefault());return b;
 }
-export function progressBar(total){
+export function progressBar(total,{label='Trail walking progress',describe=count=>count+' of '+total+' steps'}={}){
  const node=el('div','trail-progress-bar'),fill=el('div','trail-progress-fill');node.append(fill);
- node.setAttribute('role','progressbar');node.setAttribute('aria-label','Trail walking progress');node.setAttribute('aria-valuemin','0');node.setAttribute('aria-valuemax',String(total));
- return {node,update(count){node.setAttribute('aria-valuenow',String(count));node.setAttribute('aria-valuetext',count+' of '+total+' steps');fill.style.width=count/total*100+'%'}};
+ node.setAttribute('role','progressbar');node.setAttribute('aria-label',label);node.setAttribute('aria-valuemin','0');node.setAttribute('aria-valuemax',String(total));
+ return {node,update(count){node.setAttribute('aria-valuenow',String(count));node.setAttribute('aria-valuetext',describe(count));fill.style.width=count/total*100+'%'}};
 }

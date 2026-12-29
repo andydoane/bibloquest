@@ -163,7 +163,7 @@ bibloquest.profiles.v1 (normal) and bibloquest.app-testing.profiles.v1
 a story-ID keyed map of existing journey.mjs v1 records. There is one
 implicit child-1 profile; selectedProfileId and the profiles map prepare
 for a future local profile UI. Each story retains activity, questions,
-trail steps, instruction preference, gem slots, finale and treasure.
+trail schedule, step/timed progress, instruction preference, gem slots, finale and treasure.
 
 Daily allowance is reserved on starting/resuming a lesson day using
 the local civil date and story/day identity. Switches pause the old
@@ -286,13 +286,30 @@ static build and test updates.
 src/child/trail/ contains the trail registry, host, gameplay,
 progress map and coordinate calibration tools.
 
-Footsteps is the currently implemented trail activity.
+Two registered trail activities: Footsteps (50 alternating steps) and
+Trail Jump (30 seconds of active travel). The registry declares game
+kind, goal, instructions and factory. schedule.mjs draws shuffled bags
+from the registry, exhausting each before repeating and avoiding an
+adjacent repeat at a bag boundary. A six-day schedule is persisted on
+first trail entry and retained across day completion; no automatic
+reshuffle of existing schedules when adding games.
 
-The trail host validates accepted steps and timing.
-The journey owns persistent trail progress and completion.
+The trail host validates accepted steps and timing, or receives
+monotonic timed progress through its timed adapter. The journey owns
+persistent progress and game-specific completion gates. Timed progress
+is saved at 500 ms increments, on pause/exit and before arrival;
+transient pit and shoe positions are not persisted. Resume begins with
+safe scenery. Both game kinds use the same map/checkoff or final-key
+transition. No new storage key, curriculum or reward rules.
 
-Footsteps presentation owns world movement, footprints,
-destinations and accepted-step effects.
+Footsteps presentation owns world movement, footprints, destinations
+and accepted-step effects. Trail Jump has a DOM-independent engine,
+a single configuration module and a root-scoped renderer; fixed
+field-height geometry and bounded simulation substeps keep collision
+and movement consistent across viewport sizes. It uses the shared
+meter, scenery, dirt particles and modal/visibility/pagehide lifecycle.
+No game writes storage. Playground settings and forced pits remain
+in visual memory.
 
 Map geometry is divided between layout.mjs and
 trail/coordinates.mjs.
