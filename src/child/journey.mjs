@@ -1,3 +1,4 @@
+import {assignedTrailGame,newTrailSchedule,validTrailSchedule} from './trail/registry.mjs';
 import {gemSlot,validGems,addGem} from './reading-gems.mjs';
 import {validFinale,finaleComplete,finaleTotals} from './finale/engine.mjs';
 // Guided prototype progress is separate from visual preview state and curriculum.
@@ -13,7 +14,7 @@ export function validDate(value){
  const d=new Date(value+'T12:00:00Z');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===value;
 }
 export function freshProgress(storyId='ot55'){
- return {version:1,storyId,completedDates:[],started:false,step:0,screen:'ready',pending:false,instructed:false,showInstructions:true,questionSessions:{},trailSteps:0,trailMapSeen:false,trailFirstFoot:null,trailElapsedMs:0,finaleSession:null,treasureState:null,quizBest:null,readingGems:[]};
+ return {version:1,storyId,completedDates:[],started:false,step:0,screen:'ready',pending:false,instructed:false,showInstructions:true,questionSessions:{},trailSchedule:null,trailProgressMs:0,trailSteps:0,trailMapSeen:false,trailFirstFoot:null,trailElapsedMs:0,finaleSession:null,treasureState:null,quizBest:null,readingGems:[]};
 }
 // Developer test clock only. Date strings represent civil days; use UTC
 // arithmetic so DST and local time zones cannot change the seeded dates.
@@ -40,8 +41,12 @@ export function readProgress(raw,storyId='ot55'){
  (!p.started&&(p.step!==0||p.screen!=='ready'||p.pending||p.instructed||Object.keys(p.questionSessions??{}).length))||
  (p.started&&p.completedDates.length===6)||
  (p.pending&&p.screen!==screens(activeDay(p),p.step).at(-1)))throw Error('Unsupported or invalid prototype progress');
- const trailSteps=p.trailSteps??(p.screen==='trail'?50:0),trailMapSeen=p.trailMapSeen??(p.pending&&p.screen==='trail');
- if(!Number.isInteger(trailSteps)||trailSteps<0||trailSteps>50||typeof trailMapSeen!=='boolean'||(p.step!==5&&(trailSteps||trailMapSeen))||(p.screen==='trail'&&trailSteps!==50)||(trailMapSeen&&p.screen!=='trail'))throw Error('Invalid saved trail progress');
+ const trailSchedule=p.trailSchedule??null,trailProgressMs=p.trailProgressMs??0;
+ if(trailSchedule!==null&&!validTrailSchedule(trailSchedule))throw Error('Invalid saved trail schedule');
+ const game=assignedTrailGame(p);
+ if(!Number.isInteger(trailProgressMs)||trailProgressMs<0||trailProgressMs>(game.kind==='timed'?game.total:0)||p.step!==5&&trailProgressMs)throw Error('Invalid saved timed trail progress');
+ const trailSteps=p.trailSteps??(p.screen==='trail'&&game.kind==='steps'?game.total:0),trailMapSeen=p.trailMapSeen??(p.pending&&p.screen==='trail');
+ if(!Number.isInteger(trailSteps)||trailSteps<0||trailSteps>(game.kind==='steps'?game.total:0)||typeof trailMapSeen!=='boolean'||(p.step!==5&&(trailSteps||trailMapSeen))||(p.screen==='trail'&&(game.kind==='timed'?trailProgressMs:trailSteps)!==game.total)||(trailMapSeen&&p.screen!=='trail'))throw Error('Invalid saved trail progress');
  const trailFirstFoot=p.trailFirstFoot===undefined?(trailSteps?'left':null):p.trailFirstFoot;
  const trailElapsedMs=p.trailElapsedMs===undefined?(trailSteps?null:0):p.trailElapsedMs;
  if((trailSteps?!['left','right'].includes(trailFirstFoot):trailFirstFoot!==null)||(trailElapsedMs!==null&&(!Number.isFinite(trailElapsedMs)||trailElapsedMs<0))||(!trailSteps&&trailElapsedMs!==0))throw Error('Invalid saved trail timing');
@@ -54,7 +59,7 @@ export function readProgress(raw,storyId='ot55'){
  if(quizBest!==null&&(!['earned','complete'].includes(treasureState)||!validQuizBest(quizBest)))throw Error('Invalid saved quiz record');
  const readingGems=p.readingGems===undefined?[]:p.readingGems;
  if(!validGems(readingGems)||readingGems.some(slot=>!canCollectReadingGem(p,Math.ceil(slot/2),slot%2?'scripture':'explanation')))throw Error('Invalid saved reading gems');
- return {...freshProgress(storyId),...p,trailSteps,trailMapSeen,trailFirstFoot,trailElapsedMs,finaleSession,treasureState,quizBest,readingGems};
+ return {...freshProgress(storyId),...p,trailSchedule,trailProgressMs,trailSteps,trailMapSeen,trailFirstFoot,trailElapsedMs,finaleSession,treasureState,quizBest,readingGems};
 }
 export function status(p,date){
  if(!validDate(date))throw Error('Invalid local date');
@@ -80,7 +85,7 @@ export function instructionPreference(p,show){
 }
 export function finishScreen(p,screen){
  if(!p.started||p.pending||p.screen!==screen)return p;
- if(screen==='trail-task'&&p.trailSteps!==50)return p;
+ if(screen==='trail-task'&&!trailComplete(p))return p;
  if(screen==='challenge'&&p.completedDates.length===5&&(!p.finaleSession||p.finaleSession.index!==10||p.finaleSession.answers?.length!==10))return p;
  const sequence=screens(activeDay(p),p.step);
  if(screen!==sequence.at(-1))return {...p,screen:sequence[1]};
@@ -93,12 +98,12 @@ export function checkActivity(p,date){
 }
 function completeTrailDay(p,date){
  const final=p.completedDates.length===5;
- return {...freshProgress(p.storyId),showInstructions:p.showInstructions,completedDates:[...p.completedDates,date],finaleSession:final?p.finaleSession:null,treasureState:final?'pending':null,readingGems:p.readingGems??[]};
+ return {...freshProgress(p.storyId),showInstructions:p.showInstructions,trailSchedule:p.trailSchedule??null,completedDates:[...p.completedDates,date],finaleSession:final?p.finaleSession:null,treasureState:final?'pending':null,readingGems:p.readingGems??[]};
 }
 // On day six, tapping the final trail key is the Trail checkoff. Save
 // the day and entitlement in one transition, before leaving Footsteps.
 export function collectFinalKey(p,date){
- if(p.completedDates.length!==5||status(p,date)!=='resume'||p.pending||p.screen!=='trail-task'||p.trailSteps!==50)return p;
+ if(p.completedDates.length!==5||status(p,date)!=='resume'||p.pending||p.screen!=='trail-task'||!trailComplete(p))return p;
  return completeTrailDay(p,date);
 }
 export const treasureEarned=p=>p.completedDates.length===6&&['earned','complete'].includes(p.treasureState);
@@ -145,7 +150,7 @@ export function collectReadingGem(p,day,section){
 }
 
 export function saveTrailStep(p,count,{firstFoot=p.trailFirstFoot??'left',elapsedMs=p.trailElapsedMs}={}){
- if(!p.started||p.pending||p.screen!=='trail-task'||!Number.isInteger(count)||count!==p.trailSteps+1||count>50)return p;
+ if(!p.started||p.pending||p.screen!=='trail-task'||!Number.isInteger(count)||assignedTrailGame(p).kind!=='steps'||count!==p.trailSteps+1||count>assignedTrailGame(p).total)return p;
  if(!['left','right'].includes(firstFoot)||(p.trailSteps&&p.trailFirstFoot!==firstFoot)||!validElapsed(p.trailElapsedMs,elapsedMs))return p;
  return {...p,trailSteps:count,trailFirstFoot:firstFoot,trailElapsedMs:elapsedMs};
 }
@@ -156,6 +161,22 @@ export function markTrailMapSeen(p){
 
 function validElapsed(previous,next){return previous===null?next===null:Number.isFinite(next)&&next>=previous}
 export function saveTrailTiming(p,count,{firstFoot,elapsedMs}){
- if(!p.started||p.pending||p.screen!=='trail-task'||count!==p.trailSteps||count===0||count===50||firstFoot!==p.trailFirstFoot||!validElapsed(p.trailElapsedMs,elapsedMs)||elapsedMs===p.trailElapsedMs)return p;
+ if(!p.started||p.pending||p.screen!=='trail-task'||count!==p.trailSteps||count===0||count===assignedTrailGame(p).total||firstFoot!==p.trailFirstFoot||!validElapsed(p.trailElapsedMs,elapsedMs)||elapsedMs===p.trailElapsedMs)return p;
  return {...p,trailElapsedMs:elapsedMs};
+}
+
+// Assign once at first trail entry and persist the entire six-day bag. No
+// cross-version reshuffling or migration is needed for the owner test cycle.
+export function assignTrailSchedule(p,random=Math.random){
+ if(p.trailSchedule||p.trailSteps||p.screen!=='trail-task'||!p.started||p.pending)return p;
+ return {...p,trailSchedule:newTrailSchedule(random)};
+}
+export function trailComplete(p){
+ const game=assignedTrailGame(p);
+ return (game.kind==='timed'?p.trailProgressMs:p.trailSteps)===game.total;
+}
+export function saveTimedTrailProgress(p,ms){
+ const game=assignedTrailGame(p);
+ if(!p.started||p.pending||p.screen!=='trail-task'||game.kind!=='timed'||!Number.isInteger(ms)||ms<=p.trailProgressMs||ms>game.total)return p;
+ return {...p,trailProgressMs:ms};
 }

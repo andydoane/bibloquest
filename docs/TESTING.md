@@ -651,3 +651,40 @@ and colors; swipe/tap both directions including 13 ↔ 1. Open a
 cover and return; check phone and tablet if available. On a slow
 connection verify loading settles without layout shifts. No progress
 reset or full-week playthrough needed.
+
+
+## D082 — Trail Jump and randomized trail days
+
+Local Node: 130/130 targeted tests (trail, journey, profile-store,
+app-testing, story-catalog, reading-gems, reading-engagement, prayer,
+story-review, question-engine and reading). New cases cover registry
+sizes 1–8, bag boundaries, progress throttling/flush, variable frame
+sizes, successful and missed jumps, fall/recovery, safe finish, renderer
+pause/teardown and final key, and saved timed day/checkoff. All 18
+trail asset hashes, modified module syntax and entry/control IDs pass.
+Full HTTP/static workspace, complete manifest and broader CI require
+the full repository; the uploaded subset lacks canonical corpus and
+some other assets/dependencies. Actual browser and iPhone rendering
+not verified locally.
+
+Owner acceptance (after green CI and merge):
+1. Preview → Developer Playground → Trail Activities → Trail Jump.
+   Dismiss instruction. Observe alternating shoes, mirrored art,
+   seamless grass/scenery, fixed meter and short Tap to Jump overlay.
+   Tap near a pit; shoes align, lift, clear it and land with two bursts.
+   Tap too early or let a pit arrive: shoes shrink into it and move
+   with the pit, progress pauses, shoes respawn blinking with safe
+   space, then progress resumes. No L/R buttons or tap-on-release
+   double jump. Repeat phone and iPad.
+2. Change speed, duration, pit frequency and geometry in Playground;
+   use Force next pit and collision bounds. Restart; Footsteps still
+   has original controls and 50-step goal. No guided state changes.
+3. Background or open info mid-run; progress and motion stop. Resume,
+   exit/re-enter; timed progress retained, fresh safe scenery.
+   With reduced motion, gameplay and jump feedback still readable.
+4. Reach checkmark at 30 successful seconds; Continue opens ordinary
+   map, then checklist. Test a Final key destination: tap key only
+   after reaching it. In Actual App Testing, verify days alternate
+   between Footsteps/Trail Jump (random first game), day 6 key grants
+   chest once, switching story or clock does not bypass daily gate,
+   and isolated reset leaves normal saved state untouched.

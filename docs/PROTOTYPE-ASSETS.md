@@ -122,3 +122,13 @@ runtime SHA-256 manifest (79 rows), local HTTP and static export:
 Exact Git blob IDs and SHA-256 hashes verified on fetched owner bytes.
 GIF explicitly accepted by the verifier, local HTTP MIME and static allowlist.
 No artwork modified.
+
+
+## D082 Trail Jump artwork
+
+Four exact owner PNGs in `public/assets/trail-games/`: `shoe-1.png`
+(256 × 479, right shoe mirrored in presentation) and `pit-1.png` through
+`pit-3.png` (1500 × 719 each). Verified against main and registered in
+the SHA-256 manifest, bringing trail assets to 18. No source artwork
+changes. Both entry points and local/static allowlists include the new
+game; existing Footsteps assets are reused unchanged.
