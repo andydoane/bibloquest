@@ -1,0 +1,1172 @@
+{
+  "schemaVersion": 1,
+  "id": "ot06",
+  "title": "Noah Leaves the Ark",
+  "storySummary": "The story of Noah's exit from the ark and the wonderful promise God made to his family.",
+  "storyReference": "Genesis 8–9:17",
+  "importantIdea": {
+    "text": "God always keeps his promises."
+  },
+  "translation": "BSB",
+  "memoryVerse": {
+    "sourceReference": "Psalm 105:8",
+    "spans": [
+      {
+        "book": "PSA",
+        "chapter": 105,
+        "startVerse": 8,
+        "endVerse": 8
+      }
+    ]
+  },
+  "days": [
+    {
+      "day": 1,
+      "intro": {
+        "kind": "intro",
+        "text": "Today we begin the story of Noah's exit from the ark and the wonderful promise God made to his family."
+      },
+      "reading": {
+        "sourceReference": "Genesis 8:1-9",
+        "spans": [
+          {
+            "book": "GEN",
+            "chapter": 8,
+            "startVerse": 1,
+            "endVerse": 9
+          }
+        ],
+        "wordHelps": [
+          {
+            "book": "GEN",
+            "chapter": 8,
+            "verse": 5,
+            "start": 28,
+            "end": 34,
+            "text": "recede",
+            "explanation": "To go down or move back."
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for the two animals Noah released from the ark."
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "God’s great flood covered everything on earth for 150 days – that’s five months! The rain had stopped, but the water didn’t just disappear. Draining a planet-sized bathtub takes a long time. Eventually, the waters went down enough so the bottom of Noah’s boat rested on a mountain. Still, wherever Noah looked, he only saw water! To search for dry land, Noah put his feathery friends to work. He released a raven, but it flew around in endless circles! For his second try, he sent a dove. When it came right back to him, Noah knew the poor bird had been unable to find a single dry spot to land."
+        }
+      ],
+      "challenge": {
+        "kind": "microgames",
+        "questions": [
+          {
+            "id": "ot06-d01-q01",
+            "kind": "fillBlank",
+            "prompt": "Noah's ark came to rest ___.",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 8,
+                  "startVerse": 4,
+                  "endVerse": 4
+                }
+              ]
+            },
+            "choices": [
+              {
+                "id": "a",
+                "text": "On a mountain"
+              },
+              {
+                "id": "b",
+                "text": "In a tree"
+              },
+              {
+                "id": "c",
+                "text": "In a canyon"
+              }
+            ],
+            "correctChoiceId": "a"
+          },
+          {
+            "id": "ot06-d01-q02",
+            "kind": "multipleSelect",
+            "prompt": "Select all the birds that Noah released from the ark to look for dry land.",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 8,
+                  "startVerse": 7,
+                  "endVerse": 8
+                }
+              ]
+            },
+            "items": [
+              {
+                "id": "entry-1",
+                "text": "Raven",
+                "correct": true
+              },
+              {
+                "id": "entry-2",
+                "text": "Dove",
+                "correct": true
+              },
+              {
+                "id": "entry-3",
+                "text": "Chicken",
+                "correct": false
+              },
+              {
+                "id": "entry-4",
+                "text": "Duck",
+                "correct": false
+              }
+            ]
+          }
+        ]
+      },
+      "nugget": {
+        "truth": "God never forgets his people."
+      },
+      "prayer": {
+        "readingPrompt": "Ask God to help you be patient when things take longer than you want.",
+        "petition": "praise"
+      }
+    },
+    {
+      "day": 2,
+      "intro": {
+        "kind": "recap",
+        "prompt": "To look for dry land, Noah sent out a ___.",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Dove"
+          },
+          {
+            "id": "b",
+            "text": "Duck"
+          },
+          {
+            "id": "c",
+            "text": "Hawk"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 8,
+              "startVerse": 8,
+              "endVerse": 8
+            }
+          ]
+        }
+      },
+      "reading": {
+        "sourceReference": "Genesis 8:10-17",
+        "spans": [
+          {
+            "book": "GEN",
+            "chapter": 8,
+            "startVerse": 10,
+            "endVerse": 17
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for how Noah knew it was finally time to leave the ark."
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "Noah continued to put his doves to work as dry-land detectors. A week after test #1 failed, he tried again. This time, the bird returned with a leaf. This was a positive sign. It meant the treetops were above water now! Noah waited another week, then released the dove again. It must have found a dry spot to sleep because it never came back. After a year in a floating zoo, Noah must’ve been glad to hear God say it was time to leave the ark. The animals hopped, waddled, and trotted out onto the land. As they did, God gave his critters a command: have babies and fill this empty world!"
+        }
+      ],
+      "challenge": {
+        "kind": "microgames",
+        "questions": [
+          {
+            "id": "ot06-d02-q01",
+            "kind": "multipleChoice",
+            "prompt": "How did Noah know it was time to leave the ark?",
+            "choices": [
+              {
+                "id": "a",
+                "text": "God told him to leave"
+              },
+              {
+                "id": "b",
+                "text": "He saw a rainbow in the sky"
+              },
+              {
+                "id": "c",
+                "text": "The dove told him"
+              }
+            ],
+            "correctChoiceId": "a",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 8,
+                  "startVerse": 15,
+                  "endVerse": 16
+                }
+              ]
+            }
+          },
+          {
+            "id": "ot06-d02-q02",
+            "kind": "multipleChoice",
+            "prompt": "What did God want the animals to do?",
+            "choices": [
+              {
+                "id": "a",
+                "text": "Spread out and have babies"
+              },
+              {
+                "id": "b",
+                "text": "Become food for Noah"
+              },
+              {
+                "id": "c",
+                "text": "Stay on the ark"
+              }
+            ],
+            "correctChoiceId": "a",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 8,
+                  "startVerse": 17,
+                  "endVerse": 17
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "nugget": {
+        "truth": "God knows the right time for everything."
+      },
+      "prayer": {
+        "readingPrompt": "Thank God for the wonderful creatures he made.",
+        "petition": "kingdom"
+      }
+    },
+    {
+      "day": 3,
+      "intro": {
+        "kind": "recap",
+        "prompt": "Noah knew it was time to leave the ark because ___.",
+        "choices": [
+          {
+            "id": "a",
+            "text": "God told him"
+          },
+          {
+            "id": "b",
+            "text": "He saw a rainbow"
+          },
+          {
+            "id": "c",
+            "text": "The dove returned with dirt"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 8,
+              "startVerse": 15,
+              "endVerse": 16
+            }
+          ]
+        }
+      },
+      "reading": {
+        "sourceReference": "Genesis 8:18-22",
+        "spans": [
+          {
+            "book": "GEN",
+            "chapter": 8,
+            "startVerse": 18,
+            "endVerse": 22
+          }
+        ],
+        "wordHelps": [
+          {
+            "book": "GEN",
+            "chapter": 8,
+            "verse": 21,
+            "start": 35,
+            "end": 40,
+            "text": "aroma",
+            "explanation": "A pleasant smell."
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for the first thing Noah did after leaving the ark."
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "After a year in a floating zoo, what was the first item on Noah’s to-do list when he finally left the ark? Building an altar: a large pile of stones used to worship God. On top of it, Noah burned the meat of animals as a sacrifice to God. The Bible doesn’t tell us why he did this. In Noah's day, sacrifices were a way to say \"thank you\" to God for his good gifts or \"I'm sorry\" for your sins. Noah's sacrifice could have been a \"thank you\" to God for keeping him safe through the flood or an \"I'm sorry\" for his sins and the sins of his family. Maybe it was both! Either way, God was pleased with Noah's sacrifice."
+        }
+      ],
+      "challenge": {
+        "kind": "microgames",
+        "questions": [
+          {
+            "id": "ot06-d03-q01",
+            "kind": "trueFalse",
+            "prompt": "The first thing Noah built after leaving the ark was his house.",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 8,
+                  "startVerse": 20,
+                  "endVerse": 20
+                }
+              ]
+            },
+            "correct": false
+          },
+          {
+            "id": "ot06-d03-q02",
+            "kind": "multipleSelect",
+            "prompt": "Select everything that happened in today's reading.",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 8,
+                  "startVerse": 18,
+                  "endVerse": 21
+                }
+              ]
+            },
+            "items": [
+              {
+                "id": "entry-1",
+                "text": "Noah left the ark.",
+                "correct": true
+              },
+              {
+                "id": "entry-2",
+                "text": "Noah built an altar.",
+                "correct": true
+              },
+              {
+                "id": "entry-3",
+                "text": "God made a promise to Noah.",
+                "correct": true
+              },
+              {
+                "id": "entry-4",
+                "text": "It started to rain again.",
+                "correct": false
+              },
+              {
+                "id": "entry-5",
+                "text": "Noah ate the animals.",
+                "correct": false
+              },
+              {
+                "id": "entry-6",
+                "text": "The animals left the ark.",
+                "correct": true
+              }
+            ]
+          }
+        ]
+      },
+      "nugget": {
+        "truth": "Remember to thank God for his good gifts."
+      },
+      "prayer": {
+        "readingPrompt": "Ask God to help you remember to thank him when good things happen.",
+        "petition": "obedience"
+      }
+    },
+    {
+      "day": 4,
+      "intro": {
+        "kind": "recap",
+        "prompt": "After leaving the ark, Noah first built ___.",
+        "choices": [
+          {
+            "id": "a",
+            "text": "An altar"
+          },
+          {
+            "id": "b",
+            "text": "A house"
+          },
+          {
+            "id": "c",
+            "text": "A boat"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 8,
+              "startVerse": 20,
+              "endVerse": 20
+            }
+          ]
+        }
+      },
+      "reading": {
+        "sourceReference": "Genesis 9:1-7",
+        "spans": [
+          {
+            "book": "GEN",
+            "chapter": 9,
+            "startVerse": 1,
+            "endVerse": 7
+          }
+        ],
+        "wordHelps": [
+          {
+            "book": "GEN",
+            "chapter": 9,
+            "verse": 5,
+            "start": 110,
+            "end": 120,
+            "text": "accounting",
+            "explanation": "Having to answer for what you have done."
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for the command God gave to Noah and his sons."
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "After the flood destroyed everything, God’s world was starting over. As Noah’s family exited the ark, God explained how this new world would be different. Floating in the ark, humans and animals lived close and cozy together. Those days were over. God told Noah these beasts would now fear him. Also, instead of only snacking on plants, God gave Noah permission to hunt animals for food. However, killing humans who had been made in God’s image? That was totally off limits! Finally, with only eight people on the planet, God gave Noah’s family a job: fill the earth with lots of cute little babies!"
+        }
+      ],
+      "challenge": {
+        "kind": "microgames",
+        "questions": [
+          {
+            "id": "ot06-d04-q01",
+            "kind": "multipleSelect",
+            "prompt": "Select everything God commanded Noah and his sons.",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 9,
+                  "startVerse": 1,
+                  "endVerse": 1
+                }
+              ]
+            },
+            "items": [
+              {
+                "id": "entry-1",
+                "text": "Be fruitful",
+                "correct": true
+              },
+              {
+                "id": "entry-2",
+                "text": "Multiply",
+                "correct": true
+              },
+              {
+                "id": "entry-3",
+                "text": "Fill the earth",
+                "correct": true
+              },
+              {
+                "id": "entry-4",
+                "text": "Build a great tower",
+                "correct": false
+              },
+              {
+                "id": "entry-5",
+                "text": "Stay on the mountain",
+                "correct": false
+              }
+            ]
+          },
+          {
+            "id": "ot06-d04-q02",
+            "kind": "multipleChoice",
+            "prompt": "What things did God tell Noah he and his family could eat?",
+            "choices": [
+              {
+                "id": "a",
+                "text": "Plants and animals"
+              },
+              {
+                "id": "b",
+                "text": "Plants only"
+              },
+              {
+                "id": "c",
+                "text": "Animals only"
+              }
+            ],
+            "correctChoiceId": "a",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 9,
+                  "startVerse": 3,
+                  "endVerse": 3
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "nugget": {
+        "truth": "Every human life is precious to God."
+      },
+      "prayer": {
+        "readingPrompt": "Ask God to help you treat every person as someone precious to him.",
+        "petition": "needs"
+      }
+    },
+    {
+      "day": 5,
+      "intro": {
+        "kind": "recap",
+        "prompt": "God commanded Noah and his sons to ___ the earth.",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Fill"
+          },
+          {
+            "id": "b",
+            "text": "Destroy"
+          },
+          {
+            "id": "c",
+            "text": "Repair"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 9,
+              "startVerse": 1,
+              "endVerse": 1
+            }
+          ]
+        }
+      },
+      "reading": {
+        "sourceReference": "Genesis 9:8-17",
+        "spans": [
+          {
+            "book": "GEN",
+            "chapter": 9,
+            "startVerse": 8,
+            "endVerse": 17
+          }
+        ],
+        "wordHelps": [
+          {
+            "book": "GEN",
+            "chapter": 9,
+            "verse": 9,
+            "start": 28,
+            "end": 36,
+            "text": "covenant",
+            "explanation": "A super special promise."
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for the covenant promise God made to Noah."
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "After a 40-day rain flooded the earth, every storm might have made Noah worry, “Oh no! It's happening again!” But instead of running back into the ark, Noah could sit back and relax. Why? Because God made a covenant (an unbreakable promise) with Noah. Never again would he send a world-ending flood. And in case Noah wondered if God would ever forget this promise, God planned to put a great big sign in the sky after every storm. Each time the rain stopped and a rainbow colored the clouds, it would be God’s way of saying, \"See, Noah? I haven't forgotten my promise!\""
+        }
+      ],
+      "challenge": {
+        "kind": "microgames",
+        "questions": [
+          {
+            "id": "ot06-d05-q01",
+            "kind": "multipleChoice",
+            "prompt": "What covenant promise did God make to Noah?",
+            "choices": [
+              {
+                "id": "a",
+                "text": "To not destroy all life with a flood"
+              },
+              {
+                "id": "b",
+                "text": "To destroy the earth with fire"
+              },
+              {
+                "id": "c",
+                "text": "To make the ark last forever"
+              }
+            ],
+            "correctChoiceId": "a",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 9,
+                  "startVerse": 15,
+                  "endVerse": 15
+                }
+              ]
+            }
+          },
+          {
+            "id": "ot06-d05-q02",
+            "kind": "sequence",
+            "prompt": "Tap the events in the order they happened.",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 8,
+                  "startVerse": 1,
+                  "endVerse": 22
+                },
+                {
+                  "book": "GEN",
+                  "chapter": 9,
+                  "startVerse": 1,
+                  "endVerse": 17
+                }
+              ]
+            },
+            "items": [
+              {
+                "id": "entry-1",
+                "text": "Noah sent out birds from the ark."
+              },
+              {
+                "id": "entry-2",
+                "text": "God told Noah to leave the ark."
+              },
+              {
+                "id": "entry-3",
+                "text": "Noah built an altar to worship God."
+              },
+              {
+                "id": "entry-4",
+                "text": "God told Noah's family to fill the earth."
+              },
+              {
+                "id": "entry-5",
+                "text": "God made a promise to not destroy all life with a flood."
+              }
+            ]
+          }
+        ]
+      },
+      "nugget": {
+        "truth": "Every rainbow reminds us that God keeps his promises."
+      },
+      "prayer": {
+        "readingPrompt": "Praise God for being a promise-keeping God.",
+        "petition": "forgiveness"
+      }
+    },
+    {
+      "day": 6,
+      "intro": {
+        "kind": "recap",
+        "prompt": "God gave ___ as a sign of his promise to Noah.",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Rainbows"
+          },
+          {
+            "id": "b",
+            "text": "Shooting stars"
+          },
+          {
+            "id": "c",
+            "text": "Solar eclipses"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 9,
+              "startVerse": 14,
+              "endVerse": 14
+            }
+          ]
+        }
+      },
+      "reading": {
+        "sourceReference": "Luke 22:14-20",
+        "spans": [
+          {
+            "book": "LUK",
+            "chapter": 22,
+            "startVerse": 14,
+            "endVerse": 20
+          }
+        ],
+        "wordHelps": [
+          {
+            "book": "LUK",
+            "chapter": 22,
+            "verse": 15,
+            "start": 57,
+            "end": 65,
+            "text": "Passover",
+            "explanation": "A special celebration remembering how God rescued His people from Egypt."
+          },
+          {
+            "book": "LUK",
+            "chapter": 22,
+            "verse": 20,
+            "start": 76,
+            "end": 84,
+            "text": "covenant",
+            "explanation": "A super special promise."
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for what Jesus said about a covenant."
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "After the flood, God made a covenant with Noah. A covenant is a super-special promise between people. Breaking a covenant brought big trouble, sometimes even death! So what did God promise Noah? \"Never again will I send the waters of a flood to destroy everything.\" God’s promise came with a special sign. Whenever a rainbow appeared after a storm, it was a reminder that God had remembered his promise."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Before Jesus was arrested and sent to die on the cross, he ate one last meal with his disciples. At that meal, Jesus did something very interesting. Just like God did with Noah, Jesus made an unbreakable covenant promise to his disciples."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Jesus said the covenant he was making was “in his blood.” Less than a day after Jesus spoke these words, he was nailed to the cross, where he bled and died. Being nailed to a cross was normally a punishment for criminals, the worst of the worst. But when Jesus was nailed to the cross, he had not done anything wrong or broken a single law. Instead, he was being punished for the things we have done wrong."
+        },
+        {
+          "kind": "paragraph",
+          "text": "The special word we use to describe disobeying God’s good commands is “sin.” In the Bible, God tells us the punishment for every sin is death: a forever, fiery death outside of his good kingdom. That’s why Jesus let himself be nailed to the cross. He died to pay the forever, fiery punishment of our sins."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Jesus’ unbreakable covenant promise to his disciples was this: “I am going to shed my blood. I’m going to die on the cross to pay for all your sins. And on the third day, I’m going to rise from the dead! If you believe in me, I'll forgive every single one of your sins and give you forever life in the kingdom of God.”"
+        },
+        {
+          "kind": "paragraph",
+          "text": "What a wonderful promise Jesus made to his disciples! And here’s the good news: Jesus’ promise wasn’t just for the twelve men in the room with him that night. It was for everyone who has ever sinned (including you and me)! Jesus asks us to believe in him. To believe that he died to pay for our sins and rose from the dead on the third day. If we do, all those wonderful promises Jesus gave the disciples will be ours, too! We’ll be rescued from the forever, fiery death of our sins and spend forever in God’s good kingdom!"
+        },
+        {
+          "kind": "paragraph",
+          "text": "God has kept his covenant promise to Noah to never again flood the whole earth. If he hadn’t kept it, you and I wouldn’t be here! Our God is a promise-keeping God. When he promises to do something, he always does it! So we can be sure that Jesus will keep his covenant promise to us, too! If we believe the good news of Jesus, God promises to rescue us from our sins just as he rescued Noah from the flood!"
+        }
+      ],
+      "challenge": {
+        "kind": "finale"
+      },
+      "nugget": {
+        "truth": "The God who kept his promise to Noah will keep his promises to us."
+      },
+      "prayer": {
+        "readingPrompt": "Praise God for making a way for sinners to live forever in his kingdom.",
+        "petition": "protection"
+      }
+    }
+  ],
+  "quiz": {
+    "source": {
+      "kind": "adapted-quiz",
+      "locator": "eatyourbible quiz import (ot06.json)"
+    },
+    "questions": [
+      {
+        "id": "ot06-fq01",
+        "kind": "multipleChoice",
+        "prompt": "What happened when God sent a great wind on the earth?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "The water began to go down"
+          },
+          {
+            "id": "b",
+            "text": "The ark tipped over"
+          },
+          {
+            "id": "c",
+            "text": "Lightning struck the ark"
+          },
+          {
+            "id": "d",
+            "text": "The animals froze to death"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 8,
+              "startVerse": 1,
+              "endVerse": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot06-fq02",
+        "kind": "multipleChoice",
+        "prompt": "Where did the ark come to rest?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "On a mountain"
+          },
+          {
+            "id": "b",
+            "text": "In a deep valley"
+          },
+          {
+            "id": "c",
+            "text": "On the Tower of Babel"
+          },
+          {
+            "id": "d",
+            "text": "On top of a giant tree"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 8,
+              "startVerse": 4,
+              "endVerse": 4
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot06-fq03",
+        "kind": "multipleChoice",
+        "prompt": "Why did Noah send out a raven and a dove?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "To find dry land"
+          },
+          {
+            "id": "b",
+            "text": "To find food to eat"
+          },
+          {
+            "id": "c",
+            "text": "To look for survivors"
+          },
+          {
+            "id": "d",
+            "text": "To send a message to other arks"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 8,
+              "startVerse": 6,
+              "endVerse": 9
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot06-fq04",
+        "kind": "multipleChoice",
+        "prompt": "When Noah released the dove the first time, what happened?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "It flew around and came back"
+          },
+          {
+            "id": "b",
+            "text": "It refused to leave the ark"
+          },
+          {
+            "id": "c",
+            "text": "It drowned in the water"
+          },
+          {
+            "id": "d",
+            "text": "It brought back a bird's feather"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 8,
+              "startVerse": 8,
+              "endVerse": 9
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot06-fq05",
+        "kind": "multipleChoice",
+        "prompt": "When Noah released the dove a second time, what happened?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "It returned with a leaf"
+          },
+          {
+            "id": "b",
+            "text": "It never came back"
+          },
+          {
+            "id": "c",
+            "text": "It returned with a worm"
+          },
+          {
+            "id": "d",
+            "text": "It swam in the water"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 8,
+              "startVerse": 10,
+              "endVerse": 11
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot06-fq06",
+        "kind": "multipleChoice",
+        "prompt": "When Noah released the dove a third time, what happened?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "It didn’t return"
+          },
+          {
+            "id": "b",
+            "text": "It circled the ark and returned"
+          },
+          {
+            "id": "c",
+            "text": "It returned with a fish in its beak"
+          },
+          {
+            "id": "d",
+            "text": "It bit Noah on the ear"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 8,
+              "startVerse": 12,
+              "endVerse": 12
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot06-fq07",
+        "kind": "multipleChoice",
+        "prompt": "What did Noah build after leaving the ark?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "An altar"
+          },
+          {
+            "id": "b",
+            "text": "A giant tower"
+          },
+          {
+            "id": "c",
+            "text": "A new house"
+          },
+          {
+            "id": "d",
+            "text": "A zoo"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 8,
+              "startVerse": 20,
+              "endVerse": 20
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot06-fq08",
+        "kind": "multipleChoice",
+        "prompt": "What did God tell Noah’s family to do?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Have children and fill the earth"
+          },
+          {
+            "id": "b",
+            "text": "Stay on the mountain"
+          },
+          {
+            "id": "c",
+            "text": "Build a temple"
+          },
+          {
+            "id": "d",
+            "text": "Turn the ark into a house"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 9,
+              "startVerse": 1,
+              "endVerse": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot06-fq09",
+        "kind": "multipleChoice",
+        "prompt": "What covenant did God make with Noah?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "To never flood the entire earth again"
+          },
+          {
+            "id": "b",
+            "text": "To give Noah riches and long life"
+          },
+          {
+            "id": "c",
+            "text": "To hide gold at the end of the rainbow"
+          },
+          {
+            "id": "d",
+            "text": "To never send another storm"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 9,
+              "startVerse": 11,
+              "endVerse": 11
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot06-fq10",
+        "kind": "multipleChoice",
+        "prompt": "What did God give as a sign of his promise to Noah?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "A rainbow"
+          },
+          {
+            "id": "b",
+            "text": "A full moon"
+          },
+          {
+            "id": "c",
+            "text": "A cloud shaped like an ark"
+          },
+          {
+            "id": "d",
+            "text": "A talking dove"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 9,
+              "startVerse": 13,
+              "endVerse": 16
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "treasure": {
+    "id": "ot06-treasure",
+    "name": "Noah's Rainbow",
+    "description": "The sign God placed in the sky as a reminder of his promise.",
+    "reference": "Genesis 9:13-16"
+  },
+  "trail": {
+    "theme": "unassigned"
+  },
+  "editorial": {
+    "status": "approved",
+    "blockers": [],
+    "approval": {
+      "reviewer": "Andrew Doane",
+      "approvedAt": "2026-12-29T20:46:44.862Z",
+      "scriptureArchiveSha256": "f7b2cb30d4cc527532252a2b527eb41de57487d37d4d00a737c9226879e2621f",
+      "releaseReady": false,
+      "contentSha256": "a92cd49efa5ca4b25a18c731372495d9655559986b31e4bfe418fed517b1ea0a"
+    }
+  }
+}
