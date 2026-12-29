@@ -98,3 +98,12 @@ Use optional tappable links within the lower instruction line, reusing the share
 - Possible later helpers from other prompts: words that describe God (1-1, 1-2, 6-4), examples of creation (1-3), Bible stories where God showed His power (1-4), and ways to show love to others (3-3). Use owner-reviewed examples and references, no saved responses.
 
 Show only the relevant link(s), no additional mandatory task. Dismiss help to the same prayer; no time requirement or penalty for prayer. The tappable Matthew 6:9–13 reference is part of PR #50. No new data collection.
+
+
+## Future trail shoe cosmetics (owner idea, D082)
+
+Allow children to spend gems on optional alternate shoe artwork for
+trail activities. Cosmetic only; no gameplay advantage, no purchase
+requirement for devotional progress. Reuse one right shoe sprite per
+design and mirror it for the left shoe. Economy, ownership, selection
+and profile integration require separate owner decisions; not implemented.

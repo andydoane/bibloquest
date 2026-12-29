@@ -185,3 +185,98 @@ test('designer pointer tap, drag and cancel edit only the selected draft, preser
  assert.deepEqual(draft.phone.segments[0][0],expected);assert.deepEqual(TRAIL_DOTS.phone[0][0],original);
  view.destroy();assert.equal(root.children.length,0);
 });
+
+import {createTimedTrailHost} from '../src/child/trail/host.mjs';
+import {trailSchedule} from '../src/child/trail/schedule.mjs';
+import {TRAIL_GAMES,gameById,newTrailSchedule} from '../src/child/trail/registry.mjs';
+import {JUMP_CONFIG,jumpConfig} from '../src/child/trail/trail-jump/config.mjs';
+import {createJumpEngine} from '../src/child/trail/trail-jump/engine.mjs';
+import {createTrailJump} from '../src/child/trail/trail-jump/game.mjs';
+
+test('registry shuffle exhausts every bag before repeating and avoids consecutive repeats',()=>{
+ for(let n=1;n<=8;n++){
+  const ids=Array.from({length:n},(_,i)=>'game-'+i);
+  for(const random of [()=>0,()=>.99999,()=>.5,Math.random]){
+   const schedule=trailSchedule(ids,random);
+   assert.equal(schedule.length,6);
+   for(let i=0;i<6;i+=n)assert.equal(new Set(schedule.slice(i,i+n)).size,Math.min(n,6-i));
+   if(n>1)assert.ok(schedule.every((id,i)=>i===0||id!==schedule[i-1]));
+  }
+ }
+ assert.equal(TRAIL_GAMES.length,2);
+ assert.deepEqual(new Set(newTrailSchedule()),new Set(TRAIL_GAMES.map(g=>g.id)));
+ assert.throws(()=>trailSchedule([]));assert.throws(()=>trailSchedule(['a','a']));
+});
+
+test('timed trail host throttles writes, flushes pause/exit, and saves completion before Continue',()=>{
+ const calls=[];let api;
+ const host=createTimedTrailHost({total:1000,saveIntervalMs:250,makeGame:o=>{api=o;return {start(){},setPaused(){},destroy(){calls.push('destroy')}}},onProgress:n=>calls.push(n),onContinue:()=>calls.push('continue')});
+ assert.equal(api.report(100),false);host.start();
+ api.report(100);assert.deepEqual(calls,[]);api.report(250);assert.deepEqual(calls,[250]);
+ api.report(300);host.setPaused('modal',true);host.setPaused('hidden',true);assert.deepEqual(calls,[250,300]);
+ host.setPaused('modal',false);assert.equal(api.report(1000),false);host.setPaused('hidden',false);
+ assert.equal(api.report(299),false);assert.equal(api.report(1001),false);
+ api.continueTrail();api.report(1000);api.continueTrail();api.continueTrail();host.destroy();assert.deepEqual(calls,[250,300,1000,'continue','destroy']);assert.equal(api.report(1000),false);
+ let other;const h=createTimedTrailHost({total:1000,makeGame:o=>{other=o;return {start(){},setPaused(){},destroy(){}}},onProgress:n=>calls.push(n),onContinue(){}});
+ h.start();other.report(44);h.destroy();assert.equal(calls.at(-1),44);
+});
+
+test('walking moves continuously, alternates, and timed progress is frame-rate independent',()=>{
+ for(const frame of [8,16,33,100]){
+  const land=[];const e=createJumpEngine({config:{goalMs:1000,openingSafeMs:9000},onLand:(kind,side)=>land.push([kind,side])});
+  const before=e.snapshot();e.advance(100);const after=e.snapshot();
+  assert.ok(after.shoes[0].y>before.shoes[0].y);assert.ok(after.shoes[1].y<before.shoes[1].y);assert.ok(after.shoes[1].scale>1);
+  for(let t=100;t<1000;t+=frame)e.advance(Math.min(frame,1000-t));
+  assert.equal(e.snapshot().phase,'complete');assert.equal(e.snapshot().progress,1000);
+  assert.ok(Math.abs(e.snapshot().distance-JUMP_CONFIG.scrollPerSecond)<1e-9);
+  assert.deepEqual(land.map(l=>l[1]),[1,0,1,0]);
+ }
+ assert.throws(()=>jumpConfig({jumpMs:10}));
+});
+
+test('a well-timed jump clears a pit, early/late jumps fall, fall follows pit and recovery pauses progress',()=>{
+ const make=()=>createJumpEngine({random:()=>0,config:{openingSafeMs:1}});
+ const advanceUntil=(e,predicate)=>{for(let i=0;i<10000;i+=8){if(predicate(e.snapshot()))return;e.advance(8)}assert.fail('condition not reached')};
+ const e=make();advanceUntil(e,s=>s.pits[0]?.y>=.44);
+ assert.ok(e.jump());assert.equal(e.jump(),false);e.advance(350);
+ let s=e.snapshot();assert.equal(s.phase,'jump');assert.ok(Math.abs(s.shoes[0].y-s.shoes[1].y)<1e-9);assert.ok(s.shoes[0].scale>1.3);
+ e.advance(350);assert.equal(e.snapshot().phase,'walk');
+ for(const early of [true,false]){
+  const f=make();if(early)f.jump();advanceUntil(f,s=>s.phase==='fall');
+  const start=f.snapshot(),progress=start.progress;assert.equal(f.jump(),false);
+  f.advance(200);const later=f.snapshot();assert.equal(later.progress,progress);assert.ok(later.shoes[0].scale<start.shoes[0].scale);assert.ok(later.pits[0].y>start.pits[0].y);
+  f.advance(550);assert.equal(f.snapshot().phase,'respawn');assert.ok(f.snapshot().pits.every(p=>p.y>JUMP_CONFIG.playerY+JUMP_CONFIG.pitHeight/2));assert.equal(f.snapshot().progress,progress);assert.equal(f.jump(),false);
+  f.advance(150);assert.equal(f.snapshot().visible,false);f.advance(850);
+  assert.equal(f.snapshot().phase,'walk');assert.equal(f.snapshot().progress,progress);f.advance(8);assert.ok(f.snapshot().progress>progress);
+ }
+});
+
+test('jump at goal requires safe landing, pit variations do not repeat, progress can resume safely',()=>{
+ const e=createJumpEngine({initial:29990,config:{openingSafeMs:5000}});e.jump();e.advance(100);
+ assert.equal(e.snapshot().phase,'jump');assert.equal(e.snapshot().progress,29999);e.advance(600);assert.equal(e.snapshot().phase,'complete');
+ const f=createJumpEngine({random:()=>0,config:{goalMs:60000,openingSafeMs:1}});
+ const arts=new Map();
+ for(let i=0;i<1600;i++){
+  const s=f.snapshot();if(s.phase==='walk'&&s.pits.some(p=>p.y>=.44&&p.y<.49))f.jump();
+  for(const p of s.pits)arts.set(p.id,p.art);f.advance(16);
+ }
+ const values=[...arts.values()];assert.ok(values.length>=5);assert.ok(values.every((v,i)=>i===0||v!==values[i-1]));
+ const resumed=createJumpEngine({initial:f.snapshot().progress});assert.equal(resumed.snapshot().progress,f.snapshot().progress);assert.equal(resumed.snapshot().pits.length,0);assert.equal(resumed.snapshot().phase,'walk');
+});
+
+test('Trail Jump renderer schedules only active frames, ignores duplicate pointer click, renders two shoes and exposes final key',t=>{
+ const {root,motion,Node}=fakeTrailDom(t);motion.matches=true;
+ let game,serial=0,now=0,continued=0;const frames=new Map(),saved=[];
+ const host=createTimedTrailHost({total:600,makeGame:o=>(game=createTrailJump({...o,root,destination:'key',config:{openingSafeMs:9000},requestFrame:fn=>{frames.set(++serial,fn);return serial},cancelFrame:id=>frames.delete(id),makeActionSlot:()=>({node:new Node(),update(){},setBusy(){}})})),onProgress:n=>saved.push(n),onContinue:()=>continued++});
+ const frame=dt=>{now+=dt;const [id,fn]=[...frames][0];frames.delete(id);fn(now)};
+ host.start();assert.equal(root.find('trail-jump-shoe').length,2);frame(1);frame(100);
+ const tap=root.find('trail-jump-input')[0];tap.listeners.pointerdown({button:0,isPrimary:true,preventDefault(){}});tap.listeners.click({detail:1,pointerType:'touch'});
+ assert.equal(root.find('trail-jump-overlay')[0].classList.contains('trail-jump-overlay-gone'),true);
+ host.setPaused('modal',true);assert.equal(frames.size,0);assert.deepEqual(saved,[100]);
+ host.setPaused('hidden',true);host.setPaused('modal',false);assert.equal(frames.size,0);
+ host.setPaused('hidden',false);frame(10000);
+ for(let i=0;i<7;i++)frame(100);
+ assert.equal(host.count,600);assert.equal(saved.at(-1),600);
+ const key=root.find('trail-jump-goal')[0];assert.equal(key.hidden,false);assert.equal(key.disabled,false);
+ key.listeners.click();key.listeners.click();assert.equal(continued,1);host.destroy();assert.equal(frames.size,0);assert.equal(root.children.length,0);
+});

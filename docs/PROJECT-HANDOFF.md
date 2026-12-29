@@ -1,26 +1,34 @@
 # BibloQuest — Living Project Handoff
 
-## Current status — December 28, 2026
+## Current status — December 29, 2026
 
-### D081 — Story Path covers (candidate)
+### D082 — Trail Jump and activity rotation (candidate)
 
-Verified main `2bdbd3d37d09`, PR #64 merged and no open PRs at start.
-Owner confirms the thirteen Story Paths are working. D080 catalog
-membership, order, colors and story numbers are accepted as reported;
-no separate full-week replay required. D079 Finale finishing touches
-are owner-accepted. Other outstanding focused device checks remain below.
+Verified main `91e6e7621079` and no open PRs at start. Owner confirms
+D081 thirteen Story Path covers are working; D080 paths and D079 Finale
+finishing touches remain owner-accepted. Earlier outstanding focused
+checks remain below.
 
-The owner supplied thirteen 1086 × 1448 PNG covers; their exact bytes
-match the repository. D081 maps each path to its numbered artwork in
-`public/assets/story-path/` and registers all thirteen SHA-256 entries.
-The existing shared allowlist/build handles the images. The Bible
-placeholder remains available for an unassigned or failed cover.
-No artwork, screen layout, slide, curriculum or progress changes.
-
-Local: 55/55 targeted catalog/profile/QA/journey/prayer/story-review
-tests; covers match checksums and exact dimensions, changed JS syntax
-checks pass. Full HTTP/static build checks rely on repository CI;
-browser/iPhone appearance and loading remain pending. See TESTING.md D081.
+- Second trail game: automatic walking and tap-to-jump, three owner pit
+  variants under grass, mirrored shoe, shared dirt particles (double on
+  jump landing), forgiving fall/blinking recovery, 30 seconds of travel.
+  Progress pauses during fall, recovery and modal/background time.
+- Registry-driven six-day shuffled bag, saved on first trail entry;
+  exhaust games before repeating and avoid consecutive repeats. With
+  two games, they alternate from a random start. Future registered
+  games participate in new quests automatically. No special migration
+  or reshuffling of prior-version test saves.
+- Existing Footsteps and shared day 1–5 map/checkoff, day 6 final key,
+  calendar gate, rewards and QA isolation retained. Timed progress
+  persists in batches and on pause/exit; resume starts with safe scenery.
+- Playground selects either activity, with Trail Jump timing/geometry
+  controls, forced pit and collision display. Tune defaults in
+  `src/child/trail/trail-jump/config.mjs`; effects use shared shell.
+  Shoe cosmetics are a future idea only (IDEAS.md).
+- Local: 130/130 targeted child tests, 18/18 trail artwork hashes,
+  changed module syntax and HTML entry/selector checks pass. Full
+  static/HTTP and curriculum integration require repository CI; no
+  browser or physical-device acceptance yet. See TESTING.md D082.
 
 ### Recent authoring refinements — D072–D075
 
@@ -224,9 +232,10 @@ owner-managed.
 
 ## Next tasks
 
-1. Review D081 PR and Actions; merge only when satisfactory, then
-   verify the thirteen covers on iPhone (TESTING.md D081).
-   Continue authoring lessons with their preferred Story Reference.
+1. Review D082 PR and Actions; merge only when satisfactory, then
+   test Trail Jump in Playground and guided app (TESTING.md D082).
+   Tune gameplay on iPhone before another trail game. Continue authoring
+   lessons with their preferred Story Reference.
 2. Perform focused D070 physical iPhone acceptance; continue adding and
    testing approved lessons using the Instant curriculum workflow.
 3. Complete outstanding focused D066 and D068 device acceptance.

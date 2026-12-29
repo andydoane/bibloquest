@@ -141,7 +141,9 @@ Preserve host lifecycle and accepted-answer safeguards.
 
 | Task | Primary child files | Related child files | Tests |
 | --- | --- | --- | --- |
-| Accepted steps and timing | trail/host.mjs | journey.mjs | trail, journey |
+| Accepted steps and timed progress | trail/host.mjs | journey.mjs | trail, journey |
+| Trail game rotation | trail/registry.mjs, trail/schedule.mjs | journey.mjs, preview.mjs | trail, journey |
+| Trail Jump gameplay and tuning | trail/trail-jump/config.mjs, trail/trail-jump/engine.mjs | trail/trail-jump/game.mjs, trail/trail-jump/game.css | trail |
 | Footsteps movement | trail/footsteps/game.mjs | trail/footsteps/game.css | trail |
 | Footsteps controls | trail/controls.mjs | trail/footsteps/game.mjs | trail |
 | Dirt particles | effects/effects.css, effects/effects.mjs | trail/footsteps/game.mjs | trail |
@@ -166,7 +168,7 @@ Phone and tablet artwork have separate geometry.
 | Quiz layout and results | finale/view.mjs, finale/finale.css | layout.mjs, ui-shell.mjs | finale, preview |
 | Quiz elimination mechanics (11 variants) | finale/eliminations/host.mjs, novelty.mjs and original modules | finale/engine.mjs | finale |
 | Quiz personal bests | journey.mjs | finale/engine.mjs, preview.mjs | journey, finale |
-| Final key entitlement | journey.mjs | trail/footsteps/game.mjs, preview.mjs | journey, trail |
+| Final key entitlement | journey.mjs | trail/host.mjs, preview.mjs | journey, trail |
 | Treasure unlocking | treasure/view.mjs | treasure/geometry.mjs, discovery.css | treasure |
 | Treasure ownership | journey.mjs | preview.mjs | journey, treasure |
 | Treasure Vault | preview.mjs, preview.css | story-review.mjs, journey.mjs | preview, journey |
@@ -224,7 +226,7 @@ Consider both Node.js and browser validation environments.
 | public/assets/quiz/ | Quiz elimination artwork |
 | public/assets/stories/ | Story artwork |
 | public/assets/story-path/ | Numbered Story Path covers |
-| public/assets/trail-games/ | Footsteps scenery and prints |
+| public/assets/trail-games/ | Shared scenery, footprints, shoe and pits |
 | public/assets/trails/ | Trail maps and markers |
 | public/assets/treasures/ | Collectible artwork |
 | public/assets/ui/ | Shared interface artwork |
@@ -244,7 +246,7 @@ unexpected verification failures.
 | Multiple Scripture passages | Scripture Reading Playground |
 | Challenge mechanics | Microgame Playground |
 | Shared animations | Effects Playground |
-| Footsteps mechanics | Trail Activity Playground |
+| Footsteps and Trail Jump mechanics | Trail Activity Playground |
 | Map calibration | Trail Designer |
 | Quiz eliminations | Quiz Elimination Playground |
 | Score presentation | Quiz Results Playground |
