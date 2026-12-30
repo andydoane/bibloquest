@@ -1,5 +1,10 @@
 # BibloQuest — Living Project Handoff
 
+## Owner-editable artwork policy
+
+Owner-editable artwork: the owner may replace, optimize or resize existing images without updating hashes or exact pixel dimensions. Keep filenames, formats, required SVG IDs, proportions and alignment compatible with runtime use. Agents must not alter supplied artwork without owner authorization. The legacy `docs/prototype-assets.sha256` file is a path inventory; its hashes are historical provenance, not validation requirements. New artwork still requires registration where applicable. Scripture and curriculum integrity checks remain unchanged.
+
+
 ## Current status — December 30, 2026
 
 ### D087 — Dog, Cat and Trash Challenge microgames (candidate PR)

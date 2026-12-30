@@ -238,7 +238,7 @@ Consider both Node.js and browser validation environments.
 | public/assets/trails/ | Trail maps and markers |
 | public/assets/treasures/ | Collectible artwork |
 | public/assets/ui/ | Shared interface artwork |
-| docs/prototype-assets.sha256 | Registered artwork integrity |
+| docs/prototype-assets.sha256 | Registered artwork path inventory (historical hashes) |
 
 Consult PROTOTYPE-ASSETS.md for artwork requirements.
 

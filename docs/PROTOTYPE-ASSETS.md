@@ -1,5 +1,10 @@
 # Initial prototype artwork
 
+## Owner-editable artwork policy
+
+Owner-editable artwork: the owner may replace, optimize or resize existing images without updating hashes or exact pixel dimensions. Keep filenames, formats, required SVG IDs, proportions and alignment compatible with runtime use. Agents must not alter supplied artwork without owner authorization. The legacy `docs/prototype-assets.sha256` file is a path inventory; its hashes are historical provenance, not validation requirements. New artwork still requires registration where applicable. Scripture and curriculum integrity checks remain unchanged.
+
+
 Owner-provided ZIP, December 12, 2026. Preserve all supplied bytes; filenames normalized to lowercase kebab-case and stable lesson IDs, not changed artwork. The original upload contained 20 files (14 PNG, 6 SVG), 9,186,772 uncompressed bytes. Local CRC and decoding/XML checks passed; SHA-256 manifest records exact expected files. PR #20 merged; owner supplied the actual artwork and corrected the Bible Bite filename. All 21 expected paths are verified present on main. F2a extends the manifest to 21 files. Eighteen original archive file Git blob IDs match main; Think matches the originally misnamed Bible Bite bytes, and corrected Bible Bite and Challenge have new repository hashes. All three current files fetched in base64 and hashed; CI runs complete manifest verification. No runtime app or publishing changes.
 
 | Original filename | Under public/assets/ | Dimensions (PNG) |

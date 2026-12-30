@@ -1,18 +1,20 @@
 import {readFileSync} from 'node:fs';
-import {createHash} from 'node:crypto';
+import {pathToFileURL} from 'node:url';
 const root = new URL('../', import.meta.url);
-const rows = readFileSync(new URL('docs/prototype-assets.sha256', root), 'utf8').trim().split(/\r?\n/);
-let errors = 0;
-const seen = new Set();
-for (const line of rows) {
- const match = /^([a-f0-9]{64})  (public\/assets\/[a-z0-9-]+\/[a-z0-9-]+\.(?:png|svg|gif))$/.exec(line);
- if (!match || seen.has(match[2])) { console.error('Invalid manifest entry:', line); errors++; continue; }
- const [, expected, path] = match;
- seen.add(path);
- try {
-  const actual = createHash('sha256').update(readFileSync(new URL(path, root))).digest('hex');
-  if (actual !== expected) { console.error('Hash mismatch:', path); errors++; }
- } catch (err) { console.error('Cannot read:', path, err.code); errors++; }
+// Historical hashes are retained as provenance; only paths are authoritative.
+export function verifyPrototypeAssets(){
+ const rows=readFileSync(new URL('docs/prototype-assets.sha256',root),'utf8').trim().split(/\r?\n/);
+ const seen=new Set();
+ for(const line of rows){
+  const match=/^[a-f0-9]{64}  (public\/assets\/[a-z0-9-]+\/[a-z0-9-]+\.(?:png|svg|gif))$/.exec(line);
+  if(!match||seen.has(match[1]))throw Error('Invalid or duplicate artwork inventory entry: '+line);
+  const path=match[1],bytes=readFileSync(new URL(path,root));
+  const valid=path.endsWith('.png')?bytes.length>=33&&bytes.subarray(0,8).toString('hex')==='89504e470d0a1a0a'&&bytes.toString('ascii',12,16)==='IHDR'&&bytes.readUInt32BE(16)>0&&bytes.readUInt32BE(20)>0:
+   path.endsWith('.gif')?bytes.length>=14&&['GIF87a','GIF89a'].includes(bytes.toString('ascii',0,6))&&bytes.readUInt16LE(6)>0&&bytes.readUInt16LE(8)>0:
+   /<svg(?:\s|>)/i.test(bytes.toString('utf8'))&&/(?:<\/svg\s*>|<svg\b[^>]*\/>)/i.test(bytes.toString('utf8'));
+  if(!valid)throw Error('Invalid artwork format: '+path);
+  seen.add(path);
+ }
+ return [...seen].map(path=>({path}));
 }
-if (errors) { console.error(errors + ' asset verification error(s)'); process.exitCode = 1; }
-else console.log('Verified ' + seen.size + ' prototype assets against exact SHA-256 manifest.');
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)console.log('Verified '+verifyPrototypeAssets().length+' registered artwork files (presence and format).');
