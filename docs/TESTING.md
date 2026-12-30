@@ -688,3 +688,22 @@ Owner acceptance (after green CI and merge):
    between Footsteps/Trail Jump (random first game), day 6 key grants
    chest once, switching story or clock does not bypass daily gate,
    and isolated reset leaves normal saved state untouched.
+
+### D083 — Daily Challenge microgames (candidate)
+
+Local `node --test tests/microgames.test.mjs tests/journey.test.mjs tests/profile-store.test.mjs tests/app-testing.test.mjs tests/question-engine.test.mjs`: 71 passing. Covers registry eligibility/exhaustion/adjacency, authored labels including boolean-like IDs, history across day checkoff and legacy saves, profile/QA isolation, Food Slice physics, early release/cancellation, tap switching and count, spin return/takeoff, reduced motion and single-tap access, save-before-reaction, pause and teardown. Changed module syntax and static/HTTP allowlist consistency checked. Full preview/site integration requires canonical data/dependencies, deferred to CI. No automated browser or physical-device verification.
+
+Owner after merge/Pages: Visual Preview → Developer Playground → Microgames.
+Select each new game, then each eligible format (including five long
+phrase choices and both T/F choices); check readability, stationary hit
+targets, correct/incorrect feedback, retries and answer order. Inflate:
+release early, then hold until pop. Tap: nine taps should not submit;
+switch answers and count resets; ten on one answer pops. Spin: release
+early returns upright, then hold until takeoff. Change tuning and restart;
+invalid tuning should show defaults/error. Check Food Slice flight and
+split speed, stationary mode, and incompatible Standard fallback. Try
+Check Bible, info, single-tap setting, background/return during holds
+and effects, reduced motion, phone/iPad and text size. In isolated
+App Testing play Challenge on multiple days, retry and reload to
+verify game and answer order stability, no consecutive repeat when
+alternatives exist, normal checkoff/Day 6 finale and no normal-save writes.

@@ -1,5 +1,5 @@
 import {showLordsPrayerInfo,prayerHint} from './prayer-view.mjs';
-import {STEPS,stepsForDay,localDate,validDate,freshProgress,seedTestProgress,status,resumeScreen,startDay,dismissInstruction,shouldInstruct,instructionPreference,finishScreen,checkActivity,canReview,reviewScreen,saveTrailStep,assignTrailSchedule,saveTimedTrailProgress,markTrailMapSeen,saveTrailTiming,collectFinalKey,treasureEarned,awardTreasure,finishTreasure,bestQuizRecord,recordQuizReplay,collectReadingGem,canCollectReadingGem} from './journey.mjs';
+import {STEPS,stepsForDay,localDate,validDate,freshProgress,seedTestProgress,status,resumeScreen,startDay,dismissInstruction,shouldInstruct,instructionPreference,finishScreen,checkActivity,canReview,reviewScreen,saveTrailStep,assignChallengeGame,assignTrailSchedule,saveTimedTrailProgress,markTrailMapSeen,saveTrailTiming,collectFinalKey,treasureEarned,awardTreasure,finishTreasure,bestQuizRecord,recordQuizReplay,collectReadingGem,canCollectReadingGem} from './journey.mjs';
 import {newPresentation,filledPrompt,displayPrompt,validateQuestionSessions,nextQuestion,recapKey} from './question-engine.mjs';
 import {questionView} from './question-view.mjs';
 import {questionArea} from './question-area.mjs';
@@ -7,7 +7,7 @@ import {newFinale,validFinale,finaleComplete,answerFinale,acknowledgeFinale,fina
 import {createFinaleView,quizScorePanel} from './finale/view.mjs';
 import {createTreasureView} from './treasure/view.mjs';
 import {createEffects,EFFECT_NAMES} from './effects/effects.mjs';
-import {MICROGAMES,selectMicrogame} from './microgames/registry.mjs';
+import {MICROGAMES,microgameById} from './microgames/registry.mjs';
 import {createMicrogameHost} from './microgames/host.mjs';
 import {createTrailHost,createTimedTrailHost} from './trail/host.mjs';
 import {TRAIL_GAMES,gameById,assignedTrailGame} from './trail/registry.mjs';
@@ -54,8 +54,8 @@ function modalChanged(open){setPresentationPaused('modal',open);readingGemsView?
 document.addEventListener('visibilitychange',()=>{setPresentationPaused('hidden',document.hidden);readingGemsView?.setPaused('hidden',document.hidden);treasureView?.setPaused('hidden',document.hidden);finaleView?.setPaused('hidden',document.hidden);gameHost?.setPaused('hidden',document.hidden);trailHost?.setPaused('hidden',document.hidden);mapView?.setPaused('hidden',document.hidden)});
 window.addEventListener('pagehide',()=>{setPresentationPaused('pagehide',true);gameHost?.setPaused('pagehide',true);readingGemsView?.setPaused('pagehide',true);treasureView?.setPaused('pagehide',true);trailHost?.setPaused('pagehide',true);finaleView?.setPaused('pagehide',true)});window.addEventListener('pageshow',()=>{setPresentationPaused('pagehide',false);gameHost?.setPaused('pagehide',false);readingGemsView?.setPaused('pagehide',false);treasureView?.setPaused('pagehide',false);trailHost?.setPaused('pagehide',false);finaleView?.setPaused('pagehide',false)});
 // Window deactivation can leave document.hidden false on desktop.
-window.addEventListener('blur',()=>activityVisit?.pacing?.setPaused('unfocused',true));
-window.addEventListener('focus',()=>activityVisit?.pacing?.setPaused('unfocused',false));
+window.addEventListener('blur',()=>{activityVisit?.pacing?.setPaused('unfocused',true);gameHost?.setPaused('unfocused',true)});
+window.addEventListener('focus',()=>{activityVisit?.pacing?.setPaused('unfocused',false);gameHost?.setPaused('unfocused',false)});
 const ui=createShell({app,getTablet:()=>tablet,getSize:()=>size,onBack:()=>back(),onMenu:()=>menu(),onTextSize:()=>textSize(),onContinue:target=>continueReading(target),onModalChange:modalChanged});
 for(const reason of presentationPauses)ui.setFeedbackPaused(reason,true);
 const {svg,currentColor,mark,banner,nav,surface,footer,actionSlot,particles,answerFeedback,dialog,readPanel,updateFade,contentHeader}=ui;
@@ -429,8 +429,8 @@ function makeQuestion(prompt,preset='standard'){
  requestAnimationFrame(area.fit);document.fonts.ready.then(()=>{if(area.node.isConnected)area.fit()});
  return area.text;
 }
-function presentQuestion(q,s,{onUpdate,onNext,counter,game,showIntro=false,introKey=''}){
- app.append(el('p','challenge-count',counter));const question=makeQuestion(q.prompt,game?.questionPreset??(['sequence','matching','categorization'].includes(q.kind)?'compact':'standard'));
+function presentQuestion(q,s,{onUpdate,onNext,counter,game,config,showIntro=false,introKey=''}){
+ app.append(el('p','challenge-count',counter));const question=makeQuestion(displayPrompt(q,s),game?.questionPreset??(['sequence','matching','categorization'].includes(q.kind)?'compact':'standard'));
  const floating=game?.playLayout==='edge-to-edge';
  const area=el('div','game-preview playable-questions'),slot=actionSlot({floating,onInfo:game?()=>openGameInfo(game):null,onHelp:q.help?()=>openQuestionHelp(q):null});
  const updateAction=solved=>{slot.setHelpEnabled(!solved);if(solved){slot.update(null,null);scheduleCorrectAdvance(onNext)}};
@@ -442,9 +442,9 @@ function presentQuestion(q,s,{onUpdate,onNext,counter,game,showIntro=false,intro
  area.classList.add('microgame-play');if(floating)area.classList.add('edge-to-edge-play');
  const live=el('p','question-feedback');live.setAttribute('role','status');live.setAttribute('aria-live','polite');area.append(live);
  if(!gamePreferences.has(game.id))gamePreferences.set(game.id,{});
- gameHost=createMicrogameHost({question:q,initial:s,makeGame:({options,answer})=>game.create({root:area,options,answer,preferences:gamePreferences.get(game.id)}),
+ gameHost=createMicrogameHost({question:q,initial:s,makeGame:({options,answer})=>game.create({root:area,options,answer,preferences:gamePreferences.get(game.id),config}),
   onUpdate,onBusy:value=>slot.setBusy(value),onAnnounce:result=>{live.textContent=result==='correct'?'That’s right!':'Try again!'},
-  onFeedback:(result,done)=>challengeFeedback(result,question,done),onSolved:updateAction});
+  onFeedback:(result,done)=>{if(result==='correct'&&q.kind==='fillBlank')renderPromptText(question,filledPrompt(q,{result}));challengeFeedback(result,question,done)},onSolved:updateAction});
  const host=gameHost;for(const reason of presentationPauses)host.setPaused(reason,true);
  if(showIntro&&s.result!=='correct'){
   host.setPaused('intro',true);app.classList.add('challenge-instructing');
@@ -475,7 +475,9 @@ function challenge(day,awaitingInstruction=false){
  if(guided()&&day.day<6){
   const p=progress(),q=nextQuestion(day.questions,p.questionSessions);
   if(!q){advance('checklist');return}
-  const s=session(q),game=selectMicrogame(q),key=day.day+':'+q.id,mountedStory=data.id,mountedMode=mode;
+  const assigned=assignChallengeGame(p,q);if(assigned!==p)persist(assigned);
+  const id=assigned.challengeGames?.find(e=>e.day===day.day&&e.questionId===q.id)?.gameId;
+  const s=session(q),game=microgameById(q,id),key=day.day+':'+q.id,mountedStory=data.id,mountedMode=mode;
   const currentContext=()=>data.id===mountedStory&&mode===mountedMode&&active==='challenge';
   function advanceQuestion(){
    if(!currentContext())return;
@@ -483,7 +485,7 @@ function challenge(day,awaitingInstruction=false){
    saveQuestion(q.id,{...current,acknowledged:true});
    if(nextQuestion(day.questions,progress().questionSessions))render();else advance('checklist');
   }
-  presentQuestion(q,s,{onUpdate:value=>{if(currentContext())saveQuestion(q.id,value)},onNext:advanceQuestion,counter:'Question '+(day.questions.indexOf(q)+1)+' of '+day.questions.length,game,showIntro:!!game&&!seenGameInstructions.has(key),introKey:key});return;
+  presentQuestion(q,s,{onUpdate:value=>{if(currentContext())saveQuestion(q.id,value)},onNext:advanceQuestion,counter:'Question '+(day.questions.indexOf(q)+1)+' of '+day.questions.length,game,showIntro:!!game&&progress().showInstructions&&!seenGameInstructions.has(key),introKey:key});return;
  }
  const q=day.questions[Math.min(state.question,day.questions.length-1)];
  const question=makeQuestion(displayPrompt(q),['sequence','matching','categorization'].includes(q.kind)?'compact':'standard');
@@ -706,6 +708,7 @@ function render(){
  ({welcome,'story-paths':catalogPaths,'story-list':catalogList,'story-detail':catalogDetail,story,checklist,ready:()=>plainContent(day,'ready'),bible:()=>bible(day),think:()=>think(day),bite:()=>bite(day),challenge:()=>challenge(day,auto),prayer:()=>plainContent(day,'prayer'),trail,'trail-task':trailTask,'treasure-discovery':()=>treasureDiscovery(),tomorrow,vault,treasure,'treasure-quiz':treasureQuiz,'story-info':storyInfo,'story-reading':storyReading,playground})[active]();ui.fit();
  if(!appEntry){
  $('playground-controls').hidden=guided()||active!=='playground';
+ $('microgame-controls').hidden=$('playground-section').value!=='game';
  $('trail-activity-controls').hidden=$('playground-section').value!=='trail-activity';$('footsteps-controls').hidden=gameById($('trail-game').value)?.kind==='timed';$('trail-jump-controls').hidden=$('footsteps-controls').hidden===false;$('trail-designer-controls').hidden=$('playground-section').value!=='trail-designer';
  $('scripture-controls').hidden=$('playground-section').value!=='scripture';
  $('quiz-controls').hidden=!['finale','quiz-eliminations','quiz-results'].includes($('playground-section').value);
@@ -715,9 +718,15 @@ function render(){
 }
 // Developer-only playground, never calls persist or changes guided/test state.
 function playgroundQuestions(){
- return [...data.days.slice(0,5).flatMap(day=>day.questions.filter(q=>q.kind==='trueFalse').map(q=>({q,label:'Day '+day.day+' · '+q.prompt,counter:'Question '+(day.questions.indexOf(q)+1)+' of '+day.questions.length}))),
+ return [...data.days.slice(0,5).flatMap(day=>day.questions.map(q=>({q,label:'Day '+day.day+' · '+q.prompt,counter:'Question '+(day.questions.indexOf(q)+1)+' of '+day.questions.length}))).sort((a,b)=>Number(b.q.kind==='trueFalse')-Number(a.q.kind==='trueFalse')),
   {q:{id:'fixture-true',kind:'trueFalse',prompt:'A triangle has three sides.',correct:true},label:'Fixture · True is correct'},
   {q:{id:'fixture-long',kind:'trueFalse',prompt:'This intentionally long developer test statement checks how a question card behaves when a child needs to read several lines of text on a smaller phone screen. It is not part of the approved devotional curriculum.',correct:true},label:'Fixture · Long question'},
+  ...[
+   ['singleWordChoice','Choose a whole number.',['40','4','14','400']],
+   ['multipleChoice','Which answer is the longest?',['The very long answer spans several lines so the moving artwork and wrapped text can be tested.','Short answer','A longer alternative phrase','Another answer','One more answer']],
+   ['fillBlank','The sky is _____.',['blue','green','orange']]
+  ].map(([kind,prompt,labels])=>({q:{id:'fixture-'+kind,kind,prompt,choices:labels.map((text,i)=>({id:String(i),text})),correctChoiceId:'0'},label:'Fixture · '+kind+' ('+labels.length+' answers)'})),
+  {q:{id:'fixture-multiple-select',kind:'multipleSelect',prompt:'Select the animals.',items:['Lion','Apple','Sheep','Pear'].map((text,i)=>({id:String(i),text,correct:i%2===0}))},label:'Fixture · Multiple Select'},
   {q:{id:'fixture-sequence',kind:'sequence',prompt:'Tap the events in the order they happened.',items:['First event','Second event','A longer third event to test balanced wrapping','Fourth event'].map((text,i)=>({id:String(i),text}))},label:'Fixture · Sequence'},
   {q:{id:'fixture-matching',kind:'matching',prompt:'Tap an item on the left, then tap its match on the right.',pairs:[['Mary','Mother'],['Joseph','Husband'],['Caesar','Emperor'],['Quirinius','Governor of Syria']].map(([left,right],i)=>({id:String(i),left,right}))},label:'Fixture · Matching'},
   {q:{id:'fixture-categorization',kind:'categorization',prompt:'Drag each item into the group where it belongs.',categories:[{id:'fruit',text:'Fruit'},{id:'animal',text:'Animals'}],items:['Apple','Lion','Orange','Sheep','Pear','Camel','Banana','Goat'].map((text,i)=>({id:String(i),text,categoryId:i%2?'animal':'fruit'}))},label:'Fixture · Categorization'}];
@@ -779,8 +788,29 @@ function playground(){
   const area=el('div','game-preview');area.append(el('p','preview-note','Reserved gameplay space'));app.append(area,footer('Restart',()=>render(),true));return;
  }
  if(!playgroundSession||playgroundSession.id!==q.id)playgroundSession={id:q.id,state:newPresentation(q)};
- const game=$('playground-game').value==='standard'?null:MICROGAMES.find(g=>g.id===$('playground-game').value&&g.formats.includes(q.kind))??null;
- presentQuestion(q,playgroundSession.state,{onUpdate:s=>{playgroundSession.state=s},onNext:()=>{playgroundSession=null;render()},counter:entry.counter??'Question 1 of 1',game});
+ const selected=$('playground-game').value,game=microgameById(q,selected);
+ const note=$('microgame-note');note.hidden=selected==='standard'||!!game;
+ note.textContent='This game does not support the selected question. Showing Standard answers.';
+ const config=playgroundGameConfig(game);
+ presentQuestion(q,playgroundSession.state,{onUpdate:s=>{playgroundSession.state=s},onNext:()=>{playgroundSession=null;render()},counter:entry.counter??'Question 1 of 1',game,config});
+}
+const playgroundTunings=new Map();
+function playgroundGameConfig(game){
+ const panel=$('microgame-settings'),error=$('microgame-error');
+ panel.replaceChildren();error.hidden=true;
+ if(!game?.tuning)return undefined;
+ const values=playgroundTunings.get(game.id)??{...game.tuning.defaults};
+ for(const [key,setting] of Object.entries(game.tuning.settings)){
+  const row=el('label','',setting.label+' '),input=el('input');
+  input.type='number';input.min=String(setting.min);input.max=String(setting.max);input.step=setting.integer?'1':'any';input.value=String(values[key]);
+  input.addEventListener('change',()=>{playgroundTunings.set(game.id,{...values,[key]:input.value===''?NaN:Number(input.value)});playgroundSession=null;go('playground')});
+  row.append(input);panel.append(row);
+ }
+ try{
+  const config=game.tuning.configure(values);
+  if(game.id==='spin-answer'&&config.maxSpeed<config.startSpeed)throw Error('Final rotation speed must not be less than initial speed.');
+  return config;
+ }catch(e){error.textContent=e.message+' Using defaults until settings are valid.';error.hidden=false;return game.tuning.defaults}
 }
 function updateQuestions(){choices($('question'),data.days[state.day-1].questions.map((q,i)=>[String(i),(i+1)+': '+q.kind]));state.question=0;$('question').value='0'}
 async function init(){

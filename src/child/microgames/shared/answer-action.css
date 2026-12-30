@@ -1,0 +1,20 @@
+/* Scoped shared stationary playfield for Inflate, Tap and Spin. The actual
+   button stays in its row; only its inner artwork moves and grows. */
+.answer-action{width:100%;flex:1;min-height:0;overflow:auto;position:relative;overscroll-behavior:contain}
+.answer-action-stage{box-sizing:border-box;min-height:100%;display:flex;flex-direction:column;justify-content:safe center;align-items:center;gap:clamp(8px,1.3cqh,18px);padding:6px;position:relative;isolation:isolate;overflow:clip}
+.answer-action .answer-action-target{width:76%;min-height:44px;flex:none;border:0;padding:0;background:transparent;position:relative;touch-action:manipulation;cursor:pointer;color:var(--charcoal);font:inherit}
+.answer-action-inflate .answer-action-target,.answer-action-spin .answer-action-target{touch-action:pan-y}
+.answer-action .answer-action-art{display:flex;align-items:center;justify-content:center;min-width:0;min-height:44px;width:100%;height:100%;box-sizing:border-box;pointer-events:none;transform-origin:center;box-shadow:0 4px 0 #0004;font-size:clamp(16px,min(calc(3.2 * var(--u)),4.1cqh),32px);padding:clamp(5px,1cqh,12px) 12px;text-wrap:balance}
+.answer-action .answer-action-art[data-color=orange]{background:var(--orange)}
+.answer-action .answer-action-art[data-color=yellow]{background:var(--yellow)}
+.answer-action .answer-action-art[data-color=green]{background:var(--green)}
+.answer-action .answer-action-art[data-color=blue]{background:var(--blue)}
+.answer-action .answer-action-art[data-color=purple]{background:var(--purple);color:var(--off-white)}
+.answer-action .action-active{z-index:2}
+.answer-action .answer-action-target:disabled{opacity:1;cursor:default}
+.answer-action .answer-action-target:focus-visible{outline:3px solid var(--off-white);outline-offset:3px;border-radius:999px}
+.answer-action .answer-action-meter{position:absolute;z-index:3;bottom:-4px;left:15%;width:70%;height:4px;background:var(--off-white);border-radius:99px;overflow:hidden;pointer-events:none}
+.answer-action .answer-action-meter::after{content:'';display:block;width:calc(var(--progress,0)*100%);height:100%;background:var(--charcoal)}
+.answer-action .answer-action-meter[hidden]{display:none}
+.answer-action .effect-burst{--spark-distance:calc(20 * var(--u));animation-duration:var(--answer-burst-duration,.4s)}
+.answer-action .effect-burst .shared-spark{animation-duration:var(--answer-burst-duration,.4s)}

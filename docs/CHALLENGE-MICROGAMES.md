@@ -13,8 +13,9 @@ Individual implementation tasks require owner authorization. Inclusion in this d
 ## Current status — December 29, 2026
 
 - All eight Challenge question types have their existing default presentations.
-- Food Slice is implemented for True/False questions.
-- Seventeen additional microgames have been proposed.
+- Food Slice is implemented for True/False questions. D083 tunes its flight and split physics.
+- D083 candidate adds CM06 Inflate, CM07 Tap and CM08 Spin for all four single-answer formats. Physical-device acceptance is pending.
+- Fourteen further microgames remain proposed; Food Slice expansion is also deferred.
 - Expanding the Challenge microgame collection is the next major gameplay development initiative following D082.
 - Trail Jump polish is deferred while Challenge microgame development proceeds.
 - No new microgame artwork has been finalized for this initiative.
@@ -91,9 +92,9 @@ Additional answer-length and layout restrictions may be established during imple
 | CM03 | Plug In the Answer | Proposed | Plug and outlet |
 | CM04 | Insert the Key | Proposed | Key and lock |
 | CM05 | Poke the Wrong Answers | Proposed | Balloon and needle |
-| CM06 | Inflate the Answer | Proposed | None anticipated |
-| CM07 | Tap the Answer | Proposed | None anticipated |
-| CM08 | Spin the Answer | Proposed | None anticipated |
+| CM06 | Inflate the Answer | D083 candidate | None anticipated |
+| CM07 | Tap the Answer | D083 candidate | None anticipated |
+| CM08 | Spin the Answer | D083 candidate | None anticipated |
 | CM09 | Fish the Answer | Proposed | Fish head, tail and hook |
 | CM10 | Car Answers | Proposed | Wheels; investigate Finale asset reuse |
 | CM11 | Feed the Dog | Proposed | Dog, expressions and bone caps |
@@ -202,7 +203,7 @@ The child taps and holds the answer they believe is correct.
 - After reaching a predetermined size, the answer bursts in a particle explosion.
 - Reveal whether the selected answer was correct.
 
-Determine inflation duration, maximum scale and behavior when the child releases early.
+D083: hold for 1.5 seconds, grow toward a field-bounded 2.8× scale, then burst (0.4 seconds). Early release shrinks back in 0.2 seconds without submitting. A different answer starts fresh.
 
 No additional artwork anticipated.
 
@@ -216,9 +217,7 @@ A variation of CM06 using repeated taps instead of a continuous hold.
 - After a predetermined number of taps, the answer bursts in a particle explosion.
 - Reveal whether the selected answer was correct.
 
-Approximately ten taps is the initial owner suggestion. Keep the required tap count configurable.
-
-Determine what happens when the child switches between answers before completing the interaction.
+D083: ten separate taps by default, each with a small bounce and increasing size; switching answers resets the count. No time limit. Burst before shared feedback. Count and animation timing are configurable.
 
 No additional artwork anticipated.
 
@@ -233,7 +232,7 @@ The child taps and holds the selected answer.
 - Eventually the answer scales up while continuing to spin, creating the appearance of a helicopter taking off.
 - Reveal whether the selected answer was correct.
 
-Keep acceleration, maximum rotation speed, hold duration and takeoff scaling configurable.
+D083: hold for 2 seconds, continuously accelerate from 90 to 1,440 degrees/second, then scale/fade out during a 0.5-second takeoff. Early release decelerates and returns upright in 0.35 seconds without answering. All timings, speeds and scaling are configurable.
 
 No additional artwork anticipated.
 
@@ -374,7 +373,7 @@ No additional artwork anticipated.
 
 **Proposed expanded eligibility:** One Word and eligible Fill in the Blank.
 
-Retain the existing Food Slice gameplay and visual design.
+Retain the existing Food Slice gameplay and visual design. D083 shortens flight from 2.4 to 1.5 seconds and increases flight rotation, split separation, gravity and spin; the existing apex and lane alternation remain. The Playground can tune the same physics.
 
 Investigate adapting the existing implementation to support single-word answers and questions with more than two choices.
 
@@ -443,7 +442,7 @@ The proposed framework should allow each registered microgame to declare:
 
 Newly implemented games should become eligible through registration rather than requiring repeated changes throughout the Challenge host.
 
-Questions without an eligible microgame must retain their existing default presentation.
+Questions without an eligible microgame retain their existing default presentation. D083: randomly select among compatible enabled games, prioritize games not yet used in the current story devotional, then allow repeats while avoiding consecutive repeats when possible. Record the first selection per day/question in story progress, including standard fallback. Keep it and the existing shuffled answer order on retry, Check Bible, redraw, reload and quest switching. Standard mode is not part of the random pool; it remains explicitly selectable in Playground. Last Time, completed-story review (no Daily Challenge replay) and Day 6 finale are unchanged.
 
 ### Answer selection
 
@@ -550,7 +549,7 @@ The following development sequence is provisional. The owner may change prioriti
 | 7 | CM18 Unscramble and CM17 Food Slice expansion |
 | 8 | Explore Matching, Sequence, Multiple Select and Categorization |
 
-### Proposed first implementation — D083
+### First implementation — D083 (candidate)
 
 Review the existing Challenge architecture and implement the first group of new microgames:
 
@@ -560,18 +559,12 @@ Review the existing Challenge architecture and implement the first group of new 
 
 These games require no anticipated new artwork and provide an opportunity to establish shared interaction, animation, registration and testing patterns.
 
-The precise implementation scope and game behavior must be discussed and authorized before development begins.
+The owner authorized D083, including the Food Slice tuning and rotation policy. All three stationary games display all authored choices with original IDs and labels. They use reserved gameplay space, shared Challenge feedback and automatic advancement, stationary hit targets with animated inner artwork, and the shared Check Bible/info controls. Partial holds cancel on release, cancellation, modal/background or focus loss; partial tap counts reset on switching/remounting. Hold games offer a single-tap setting and native keyboard/assistive activation; reduced motion retains the progress cue without inflation/spin/particle motion. Numeric tunables live in each game’s config.mjs and can be edited in the isolated Playground. See TESTING.md D083 for actual verification and owner checks.
 
 ## Outstanding design decisions
 
 Resolve these decisions incrementally, before implementing the affected functionality.
 
-- Should default question presentations participate in randomized microgame selection, or serve only as fallbacks?
-- How should microgames be randomized across questions, days and lessons?
-- Should a microgame repeat within a lesson when other compatible games are available?
-- Should retries retain the same microgame and answer arrangement?
-- Should completed-story review use microgames or default presentations?
-- How should early release and switching between answers behave in hold and repeated-tap games?
 - What answer-length limits are needed for moving and composite answer layouts?
 - How should timing-based interactions remain accessible and forgiving?
 - How should Unscramble handle incorrect letter selections and unusual answer text?

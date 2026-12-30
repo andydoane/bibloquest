@@ -260,3 +260,25 @@ test('scheduled timed trail persists across reload and checkoff; timed final key
   assert.deepEqual(readProgress(JSON.stringify(p)),p);
  }
 });
+
+test('Challenge game selections persist per question and across days, legacy saves remain valid',async()=>{
+ const {assignChallengeGame}=await import('../src/child/journey.mjs');
+ const q={id:'a',kind:'singleWordChoice'},b={id:'b',kind:'trueFalse'};
+ let p=startDay(freshProgress(),first);
+ for(const screen of ['ready','bible','think','bite']){
+  p=finishScreen(p,screen);if(p.pending)p=checkActivity(p,first);
+ }
+ p=assignChallengeGame(p,q,()=>0);const history=p.challengeGames;
+ assert.equal(history[0].gameId,'inflate-answer');
+ assert.equal(assignChallengeGame(p,q,()=>.999),p);
+ p=assignChallengeGame(readProgress(JSON.stringify(p)),b,()=>0);
+ assert.equal(p.challengeGames[1].gameId,'food-slice');
+ p=finish(p,first);assert.deepEqual(p.challengeGames.map(e=>e.gameId),['inflate-answer','food-slice']);assert.deepEqual(p.questionSessions,{});
+ p=startDay(p,second);
+ for(const screen of ['ready','bible','think','bite']){p=finishScreen(p,screen);if(p.pending)p=checkActivity(p,second)}
+ p=assignChallengeGame(p,q,()=>0);assert.equal(p.challengeGames.at(-1).gameId,'tap-answer');
+ assert.deepEqual(readProgress(JSON.stringify(p)),p);
+ assert.throws(()=>readProgress(JSON.stringify({...p,challengeGames:[...p.challengeGames,p.challengeGames.at(-1)]})));
+ const old={...p};delete old.challengeGames;assert.deepEqual(readProgress(JSON.stringify(old)).challengeGames,[]);
+ assert.notEqual(freshProgress('nt03').challengeGames,p.challengeGames);
+});

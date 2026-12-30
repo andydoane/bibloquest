@@ -1,4 +1,5 @@
 import {assignedTrailGame,newTrailSchedule,validTrailSchedule} from './trail/registry.mjs';
+import {selectMicrogame} from './microgames/registry.mjs';
 import {gemSlot,validGems,addGem} from './reading-gems.mjs';
 import {validFinale,finaleComplete,finaleTotals} from './finale/engine.mjs';
 // Guided prototype progress is separate from visual preview state and curriculum.
@@ -14,7 +15,7 @@ export function validDate(value){
  const d=new Date(value+'T12:00:00Z');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===value;
 }
 export function freshProgress(storyId='ot55'){
- return {version:1,storyId,completedDates:[],started:false,step:0,screen:'ready',pending:false,instructed:false,showInstructions:true,questionSessions:{},trailSchedule:null,trailProgressMs:0,trailSteps:0,trailMapSeen:false,trailFirstFoot:null,trailElapsedMs:0,finaleSession:null,treasureState:null,quizBest:null,readingGems:[]};
+ return {version:1,storyId,completedDates:[],started:false,step:0,screen:'ready',pending:false,instructed:false,showInstructions:true,questionSessions:{},challengeGames:[],trailSchedule:null,trailProgressMs:0,trailSteps:0,trailMapSeen:false,trailFirstFoot:null,trailElapsedMs:0,finaleSession:null,treasureState:null,quizBest:null,readingGems:[]};
 }
 // Developer test clock only. Date strings represent civil days; use UTC
 // arithmetic so DST and local time zones cannot change the seeded dates.
@@ -41,6 +42,8 @@ export function readProgress(raw,storyId='ot55'){
  (!p.started&&(p.step!==0||p.screen!=='ready'||p.pending||p.instructed||Object.keys(p.questionSessions??{}).length))||
  (p.started&&p.completedDates.length===6)||
  (p.pending&&p.screen!==screens(activeDay(p),p.step).at(-1)))throw Error('Unsupported or invalid prototype progress');
+ const challengeGames=p.challengeGames??[];
+ if(!validChallengeGames(challengeGames,p))throw Error('Invalid saved Challenge games');
  const trailSchedule=p.trailSchedule??null,trailProgressMs=p.trailProgressMs??0;
  if(trailSchedule!==null&&!validTrailSchedule(trailSchedule))throw Error('Invalid saved trail schedule');
  const game=assignedTrailGame(p);
@@ -59,7 +62,7 @@ export function readProgress(raw,storyId='ot55'){
  if(quizBest!==null&&(!['earned','complete'].includes(treasureState)||!validQuizBest(quizBest)))throw Error('Invalid saved quiz record');
  const readingGems=p.readingGems===undefined?[]:p.readingGems;
  if(!validGems(readingGems)||readingGems.some(slot=>!canCollectReadingGem(p,Math.ceil(slot/2),slot%2?'scripture':'explanation')))throw Error('Invalid saved reading gems');
- return {...freshProgress(storyId),...p,trailSchedule,trailProgressMs,trailSteps,trailMapSeen,trailFirstFoot,trailElapsedMs,finaleSession,treasureState,quizBest,readingGems};
+ return {...freshProgress(storyId),...p,challengeGames,trailSchedule,trailProgressMs,trailSteps,trailMapSeen,trailFirstFoot,trailElapsedMs,finaleSession,treasureState,quizBest,readingGems};
 }
 export function status(p,date){
  if(!validDate(date))throw Error('Invalid local date');
@@ -98,7 +101,7 @@ export function checkActivity(p,date){
 }
 function completeTrailDay(p,date){
  const final=p.completedDates.length===5;
- return {...freshProgress(p.storyId),showInstructions:p.showInstructions,trailSchedule:p.trailSchedule??null,completedDates:[...p.completedDates,date],finaleSession:final?p.finaleSession:null,treasureState:final?'pending':null,readingGems:p.readingGems??[]};
+ return {...freshProgress(p.storyId),showInstructions:p.showInstructions,challengeGames:p.challengeGames??[],trailSchedule:p.trailSchedule??null,completedDates:[...p.completedDates,date],finaleSession:final?p.finaleSession:null,treasureState:final?'pending':null,readingGems:p.readingGems??[]};
 }
 // On day six, tapping the final trail key is the Trail checkoff. Save
 // the day and entitlement in one transition, before leaving Footsteps.
@@ -179,4 +182,27 @@ export function saveTimedTrailProgress(p,ms){
  const game=assignedTrailGame(p);
  if(!p.started||p.pending||p.screen!=='trail-task'||game.kind!=='timed'||!Number.isInteger(ms)||ms<=p.trailProgressMs||ms>game.total)return p;
  return {...p,trailProgressMs:ms};
+}
+
+// A per-story history, independent of daily question sessions. Unknown
+// retired game IDs remain harmless history rather than invalidating a quest.
+function validChallengeGames(entries,p){
+ if(!Array.isArray(entries)||entries.length>25)return false;
+ const seen=new Set();let lastDay=0;
+ for(const entry of entries){
+  if(!entry||!Number.isInteger(entry.day)||entry.day<1||entry.day>5||
+     entry.day>p.completedDates.length+(p.started&&p.step>=3?1:0)||entry.day<lastDay||
+     typeof entry.questionId!=='string'||!entry.questionId||
+     !(entry.gameId===null||typeof entry.gameId==='string'&&entry.gameId.length>0))return false;
+  const key=entry.day+':'+entry.questionId;
+  if(seen.has(key))return false;
+  seen.add(key);lastDay=entry.day;
+ }
+ return true;
+}
+export function assignChallengeGame(p,question,random=Math.random){
+ const day=activeDay(p),history=p.challengeGames??[];
+ if(!p.started||p.pending||p.screen!=='challenge'||day>5||history.some(e=>e.day===day&&e.questionId===question.id))return p;
+ const game=selectMicrogame(question,history.map(e=>e.gameId),random);
+ return {...p,challengeGames:[...history,{day,questionId:question.id,gameId:game?.id??null}]};
 }

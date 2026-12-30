@@ -1,6 +1,29 @@
 import {createFoodSlice} from './food-slice/game.mjs';
+import {FOOD_SLICE} from './food-slice/config.mjs';
+import {createInflateAnswer} from './inflate-answer/game.mjs';
+import {INFLATE} from './inflate-answer/config.mjs';
+import {createTapAnswer} from './tap-answer/game.mjs';
+import {TAP} from './tap-answer/config.mjs';
+import {createSpinAnswer} from './spin-answer/game.mjs';
+import {SPIN} from './spin-answer/config.mjs';
+const choiceFormats=Object.freeze(['singleWordChoice','multipleChoice','trueFalse','fillBlank']);
+const choiceGame=(id,name,instructions,create,tuning)=>Object.freeze({id,name,formats:choiceFormats,questionPreset:'standard',playLayout:'reserved',instructions,create,tuning});
 export const MICROGAMES=Object.freeze([
- Object.freeze({id:'food-slice',name:'Food Slice',formats:Object.freeze(['trueFalse']),questionPreset:'standard',playLayout:'edge-to-edge',instructions:'Tap to slice the correct answer. True and False take turns flying up. If you miss one, it will come back!',create:createFoodSlice})
+ Object.freeze({id:'food-slice',name:'Food Slice',formats:Object.freeze(['trueFalse']),questionPreset:'standard',playLayout:'edge-to-edge',instructions:'Tap to slice the correct answer. True and False take turns flying up. If you miss one, it will come back!',create:createFoodSlice,tuning:FOOD_SLICE}),
+ choiceGame('inflate-answer','Inflate the Answer','Hold the correct answer until it grows and pops!',createInflateAnswer,INFLATE),
+ choiceGame('tap-answer','Tap the Answer','Keep tapping the correct answer until it grows and pops!',createTapAnswer,TAP),
+ choiceGame('spin-answer','Spin the Answer','Hold the correct answer until it spins and takes off!',createSpinAnswer,SPIN)
 ]);
-export function compatibleGames(question){return MICROGAMES.filter(game=>game.formats.includes(question.kind))}
-export function selectMicrogame(question){return compatibleGames(question)[0]??null}
+export function compatibleGames(question){return MICROGAMES.filter(game=>game.enabled!==false&&game.formats.includes(question.kind)&&(!game.eligible||game.eligible(question)))}
+// Prefer an eligible game not yet seen in this devotional; once eligible
+// games are exhausted, avoid the preceding selection when possible.
+export function selectMicrogame(question,history=[],random=Math.random){
+ const eligible=compatibleGames(question);
+ if(!eligible.length)return null;
+ const used=new Set(history.filter(Boolean)),unused=eligible.filter(g=>!used.has(g.id));
+ let pool=unused.length?unused:eligible;
+ const alternatives=pool.filter(g=>g.id!==history.filter(Boolean).at(-1));
+ if(alternatives.length)pool=alternatives;
+ return pool[Math.floor(random()*pool.length)];
+}
+export function microgameById(question,id){return compatibleGames(question).find(g=>g.id===id)??null}
