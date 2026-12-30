@@ -268,9 +268,9 @@ button.day-circle{padding:0;border:0;font:inherit;cursor:pointer}
 @media(prefers-reduced-motion:reduce){.answer-feedback-art,.answer-feedback-fallback{animation:none!important}.shared-spark{display:none}}
 
 /* D041: standard question/play/action regions and independent Challenge feedback. */
-.shared-question-area{flex:none;display:flex;flex-direction:column;justify-content:safe center;align-items:stretch;width:min(90%,calc(62 * var(--u)));height:calc(var(--question-height,22)*var(--u));max-height:25cqh;min-height:0;overflow:auto;border-radius:calc(3 * var(--u));background:var(--off-white);color:var(--charcoal);padding:calc(1.5 * var(--u)) calc(2.2 * var(--u));margin:calc(1.2 * var(--u)) 0;text-align:center}
+.shared-question-area{flex:none;display:flex;flex-direction:column;justify-content:safe center;align-items:stretch;width:min(90%,calc(62 * var(--question-unit,var(--u))));height:calc(var(--question-height,22)*var(--question-unit,var(--u)));max-height:var(--question-height-limit,25cqh);min-height:0;overflow:auto;border-radius:max(12px,calc(3 * var(--question-unit,var(--u))));background:var(--off-white);color:var(--charcoal);padding:calc(1.5 * var(--question-unit,var(--u))) calc(2.2 * var(--question-unit,var(--u)));margin:calc(1.2 * var(--question-unit,var(--u))) 0;text-align:center}
 .shared-question-text{font-size:clamp(18px,calc(4 * var(--u)),52px);font-weight:900;line-height:1.16;margin:0;flex:none;overflow-wrap:anywhere;text-wrap:balance}
-.microgame-play{overflow:hidden;justify-content:stretch;padding:0;min-height:0}
+.microgame-play{overflow:visible;justify-content:stretch;padding:0;min-height:0}
 .answer-feedback.challenge-feedback{width:var(--challenge-feedback-size);--spark-distance:calc(22 * var(--u))}
 .answer-feedback.challenge-feedback.retry{--spark-distance:calc(17 * var(--u))}
 .playground-effects{justify-content:flex-start;align-items:center;overflow:auto}
@@ -280,7 +280,7 @@ button.day-circle{padding:0;border:0;font:inherit;cursor:pointer}
 #playground-controls{display:grid;gap:5px}#playground-controls[hidden]{display:none}
 
 /* D042 shared microgame layers: play reaches the actual app edge. */
-.edge-to-edge-play{width:100%;flex:1 1 0;min-height:0;margin:0;padding:0;overflow:hidden;--game-control-clearance:90px}
+.edge-to-edge-play{width:100%;flex:1 1 0;min-height:0;margin:0;padding:0;overflow:visible;--game-control-clearance:90px}
 .challenge-action-slot.floating-action-slot{position:absolute;z-index:5;bottom:max(calc(2 * var(--u)),env(safe-area-inset-bottom));margin:0;pointer-events:none}
 .floating-action-slot>*{pointer-events:auto}
 .floating-action-slot .action-hidden{pointer-events:none}

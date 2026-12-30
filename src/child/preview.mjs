@@ -423,10 +423,12 @@ function makeQuestion(prompt,preset='standard'){
  const override=active==='playground'?$('question-preset')?.value:null;
  const area=questionArea(prompt,['compact','standard','expanded'].includes(override)?override:preset);
  app.append(area.node);
- const resize=new ResizeObserver(area.fit);resize.observe(area.node);
+ area.fit();
+ const resize=new ResizeObserver(area.fit);resize.observe(area.node);resize.observe(app);
  const mutation=new MutationObserver(area.fit);mutation.observe(area.text,{childList:true,characterData:true,subtree:true});
- questionFit={disconnect(){resize.disconnect();mutation.disconnect()}};
- requestAnimationFrame(area.fit);document.fonts.ready.then(()=>{if(area.node.isConnected)area.fit()});
+ const fitFrame=requestAnimationFrame(()=>{if(area.node.isConnected)area.fit()});
+ questionFit={disconnect(){cancelAnimationFrame(fitFrame);resize.disconnect();mutation.disconnect()}};
+ document.fonts.ready.then(()=>{if(area.node.isConnected)area.fit()});
  return area.text;
 }
 function presentQuestion(q,s,{onUpdate,onNext,counter,game,config,showIntro=false,introKey=''}){
@@ -442,7 +444,7 @@ function presentQuestion(q,s,{onUpdate,onNext,counter,game,config,showIntro=fals
  area.classList.add('microgame-play');if(floating)area.classList.add('edge-to-edge-play');
  const live=el('p','question-feedback');live.setAttribute('role','status');live.setAttribute('aria-live','polite');area.append(live);
  if(!gamePreferences.has(game.id))gamePreferences.set(game.id,{});
- gameHost=createMicrogameHost({question:q,initial:s,makeGame:({options,answer})=>game.create({root:area,options,answer,preferences:gamePreferences.get(game.id),config}),
+ gameHost=createMicrogameHost({question:q,initial:s,makeGame:({options,answer})=>game.create({root:area,animationRoot:app,options,answer,preferences:gamePreferences.get(game.id),config}),
   onUpdate,onBusy:value=>slot.setBusy(value),onAnnounce:result=>{live.textContent=result==='correct'?'That’s right!':'Try again!'},
   onFeedback:(result,done)=>{if(result==='correct'&&q.kind==='fillBlank')renderPromptText(question,filledPrompt(q,{result}));challengeFeedback(result,question,done)},onSolved:updateAction});
  const host=gameHost;for(const reason of presentationPauses)host.setPaused(reason,true);

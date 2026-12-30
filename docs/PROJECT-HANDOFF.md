@@ -2,31 +2,27 @@
 
 ## Current status — December 29, 2026
 
-### D083 — Challenge microgame expansion (candidate PR)
+### D084 — Challenge microgame polish (candidate PR)
 
-Verified main `c4d60161d362` and no open PRs at start. Owner authorized
-one coordinated PR; candidate only, not merged or deployed.
+Verified main `070f875940cb` and no open PRs at start; D083 PR #67
+merged and owner-tested. Owner liked spin acceleration; reported clipping,
+distorted inflation, unnecessary progress bars, invisible burst particles,
+and one first-render rectangular question card that corrected on interaction.
 
-- CM06 Inflate (hold 1.5s), CM07 Tap (10 taps), CM08 Spin (hold 2s)
-  now registered for phrase, one-word, true/false and fill-blank
-  questions. Original authored options, shared answer evaluation,
-  Check Bible, retry, feedback and completion remain authoritative.
-- Per-story/day/question selection prefers unused eligible games across
-  the devotional, avoids adjacent repeats when possible, and persists
-  through retries, navigation and day completion. Standard is fallback
-  or an explicit Playground choice. Other question formats, Last Time
-  and Day 6 finale retain their existing behavior.
-- Food Slice remains true/false only; faster flight/split physics.
-  All four games have isolated Playground numeric tuning controls and
-  individual config files. Hold games offer single-tap/keyboard access;
-  reduced motion skips dramatic motion. No artwork or schema changes.
-- Local: 71/71 targeted automated tests; see TESTING.md D083 for
-  verification and physical-iPhone checks. Full integration/CI and
-  physical-device acceptance remain pending.
-- CHALLENGE-MICROGAMES.md is the authoritative living tracker; read it
-  before related work. Next proposed packet after owner acceptance:
-  CM03 Plug and CM04 Key (shared drag interaction and owner artwork).
-  Continue curriculum authoring in parallel; Trail Jump polish deferred.
+- Inflate/Tap/Spin now composite animated artwork at screen level,
+  allowing proportional scaling and rotation past the reserved field.
+  Stationary hit targets, long-answer scrolling, lifecycle and reduced
+  motion are preserved. Removed the three progress bars.
+- Shared circular answer fragments use Finale bomb sizing/count and
+  answer color. Food Slice transient overflow also reaches screen edges.
+- Question card resolves screen-relative geometry before initial fitting
+  and observes app resize; exact intermittent iPhone cause not reproduced.
+- No changes to game timings, spin acceleration, assignment policy,
+  curriculum, rewards, or artwork. Local: 74/74 targeted tests and
+  changed JS syntax pass. CI and physical-device acceptance pending.
+- Next proposed packet: CM03 Plug and CM04 Key, shared drag interaction;
+  owner is preparing artwork. CHALLENGE-MICROGAMES.md is authoritative.
+  Trail Jump polish remains deferred.
 
 ### D082 — Trail Jump and activity rotation (owner-tested)
 

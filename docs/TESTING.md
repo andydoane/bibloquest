@@ -707,3 +707,18 @@ and effects, reduced motion, phone/iPad and text size. In isolated
 App Testing play Challenge on multiple days, retry and reload to
 verify game and answer order stability, no consecutive repeat when
 alternatives exist, normal checkoff/Day 6 finale and no normal-save writes.
+
+### D084 — Challenge animation polish (candidate)
+
+Local `node --test tests/microgames.test.mjs tests/question-engine.test.mjs tests/journey.test.mjs tests/profile-store.test.mjs tests/app-testing.test.mjs`: 74 passing. Controlled DOM tests verify external animation parent, uniform scaling beyond field width, stable center, no meter, 22 fragments and bomb-size formula, pause/retry/cleanup, and initial screen-relative question card fit through resize. Changed JS syntax checked. Full curriculum/preview/site CI and physical-device rendering pending. Intermittent first-render iPhone symptom was not reproduced.
+
+Owner after merge/Pages: in Developer Playground → Microgames, hold
+Inflate and tap Tap until the answer extends past the screen edge;
+confirm proportional enlargement and visible round answer-color fragments.
+Spin from top and bottom rows, hold to takeoff, and release early:
+rotation should not be clipped by the question/game boundary and
+acceleration should be unchanged. No bars. Test five long answer choices,
+scrolling, Check Bible, reduced motion/single tap, and retry or navigate away
+during an effect. Repeat first load in physical iPhone Private Browsing;
+inspect question card corners and size before any interaction. Confirm
+Food Slice still slices and finishes normally. Report any recurrence.

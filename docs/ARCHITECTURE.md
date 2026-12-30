@@ -271,10 +271,15 @@ and QA uses the existing isolated profile envelope. New games participate
 via the registry; old saves without history remain valid.
 
 Each new game has a private instance and numeric config; shared
-answer-action code handles stationary hit targets, animated inner artwork,
+answer-action code handles stationary hit targets, screen-level animated artwork,
 pointer cancellation, keyboard/single-tap activation, reduced motion,
 active-time reactions and teardown. Only the host saves and evaluates
 answers. Playground uses the same factories with isolated tuning overrides.
+D084 composites moving artwork in a pointer-transparent direct child of
+#app, leaving the scrollable answer layout and actual hit targets intact.
+The screen clips overflow; no independent scale caps. Screen-level circular
+answer bursts reuse the shared effects lifecycle. The shared question card
+resolves its screen unit before initial text fitting and on resize.
 
 src/child/finale/ contains a separate scored final quiz engine,
 presentation and elimination game implementations.

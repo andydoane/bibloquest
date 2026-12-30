@@ -14,7 +14,7 @@ Individual implementation tasks require owner authorization. Inclusion in this d
 
 - All eight Challenge question types have their existing default presentations.
 - Food Slice is implemented for True/False questions. D083 tunes its flight and split physics.
-- D083 candidate adds CM06 Inflate, CM07 Tap and CM08 Spin for all four single-answer formats. Physical-device acceptance is pending.
+- D083 (PR #67, merged) adds CM06 Inflate, CM07 Tap and CM08 Spin for all four single-answer formats. Owner tested and reported clipping, unnecessary progress bars, missing particles and an intermittent first-render question card issue. D084 is the polish candidate; owner acceptance pending.
 - Fourteen further microgames remain proposed; Food Slice expansion is also deferred.
 - Expanding the Challenge microgame collection is the next major gameplay development initiative following D082.
 - Trail Jump polish is deferred while Challenge microgame development proceeds.
@@ -54,6 +54,27 @@ Many microgames can support multiple question types through shared presentation 
 
 These principles should be reviewed against the existing Challenge architecture before implementation.
 
+### D084 — confirmed shared animation rules
+
+- Clip moving, rotating or scaling artwork only at the actual visible app
+  screen boundary, not inside the reserved gameplay layout. Keep normal
+  touch targets and long-answer scrolling intact. Use a screen-level,
+  pointer-transparent artwork layer when an interaction needs to escape
+  a scroll container; keep it scoped to the game lifetime.
+- Scale the whole artwork proportionally (including text). Do not cap
+  width and height separately or move the center to contain the artwork.
+- Animation itself communicates progress; no additional progress bars
+  for Inflate, Tap or Spin. Keep accessible activation and reduced-motion
+  alternatives without dramatic motion.
+- Use the shared effects system: answer bursts use 22 circular fragments
+  matching the answer color and Finale bomb sizing (diameter max of
+  10px or 18% of the unscaled answer height). Retain existing burst timing
+  and clear fragments on feedback/teardown.
+- Question panels must render with their stable rounded geometry before
+  first interaction. D084 resolves screen-relative sizing before measuring
+  text and observes layout changes. Intermittent iPhone symptom remains
+  unconfirmed until owner retest.
+
 ## Compatibility matrix
 
 The following matrix describes intended eligibility, not current implementation.
@@ -92,9 +113,9 @@ Additional answer-length and layout restrictions may be established during imple
 | CM03 | Plug In the Answer | Proposed | Plug and outlet |
 | CM04 | Insert the Key | Proposed | Key and lock |
 | CM05 | Poke the Wrong Answers | Proposed | Balloon and needle |
-| CM06 | Inflate the Answer | D083 candidate | None anticipated |
-| CM07 | Tap the Answer | D083 candidate | None anticipated |
-| CM08 | Spin the Answer | D083 candidate | None anticipated |
+| CM06 | Inflate the Answer | D084 polish candidate | None anticipated |
+| CM07 | Tap the Answer | D084 polish candidate | None anticipated |
+| CM08 | Spin the Answer | D084 polish candidate | None anticipated |
 | CM09 | Fish the Answer | Proposed | Fish head, tail and hook |
 | CM10 | Car Answers | Proposed | Wheels; investigate Finale asset reuse |
 | CM11 | Feed the Dog | Proposed | Dog, expressions and bone caps |
@@ -203,7 +224,7 @@ The child taps and holds the answer they believe is correct.
 - After reaching a predetermined size, the answer bursts in a particle explosion.
 - Reveal whether the selected answer was correct.
 
-D083: hold for 1.5 seconds, grow toward a field-bounded 2.8× scale, then burst (0.4 seconds). Early release shrinks back in 0.2 seconds without submitting. A different answer starts fresh.
+D083: hold for 1.5 seconds, grow proportionally toward an unrestricted 2.8× scale, then burst (0.4 seconds). Early release shrinks back in 0.2 seconds without submitting. A different answer starts fresh.
 
 No additional artwork anticipated.
 
@@ -549,7 +570,7 @@ The following development sequence is provisional. The owner may change prioriti
 | 7 | CM18 Unscramble and CM17 Food Slice expansion |
 | 8 | Explore Matching, Sequence, Multiple Select and Categorization |
 
-### First implementation — D083 (candidate)
+### First implementation — D083 (merged; D084 polish pending)
 
 Review the existing Challenge architecture and implement the first group of new microgames:
 
@@ -559,7 +580,7 @@ Review the existing Challenge architecture and implement the first group of new 
 
 These games require no anticipated new artwork and provide an opportunity to establish shared interaction, animation, registration and testing patterns.
 
-The owner authorized D083, including the Food Slice tuning and rotation policy. All three stationary games display all authored choices with original IDs and labels. They use reserved gameplay space, shared Challenge feedback and automatic advancement, stationary hit targets with animated inner artwork, and the shared Check Bible/info controls. Partial holds cancel on release, cancellation, modal/background or focus loss; partial tap counts reset on switching/remounting. Hold games offer a single-tap setting and native keyboard/assistive activation; reduced motion retains the progress cue without inflation/spin/particle motion. Numeric tunables live in each game’s config.mjs and can be edited in the isolated Playground. See TESTING.md D083 for actual verification and owner checks.
+The owner authorized D083, including the Food Slice tuning and rotation policy. All three stationary games display all authored choices with original IDs and labels. They use reserved gameplay space, shared Challenge feedback and automatic advancement, stationary hit targets with animated inner artwork, and the shared Check Bible/info controls. Partial holds cancel on release, cancellation, modal/background or focus loss; partial tap counts reset on switching/remounting. Hold games offer a single-tap setting and native keyboard/assistive activation; reduced motion uses a static selection highlight without inflation/spin/particle motion (single-tap and keyboard alternatives remain available). Numeric tunables live in each game’s config.mjs and can be edited in the isolated Playground. See TESTING.md D083 for actual verification and owner checks.
 
 ## Outstanding design decisions
 
