@@ -10,6 +10,11 @@ import {createPlugAnswer} from './plug-answer/game.mjs';
 import {PLUG} from './plug-answer/config.mjs';
 import {createInsertKey} from './insert-key/game.mjs';
 import {KEY} from './insert-key/config.mjs';
+import {createFeedDog} from './feed-dog/game.mjs';
+import {createFeedCat} from './feed-cat/game.mjs';
+import {createTrashAnswers} from './trash-answers/game.mjs';
+import {DOG,CAT,TRASH} from './shared/delivery-config.mjs';
+const animalFeedback=animal=>Object.freeze({correct:'challenge-microgames/'+animal+'-correct.png',retry:'challenge-microgames/'+animal+'-incorrect.png'});
 const choiceFormats=Object.freeze(['singleWordChoice','multipleChoice','trueFalse','fillBlank']);
 const choiceGame=(id,name,instructions,create,tuning,layout={})=>Object.freeze({id,name,formats:choiceFormats,questionPreset:'standard',playLayout:'reserved',instructions,create,tuning,...layout});
 const connectionLayout=Object.freeze({playLayout:'edge-to-edge',questionPreset:'compact',maxChoices:3});
@@ -19,7 +24,10 @@ export const MICROGAMES=Object.freeze([
  choiceGame('tap-answer','Tap the Answer','Keep tapping the correct answer until it grows and pops!',createTapAnswer,TAP),
  choiceGame('spin-answer','Spin the Answer','Hold the correct answer until it spins and takes off!',createSpinAnswer,SPIN),
  choiceGame('plug-answer','Plug In the Right Answer','Drag the plug to the outlet beside the correct answer.',createPlugAnswer,PLUG,connectionLayout),
- choiceGame('insert-key','Insert the Key','Drag the key to the lock beside the correct answer.',createInsertKey,KEY,connectionLayout)
+ choiceGame('insert-key','Insert the Key','Drag the key to the lock beside the correct answer.',createInsertKey,KEY,connectionLayout),
+ choiceGame('feed-dog','Feed the Dog','Drag the correct bone to the dog.',createFeedDog,DOG,{...connectionLayout,feedbackImages:animalFeedback('dog')}),
+ choiceGame('feed-cat','Feed the Cat','Drag the correct answer to feed the cat.',createFeedCat,CAT,{...connectionLayout,feedbackImages:animalFeedback('cat')}),
+ choiceGame('trash-answers','Trash the Wrong Answers','Drag wrong answers into the trash can. Close the lid when one answer remains.',createTrashAnswers,TRASH,connectionLayout)
 ]);
 export function compatibleGames(question){return MICROGAMES.filter(game=>game.enabled!==false&&game.formats.includes(question.kind)&&(!game.eligible||game.eligible(question)))}
 // Prefer an eligible game not yet seen in this devotional; once eligible

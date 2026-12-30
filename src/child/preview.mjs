@@ -35,7 +35,7 @@ const newTrailSession=(count=0)=>({count,firstFoot:count?'left':null,elapsedMs:c
 const seenGameInstructions=new Set();
 let playgroundSession=null,scriptureSamples=null,scriptureSamplesRequest=null,scriptureSamplesFailed=false;
 const gamePreferences=new Map();
-const challengeFeedback=(result,anchor,done)=>answerFeedback(result,anchor,done,{preset:'challenge'});
+const challengeFeedback=(result,anchor,done,images)=>answerFeedback(result,anchor,done,{preset:'challenge',images});
 let questionAdvance=null,activityVisit=null;
 const presentationPauses=new Set(document.hidden?['hidden']:[]);
 function setPresentationPaused(reason,value){
@@ -447,7 +447,7 @@ function presentQuestion(q,s,{onUpdate,onNext,counter,game,config,showIntro=fals
  if(!gamePreferences.has(game.id))gamePreferences.set(game.id,{});
  gameHost=createMicrogameHost({question:q,initial:s,maxChoices:game.maxChoices,makeGame:({options,answer})=>game.create({root:area,animationRoot:app,options,answer,preferences:gamePreferences.get(game.id),config}),
   onUpdate,onBusy:value=>slot.setBusy(value),onAnnounce:result=>{live.textContent=result==='correct'?'That’s right!':'Try again!'},
-  onFeedback:(result,done)=>{if(result==='correct'&&q.kind==='fillBlank')renderPromptText(question,filledPrompt(q,{result}));challengeFeedback(result,question,done)},onSolved:updateAction});
+  onFeedback:(result,done)=>{if(result==='correct'&&q.kind==='fillBlank')renderPromptText(question,filledPrompt(q,{result}));challengeFeedback(result,question,done,game.feedbackImages)},onSolved:updateAction});
  const host=gameHost;for(const reason of presentationPauses)host.setPaused(reason,true);
  if(showIntro&&s.result!=='correct'){
   host.setPaused('intro',true);app.classList.add('challenge-instructing');
@@ -819,7 +819,7 @@ function updateQuestions(){choices($('question'),data.days[state.day-1].question
 async function init(){
  const response=await fetch(new URL('../../api/stories.json',import.meta.url));if(!response.ok)throw Error('Could not load approved stories');
  lessons=await response.json();data=lessons.ot55;
- await Promise.all([loadShellAssets(),loadConnectionArtwork()]);
+ await Promise.all([loadShellAssets(MICROGAMES.flatMap(g=>Object.values(g.feedbackImages??{}))),loadConnectionArtwork()]);
  if(appEntry){mode='guided';loadSaved();showWarning();observeApp();render();document.fonts.ready.then(ui.fit);return}
  choices($('screen'),SCREENS.map(s=>[s,s==='playground'?'Developer Playground':s]));
  choices($('trail-game'),TRAIL_GAMES.map(g=>[g.id,g.name]));

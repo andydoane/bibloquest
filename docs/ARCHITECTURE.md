@@ -289,12 +289,21 @@ shackle transform without changing the source file. Reactions use the same
 pause-aware RAF and shared effects/feedback, with static reduced-motion
 poses and optional single-tap/keyboard answers. Runtime assets are registered
 in the manifest; an unavailable inline SVG falls back to the static image.
-D086 declares maxChoices:3 only for Plug and Key. The host derives their
+D086 declares maxChoices:3 for Plug and Key; D087 reuses it for Dog, Cat and Trash. The host derives their
 visible subset from the persisted full shuffled order (correct plus first
 two decoys, retained in relative order), and rejects undisplayed choice IDs.
 The authoritative session and validation remain unchanged. Compact
 question area and floating corner controls free vertical maneuvering space;
 the gray outlet cover is outside the inner socket hit bounds.
+D087 delivery-game/drag/geometry modules share screen-level moving
+artwork, pointer capture, transient returns, stationary source rows and
+local trash elimination state. The registry exposes optional feedback
+image maps; the shell retains timing, particles, position and standard
+art for all other callers. Trash saves only the surviving answer through
+the host when the lid contacts the can. The elimination and lid snap
+animations pause on modal/background and are canceled on teardown.
+Sizer geometry is normalized once; no reference SVG is deployed.
+
 
 src/child/finale/ contains a separate scored final quiz engine,
 presentation and elimination game implementations.

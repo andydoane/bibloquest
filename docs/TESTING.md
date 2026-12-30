@@ -745,7 +745,7 @@ Owner after merge/Pages: Visual Preview → Developer Playground → Microgames.
   and no duplicate progress or rewards occur.
 
 
-### D086 — Plug and Key layout refinement (candidate)
+### D086 — Plug and Key layout refinement (merged; owner-accepted)
 
 Local `node --test tests/microgames.test.mjs tests/question-engine.test.mjs tests/journey.test.mjs tests/profile-store.test.mjs tests/app-testing.test.mjs`: 83 passing. Tests cover stable correct-plus-two decoy subset, order, full-session validation, hidden-ID rejection, two-option True/False, unchanged other games, proportional geometry, row spacing and contact-free gaps, lower dock and actual socket-only/tip-only contact. Existing reaction, retry, pause, teardown and progress tests remain green. Changed JS syntax checked. No new assets or runtime registrations. Full preview/site integration deferred to CI; no browser rendering or physical-device test (local Chromium binary unavailable).
 
@@ -763,3 +763,28 @@ Owner after merge/Pages: Visual Preview → Developer Playground → Microgames.
   bottom-left Check Bible and bottom-right info accessible, no clipping
   at rest. Tune row height, gap, artwork scale, tool start and contact
   tolerance in Playground as needed; check single-tap and reduced motion.
+
+
+### D087 — Dog, Cat and Trash (candidate)
+
+Local `node --test tests/microgames.test.mjs tests/question-engine.test.mjs tests/journey.test.mjs tests/profile-store.test.mjs tests/app-testing.test.mjs`: 91 passing. Includes compatibility, stable subsets, feeding drag and feedback, cancellation, elimination and lid gating, normalized Sizer geometry, retry/reset, keyboard/single-tap, reduced motion, modal pause, save-before-snap and stale teardown. New modules and assets added to HTTP/static integration checks; full CI pending. Changed JS syntax and ten artwork SHA-256 values checked. Chromium launch failed (binary unavailable); no browser/device rendering acceptance.
+
+Owner after green CI/merge/Pages, Visual Preview → Developer Playground → Microgames:
+
+- Dog, Cat, Trash with each single-answer format, including five-choice
+  phrase and True/False: maximum three (both T/F), stable subset and order.
+- Dog: proportional white caps, charcoal text, long labels, whole bone
+  moves without moving other rows; miss returns; correct and incorrect
+  dog faces appear with green/red backgrounds and normal timing.
+- Cat: pill becomes fish under finger; missed/cancelled drag restores
+  pill. Correct/wrong cat expressions and retry work as above.
+- Trash: miss returns; discards shrink to can center, 17% down from top;
+  no per-answer grading, remaining rows stable; lid inactive until final
+  shrink completes, wiggles, then snaps closed at reference placement.
+  Discard correct answer deliberately and confirm wrong feedback/reset;
+  leave correct answer and confirm normal advance. Lid miss returns.
+- Check Bible/info, single taps, keyboard, modal/background, reduced
+  motion and exit/re-entry. On iPhone/iPad compare sizing, scrollability
+  and maneuvering clearance; tune in Playground if needed.
+- Actual App Testing: verify rotation, saved ordering, shared progression
+  and no normal-progress changes. No new full-week playthrough required.

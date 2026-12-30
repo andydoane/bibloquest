@@ -30,10 +30,10 @@ const paths=['backgrounds/blob-pattern-phone.svg','backgrounds/blob-pattern-ipad
 const templates=new Map();
 const feedbackImages=[];
 
-export async function loadShellAssets(){
+export async function loadShellAssets(extraFeedbackImages=[]){
  await Promise.all(paths.map(async path=>{const r=await fetch(assets+path);if(!r.ok)throw Error('Asset missing: '+path);const doc=new DOMParser().parseFromString(await r.text(),'image/svg+xml');if(doc.documentElement.localName!=='svg'||doc.querySelector('parsererror,script,foreignObject'))throw Error('Invalid SVG '+path);templates.set(path,doc.documentElement)}));
  // Preload exact owner artwork so first feedback appears promptly.
- await Promise.all(['correct','retry'].map(async result=>{const image=img(answerFeedbackSpec(result).asset);feedbackImages.push(image);try{await image.decode()}catch{/* feedback has an accessible text fallback */}}));
+ await Promise.all([...['correct','retry'].map(result=>answerFeedbackSpec(result).asset),...extraFeedbackImages].map(async path=>{const image=img(path);feedbackImages.push(image);try{await image.decode()}catch{/* feedback has an accessible text fallback */}}));
 }
 // One reusable shell for visual preview, guided journey and future games.
 export function createShell({app,getTablet,getSize,onBack,onMenu,onTextSize,onContinue,onModalChange=()=>{}}){
@@ -101,12 +101,12 @@ function cancelFeedback(){
  feedbackTimer?.destroy();feedbackTimer=null;
  feedbackNode?.remove();feedbackNode=null;
 }
-function answerFeedback(result,anchor,onDone=()=>{},{preset='recap'}={}){
- const spec=answerFeedbackSpec(result,matchMedia('(prefers-reduced-motion: reduce)').matches);
+function answerFeedback(result,anchor,onDone=()=>{},{preset='recap',images}={}){
+ const spec=answerFeedbackSpec(result,matchMedia('(prefers-reduced-motion: reduce)').matches,images);
  if(!spec){onDone();return}
  cancelFeedback();
  const node=el('div','answer-feedback'+(preset==='challenge'?' challenge-feedback':'')+(result==='retry'?' retry':''));node.setAttribute('aria-hidden','true');
- const image=img(spec.asset,'answer-feedback-art');
+ const image=img(spec.asset,'answer-feedback-art'+(images?.[result]?' answer-feedback-custom':''));
  image.addEventListener('error',()=>{image.replaceWith(el('span','answer-feedback-fallback',spec.announcement))},{once:true});
  particles(node,{count:spec.particles,gentle:result==='retry'});node.append(image);
  const screen=app.getBoundingClientRect(),target=anchor?.getBoundingClientRect();
