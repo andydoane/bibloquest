@@ -135,6 +135,10 @@ Reading engagement and hidden-gem timing are separate systems.
 Reference: ARCHITECTURE.md, Questions and interactive
 activities.
 
+CHALLENGE-MICROGAMES.md — authoritative living planning and
+development tracker for Challenge microgames. Consult before
+planning, implementing or refining any Challenge microgame.
+
 Preserve host lifecycle and accepted-answer safeguards.
 
 ### Trails and maps

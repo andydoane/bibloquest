@@ -25,7 +25,7 @@
 - Continue curriculum authoring in parallel. Trail Jump is working
   and further gameplay polish is deferred.
 
-### D082 — Trail Jump and activity rotation (candidate)
+### D082 — Trail Jump and activity rotation (owner-tested)
 
 Verified main `91e6e7621079` and no open PRs at start. Owner confirms
 D081 thirteen Story Path covers are working; D080 paths and D079 Finale
@@ -50,8 +50,12 @@ checks remain below.
   Shoe cosmetics are a future idea only (IDEAS.md).
 - Local: 130/130 targeted child tests, 18/18 trail artwork hashes,
   changed module syntax and HTML entry/selector checks pass. Full
-  static/HTTP and curriculum integration require repository CI; no
-  browser or physical-device acceptance yet. See TESTING.md D082.
+  static/HTTP and curriculum integration were deferred to repository CI.
+  See TESTING.md D082.
+- PR #66: owner confirms Trail Jump is working and sufficiently
+  functional for now. Additional gameplay polish is deferred.
+  Specific physical-device acceptance remains unconfirmed.
+  Challenge microgame development is the next priority.
 
 ### Recent authoring refinements — D072–D075
 
@@ -255,10 +259,11 @@ owner-managed.
 
 ## Next tasks
 
-1. Review D082 PR and Actions; merge only when satisfactory, then
-   test Trail Jump in Playground and guided app (TESTING.md D082).
-   Tune gameplay on iPhone before another trail game. Continue authoring
-   lessons with their preferred Story Reference.
+1. Begin the Challenge microgame development initiative. Read
+   CHALLENGE-MICROGAMES.md, review the existing Challenge framework
+   and agree on D083 scope with the owner. Proposed first games:
+   CM06 Inflate, CM07 Tap and CM08 Spin. Continue curriculum
+   authoring in parallel. Defer further Trail Jump polish.
 2. Perform focused D070 physical iPhone acceptance; continue adding and
    testing approved lessons using the Instant curriculum workflow.
 3. Complete outstanding focused D066 and D068 device acceptance.
@@ -298,6 +303,9 @@ owner authorization. Follow DEVELOPMENT-WORKFLOW.md.
 - TESTING.md — validation and owner acceptance.
 - DECISION-LOG.md — significant historical decisions.
 - IDEAS.md — future features.
+- CHALLENGE-MICROGAMES.md — living Challenge microgame specifications,
+  compatibility matrix, development tracker, artwork requirements,
+  implementation priorities and outstanding design decisions.
 - PROTOTYPE-ASSETS.md — verified owner assets.
 - CONTENT-GUIDE.md, LESSON-SCHEMA.md, LESSON-CONVERSION.md,
   SCRIPTURE-LIBRARY.md, REVIEW-STUDIO.md — curriculum workflow.
@@ -318,6 +326,9 @@ No production distribution is authorized.
 
 Read AGENTS.md, DEVELOPMENT-WORKFLOW.md and this handoff.
 Use PROJECT-MAP.md to identify relevant implementation files.
+For Challenge microgame work, read CHALLENGE-MICROGAMES.md for
+current specifications, implementation status and unresolved decisions
+before proposing or implementing changes.
 Consult architecture, design and testing references selectively.
 
 Verify current repository state when implementing. Continue only
