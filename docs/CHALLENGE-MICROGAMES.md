@@ -14,11 +14,11 @@ Individual implementation tasks require owner authorization. Inclusion in this d
 
 - All eight Challenge question types have their existing default presentations.
 - Food Slice is implemented for True/False questions. D083 tunes its flight and split physics.
-- D083 (PR #67, merged) adds CM06 Inflate, CM07 Tap and CM08 Spin for all four single-answer formats. Owner tested and reported clipping, unnecessary progress bars, missing particles and an intermittent first-render question card issue. D084 is the polish candidate; owner acceptance pending.
-- Fourteen further microgames remain proposed; Food Slice expansion is also deferred.
+- D083 (PR #67, merged) adds CM06 Inflate, CM07 Tap and CM08 Spin for all four single-answer formats. Owner tested and reported clipping, unnecessary progress bars, missing particles and an intermittent first-render question card issue. D084 (PR #68, merged) resolves the reported polish; owner reports it is working well.
+- D085 candidate adds CM03 Plug and CM04 Key; twelve further games remain proposed and Food Slice expansion is deferred.
 - Expanding the Challenge microgame collection is the next major gameplay development initiative following D082.
 - Trail Jump polish is deferred while Challenge microgame development proceeds.
-- No new microgame artwork has been finalized for this initiative.
+- Owner supplied the original plug, outlet, plugged outlet, key and lock artwork for D085.
 
 ## Question types
 
@@ -73,7 +73,7 @@ These principles should be reviewed against the existing Challenge architecture 
 - Question panels must render with their stable rounded geometry before
   first interaction. D084 resolves screen-relative sizing before measuring
   text and observes layout changes. Intermittent iPhone symptom remains
-  unconfirmed until owner retest.
+  not reproduced in automated tests; owner reports D084 is working well.
 
 ## Compatibility matrix
 
@@ -110,12 +110,12 @@ Additional answer-length and layout restrictions may be established during imple
 |---|---|---|---|
 | CM01 | Rotate the Arrow | Proposed | Arrow, possibly code-drawn |
 | CM02 | Rotating Answers | Proposed | Colorful beach ball |
-| CM03 | Plug In the Answer | Proposed | Plug and outlet |
-| CM04 | Insert the Key | Proposed | Key and lock |
+| CM03 | Plug In the Right Answer | D085 candidate | Owner PNGs |
+| CM04 | Insert the Key | D085 candidate | Owner PNG and SVG |
 | CM05 | Poke the Wrong Answers | Proposed | Balloon and needle |
-| CM06 | Inflate the Answer | D084 polish candidate | None anticipated |
-| CM07 | Tap the Answer | D084 polish candidate | None anticipated |
-| CM08 | Spin the Answer | D084 polish candidate | None anticipated |
+| CM06 | Inflate the Answer | D084 owner-tested | None anticipated |
+| CM07 | Tap the Answer | D084 owner-tested | None anticipated |
+| CM08 | Spin the Answer | D084 owner-tested | None anticipated |
 | CM09 | Fish the Answer | Proposed | Fish head, tail and hook |
 | CM10 | Car Answers | Proposed | Wheels; investigate Finale asset reuse |
 | CM11 | Feed the Dog | Proposed | Dog, expressions and bone caps |
@@ -170,34 +170,53 @@ Display the correct answer and one incorrect answer, with a colorful beach ball-
 
 Determine how answers remain readable during rotation and how stopping near a boundary is handled. Timing should be forgiving.
 
-### CM03 — Plug In the Answer
+### CM03 — Plug In the Right Answer
 
 **Supported types:** One Word, Phrase Answers, True/False, Fill in the Blank.
 
-Display an electrical outlet to the left of each answer. Position a draggable plug at the bottom of the gameplay area.
+D085: Display all authored answers, with an outlet to the left of each
+and a draggable upward-facing plug at the bottom center of the play area.
+Maintain one shared native-pixel scale for the outlet, plugged outlet and
+plug. Draw a smooth orange (`#ffa351`) cord from below the screen's
+bottom center to just inside the normal plug's bottom center; cord
+behind the normal plug but above the connected outlet.
 
-- Draw the electrical cord dynamically using code.
-- The cord follows the plug as the child drags it.
-- The child inserts the plug into the outlet beside the chosen answer.
-- A correct answer lights up.
-- An incorrect answer produces an explosion effect, followed by resetting the plug and answers.
+- Forgiving tip contact automatically connects; replace the plug and
+  outlet with the same-size centered plugged outlet, cord ending at its
+  center. Missed or interrupted drags return without penalty.
+- Correct: answer lights up, then normal correct popup and advancement.
+- Incorrect: briefly connect, burst with shared circular answer-color
+  fragments, show normal incorrect feedback, restore all choices.
+- Scrollable choices, reserved tool dock, screen-level dragging, optional
+  single-tap/keyboard alternatives, no progress bar.
 
-Artwork: plug and outlet.
+Artwork: `outlet.png`, `outlet-plugged.png`, `plug.png` in
+`public/assets/challenge-microgames/`. Defaults and tuning in
+`src/child/microgames/plug-answer/config.mjs`.
 
 ### CM04 — Insert the Key
 
 **Supported types:** One Word, Phrase Answers, True/False, Fill in the Blank.
 
-Use a similar interaction to CM03.
+D085: Use the same drag layout and interaction as CM03, with the
+upward-facing key and a closed lock beside each answer. One native-pixel
+scale for the lock and key. On contact, hide the key and move/enlarge
+the selected lock to the shared Challenge popup center.
 
-- Display a lock beside each answer.
-- Position a draggable key at the bottom.
-- The child drags the key into the lock beside the chosen answer.
-- Reveal whether the selection was correct.
+- Correct: move its existing SVG shackle vertically upward by
+  31.750002 viewBox units (23.715% of lock height, matching the supplied
+  raised reference). Hold for 500 ms by default, then replace it with
+  the standard correct feedback and advance.
+- Incorrect: shake the shackle side to side while closed, move the lock
+  back to its row, show standard incorrect feedback and restore the key.
+- Preserve the owner's original shackle transform in a wrapper group;
+  the raised pose may extend past the original SVG bounds. Reduced
+  motion uses a short static lock pose. If SVG preload fails, retain
+  the static lock image and standard feedback.
 
-Consider unlocking animations and appropriate incorrect-answer effects.
-
-Artwork: key and lock.
+Artwork: `key.png` and `lock.svg` in
+`public/assets/challenge-microgames/`. The raised SVG is a reference
+only. Defaults and tuning in `src/child/microgames/insert-key/config.mjs`.
 
 ### CM05 — Poke the Wrong Answers
 
@@ -562,7 +581,7 @@ The following development sequence is provisional. The owner may change prioriti
 | Phase | Scope |
 |---|---|
 | 1 | Review existing framework; CM06 Inflate, CM07 Tap, CM08 Spin |
-| 2 | Shared object dragging; CM03 Plug, CM04 Key |
+| 2 | Shared object dragging; CM03 Plug, CM04 Key (D085 candidate) |
 | 3 | Shared answer dragging; CM11 Dog, CM12 Cat, CM13 Trash |
 | 4 | Elimination and impact effects; CM05 Balloons, CM14 Burn, CM15 Foot |
 | 5 | Rotation interactions; CM01 Arrow, CM02 Rotating Answers |
@@ -570,7 +589,7 @@ The following development sequence is provisional. The owner may change prioriti
 | 7 | CM18 Unscramble and CM17 Food Slice expansion |
 | 8 | Explore Matching, Sequence, Multiple Select and Categorization |
 
-### First implementation — D083 (merged; D084 polish pending)
+### First implementation — D083 (merged; D084 owner-tested)
 
 Review the existing Challenge architecture and implement the first group of new microgames:
 

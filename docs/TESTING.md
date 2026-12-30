@@ -708,7 +708,7 @@ App Testing play Challenge on multiple days, retry and reload to
 verify game and answer order stability, no consecutive repeat when
 alternatives exist, normal checkoff/Day 6 finale and no normal-save writes.
 
-### D084 — Challenge animation polish (candidate)
+### D084 — Challenge animation polish (merged; owner reports working well)
 
 Local `node --test tests/microgames.test.mjs tests/question-engine.test.mjs tests/journey.test.mjs tests/profile-store.test.mjs tests/app-testing.test.mjs`: 74 passing. Controlled DOM tests verify external animation parent, uniform scaling beyond field width, stable center, no meter, 22 fragments and bomb-size formula, pause/retry/cleanup, and initial screen-relative question card fit through resize. Changed JS syntax checked. Full curriculum/preview/site CI and physical-device rendering pending. Intermittent first-render iPhone symptom was not reproduced.
 
@@ -722,3 +722,24 @@ scrolling, Check Bible, reduced motion/single tap, and retry or navigate away
 during an effect. Repeat first load in physical iPhone Private Browsing;
 inspect question card corners and size before any interaction. Confirm
 Food Slice still slices and finishes normally. Report any recurrence.
+
+
+### D085 — Plug and Key (candidate)
+
+Local `node --test tests/microgames.test.mjs tests/question-engine.test.mjs tests/journey.test.mjs tests/profile-store.test.mjs tests/app-testing.test.mjs`: 80 passing. Controlled DOM/RAF regressions cover registry eligibility, asset-scale geometry, exact cord endpoints, nearest visible tip contact, missed/cancelled drag, pause, save before reaction, wrong burst/retry, correct glow, lock travel/lift/shake/hold/return timing, tap/keyboard, reduced motion and stale teardown. Changed module syntax and five new asset SHA-256 values checked. Local/static registration regression cases added; full preview/site integration requires canonical curriculum data and dependencies, deferred to CI. No physical-device or browser rendering verification.
+
+Owner after merge/Pages: Visual Preview → Developer Playground → Microgames.
+- Plug: drag from bottom center to a correct and incorrect outlet; verify
+  orange cord has no seam, follows drag, then meets plugged outlet center
+  above its artwork. Correct glows before popup; wrong bursts with circles,
+  then restores plug/cord/answers. Miss/drop outside and retry without
+  penalty. Check long phrases, five choices, and all four formats.
+- Key: select wrong then correct. Lock grows to center, shakes closed and
+  returns on retry; correct shackle lifts by reference distance without
+  clipping, pauses, then standard correct popup. Key resets on retry.
+- Check iPhone and iPad, scroll long rows, Check Bible and info during play,
+  background/return, reduced motion, optional single-tap and keyboard.
+  Tune artwork size, contact tolerance, cord and lock reaction timings
+  in Playground if needed. In isolated App Testing, verify both new games
+  rotate normally, saved presentation/answer order persist, correct advances,
+  and no duplicate progress or rewards occur.

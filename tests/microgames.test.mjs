@@ -7,7 +7,7 @@ import {newPresentation} from '../src/child/question-engine.mjs';
 import {QUESTION_AREA_PRESETS} from '../src/child/question-area.mjs';
 import {EFFECT_NAMES} from '../src/child/effects/effects.mjs';
 test('compatible registry and stable separate food lanes',()=>{
- assert.deepEqual(compatibleGames({kind:'trueFalse'}).map(g=>g.id),['food-slice','inflate-answer','tap-answer','spin-answer']);
+ assert.deepEqual(compatibleGames({kind:'trueFalse'}).map(g=>g.id),['food-slice','inflate-answer','tap-answer','spin-answer','plug-answer','insert-key']);
  assert.ok(selectMicrogame({kind:'multipleChoice'},[],()=>0));
  for(let t=0;t<=FLIGHT_MS;t+=20){assert.ok(flightPosition(t,0).x<.5);assert.ok(flightPosition(t,1).x>.5)}
  assert.ok(flightPosition(FLIGHT_MS/2,0).y<flightPosition(0,0).y);
@@ -60,7 +60,7 @@ test('destroy during reaction prevents later feedback',()=>{
 });
 
 test('eligibility takes precedence, unused games first, no adjacent repeat when possible, standard fallback',()=>{
- const expected=['inflate-answer','tap-answer','spin-answer'];
+ const expected=['inflate-answer','tap-answer','spin-answer','plug-answer','insert-key'];
  for(const kind of ['singleWordChoice','multipleChoice','fillBlank'])assert.deepEqual(compatibleGames({kind}).map(g=>g.id),expected);
  for(const kind of ['recap','matching','sequence','multipleSelect','categorization'])assert.equal(selectMicrogame({kind}),null);
  const q={kind:'multipleChoice'},history=[];
@@ -68,9 +68,9 @@ test('eligibility takes precedence, unused games first, no adjacent repeat when 
   const g=selectMicrogame(q,history,()=>0);
   assert.notEqual(g.id,history.at(-1));history.push(g.id);
  }
- assert.deepEqual(history.slice(0,3),expected);
+ assert.deepEqual(history.slice(0,expected.length),expected);
  assert.equal(selectMicrogame({kind:'trueFalse'},history,()=>0).id,'food-slice');
- assert.equal(selectMicrogame(q,[],()=>.999).id,'spin-answer');
+ assert.equal(selectMicrogame(q,[],()=>.999).id,'insert-key');
  assert.equal(microgameById(q,'food-slice'),null);assert.equal(microgameById(q,'tap-answer').id,'tap-answer');
 });
 const choiceQuestion={id:'q1',kind:'multipleChoice',prompt:'Choose.',choices:[{id:'true',text:'A real authored phrase'},{id:'b',text:'Another phrase'},{id:'false',text:'Not a boolean label'}],correctChoiceId:'b'};
@@ -99,18 +99,24 @@ function withActionDom(run,{reduced=false}={}){
  const saved=Object.fromEntries(names.map(k=>[k,globalThis[k]]));
  let clock=0,sequence=0;const jobs=new Map();
  class Node{
-  constructor(tag){this.tag=tag;this.children=[];this.dataset={};this.attrs={};this.handlers={};this.style={setProperty:(k,v)=>{this.style[k]=v}};this.classList={contains:k=>this.className.split(' ').includes(k),toggle:(k,v)=>{const set=new Set(this.className.split(' '));v?set.add(k):set.delete(k);this.className=[...set].join(' ')}};this.className='';this.disabled=false}
+  constructor(tag){this.tag=tag;this.children=[];this.dataset={};this.attrs={};this.handlers={};this.style={setProperty:(k,v)=>{this.style[k]=v}};this.classList={add:k=>{if(!this.classList.contains(k))this.className+=' '+k},contains:k=>this.className.split(' ').includes(k),toggle:(k,v)=>{const set=new Set(this.className.split(' '));v?set.add(k):set.delete(k);this.className=[...set].join(' ')}};this.className='';this.disabled=false}
   append(...nodes){for(const n of nodes){n.parent=this;this.children.push(n)}}
   remove(){if(this.parent){this.parent.children=this.parent.children.filter(n=>n!==this);this.parent=null}}
   setAttribute(k,v){this.attrs[k]=v}
   addEventListener(k,fn){(this.handlers[k]??=[]).push(fn)}
-  getBoundingClientRect(){return this.tag==='button'||this.className.includes('answer-action-art')?{left:50,right:250,top:80,bottom:140,width:200,height:60}:{left:0,right:300,top:0,bottom:400,width:300,height:400}}
+  getBoundingClientRect(){
+   const rect=(left,top,width,height)=>({left,top,width,height,right:left+width,bottom:top+height});
+   if(this.className.includes('connection-dock'))return rect(0,320,300,80);
+   if(this.className.includes('connection-answers'))return rect(0,0,300,320);
+   if(this.className.includes('connection-socket'))return rect(20,50+this.parent.parent.children.indexOf(this.parent)*80,40,40);
+   if(this.className.includes('connection-tool')){const w=parseFloat(this.style.width),h=parseFloat(this.style.height);return rect(parseFloat(this.style.left)-w/2,parseFloat(this.style.top)-h/2,w,h)}
+   return this.tag==='button'||this.className.includes('answer-action-art')?{left:50,right:250,top:80,bottom:140,width:200,height:60}:{left:0,right:300,top:0,bottom:400,width:300,height:400}}
   setPointerCapture(id){this.capture=id}
   hasPointerCapture(id){return this.capture===id}
   releasePointerCapture(){this.capture=null}
   event(type,props={}){if(this.disabled&&['pointerdown','click'].includes(type))return;for(const fn of this.handlers[type]??[])fn({pointerId:1,isPrimary:true,button:0,detail:1,preventDefault(){},...props})}
  }
- globalThis.document={createElement:t=>new Node(t)};
+ globalThis.document={createElement:t=>new Node(t),createElementNS:(ns,t)=>new Node(t)};
  globalThis.getComputedStyle=()=>({backgroundColor:'rgb(255, 163, 81)'});
  globalThis.matchMedia=()=>({matches:reduced,addEventListener(){},removeEventListener(){}});
  globalThis.ResizeObserver=class{observe(){}disconnect(){}};
@@ -124,7 +130,7 @@ function withActionDom(run,{reduced=false}={}){
   host.start();
   const buttons=root.children[0].children[0].children.filter(n=>n.tag==='button');
   const layer=screen.children[1];
-  return {host,layer,moving:layer.children[0],buttons,answer:id=>buttons.find(n=>n.dataset.answer===id)};
+  return {host,layer,moving:layer.children[0],buttons,tool:layer.children.find(n=>n.className==='connection-tool'),answer:id=>buttons.find(n=>n.dataset.answer===id)};
  }
  try{run({root,screen,calls,mount,tick,finish:()=>feedback(),jobs})}finally{for(const k of names){if(saved[k]===undefined)delete globalThis[k];else globalThis[k]=saved[k]}}
 }
@@ -192,3 +198,119 @@ test('Spin keeps its original center and unbounded scale through takeoff, then r
  assert.ok(Number(moving.style.transform.match(/scale\(([^)]+)\)/)[1])>2);
  host.destroy();assert.deepEqual(screen.children,[root]);
 }));
+
+test('connection geometry preserves native artwork proportions, exact cord endpoints and visible nearest contact',async()=>{
+ const {connectionSize,connectionTarget,cordPath,lockPose}=await import('../src/child/microgames/shared/connection-game.mjs');
+ const {SHACKLE_LIFT,shackleTranslation}=await import('../src/child/microgames/shared/connection-art.mjs');
+ const {KEY}=await import('../src/child/microgames/insert-key/config.mjs');
+ for(const mode of ['plug','key']){
+  const g=connectionSize(mode,{width:400,height:800},{height:450});
+  assert.ok(Math.abs(g.targetHeight/g.scale-(mode==='plug'?500:506))<1e-9);
+  assert.ok(Math.abs(g.toolHeight/g.scale-(mode==='plug'?900:568))<1e-9);
+  assert.ok(Math.abs(g.targetWidth/g.scale-(mode==='plug'?612:400))<1e-9);
+ }
+ const viewport={left:0,right:300,top:0,bottom:200};
+ const target=(id,top)=>({id,rect:{left:10,right:50,top,bottom:top+40,width:40,height:40}});
+ const targets=[target('a',40),target('b',82),target('offscreen',190)];
+ assert.equal(connectionTarget({x:30,y:76},targets,viewport,.2),'a');
+ assert.equal(connectionTarget({x:30,y:85},targets,viewport,.2),'b');
+ assert.equal(connectionTarget({x:30,y:198},targets,viewport,.2),null);
+ assert.equal(connectionTarget({x:90,y:60},targets,viewport,.2),null);
+ assert.equal(cordPath({x:150,y:500},{x:30,y:100},.5),'M 150 500 C 150 300 30 300 30 100');
+ const c=KEY.defaults;
+ assert.ok(Math.abs(SHACKLE_LIFT-.23715415)<1e-6);
+ assert.equal(shackleTranslation(SHACKLE_LIFT,0),'translate(0 -31.750002)');
+ assert.equal(lockPose(0,'correct',c).travel,0);
+ assert.equal(lockPose(c.moveMs+c.liftMs,'correct',c).lift,c.liftFraction);
+ assert.equal(lockPose(c.moveMs+c.liftMs,'correct',c).done,false);
+ assert.equal(lockPose(c.moveMs+c.liftMs+c.holdMs,'correct',c).done,true);
+ assert.equal(lockPose(c.moveMs+c.shakeMs+c.moveMs,'retry',c).travel,0);
+ assert.equal(lockPose(c.moveMs+c.shakeMs+c.moveMs,'retry',c).done,true);
+ assert.equal(lockPose(0,'correct',c,true).lift,c.liftFraction);
+});
+
+test('Plug: missed and cancelled drag do not answer; contact connects once, pauses burst, then resets and glows',()=>withActionDom(({mount,calls,tick,finish,jobs,screen})=>{
+ const {host,tool,answer,layer}=mount('plug-answer',{connectedMs:100,burstMs:200,glowMs:200});
+ const rect=tool.getBoundingClientRect(),x=(rect.left+rect.right)/2,y=(rect.top+rect.bottom)/2;
+ const tipOffset=Number.parseFloat(tool.children[0].style.height)/2;
+ tool.event('pointerdown',{clientX:x,clientY:y});
+ tool.event('pointermove',{clientX:200,clientY:190});tool.event('pointerup',{clientX:200,clientY:190});
+ assert.deepEqual(calls,[]);assert.equal(tool.style.left,x+'px');
+ tool.event('pointerdown',{clientX:x,clientY:y});host.setPaused('modal',true);
+ tool.event('pointermove',{clientX:40,clientY:70+tipOffset});host.setPaused('modal',false);assert.deepEqual(calls,[]);
+ tool.event('pointerdown',{clientX:x,clientY:y});
+ tool.event('pointermove',{clientX:40,clientY:70+tipOffset});
+ assert.deepEqual(calls,['save:retry']);assert.equal(answer('true').children[0].children[1].style.visibility,'visible');
+ assert.match(layer.children[0].children[0].attrs.d,/40 70$/);
+ tool.event('pointerup',{clientX:40,clientY:70+tipOffset});assert.deepEqual(calls,['save:retry']);
+ host.setPaused('hidden',true);tick(1000);assert.deepEqual(calls,['save:retry']);host.setPaused('hidden',false);
+ tick(140);assert.equal(answer('true').style.visibility,'hidden');
+ assert.equal(answer('true').children[0].children[1].style.visibility,'hidden');
+ const burst=layer.children.find(n=>n.className.includes('effect-answer-burst'));assert.equal(burst.children.length,22);
+ tick(300);assert.deepEqual(calls,['save:retry','feedback:retry']);finish();
+ assert.equal(tool.style.visibility,'visible');assert.equal(answer('true').style.visibility,'');
+ answer('b').event('click',{detail:0});tick(150);assert.equal(answer('b').classList.contains('connection-glow'),true);
+ tick(300);assert.deepEqual(calls.slice(-2),['save:correct','feedback:correct']);finish();
+ host.destroy();assert.equal(jobs.size,0);assert.equal(screen.children.length,1);
+}));
+
+test('Key: tap alternative and keyboard use shared validation, wrong returns, success waits until opening and pause; teardown cancels',()=>withActionDom(({mount,calls,tick,finish,jobs,screen})=>{
+ const {host,tool,answer,layer}=mount('insert-key',{moveMs:200,liftMs:100,shakeMs:200,holdMs:200},{singleTap:true});
+ answer('true').event('click');assert.deepEqual(calls,['save:retry']);assert.equal(tool.style.visibility,'hidden');
+ const enlarged=layer.children.find(n=>n.className.includes('connection-large-lock'));
+ assert.equal(enlarged.style.visibility,'visible');tick(250);
+ assert.ok(parseFloat(enlarged.style.height)>parseFloat(tool.children[0].style.height));
+ host.setPaused('modal',true);tick(1000);assert.deepEqual(calls,['save:retry']);host.setPaused('modal',false);
+ tick(500);assert.equal(enlarged.style.visibility,'hidden');assert.equal(answer('true').children[0].children[0].style.visibility,'');
+ finish();assert.equal(tool.style.visibility,'visible');
+ answer('b').event('click',{detail:0});tick(320);assert.equal(calls.at(-1),'save:correct');
+ tick(250);assert.equal(calls.at(-1),'feedback:correct');finish();host.destroy();assert.equal(jobs.size,0);assert.equal(screen.children.length,1);
+ const second=mount('insert-key',{moveMs:200,liftMs:100,holdMs:200});
+ second.answer('b').event('click',{detail:0});tick(80);second.host.destroy();tick(1000);
+ assert.equal(calls.at(-1),'save:correct');assert.equal(jobs.size,0);
+}));
+
+test('reduced motion key uses the accessible alternative and short static result',()=>withActionDom(({mount,calls,tick,finish})=>{
+ const {host,answer}=mount('insert-key',{holdMs:250});
+ answer('b').event('click',{detail:0});tick(300);
+ assert.deepEqual(calls,['save:correct','feedback:correct']);finish();host.destroy();
+},{reduced:true}));
+
+test('Key drag connects on tip contact; pointer cancellation, missed drop and pause never submit',()=>withActionDom(({mount,calls,tick,finish})=>{
+ const {host,tool}=mount('insert-key',{moveMs:100,liftMs:100,holdMs:100});
+ const r=tool.getBoundingClientRect(),x=(r.left+r.right)/2,y=(r.top+r.bottom)/2,offset=parseFloat(tool.children[0].style.height)/2;
+ const down=()=>tool.event('pointerdown',{clientX:x,clientY:y});
+ down();tool.event('pointermove',{clientX:200,clientY:150});tool.event('pointerup',{clientX:200,clientY:150});
+ down();tool.event('pointercancel');assert.deepEqual(calls,[]);
+ down();host.setPaused('modal',true);host.setPaused('modal',false);assert.deepEqual(calls,[]);
+ down();tool.event('pointermove',{clientX:40,clientY:150+offset});
+ assert.deepEqual(calls,['save:correct']);tick(400);
+ assert.deepEqual(calls,['save:correct','feedback:correct']);finish();host.destroy();
+}));
+
+test('animated lock wraps original shackle transform and removes duplicate IDs',async()=>{
+ const {animatedLock,SHACKLE_LIFT}=await import('../src/child/microgames/shared/connection-art.mjs');
+ const {readFile}=await import('node:fs/promises');
+ const source=await readFile(new URL('../public/assets/challenge-microgames/lock.svg',import.meta.url),'utf8');
+ const original=source.match(/id="shackle"\s+transform="([^"]+)"/)[1];
+ assert.equal(original,'matrix(1.0327943,0,0,1.0327943,-570.82886,-47.873795)');
+ const saved=globalThis.document;
+ const element=(attrs={})=>({attrs:{...attrs},children:[],setAttribute(k,v){this.attrs[k]=v},removeAttribute(k){delete this.attrs[k]},append(n){if(n.parentNode)n.parentNode.children=n.parentNode.children.filter(c=>c!==n);this.children.push(n);n.parentNode=this},insertBefore(n,b){this.children.splice(this.children.indexOf(b),0,n);n.parentNode=this}});
+ const template=element({id:'svg1'});template.localName='svg';
+ const createClone=()=>{
+  const root=element({id:'svg1'}),parent=element({id:'layer1'}),shackle=element({id:'shackle',transform:original});
+  root.append(parent);parent.append(shackle);
+  root.querySelector=()=>shackle;root.querySelectorAll=()=>[parent,shackle];return root;
+ };
+ try{
+  globalThis.document={createElementNS:()=>element(),importNode:createClone};
+  const a=animatedLock(template),b=animatedLock(template),wrapper=a.node.children[0].children[0],shackle=wrapper.children[0];
+  a.moveShackle(SHACKLE_LIFT,0);
+  assert.equal(wrapper.attrs.transform,'translate(0 -31.750002)');
+  assert.equal(shackle.attrs.transform,original);assert.equal(shackle.attrs.id,undefined);
+  assert.equal(a.node.attrs.overflow,'visible');assert.equal(a.node.attrs.id,undefined);
+  assert.equal(b.node.children[0].children[0].attrs.transform,undefined);
+ }finally{
+  if(saved===undefined)delete globalThis.document;else globalThis.document=saved;
+ }
+});

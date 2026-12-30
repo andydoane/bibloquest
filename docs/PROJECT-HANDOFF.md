@@ -2,27 +2,33 @@
 
 ## Current status — December 29, 2026
 
-### D084 — Challenge microgame polish (candidate PR)
+### D085 — Plug In the Right Answer and Insert the Key (candidate PR)
 
-Verified main `070f875940cb` and no open PRs at start; D083 PR #67
-merged and owner-tested. Owner liked spin acceleration; reported clipping,
-distorted inflation, unnecessary progress bars, invisible burst particles,
-and one first-render rectangular question card that corrected on interaction.
+Verified main `f53f1c68cc62` and no open PRs at start. D084 PR #68
+merged and owner reports the polish is working well. Owner pushed all
+five original D085 assets under `public/assets/challenge-microgames/`.
 
-- Inflate/Tap/Spin now composite animated artwork at screen level,
-  allowing proportional scaling and rotation past the reserved field.
-  Stationary hit targets, long-answer scrolling, lifecycle and reduced
-  motion are preserved. Removed the three progress bars.
-- Shared circular answer fragments use Finale bomb sizing/count and
-  answer color. Food Slice transient overflow also reaches screen edges.
-- Question card resolves screen-relative geometry before initial fitting
-  and observes app resize; exact intermittent iPhone cause not reproduced.
-- No changes to game timings, spin acceleration, assignment policy,
-  curriculum, rewards, or artwork. Local: 74/74 targeted tests and
-  changed JS syntax pass. CI and physical-device acceptance pending.
-- Next proposed packet: CM03 Plug and CM04 Key, shared drag interaction;
-  owner is preparing artwork. CHALLENGE-MICROGAMES.md is authoritative.
-  Trail Jump polish remains deferred.
+- CM03 and CM04 join the existing registry for the four single-answer
+  formats, preserving authored choices, random selection, scoped
+  assignments, rewards, and shared feedback/automatic advancement.
+- Shared reserved answer list/dock with screen-level, proportional
+  draggable art; forgiving tip contact; missed/cancelled drags reset
+  without penalty. Single-tap setting and native keyboard activation.
+- Plug: orange dynamic cord, aligned plugged outlet, bright correct
+  glow or shared 22-circle wrong-answer burst before standard feedback.
+- Key: animate the selected lock at the shared Challenge feedback center;
+  lift the original SVG shackle by 23.715% of SVG height (owner reference),
+  pause, then standard correct feedback. Wrong shackle shakes and lock
+  returns to its row before standard retry feedback. No clipping in
+  enlarged SVG; no runtime raised-shackle asset.
+- Numeric tuning in game config files and the isolated Playground.
+  Local: 80/80 targeted tests, changed JS syntax, five original asset
+  hashes and runtime registrations checked. Full preview/site CI and
+  physical-device acceptance pending; exact animation appearance and
+  sizing remain owner-verification items.
+- Next: owner tests D085 as described in TESTING.md. Then discuss the
+  next games in CHALLENGE-MICROGAMES.md; proposed phase 3 is answer
+  dragging (Dog, Cat, Trash). Trail Jump polish remains deferred.
 
 ### D082 — Trail Jump and activity rotation (owner-tested)
 
@@ -258,10 +264,8 @@ owner-managed.
 
 ## Next tasks
 
-1. Begin the Challenge microgame development initiative. Read
-   CHALLENGE-MICROGAMES.md, review the existing Challenge framework
-   and agree on D083 scope with the owner. Proposed first games:
-   CM06 Inflate, CM07 Tap and CM08 Spin. Continue curriculum
+1. Complete D085 owner testing, then agree the next Challenge
+   microgame packet using CHALLENGE-MICROGAMES.md. Continue curriculum
    authoring in parallel. Defer further Trail Jump polish.
 2. Perform focused D070 physical iPhone acceptance; continue adding and
    testing approved lessons using the Instant curriculum workflow.

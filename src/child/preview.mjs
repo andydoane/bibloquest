@@ -8,6 +8,7 @@ import {createFinaleView,quizScorePanel} from './finale/view.mjs';
 import {createTreasureView} from './treasure/view.mjs';
 import {createEffects,EFFECT_NAMES} from './effects/effects.mjs';
 import {MICROGAMES,microgameById} from './microgames/registry.mjs';
+import {loadConnectionArtwork} from './microgames/shared/connection-art.mjs';
 import {createMicrogameHost} from './microgames/host.mjs';
 import {createTrailHost,createTimedTrailHost} from './trail/host.mjs';
 import {TRAIL_GAMES,gameById,assignedTrailGame} from './trail/registry.mjs';
@@ -818,7 +819,7 @@ function updateQuestions(){choices($('question'),data.days[state.day-1].question
 async function init(){
  const response=await fetch(new URL('../../api/stories.json',import.meta.url));if(!response.ok)throw Error('Could not load approved stories');
  lessons=await response.json();data=lessons.ot55;
- await loadShellAssets();
+ await Promise.all([loadShellAssets(),loadConnectionArtwork()]);
  if(appEntry){mode='guided';loadSaved();showWarning();observeApp();render();document.fonts.ready.then(ui.fit);return}
  choices($('screen'),SCREENS.map(s=>[s,s==='playground'?'Developer Playground':s]));
  choices($('trail-game'),TRAIL_GAMES.map(g=>[g.id,g.name]));
