@@ -2,33 +2,32 @@
 
 ## Current status — December 30, 2026
 
-### D086 — Plug and Key layout refinements (candidate PR)
+### D087 — Dog, Cat and Trash Challenge microgames (candidate PR)
 
-Verified main `c69f5733182a` and no open PRs at start; D085 PR #69
-merged. Owner reports Plug is fun and working well, but closely spaced
-outlets/locks make inadvertent tip contact possible while maneuvering.
+Verified main `be6da4fdc787`, no open PRs or D087 branch at start.
+All three baseline push workflows passed. D086 PR #70 is merged and
+owner-tested/accepted.
 
-- Both games show at most three authored choices (correct plus up to
-  two decoys), derived from the existing persisted shuffled order.
-  No new session fields, random redraws, or curriculum changes.
-- Double-height answer rows, unchanged font, reduced text width,
-  increased vertical gaps, gray rectangular `#b3b3b3` Plug outlet covers
-  surrounding the original-size targets, full nominal row-height locks
-  with proportionally larger key. Long labels can expand their rows.
-- Only socket/lock bounds plus the existing tolerance detect tip contact;
-  cover, finger and tool body do not. Lock gaps protect the tolerance
-  corridor even on compact screens. Use compact question card as in
-  the mockup, shared floating corner controls, lower centered tool dock,
-  and scrollable rows if available height is insufficient.
-- Existing correct/incorrect effects, authored evaluation, retry,
-  keyboard/single-tap and pause/teardown preserved. Playground config
-  includes height, spacing, artwork scale, dock position and tolerance.
-- Local: 83/83 targeted tests and changed JS syntax pass. No new assets.
-  Full preview/site CI and iPhone/iPad visual acceptance pending
-  (local Chromium binary unavailable).
-- Next: owner tests D086 using TESTING.md, then discuss proposed D087
-  CM11 Dog, CM12 Cat, CM13 Trash using CHALLENGE-MICROGAMES.md.
-  Trail Jump polish remains deferred.
+- CM11 Feed the Dog, CM12 Feed the Cat and CM13 Trash the Wrong Answers
+  use the D086 stable maximum-three subset for all four single-answer
+  formats. Existing game selection, authored validation and saved progress
+  are unchanged. Dog bone caps and Cat fish use the original owner art.
+- Shared screen-level dragging, stationary remaining rows, automatic
+  center contact with forgiving tolerance, missed/cancelled return,
+  keyboard/single-tap, modal pause and cleanup. Dog/Cat substitute expression
+  artwork on the existing green/red feedback panel.
+- Trash discards without evaluation, shrinks to 17% down the can, then
+  enables the lid only with one survivor after the animation. The exact
+  closed geometry comes from the owner-supplied Sizer.svg (reference only).
+  Closing saves the remaining answer before snap/feedback; retry resets
+  the local elimination state without reshuffling.
+- Individual Playground controls; ten exact owner artwork hashes and
+  new runtime modules registered. No curriculum, art edits or save migration.
+- Local: 91/91 focused Node tests passed, JS syntax and ten hashes checked.
+  Full preview/site integration deferred to CI; Chromium launcher is present
+  but its binary is unavailable. No browser or physical-device acceptance.
+- Next: owner tests D087 using TESTING.md, then agree the next Challenge
+  microgame packet. Trail Jump polish remains deferred.
 
 ### D082 — Trail Jump and activity rotation (owner-tested)
 
@@ -229,6 +228,8 @@ This does not establish production release authorization.
 - Group compatible changes, reuse verified source and validate
   temporary diagnostics before requesting commits.
 - Choose implementation method independently of reasoning effort.
+- D087 was planned in Instant, then explicitly authorized for Medium PR
+  implementation; owner retains approval and merge authority.
 - Evaluate D065 through actual Instant development tasks rather
   than another extensive readiness audit.
 
@@ -264,7 +265,7 @@ owner-managed.
 
 ## Next tasks
 
-1. Complete D086 owner testing, then agree the next Challenge
+1. Review D087 CI and complete owner testing, then agree the next Challenge
    microgame packet using CHALLENGE-MICROGAMES.md. Continue curriculum
    authoring in parallel. Defer further Trail Jump polish.
 2. Perform focused D070 physical iPhone acceptance; continue adding and

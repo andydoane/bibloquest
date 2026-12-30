@@ -146,3 +146,17 @@ scale and preserve aspect ratio. The lock's existing shackle group
 is animated in a wrapper; upward travel is 31.750002 viewBox units
 (120 source pixels), from the owner's separate reference SVG.
 The reference itself is not deployed.
+
+## D087 — Challenge animal and trash artwork
+
+Owner main `be6da4fdc787` adds ten original files in
+`public/assets/challenge-microgames/`: bone-end.svg (190 × 300),
+dog.png and cat.png (857 × 1192 each), dog-correct.png and
+dog-incorrect.png (823 × 823 each), cat-correct.png (678 × 678),
+cat-incorrect.png (680 × 680), fish.png (1160 × 818),
+trash-can.png (643 × 803) and trash-can-lid.png (575 × 325).
+All ten Git blobs and SHA-256 entries verified; originals unchanged.
+Sizer.svg is owner-supplied reference only, not deployed. Relative
+lid left/top and dimensions are normalized against the can's original
+reference bounds (see delivery-geometry.mjs). Animal expressions use
+shared canonical green/red feedback panels.
