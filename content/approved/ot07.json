@@ -1,0 +1,1126 @@
+{
+  "schemaVersion": 1,
+  "id": "ot07",
+  "title": "The Tower of Babel",
+  "storySummary": "The story of a sky-scraping tower and God's plan to scatter its builders across the earth.",
+  "storyReference": "Genesis 11:1-9",
+  "importantIdea": {
+    "text": "God is King. He's in charge, not us."
+  },
+  "translation": "BSB",
+  "memoryVerse": {
+    "sourceReference": "Revelation 7:9",
+    "spans": [
+      {
+        "book": "REV",
+        "chapter": 7,
+        "startVerse": 9,
+        "endVerse": 9
+      }
+    ]
+  },
+  "days": [
+    {
+      "day": 1,
+      "intro": {
+        "kind": "intro",
+        "text": "Today we begin the story of a sky-scraping tower and God's plan to scatter its builders across the earth."
+      },
+      "reading": {
+        "sourceReference": "Genesis 9:1-3",
+        "spans": [
+          {
+            "book": "GEN",
+            "chapter": 9,
+            "startVerse": 1,
+            "endVerse": 3
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for what God commanded Noah and his sons to do."
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "Immediately after making Adam and Eve, God gave his two brand-new people a command. “Be fruitful and multiply!\" he said, \"Fill the whole earth!” God wanted Adam and Eve to make lots of new baby people until the whole world was crawling with them. But in the worldwide flood, every human had been wiped off the face of the planet (except for the eight people floating in the ark). When Noah’s family finally stepped out of the boat and onto dry land, God repeated the same command he gave Adam and Eve. “Be fruitful and multiply!” he said. “Have babies and refill the earth!”"
+        }
+      ],
+      "challenge": {
+        "kind": "microgames",
+        "questions": [
+          {
+            "id": "ot07-d01-q01",
+            "kind": "multipleSelect",
+            "prompt": "Select all the things God commanded Noah and his sons.",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 9,
+                  "startVerse": 1,
+                  "endVerse": 1
+                }
+              ]
+            },
+            "items": [
+              {
+                "id": "entry-1",
+                "text": "Be fruitful",
+                "correct": true
+              },
+              {
+                "id": "entry-2",
+                "text": "Multiply",
+                "correct": true
+              },
+              {
+                "id": "entry-3",
+                "text": "Fill the earth",
+                "correct": true
+              },
+              {
+                "id": "entry-4",
+                "text": "Build a tower",
+                "correct": false
+              },
+              {
+                "id": "entry-5",
+                "text": "Eat only plants",
+                "correct": false
+              }
+            ]
+          },
+          {
+            "id": "ot07-d01-q02",
+            "kind": "trueFalse",
+            "prompt": "God told Noah and his sons they could now eat animals.",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 9,
+                  "startVerse": 3,
+                  "endVerse": 3
+                }
+              ]
+            },
+            "correct": true
+          }
+        ]
+      },
+      "nugget": {
+        "truth": "God wanted Noah's family to fill the earth."
+      },
+      "prayer": {
+        "readingPrompt": "Thank God for creating people to fill his wonderful world.",
+        "petition": "praise"
+      }
+    },
+    {
+      "day": 2,
+      "intro": {
+        "kind": "recap",
+        "prompt": "God told Noah and his sons to ___.",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Fill the earth"
+          },
+          {
+            "id": "b",
+            "text": "Stay in one spot"
+          },
+          {
+            "id": "c",
+            "text": "Build a tower"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 9,
+              "startVerse": 1,
+              "endVerse": 1
+            }
+          ]
+        }
+      },
+      "reading": {
+        "sourceReference": "Genesis 11:1-2",
+        "spans": [
+          {
+            "book": "GEN",
+            "chapter": 11,
+            "startVerse": 1,
+            "endVerse": 2
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for how many languages the people of earth spoke."
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "When God created Adam and Eve, he gave them the ability to speak to each other using a language. This means they used the same group of words and sounds to describe the things they saw. The Bible doesn’t tell us what their language was. When they had children, Adam and Eve taught their babbling babies to speak the same language God gave them. And as human beings continued to make baby humans and fill the earth, they passed along that same language to their kids. No matter where you wandered in the world, no matter who you met, everyone spoke using the same set of words!"
+        }
+      ],
+      "challenge": {
+        "kind": "microgames",
+        "questions": [
+          {
+            "id": "ot07-d02-q01",
+            "kind": "singleWordChoice",
+            "prompt": "How many languages did the people of the earth speak?",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 11,
+                  "startVerse": 1,
+                  "endVerse": 1
+                }
+              ]
+            },
+            "choices": [
+              {
+                "id": "a",
+                "text": "One"
+              },
+              {
+                "id": "b",
+                "text": "Two"
+              },
+              {
+                "id": "c",
+                "text": "Many"
+              }
+            ],
+            "correctChoiceId": "a"
+          },
+          {
+            "id": "ot07-d02-q02",
+            "kind": "multipleChoice",
+            "prompt": "Where did the people choose to settle down?",
+            "choices": [
+              {
+                "id": "a",
+                "text": "In the plain of Shinar"
+              },
+              {
+                "id": "b",
+                "text": "In the mountains of Ararat"
+              },
+              {
+                "id": "c",
+                "text": "In the Jordan River Valley"
+              }
+            ],
+            "correctChoiceId": "a",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 11,
+                  "startVerse": 2,
+                  "endVerse": 2
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "nugget": {
+        "truth": "God made us with the wonderful ability to communicate."
+      },
+      "prayer": {
+        "readingPrompt": "Ask God to help you use your words in ways that please him.",
+        "petition": "kingdom"
+      }
+    },
+    {
+      "day": 3,
+      "intro": {
+        "kind": "recap",
+        "prompt": "The people of the earth all ___.",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Spoke one language"
+          },
+          {
+            "id": "b",
+            "text": "Had the same hair color"
+          },
+          {
+            "id": "c",
+            "text": "Were very tall"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 11,
+              "startVerse": 1,
+              "endVerse": 1
+            }
+          ]
+        }
+      },
+      "reading": {
+        "sourceReference": "Genesis 11:3-4",
+        "spans": [
+          {
+            "book": "GEN",
+            "chapter": 11,
+            "startVerse": 3,
+            "endVerse": 4
+          }
+        ],
+        "wordHelps": [
+          {
+            "book": "GEN",
+            "chapter": 11,
+            "verse": 3,
+            "start": 139,
+            "end": 145,
+            "text": "mortar",
+            "explanation": "A paste used to hold bricks or stones together."
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for why the people decided to build together."
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "Do you remember God’s after-the-flood command to humans? “Be fruitful and multiply! Fill the whole world!” As our ancient ancestors moved east, they had a different plan: “Instead of scattering, let’s settle down right here!” What was their bright idea? To build a huge city around a tremendous tower, one whose top stretched all the way to the clouds! This sky-scraping building in the middle of the plains would make it easy for any wanderer to find their way back home. But sadly, it was also designed to keep them from obeying God’s command to scatter across the face of the planet!"
+        }
+      ],
+      "challenge": {
+        "kind": "microgames",
+        "questions": [
+          {
+            "id": "ot07-d03-q01",
+            "kind": "multipleChoice",
+            "prompt": "What did the people decide to build?",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 11,
+                  "startVerse": 4,
+                  "endVerse": 4
+                }
+              ]
+            },
+            "choices": [
+              {
+                "id": "entry-1",
+                "text": "A tower to heaven"
+              },
+              {
+                "id": "entry-2",
+                "text": "A pit to the earth's center"
+              },
+              {
+                "id": "entry-3",
+                "text": "A bridge across the ocean"
+              }
+            ],
+            "correctChoiceId": "entry-1"
+          },
+          {
+            "id": "ot07-d03-q02",
+            "kind": "multipleSelect",
+            "prompt": "Select all the reasons why the people built their tower.",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 11,
+                  "startVerse": 4,
+                  "endVerse": 4
+                }
+              ]
+            },
+            "items": [
+              {
+                "id": "entry-1",
+                "text": "To make a name for themselves",
+                "correct": true
+              },
+              {
+                "id": "entry-2",
+                "text": "To not be scattered",
+                "correct": true
+              },
+              {
+                "id": "entry-3",
+                "text": "To make God mad",
+                "correct": false
+              },
+              {
+                "id": "entry-4",
+                "text": "To get a better view",
+                "correct": false
+              }
+            ]
+          }
+        ]
+      },
+      "nugget": {
+        "truth": "We should seek to make God's name great, not our own."
+      },
+      "prayer": {
+        "readingPrompt": "Ask God to help you obey him even when you want to do something different.",
+        "petition": "obedience"
+      }
+    },
+    {
+      "day": 4,
+      "intro": {
+        "kind": "recap",
+        "prompt": "The people wanted to build a ___.",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Tower to heaven"
+          },
+          {
+            "id": "b",
+            "text": "Pit to earth's center"
+          },
+          {
+            "id": "c",
+            "text": "Bridge to the moon"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 11,
+              "startVerse": 4,
+              "endVerse": 4
+            }
+          ]
+        }
+      },
+      "reading": {
+        "sourceReference": "Genesis 11:5-7",
+        "spans": [
+          {
+            "book": "GEN",
+            "chapter": 11,
+            "startVerse": 5,
+            "endVerse": 7
+          }
+        ],
+        "wordHelps": [
+          {
+            "book": "GEN",
+            "chapter": 11,
+            "verse": 6,
+            "start": 110,
+            "end": 116,
+            "text": "devise",
+            "explanation": "To think up or plan something."
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for what God planned to do to stop the building project."
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "When people come together and work as a team, they can accomplish almost anything they put their minds to. But teamwork isn’t such a good thing when everyone is working together to disobey God’s commands! As their tower rose up to the sky, God came down to check on the humans’ building project. And he didn’t like what he saw, not one bit! With everyone speaking the same language, the people were an unstoppable building machine! So God decided to throw a wrench in their evil plans. If he mixed up their languages, there would be too much confusion to do any construction!"
+        }
+      ],
+      "challenge": {
+        "kind": "microgames",
+        "questions": [
+          {
+            "id": "ot07-d04-q01",
+            "kind": "multipleChoice",
+            "prompt": "Why did God want to stop the tower-building project?",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 9,
+                  "startVerse": 1,
+                  "endVerse": 1
+                }
+              ]
+            },
+            "choices": [
+              {
+                "id": "entry-1",
+                "text": "The people weren't scattering"
+              },
+              {
+                "id": "entry-2",
+                "text": "He hates towers"
+              },
+              {
+                "id": "entry-3",
+                "text": "The tower was unsafe"
+              }
+            ],
+            "correctChoiceId": "entry-1"
+          },
+          {
+            "id": "ot07-d04-q02",
+            "kind": "multipleChoice",
+            "prompt": "What did God plan to do to stop the tower-building project?",
+            "choices": [
+              {
+                "id": "a",
+                "text": "Confuse their language"
+              },
+              {
+                "id": "b",
+                "text": "Blow the tower over"
+              },
+              {
+                "id": "c",
+                "text": "Send an earthquake"
+              }
+            ],
+            "correctChoiceId": "a",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 11,
+                  "startVerse": 7,
+                  "endVerse": 7
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "nugget": {
+        "truth": "Working together is good when we're working to do good."
+      },
+      "prayer": {
+        "readingPrompt": "Ask God to help you say no when others want you to disobey him.",
+        "petition": "needs"
+      }
+    },
+    {
+      "day": 5,
+      "intro": {
+        "kind": "recap",
+        "prompt": "To stop the tower project, God planned to ___.",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Confuse their languages"
+          },
+          {
+            "id": "b",
+            "text": "Send an earthquake"
+          },
+          {
+            "id": "c",
+            "text": "Blow the tower down"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 11,
+              "startVerse": 7,
+              "endVerse": 7
+            }
+          ]
+        }
+      },
+      "reading": {
+        "sourceReference": "Genesis 11:8-9",
+        "spans": [
+          {
+            "book": "GEN",
+            "chapter": 11,
+            "startVerse": 8,
+            "endVerse": 9
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for the name of the place where the tower was built."
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "Imagine being alive on the day God mixed up the languages of the builders of Babel Tower. One moment, you ask a friend, “Hey, hand me that hammer.” And the next? He’s talking in total gibberish! People suddenly spoke using sounds they never heard before! God’s language-mixing plan brought their tower-building plans to a stop. Instead of building, the workers searched for anyone they could understand (or who could understand them). When they found each other, they grouped together. As a result, these groups scattered over the earth, just as God had commanded them to do."
+        }
+      ],
+      "challenge": {
+        "kind": "microgames",
+        "questions": [
+          {
+            "id": "ot07-d05-q01",
+            "kind": "fillBlank",
+            "prompt": "The place where the tower was built was called ___.",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 11,
+                  "startVerse": 9,
+                  "endVerse": 9
+                }
+              ]
+            },
+            "choices": [
+              {
+                "id": "a",
+                "text": "Babel"
+              },
+              {
+                "id": "b",
+                "text": "Sinai"
+              },
+              {
+                "id": "c",
+                "text": "Bible"
+              }
+            ],
+            "correctChoiceId": "a"
+          },
+          {
+            "id": "ot07-d05-q02",
+            "kind": "sequence",
+            "prompt": "Tap the events in the order they happened.",
+            "checkBible": {
+              "spans": [
+                {
+                  "book": "GEN",
+                  "chapter": 9,
+                  "startVerse": 1,
+                  "endVerse": 1
+                },
+                {
+                  "book": "GEN",
+                  "chapter": 11,
+                  "startVerse": 1,
+                  "endVerse": 9
+                }
+              ]
+            },
+            "items": [
+              {
+                "id": "entry-1",
+                "text": "God told Noah's family to scatter."
+              },
+              {
+                "id": "entry-2",
+                "text": "The people decided to build a tower."
+              },
+              {
+                "id": "entry-3",
+                "text": "God confused their languages."
+              },
+              {
+                "id": "entry-4",
+                "text": "The people scattered over the earth."
+              }
+            ]
+          }
+        ]
+      },
+      "nugget": {
+        "truth": "God is in charge, not us."
+      },
+      "prayer": {
+        "readingPrompt": "Ask God to help you remember that he is in charge of your life.",
+        "petition": "forgiveness"
+      }
+    },
+    {
+      "day": 6,
+      "intro": {
+        "kind": "recap",
+        "prompt": "After confusing their languages, God ___ the people.",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Scattered"
+          },
+          {
+            "id": "b",
+            "text": "Destroyed"
+          },
+          {
+            "id": "c",
+            "text": "Blinded"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 11,
+              "startVerse": 9,
+              "endVerse": 9
+            }
+          ]
+        }
+      },
+      "reading": {
+        "sourceReference": "Revelation 7:9-11",
+        "spans": [
+          {
+            "book": "REV",
+            "chapter": 7,
+            "startVerse": 9,
+            "endVerse": 11
+          }
+        ],
+        "wordHelps": [
+          {
+            "book": "REV",
+            "chapter": 7,
+            "verse": 9,
+            "start": 153,
+            "end": 157,
+            "text": "Lamb",
+            "explanation": "The Lamb is Jesus."
+          }
+        ]
+      },
+      "lookFor": {
+        "prompt": "Look for who is standing before the throne of the Lamb."
+      },
+      "explanation": [
+        {
+          "kind": "paragraph",
+          "text": "Our world is filled with many sky-scraping towers. These big buildings are tens of times taller than the one we learned about this week. Why didn’t God stop these builders like he stopped those building the Tower of Babel? The answer to that question has to do with why the people were building their tower."
+        },
+        {
+          "kind": "paragraph",
+          "text": "God commanded human beings to be fruitful, have lots of babies, and spread all over the earth he had made. By building a big tower and an even bigger city, the people at Babel were saying, “God, we don’t care what you say about scattering! We’re going to stay right here and do what we want!” This sinful attitude is the big difference between the Babel Tower in the Bible and the Eiffel Tower in France."
+        },
+        {
+          "kind": "paragraph",
+          "text": "In the end, God let his people know exactly who was in charge! With mixed-up languages, the builders of Babel had no choice but to abandon their construction project. After finding people who spoke the same new languages as them, they finally scattered around the world. As a result, we live in a world filled with all sorts of people speaking all sorts of different languages. Because of Babel, communicating and working together is confusing and frustrating!"
+        },
+        {
+          "kind": "paragraph",
+          "text": "But the Lord God is someone who can take something confusing and turn it into something absolutely amazing! The story of the Tower of Babel comes from the first book of the Bible. But the verses we looked at today come from the very last book: Revelation. In this book, the apostle John wrote down a picture of what things will look like when Jesus returns to earth to set up his forever kingdom."
+        },
+        {
+          "kind": "paragraph",
+          "text": "What does John tell us will happen? Standing in front of the throne of the Lamb (the “Lamb” is Jesus), there will be people from all the groups of the world. There will be men and women speaking all the languages of earth. This uncountable crowd will give glory and praise to God. They’ll worship him speaking and singing in the strange sounds of hundreds of different languages. What a wonderful sound that would be!"
+        },
+        {
+          "kind": "paragraph",
+          "text": "The same God who scattered the tower-building sinners of Babel is also the same God who sent his Son Jesus to rescue us. To complete that mission, Jesus died on a cross. With his death, Jesus paid the punishment for our sins, which is a forever, fiery death! And after being buried in the grave, Jesus came back to life on the third day. It was proof positive he had rescued us from sin and death once and for all!"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Anyone who believes this good news (that Jesus died for our sins and rose from the dead) becomes part of God’s forever kingdom. This promise is true no matter where in the world you are, what in the world you look like, or what language you speak. If we believe the good news of Jesus, we’ll be part of that uncountable crowd in the future, giving praise to God in all the different languages of the world!"
+        }
+      ],
+      "challenge": {
+        "kind": "finale"
+      },
+      "nugget": {
+        "truth": "God's forever kingdom is filled with people from every nation."
+      },
+      "prayer": {
+        "readingPrompt": "Thank Jesus for making a way for people from every nation to join his forever kingdom.",
+        "petition": "protection"
+      }
+    }
+  ],
+  "quiz": {
+    "source": {
+      "kind": "adapted-quiz",
+      "locator": "eatyourbible quiz import (ot07.json)"
+    },
+    "questions": [
+      {
+        "id": "ot07-fq01",
+        "kind": "multipleChoice",
+        "prompt": "After the flood, what command did God give human beings?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Have children and fill the earth"
+          },
+          {
+            "id": "b",
+            "text": "Build cities and stay together"
+          },
+          {
+            "id": "c",
+            "text": "Build really tall towers"
+          },
+          {
+            "id": "d",
+            "text": "Gather all animals into the ark"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 9,
+              "startVerse": 1,
+              "endVerse": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot07-fq02",
+        "kind": "multipleChoice",
+        "prompt": "After the flood, what did everyone on earth have in common?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "They spoke the same language"
+          },
+          {
+            "id": "b",
+            "text": "They had the same eye color"
+          },
+          {
+            "id": "c",
+            "text": "They were very tall"
+          },
+          {
+            "id": "d",
+            "text": "They worshiped idols"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 11,
+              "startVerse": 1,
+              "endVerse": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot07-fq03",
+        "kind": "multipleChoice",
+        "prompt": "What did the people decide to build?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "A city with a tall tower"
+          },
+          {
+            "id": "b",
+            "text": "A gold version of Noah’s ark"
+          },
+          {
+            "id": "c",
+            "text": "A temple to God"
+          },
+          {
+            "id": "d",
+            "text": "A ladder to the moon"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 11,
+              "startVerse": 4,
+              "endVerse": 4
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot07-fq04",
+        "kind": "multipleChoice",
+        "prompt": "Why did they want to build a tower?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "To not be scattered"
+          },
+          {
+            "id": "b",
+            "text": "To explore the stars"
+          },
+          {
+            "id": "c",
+            "text": "To survive another flood"
+          },
+          {
+            "id": "d",
+            "text": "To get a better view"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 11,
+              "startVerse": 4,
+              "endVerse": 4
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot07-fq05",
+        "kind": "multipleChoice",
+        "prompt": "Why was God not pleased with their building project?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "They were disobeying his command to fill the earth"
+          },
+          {
+            "id": "b",
+            "text": "The wobbly tower was unsafe"
+          },
+          {
+            "id": "c",
+            "text": "He doesn't like towers"
+          },
+          {
+            "id": "d",
+            "text": "Their tower was ugly"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 9,
+              "startVerse": 1,
+              "endVerse": 1
+            },
+            {
+              "book": "GEN",
+              "chapter": 11,
+              "startVerse": 4,
+              "endVerse": 4
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot07-fq06",
+        "kind": "multipleChoice",
+        "prompt": "If the people worked together, what did God say they would be able to do?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Anything they wanted"
+          },
+          {
+            "id": "b",
+            "text": "Defeat God himself"
+          },
+          {
+            "id": "c",
+            "text": "Nothing at all"
+          },
+          {
+            "id": "d",
+            "text": "Become gods like Him"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 11,
+              "startVerse": 6,
+              "endVerse": 6
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot07-fq07",
+        "kind": "multipleChoice",
+        "prompt": "What did God say he was going to do to the builders?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Mix up their languages"
+          },
+          {
+            "id": "b",
+            "text": "Send an earthquake"
+          },
+          {
+            "id": "c",
+            "text": "Flood the earth"
+          },
+          {
+            "id": "d",
+            "text": "Blow down the tower"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 11,
+              "startVerse": 7,
+              "endVerse": 7
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot07-fq08",
+        "kind": "multipleChoice",
+        "prompt": "When God mixed up their languages, what did they stop doing?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Building the tower"
+          },
+          {
+            "id": "b",
+            "text": "Eating and drinking"
+          },
+          {
+            "id": "c",
+            "text": "Worshiping the Lord"
+          },
+          {
+            "id": "d",
+            "text": "Building the ark"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 11,
+              "startVerse": 8,
+              "endVerse": 9
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot07-fq09",
+        "kind": "multipleChoice",
+        "prompt": "What did the people do after they stopped building the tower?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "Scattered over the earth"
+          },
+          {
+            "id": "b",
+            "text": "Stayed in one place"
+          },
+          {
+            "id": "c",
+            "text": "Searched for Noah's ark"
+          },
+          {
+            "id": "d",
+            "text": "Dug a very deep pit"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "GEN",
+              "chapter": 11,
+              "startVerse": 8,
+              "endVerse": 9
+            }
+          ]
+        }
+      },
+      {
+        "id": "ot07-fq10",
+        "kind": "multipleChoice",
+        "prompt": "What does the book of Revelation say will happen in Jesus’ forever kingdom?",
+        "choices": [
+          {
+            "id": "a",
+            "text": "People from all languages will praise God"
+          },
+          {
+            "id": "b",
+            "text": "Everyone will speak the same language"
+          },
+          {
+            "id": "c",
+            "text": "We'll build a tower to heaven"
+          },
+          {
+            "id": "d",
+            "text": "God will mix up our languages again"
+          }
+        ],
+        "correctChoiceId": "a",
+        "checkBible": {
+          "spans": [
+            {
+              "book": "REV",
+              "chapter": 7,
+              "startVerse": 9,
+              "endVerse": 10
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "treasure": {
+    "id": "ot07-treasure",
+    "name": "Tower of Babel",
+    "description": "A half-built tower that was supposed to reach to the sky.",
+    "reference": "Genesis 11:4"
+  },
+  "trail": {
+    "theme": "unassigned"
+  },
+  "editorial": {
+    "status": "approved",
+    "blockers": [],
+    "approval": {
+      "reviewer": "Andrew Doane",
+      "approvedAt": "2026-12-30T19:12:19.259Z",
+      "scriptureArchiveSha256": "f7b2cb30d4cc527532252a2b527eb41de57487d37d4d00a737c9226879e2621f",
+      "releaseReady": false,
+      "contentSha256": "f9072d076679cd1f65cef4098034105c593056c135906744c7ad498e5df5b2c7"
+    }
+  }
+}
