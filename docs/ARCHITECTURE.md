@@ -289,6 +289,12 @@ shackle transform without changing the source file. Reactions use the same
 pause-aware RAF and shared effects/feedback, with static reduced-motion
 poses and optional single-tap/keyboard answers. Runtime assets are registered
 in the manifest; an unavailable inline SVG falls back to the static image.
+D086 declares maxChoices:3 only for Plug and Key. The host derives their
+visible subset from the persisted full shuffled order (correct plus first
+two decoys, retained in relative order), and rejects undisplayed choice IDs.
+The authoritative session and validation remain unchanged. Compact
+question area and floating corner controls free vertical maneuvering space;
+the gray outlet cover is outside the inner socket hit bounds.
 
 src/child/finale/ contains a separate scored final quiz engine,
 presentation and elimination game implementations.

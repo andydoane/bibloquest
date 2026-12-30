@@ -15,3 +15,12 @@ export function tuning(spec){
  }
  return {settings,defaults,configure};
 }
+
+// D086: only the two connection games use these visual tunables.
+export const CONNECTION_LAYOUT_SETTINGS=Object.freeze({
+ rowHeight:[2,1.5,2.8,'Answer height (normal height multiplier)'],
+ rowSpacing:[.43,.2,.75,'Row gap (answer height fraction)'],
+ toolStart:[.85,0,1,'Tool start (fraction toward dock bottom)'],
+ artworkScale:[1,.65,1.5,'Artwork scale'],
+ contactTolerance:[.18,0,.5,'Contact tolerance (target height)']
+});

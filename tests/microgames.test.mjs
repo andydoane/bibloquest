@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createMicrogameHost} from '../src/child/microgames/host.mjs';
+import {createMicrogameHost,displayedChoiceIds} from '../src/child/microgames/host.mjs';
 import {selectMicrogame,compatibleGames,microgameById} from '../src/child/microgames/registry.mjs';
 import {flightPosition,FLIGHT_MS,laneForFlight,splitPosition} from '../src/child/microgames/food-slice/physics.mjs';
-import {newPresentation} from '../src/child/question-engine.mjs';
+import {newPresentation,validPresentation} from '../src/child/question-engine.mjs';
 import {QUESTION_AREA_PRESETS} from '../src/child/question-area.mjs';
 import {EFFECT_NAMES} from '../src/child/effects/effects.mjs';
 test('compatible registry and stable separate food lanes',()=>{
@@ -107,8 +107,10 @@ function withActionDom(run,{reduced=false}={}){
   getBoundingClientRect(){
    const rect=(left,top,width,height)=>({left,top,width,height,right:left+width,bottom:top+height});
    if(this.className.includes('connection-dock'))return rect(0,320,300,80);
+   if(this.className.includes('connection-home')){const f=this.parent.parent,s=f.style;return rect(150,320+parseFloat(s['--dock-offset']),0,parseFloat(s['--tool-hit-height']))}
+   if(this.className.includes('connection-plate'))return rect(10,30+this.parent.parent.children.indexOf(this.parent)*80,60,80);
    if(this.className.includes('connection-answers'))return rect(0,0,300,320);
-   if(this.className.includes('connection-socket'))return rect(20,50+this.parent.parent.children.indexOf(this.parent)*80,40,40);
+   if(this.className.includes('connection-socket'))return rect(20,50+this.parent.parent.parent.children.indexOf(this.parent.parent)*80,40,40);
    if(this.className.includes('connection-tool')){const w=parseFloat(this.style.width),h=parseFloat(this.style.height);return rect(parseFloat(this.style.left)-w/2,parseFloat(this.style.top)-h/2,w,h)}
    return this.tag==='button'||this.className.includes('answer-action-art')?{left:50,right:250,top:80,bottom:140,width:200,height:60}:{left:0,right:300,top:0,bottom:400,width:300,height:400}}
   setPointerCapture(id){this.capture=id}
@@ -126,7 +128,7 @@ function withActionDom(run,{reduced=false}={}){
  const screen=new Node('main'),root=new Node('div'),calls=[];screen.append(root);let feedback;
  function mount(id,config,preferences={}){
   const q=choiceQuestion,game=microgameById(q,id);
-  const host=createMicrogameHost({question:q,initial:newPresentation(q,()=>.999),makeGame:({options,answer})=>game.create({root,animationRoot:screen,options,answer,config,preferences}),onUpdate:s=>calls.push('save:'+s.result),onFeedback:(result,done)=>{calls.push('feedback:'+result);feedback=done},onSolved:yes=>calls.push('solved:'+yes)});
+  const host=createMicrogameHost({question:q,initial:newPresentation(q,()=>.999),maxChoices:game.maxChoices,makeGame:({options,answer})=>game.create({root,animationRoot:screen,options,answer,config,preferences}),onUpdate:s=>calls.push('save:'+s.result),onFeedback:(result,done)=>{calls.push('feedback:'+result);feedback=done},onSolved:yes=>calls.push('solved:'+yes)});
   host.start();
   const buttons=root.children[0].children[0].children.filter(n=>n.tag==='button');
   const layer=screen.children[1];
@@ -240,12 +242,12 @@ test('Plug: missed and cancelled drag do not answer; contact connects once, paus
  tool.event('pointermove',{clientX:40,clientY:70+tipOffset});host.setPaused('modal',false);assert.deepEqual(calls,[]);
  tool.event('pointerdown',{clientX:x,clientY:y});
  tool.event('pointermove',{clientX:40,clientY:70+tipOffset});
- assert.deepEqual(calls,['save:retry']);assert.equal(answer('true').children[0].children[1].style.visibility,'visible');
+ assert.deepEqual(calls,['save:retry']);assert.equal(answer('true').children[0].children[0].children[1].style.visibility,'visible');
  assert.match(layer.children[0].children[0].attrs.d,/40 70$/);
  tool.event('pointerup',{clientX:40,clientY:70+tipOffset});assert.deepEqual(calls,['save:retry']);
  host.setPaused('hidden',true);tick(1000);assert.deepEqual(calls,['save:retry']);host.setPaused('hidden',false);
  tick(140);assert.equal(answer('true').style.visibility,'hidden');
- assert.equal(answer('true').children[0].children[1].style.visibility,'hidden');
+ assert.equal(answer('true').children[0].children[0].children[1].style.visibility,'hidden');
  const burst=layer.children.find(n=>n.className.includes('effect-answer-burst'));assert.equal(burst.children.length,22);
  tick(300);assert.deepEqual(calls,['save:retry','feedback:retry']);finish();
  assert.equal(tool.style.visibility,'visible');assert.equal(answer('true').style.visibility,'');
@@ -261,7 +263,7 @@ test('Key: tap alternative and keyboard use shared validation, wrong returns, su
  assert.equal(enlarged.style.visibility,'visible');tick(250);
  assert.ok(parseFloat(enlarged.style.height)>parseFloat(tool.children[0].style.height));
  host.setPaused('modal',true);tick(1000);assert.deepEqual(calls,['save:retry']);host.setPaused('modal',false);
- tick(500);assert.equal(enlarged.style.visibility,'hidden');assert.equal(answer('true').children[0].children[0].style.visibility,'');
+ tick(500);assert.equal(enlarged.style.visibility,'hidden');assert.equal(answer('true').children[0].children[0].children[0].style.visibility,'');
  finish();assert.equal(tool.style.visibility,'visible');
  answer('b').event('click',{detail:0});tick(320);assert.equal(calls.at(-1),'save:correct');
  tick(250);assert.equal(calls.at(-1),'feedback:correct');finish();host.destroy();assert.equal(jobs.size,0);assert.equal(screen.children.length,1);
@@ -314,3 +316,87 @@ test('animated lock wraps original shackle transform and removes duplicate IDs',
   if(saved===undefined)delete globalThis.document;else globalThis.document=saved;
  }
 });
+
+test('Plug and Key select three stable authored choices from saved shuffle; other games retain all choices',()=>{
+ const kinds=['singleWordChoice','multipleChoice','fillBlank'];
+ const variants=['plug-answer','insert-key'];
+ for(const kind of kinds){
+  const q={...choiceQuestion,kind,choices:[...choiceQuestion.choices,{id:'c',text:'Extra 1'},{id:'d',text:'Extra 2'}]};
+  for(const order of [['true','false','d','c','b'],['c','b','d','false','true'],['b','false','true','c','d']]){
+   const original={...newPresentation(q),order};
+   const expected=order.filter(id=>id==='b'||order.filter(id=>id!=='b').slice(0,2).includes(id));
+   assert.equal(expected.length,3);assert.ok(expected.includes('b'));
+   for(const id of variants){
+    const descriptor=microgameById(q,id);
+    assert.equal(descriptor.maxChoices,3);assert.equal(descriptor.questionPreset,'compact');
+    let saved=original,callback,options,feedback;
+    const mount=state=>createMicrogameHost({question:q,initial:state,maxChoices:descriptor.maxChoices,
+     makeGame:o=>{callback=o.answer;options=o.options;return {start(){},resume(){},pause(){},settle(){},destroy(){}}},
+     onUpdate:s=>{saved=s},onFeedback:(r,done)=>{feedback=done},onSolved(){}});
+    let host=mount(original);host.start();
+    assert.deepEqual(options.map(o=>o.id),expected);
+    assert.deepEqual(options.map(o=>o.label),expected.map(id=>q.choices.find(c=>c.id===id).text));
+    assert.equal(callback(order.find(id=>!expected.includes(id))),false);
+    assert.equal(callback(expected.find(id=>id!=='b')),true);feedback();
+    assert.deepEqual(saved.order,order);assert.ok(validPresentation(q,saved));
+    host.setPaused('bible',true);host.setPaused('bible',false);
+    assert.deepEqual(options.map(o=>o.id),expected);
+    host.destroy();host=mount(JSON.parse(JSON.stringify(saved)));host.start();
+    assert.deepEqual(options.map(o=>o.id),expected);
+    assert.equal(callback('b'),true);assert.equal(saved.result,'correct');assert.ok(validPresentation(q,saved));
+    host.destroy();
+   }
+   for(const id of ['inflate-answer','tap-answer','spin-answer']){
+    const descriptor=microgameById(q,id);
+    assert.deepEqual(displayedChoiceIds(q,original,descriptor.maxChoices),order);
+   }
+  }
+  const q3={...q,choices:q.choices.slice(0,3)},s3=newPresentation(q3);
+  assert.deepEqual(displayedChoiceIds(q3,s3,3),s3.order);
+ }
+ for(const correct of [true,false]){
+  const q={kind:'trueFalse',correct},s=newPresentation(q);
+  for(const id of variants)assert.deepEqual(displayedChoiceIds(q,s,microgameById(q,id).maxChoices),['true','false']);
+ }
+});
+
+test('connection layout doubles answer height, separates contact zones, preserves native scale and lowers dock tool',async()=>{
+ const {connectionSize,connectionTarget}=await import('../src/child/microgames/shared/connection-game.mjs');
+ const {PLUG}=await import('../src/child/microgames/plug-answer/config.mjs');
+ const {KEY}=await import('../src/child/microgames/insert-key/config.mjs');
+ for(const [screen,field] of [[{width:390,height:780},{width:351,height:470}],[{width:320,height:568},{width:288,height:330}],[{width:768,height:1024},{width:690,height:690}]]){
+  const p=connectionSize('plug',screen,field,PLUG.defaults),k=connectionSize('key',screen,field,KEY.defaults);
+  assert.ok(p.rowHeight>=88);assert.equal(p.rowHeight,k.rowHeight);
+  assert.equal(p.rowHeight,2*connectionSize('plug',screen,field,{...PLUG.defaults,rowHeight:1}).rowHeight);
+  assert.ok(p.targetHeight<p.rowHeight);
+  assert.equal(k.targetHeight,k.rowHeight);
+  assert.ok(p.plateWidth>p.targetWidth);
+  assert.ok(p.columnGap>=8&&p.gap>=p.rowHeight*.2);
+  assert.ok(k.gap>2*KEY.defaults.contactTolerance*k.targetHeight);
+  assert.ok(k.toolHeight>k.targetHeight);
+  assert.ok(k.dockOffset>connectionSize('key',screen,field,{...KEY.defaults,toolStart:0}).dockOffset);
+  assert.ok(k.dockOffset+k.hitHeight<=k.dockHeight);
+  // Two vertically adjacent lock targets must have a genuine contact-free
+  // corridor even after applying the unchanged tolerance.
+  const rect=(top)=>({left:0,right:k.targetWidth,top,bottom:top+k.targetHeight,width:k.targetWidth,height:k.targetHeight});
+  const targets=[{id:'upper',rect:rect(0)},{id:'lower',rect:rect(k.rowHeight+k.gap)}];
+  const viewport={left:0,right:screen.width,top:0,bottom:screen.height};
+  assert.equal(connectionTarget({x:k.targetWidth/2,y:k.targetHeight+k.gap/2},targets,viewport,KEY.defaults.contactTolerance),null);
+ }
+});
+
+test('Plug cover is not a hit target and the dragged body does not submit',()=>withActionDom(({mount,calls})=>{
+ const {host,tool,answer}=mount('plug-answer',{});
+ const plate=answer('true').children[0],socket=plate.children[0];
+ assert.equal(plate.className,'connection-plate');assert.equal(socket.className,'connection-socket');
+ const r=tool.getBoundingClientRect(),x=(r.left+r.right)/2,y=(r.top+r.bottom)/2,offset=parseFloat(tool.children[0].style.height)/2;
+ tool.event('pointerdown',{clientX:x,clientY:y});
+ // Above the socket, but within the decorative cover.
+ tool.event('pointermove',{clientX:40,clientY:35+offset});
+ assert.deepEqual(calls,[]);
+ // Body overlaps the socket; tip remains outside it.
+ tool.event('pointermove',{clientX:40,clientY:50});
+ assert.deepEqual(calls,[]);
+ tool.event('pointermove',{clientX:40,clientY:70+offset});
+ assert.deepEqual(calls,['save:retry']);host.destroy();
+}));

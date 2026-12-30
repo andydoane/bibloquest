@@ -1,34 +1,34 @@
 # BibloQuest — Living Project Handoff
 
-## Current status — December 29, 2026
+## Current status — December 30, 2026
 
-### D085 — Plug In the Right Answer and Insert the Key (candidate PR)
+### D086 — Plug and Key layout refinements (candidate PR)
 
-Verified main `f53f1c68cc62` and no open PRs at start. D084 PR #68
-merged and owner reports the polish is working well. Owner pushed all
-five original D085 assets under `public/assets/challenge-microgames/`.
+Verified main `c69f5733182a` and no open PRs at start; D085 PR #69
+merged. Owner reports Plug is fun and working well, but closely spaced
+outlets/locks make inadvertent tip contact possible while maneuvering.
 
-- CM03 and CM04 join the existing registry for the four single-answer
-  formats, preserving authored choices, random selection, scoped
-  assignments, rewards, and shared feedback/automatic advancement.
-- Shared reserved answer list/dock with screen-level, proportional
-  draggable art; forgiving tip contact; missed/cancelled drags reset
-  without penalty. Single-tap setting and native keyboard activation.
-- Plug: orange dynamic cord, aligned plugged outlet, bright correct
-  glow or shared 22-circle wrong-answer burst before standard feedback.
-- Key: animate the selected lock at the shared Challenge feedback center;
-  lift the original SVG shackle by 23.715% of SVG height (owner reference),
-  pause, then standard correct feedback. Wrong shackle shakes and lock
-  returns to its row before standard retry feedback. No clipping in
-  enlarged SVG; no runtime raised-shackle asset.
-- Numeric tuning in game config files and the isolated Playground.
-  Local: 80/80 targeted tests, changed JS syntax, five original asset
-  hashes and runtime registrations checked. Full preview/site CI and
-  physical-device acceptance pending; exact animation appearance and
-  sizing remain owner-verification items.
-- Next: owner tests D085 as described in TESTING.md. Then discuss the
-  next games in CHALLENGE-MICROGAMES.md; proposed phase 3 is answer
-  dragging (Dog, Cat, Trash). Trail Jump polish remains deferred.
+- Both games show at most three authored choices (correct plus up to
+  two decoys), derived from the existing persisted shuffled order.
+  No new session fields, random redraws, or curriculum changes.
+- Double-height answer rows, unchanged font, reduced text width,
+  increased vertical gaps, gray rectangular `#b3b3b3` Plug outlet covers
+  surrounding the original-size targets, full nominal row-height locks
+  with proportionally larger key. Long labels can expand their rows.
+- Only socket/lock bounds plus the existing tolerance detect tip contact;
+  cover, finger and tool body do not. Lock gaps protect the tolerance
+  corridor even on compact screens. Use compact question card as in
+  the mockup, shared floating corner controls, lower centered tool dock,
+  and scrollable rows if available height is insufficient.
+- Existing correct/incorrect effects, authored evaluation, retry,
+  keyboard/single-tap and pause/teardown preserved. Playground config
+  includes height, spacing, artwork scale, dock position and tolerance.
+- Local: 83/83 targeted tests and changed JS syntax pass. No new assets.
+  Full preview/site CI and iPhone/iPad visual acceptance pending
+  (local Chromium binary unavailable).
+- Next: owner tests D086 using TESTING.md, then discuss proposed D087
+  CM11 Dog, CM12 Cat, CM13 Trash using CHALLENGE-MICROGAMES.md.
+  Trail Jump polish remains deferred.
 
 ### D082 — Trail Jump and activity rotation (owner-tested)
 
@@ -264,7 +264,7 @@ owner-managed.
 
 ## Next tasks
 
-1. Complete D085 owner testing, then agree the next Challenge
+1. Complete D086 owner testing, then agree the next Challenge
    microgame packet using CHALLENGE-MICROGAMES.md. Continue curriculum
    authoring in parallel. Defer further Trail Jump polish.
 2. Perform focused D070 physical iPhone acceptance; continue adding and

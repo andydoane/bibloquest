@@ -1,14 +1,17 @@
 /* The answers scroll independently; the held artwork and reactions live in
    the screen-level layer, not in the scroll clip. */
-.connection-game{width:100%;min-height:0;flex:1;display:flex;flex-direction:column;gap:4px}
-.connection-answers{overflow:auto;overscroll-behavior:contain;min-height:0;flex:1;display:flex;flex-direction:column;justify-content:safe center;gap:clamp(6px,1.1cqh,14px);padding:5px 8px}
-.connection-dock{flex:none;height:var(--dock-height,85px)}
-.connection-game .connection-target{flex:none;width:100%;display:grid;grid-template-columns:max(44px,var(--socket-width,44px)) minmax(0,1fr);gap:clamp(6px,1.5cqw,14px);align-items:center;min-height:44px;padding:0;border:0;background:none;color:var(--charcoal);font:inherit;touch-action:pan-y}
+.connection-game{width:min(90%,calc(60 * var(--u)));align-self:center;min-height:0;flex:1;display:flex;flex-direction:column;gap:4px}
+.connection-answers{overflow:auto;overscroll-behavior:contain;min-height:0;flex:1;display:flex;flex-direction:column;justify-content:safe center;gap:var(--row-gap,24px);padding:5px 8px}
+.connection-dock{flex:none;height:calc(var(--dock-height,85px) + max(var(--dock-bottom-clearance,12px),env(safe-area-inset-bottom,0px)));position:relative}
+.connection-home{position:absolute;display:block;left:50%;top:var(--dock-offset,10px);width:0;height:var(--tool-hit-height,44px);pointer-events:none}
+.connection-game .connection-target{flex:none;width:100%;display:grid;grid-template-columns:var(--plate-width,70px) minmax(0,1fr);gap:var(--column-gap,12px);align-items:stretch;min-height:var(--row-height,88px);padding:0;border:0;background:none;color:var(--charcoal);font:inherit;touch-action:pan-y}
 .connection-target:disabled{opacity:1}
 .connection-target:focus-visible{outline:3px solid var(--off-white);outline-offset:2px;border-radius:12px}
+.connection-plate{display:grid;place-items:center;min-width:0;pointer-events:none}
+.connection-plug .connection-plate{background:#b3b3b3}
 .connection-socket{width:var(--socket-width,44px);height:var(--socket-height,44px);position:relative;justify-self:center;display:block;pointer-events:none}
 .connection-socket img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
-.connection-target .answer-action-art{width:100%;min-width:0;max-width:none;min-height:44px;display:flex;align-items:center;justify-content:center;box-sizing:border-box;box-shadow:0 4px 0 #0004;font-size:clamp(16px,min(calc(3.2 * var(--u)),4.1cqh),32px);padding:clamp(5px,1cqh,12px) 10px;text-wrap:balance;overflow-wrap:anywhere;pointer-events:none}
+.connection-target .answer-action-art{width:100%;min-width:0;max-width:none;min-height:var(--row-height,88px);display:flex;align-items:center;justify-content:center;box-sizing:border-box;box-shadow:0 4px 0 #0004;font-size:clamp(16px,min(calc(3.2 * var(--u)),4.1cqh),32px);padding:clamp(5px,1cqh,12px) 10px;text-wrap:balance;overflow-wrap:anywhere;pointer-events:none}
 .connection-target .answer-action-art[data-color=orange]{background:var(--orange)}
 .connection-target .answer-action-art[data-color=yellow]{background:var(--yellow)}
 .connection-target .answer-action-art[data-color=green]{background:var(--green)}

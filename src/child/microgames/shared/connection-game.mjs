@@ -9,11 +9,36 @@ const ease=f=>f*f*(3-2*f);
 const fraction=(age,ms)=>clamp(age/ms,0,1);
 
 // One native-pixel scale for every piece of each artwork set.
-export function connectionSize(mode,screen,field,artworkScale=1){
+export function connectionSize(mode,screen,field,config={},count=3){
  const a=CONNECTION_ART[mode];
- const h=Math.max(24,Math.min(screen.height*.085,screen.width*.105,field.height*.125))*artworkScale;
+ const {rowHeight:rowMultiplier=2,rowSpacing=.43,toolStart=.85,artworkScale=1,contactTolerance=.18}=config;
+ // Match the existing pill font/line-height/padding for a normal one-line
+ // answer. A long label can still grow beyond the minimum rather than clip.
+ const unit=Math.min(screen.height/100,screen.width*.025);
+ const font=clamp(Math.min(3.2*unit,.041*screen.height),16,32);
+ const normalHeight=Math.max(44,font*1.1+2*clamp(unit,5,12)+4);
+ const rowHeight=normalHeight*rowMultiplier;
+ // Plugs keep the previous socket size; keys scale to the double row.
+ const h=(mode==='plug'?Math.max(24,Math.min(screen.height*.085,screen.width*.105,field.height*.125)):rowHeight)*artworkScale;
  const scale=h/a.targetHeight;
- return {scale,targetWidth:a.targetWidth*scale,targetHeight:h,toolWidth:a.toolWidth*scale,toolHeight:a.toolHeight*scale};
+ const targetWidth=a.targetWidth*scale,toolWidth=a.toolWidth*scale,toolHeight=a.toolHeight*scale;
+ const hitHeight=Math.max(44,toolHeight);
+ // Extra vertical space in the dock lowers the tool; its bottom is still
+ // above the safe area. Corner controls float outside the central dock.
+ const dockSlack=Math.max(20,rowHeight*.30);
+ const dockHeight=hitHeight+dockSlack;
+ const bottomClearance=Math.max(8,screen.height*.025);
+ const requestedGap=rowHeight*rowSpacing;
+ // Keep a meaningful maneuvering corridor on short screens. Use scrolling
+ // instead of shrinking the text or overlapping rows when space is limited.
+ const available=(field.height-dockHeight-bottomClearance-count*Math.max(rowHeight,h)-18)/Math.max(1,count-1);
+ // In particular, enlarged locks must not have overlapping tolerant
+ // contact rectangles; keep at least a small genuine gap between them.
+ const minimumGap=Math.max(rowHeight*.2,h*(1+2*contactTolerance)-Math.max(rowHeight,h)+rowHeight*.06);
+ const gap=Math.max(minimumGap,Math.min(requestedGap,available));
+ return {scale,targetWidth,targetHeight:h,toolWidth,toolHeight,rowHeight,gap,
+  plateWidth:Math.max(44,mode==='plug'?targetWidth/.72:targetWidth,rowHeight*.82),columnGap:Math.max(8,rowHeight*.19),
+  dockHeight,hitHeight,bottomClearance,dockOffset:dockSlack*toolStart};
 }
 // Tip contact, not the pointer or body. Ignore clipped rows and prefer the
 // nearest target if inflated hit areas overlap.
@@ -46,8 +71,8 @@ export function createConnectionGame({root,animationRoot=root,options,answer,mod
  const plug=mode==='plug',art=CONNECTION_ART[mode],verb=plug?'Plug into':'Unlock';
  const node=(tag,cls)=>{const n=document.createElement(tag);n.className=cls;return n};
  const svg=tag=>document.createElementNS('http://www.w3.org/2000/svg',tag);
- const field=node('div','connection-game connection-'+mode),stage=node('div','connection-answers'),dock=node('div','connection-dock');
- field.append(stage,dock);root.append(field);
+ const field=node('div','connection-game connection-'+mode),stage=node('div','connection-answers'),dock=node('div','connection-dock'),homeAnchor=node('span','connection-home');
+ homeAnchor.setAttribute('aria-hidden','true');dock.append(homeAnchor);field.append(stage,dock);root.append(field);
  const layer=node('div','microgame-animation-layer connection-layer');animationRoot.append(layer);
  const cord=plug?svg('svg'):null,path=plug?svg('path'):null;
  if(cord){cord.setAttribute('class','connection-cord');cord.setAttribute('aria-hidden','true');path.setAttribute('fill','none');path.setAttribute('stroke','#ffa351');path.setAttribute('stroke-linecap','round');cord.append(path);layer.append(cord)}
@@ -64,14 +89,14 @@ export function createConnectionGame({root,animationRoot=root,options,answer,mod
  let dragging=null,selected=null,reaction=null,raf=null,last=null,position=null,geometry=null;
  const colors=['orange','yellow','green','blue','purple'];
  const targets=options.map((option,i)=>{
-  const b=node('button','connection-target'),icon=node('span','connection-socket'),visual=node('span','pill question-choice answer-action-art');
+  const b=node('button','connection-target'),plate=node('span','connection-plate'),icon=node('span','connection-socket'),visual=node('span','pill question-choice answer-action-art');
   b.type='button';b.dataset.answer=option.id;b.setAttribute('aria-label',verb+' '+option.label);
   const normal=artworkImage(art.target);icon.append(normal);
   const connected=plug?artworkImage(art.connected):null;
   if(connected){connected.style.visibility='hidden';icon.append(connected)}
   visual.dataset.color=colors[i%colors.length];visual.textContent=option.label;
-  b.append(icon,visual);stage.append(b);
-  const t={id:option.id,b,icon,normal,connected,visual};
+  plate.append(icon);b.append(plate,visual);stage.append(b);
+  const t={id:option.id,b,plate,icon,normal,connected,visual};
   b.addEventListener('click',e=>{if(e.detail===0||preferences.singleTap)submitTarget(t)});
   return t;
  });
@@ -91,11 +116,18 @@ export function createConnectionGame({root,animationRoot=root,options,answer,mod
  function draw(){
   if(disposed)return;
   const screen=layer.getBoundingClientRect(),fieldRect=field.getBoundingClientRect();
-  geometry=connectionSize(mode,screen,fieldRect,config.artworkScale);
+  geometry=connectionSize(mode,screen,fieldRect,config,targets.length);
   const {targetWidth,targetHeight,toolWidth,toolHeight,scale}=geometry;
   field.style.setProperty('--socket-width',targetWidth+'px');field.style.setProperty('--socket-height',targetHeight+'px');
-  field.style.setProperty('--dock-height',Math.max(44,toolHeight+10)+'px');
-  const home=center(dock.getBoundingClientRect());
+  field.style.setProperty('--row-height',geometry.rowHeight+'px');
+  field.style.setProperty('--row-gap',geometry.gap+'px');
+  field.style.setProperty('--plate-width',geometry.plateWidth+'px');
+  field.style.setProperty('--column-gap',geometry.columnGap+'px');
+  field.style.setProperty('--dock-height',geometry.dockHeight+'px');
+  field.style.setProperty('--dock-bottom-clearance',geometry.bottomClearance+'px');
+  field.style.setProperty('--tool-hit-height',geometry.hitHeight+'px');
+  field.style.setProperty('--dock-offset',geometry.dockOffset+'px');
+  const home=center(homeAnchor.getBoundingClientRect());
   const pos=position??home;
   const connected=plug&&selected&&(reaction||awaiting);
   const burst=plug&&selected&&(reaction?.burst||awaiting&&reaction===null&&selected.result==='retry');

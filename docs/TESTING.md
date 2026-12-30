@@ -724,7 +724,7 @@ inspect question card corners and size before any interaction. Confirm
 Food Slice still slices and finishes normally. Report any recurrence.
 
 
-### D085 — Plug and Key (candidate)
+### D085 — Plug and Key (merged; owner feedback addressed in D086)
 
 Local `node --test tests/microgames.test.mjs tests/question-engine.test.mjs tests/journey.test.mjs tests/profile-store.test.mjs tests/app-testing.test.mjs`: 80 passing. Controlled DOM/RAF regressions cover registry eligibility, asset-scale geometry, exact cord endpoints, nearest visible tip contact, missed/cancelled drag, pause, save before reaction, wrong burst/retry, correct glow, lock travel/lift/shake/hold/return timing, tap/keyboard, reduced motion and stale teardown. Changed module syntax and five new asset SHA-256 values checked. Local/static registration regression cases added; full preview/site integration requires canonical curriculum data and dependencies, deferred to CI. No physical-device or browser rendering verification.
 
@@ -743,3 +743,23 @@ Owner after merge/Pages: Visual Preview → Developer Playground → Microgames.
   in Playground if needed. In isolated App Testing, verify both new games
   rotate normally, saved presentation/answer order persist, correct advances,
   and no duplicate progress or rewards occur.
+
+
+### D086 — Plug and Key layout refinement (candidate)
+
+Local `node --test tests/microgames.test.mjs tests/question-engine.test.mjs tests/journey.test.mjs tests/profile-store.test.mjs tests/app-testing.test.mjs`: 83 passing. Tests cover stable correct-plus-two decoy subset, order, full-session validation, hidden-ID rejection, two-option True/False, unchanged other games, proportional geometry, row spacing and contact-free gaps, lower dock and actual socket-only/tip-only contact. Existing reaction, retry, pause, teardown and progress tests remain green. Changed JS syntax checked. No new assets or runtime registrations. Full preview/site integration deferred to CI; no browser rendering or physical-device test (local Chromium binary unavailable).
+
+Owner after merge/Pages: Visual Preview → Developer Playground → Microgames.
+- Select Plug/Key, especially five-choice phrase and True/False fixtures;
+  verify maximum three (two for T/F), correct answer always included,
+  stable options after wrong answer, Bible/help, and resumed guided play.
+- Compare Plug with mockup: tall buttons, same-size text, gray full-height
+  strip around centered small outlet, increased spacing and lower plug.
+  Pass alongside lower outlets on the way to upper ones, including over
+  the gray strip away from the outlet. Tip contact still snaps correctly.
+- Key: larger locks and proportional key, no gray cover, safely spaced
+  contacts. Correct and wrong reactions and return remain unchanged.
+- Check iPhone/iPad and short/long text fixtures, scrolling if required,
+  bottom-left Check Bible and bottom-right info accessible, no clipping
+  at rest. Tune row height, gap, artwork scale, tool start and contact
+  tolerance in Playground as needed; check single-tap and reduced motion.

@@ -10,12 +10,12 @@ This document is the primary planning reference for Challenge microgame developm
 
 Individual implementation tasks require owner authorization. Inclusion in this document does not constitute implementation approval.
 
-## Current status — December 29, 2026
+## Current status — December 30, 2026
 
 - All eight Challenge question types have their existing default presentations.
 - Food Slice is implemented for True/False questions. D083 tunes its flight and split physics.
 - D083 (PR #67, merged) adds CM06 Inflate, CM07 Tap and CM08 Spin for all four single-answer formats. Owner tested and reported clipping, unnecessary progress bars, missing particles and an intermittent first-render question card issue. D084 (PR #68, merged) resolves the reported polish; owner reports it is working well.
-- D085 candidate adds CM03 Plug and CM04 Key; twelve further games remain proposed and Food Slice expansion is deferred.
+- D085 (PR #69, merged) adds CM03 Plug and CM04 Key. Owner reports Plug is working well but needs greater maneuvering clearance; D086 is the layout refinement candidate. Twelve further games remain proposed and Food Slice expansion is deferred.
 - Expanding the Challenge microgame collection is the next major gameplay development initiative following D082.
 - Trail Jump polish is deferred while Challenge microgame development proceeds.
 - Owner supplied the original plug, outlet, plugged outlet, key and lock artwork for D085.
@@ -83,7 +83,7 @@ The following matrix describes intended eligibility, not current implementation.
 |---|---|---|---|---|---|
 | CM01 | Rotate the Arrow | Yes | Yes | Yes | Yes |
 | CM02 | Rotating Answers | Yes | Yes | Yes | Yes |
-| CM03 | Plug In the Answer | Yes | Yes | Yes | Yes |
+| CM03 | Plug In the Right Answer | Yes | Yes | Yes | Yes |
 | CM04 | Insert the Key | Yes | Yes | Yes | Yes |
 | CM05 | Poke the Wrong Answers | Yes | Yes | Yes | Yes |
 | CM06 | Inflate the Answer | Yes | Yes | Yes | Yes |
@@ -110,8 +110,8 @@ Additional answer-length and layout restrictions may be established during imple
 |---|---|---|---|
 | CM01 | Rotate the Arrow | Proposed | Arrow, possibly code-drawn |
 | CM02 | Rotating Answers | Proposed | Colorful beach ball |
-| CM03 | Plug In the Right Answer | D085 candidate | Owner PNGs |
-| CM04 | Insert the Key | D085 candidate | Owner PNG and SVG |
+| CM03 | Plug In the Right Answer | D086 layout candidate | Owner PNGs |
+| CM04 | Insert the Key | D086 layout candidate | Owner PNG and SVG |
 | CM05 | Poke the Wrong Answers | Proposed | Balloon and needle |
 | CM06 | Inflate the Answer | D084 owner-tested | None anticipated |
 | CM07 | Tap the Answer | D084 owner-tested | None anticipated |
@@ -174,8 +174,16 @@ Determine how answers remain readable during rotation and how stopping near a bo
 
 **Supported types:** One Word, Phrase Answers, True/False, Fill in the Blank.
 
-D085: Display all authored answers, with an outlet to the left of each
+D085 implements the drag and feedback mechanics; D086 refines the layout.
+Display at most three authored choices, with an outlet to the left of each
 and a draggable upward-facing plug at the bottom center of the play area.
+Use the persisted shuffled order to retain the correct choice and first
+two decoys in their relative order; show both True/False choices.
+No curriculum changes, new persistence fields or rerandomization on retry.
+Double the normal row height, retain the text font size, give the button
+a narrower text column and increase row spacing. Place each outlet inside
+a full-row-height rectangular `#b3b3b3` cover, centered in it. Only the
+actual outlet's bounds plus tolerance detect the prong-tip contact.
 Maintain one shared native-pixel scale for the outlet, plugged outlet and
 plug. Draw a smooth orange (`#ffa351`) cord from below the screen's
 bottom center to just inside the normal plug's bottom center; cord
@@ -187,8 +195,11 @@ behind the normal plug but above the connected outlet.
 - Correct: answer lights up, then normal correct popup and advancement.
 - Incorrect: briefly connect, burst with shared circular answer-color
   fragments, show normal incorrect feedback, restore all choices.
-- Scrollable choices, reserved tool dock, screen-level dragging, optional
-  single-tap/keyboard alternatives, no progress bar.
+- Compact shared question area (matching mockup), scrollable rows if
+  long text or a short screen needs it, lower center tool dock between
+  shared floating corner controls, screen-level dragging, optional
+  single-tap/keyboard alternatives, no progress bar. Configurable answer
+  height multiplier, gap, dock start, artwork scale and contact tolerance.
 
 Artwork: `outlet.png`, `outlet-plugged.png`, `plug.png` in
 `public/assets/challenge-microgames/`. Defaults and tuning in
@@ -198,9 +209,13 @@ Artwork: `outlet.png`, `outlet-plugged.png`, `plug.png` in
 
 **Supported types:** One Word, Phrase Answers, True/False, Fill in the Blank.
 
-D085: Use the same drag layout and interaction as CM03, with the
-upward-facing key and a closed lock beside each answer. One native-pixel
-scale for the lock and key. On contact, hide the key and move/enlarge
+D085/D086: Use the same three-choice, double-height drag layout and
+interaction as CM03, with the upward-facing key and a closed lock beside
+each answer. No gray cover. At default scale, locks match the nominal
+double row height; the key uses the same native-pixel scale. A very long
+answer may expand beyond that minimum instead of clipping text. Preserve
+tip-only automatic contact with existing tolerance. Keep a genuine gap
+between the enlarged tolerant contact areas, scrolling when necessary. On contact, hide the key and move/enlarge
 the selected lock to the shared Challenge popup center.
 
 - Correct: move its existing SVG shackle vertically upward by
@@ -581,7 +596,7 @@ The following development sequence is provisional. The owner may change prioriti
 | Phase | Scope |
 |---|---|
 | 1 | Review existing framework; CM06 Inflate, CM07 Tap, CM08 Spin |
-| 2 | Shared object dragging; CM03 Plug, CM04 Key (D085 candidate) |
+| 2 | Shared object dragging; CM03 Plug, CM04 Key (D085 merged, D086 layout candidate) |
 | 3 | Shared answer dragging; CM11 Dog, CM12 Cat, CM13 Trash |
 | 4 | Elimination and impact effects; CM05 Balloons, CM14 Burn, CM15 Foot |
 | 5 | Rotation interactions; CM01 Arrow, CM02 Rotating Answers |
