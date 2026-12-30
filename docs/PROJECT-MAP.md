@@ -129,6 +129,7 @@ Reading engagement and hidden-gem timing are separate systems.
 | Challenge game selection | Child: microgames/registry.mjs, journey.mjs | Child: preview.mjs, profile-store.mjs | microgames, journey, profile-store |
 | Food Slice mechanics | Child: microgames/food-slice/ (config.mjs, physics.mjs, game.mjs) | Child: microgames/host.mjs | microgames |
 | Inflate, Tap, Spin | Child: microgames/inflate-answer/, tap-answer/, spin-answer/ | Child: microgames/shared/answer-action.mjs, configs | microgames |
+| Plug and Key | Child: microgames/plug-answer/, insert-key/ | Child: microgames/shared/connection-game.mjs, connection-art.mjs, connection-game.css | microgames, preview |
 | New Challenge game | Child: microgames/registry.mjs, host.mjs | Child: preview.mjs, build registration | microgames, preview, site |
 | Prayer presentation | Child: prayer-view.mjs | Child: preview.mjs, ui-shell.mjs | prayer |
 | Shared prayer content | Curriculum: prayer-preview.mjs | Child: prayer-view.mjs | prayer, curriculum |
@@ -228,6 +229,7 @@ Consider both Node.js and browser validation environments.
 | public/assets/branding/ | Logo and welcome artwork |
 | public/assets/fonts/ | Font assets and license |
 | public/assets/gems/ | Gem artwork |
+| public/assets/challenge-microgames/ | Shared Challenge game artwork |
 | public/assets/quiz/ | Quiz elimination artwork |
 | public/assets/stories/ | Story artwork |
 | public/assets/story-path/ | Numbered Story Path covers |

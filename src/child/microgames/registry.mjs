@@ -6,13 +6,19 @@ import {createTapAnswer} from './tap-answer/game.mjs';
 import {TAP} from './tap-answer/config.mjs';
 import {createSpinAnswer} from './spin-answer/game.mjs';
 import {SPIN} from './spin-answer/config.mjs';
+import {createPlugAnswer} from './plug-answer/game.mjs';
+import {PLUG} from './plug-answer/config.mjs';
+import {createInsertKey} from './insert-key/game.mjs';
+import {KEY} from './insert-key/config.mjs';
 const choiceFormats=Object.freeze(['singleWordChoice','multipleChoice','trueFalse','fillBlank']);
 const choiceGame=(id,name,instructions,create,tuning)=>Object.freeze({id,name,formats:choiceFormats,questionPreset:'standard',playLayout:'reserved',instructions,create,tuning});
 export const MICROGAMES=Object.freeze([
  Object.freeze({id:'food-slice',name:'Food Slice',formats:Object.freeze(['trueFalse']),questionPreset:'standard',playLayout:'edge-to-edge',instructions:'Tap to slice the correct answer. True and False take turns flying up. If you miss one, it will come back!',create:createFoodSlice,tuning:FOOD_SLICE}),
  choiceGame('inflate-answer','Inflate the Answer','Hold the correct answer until it grows and pops!',createInflateAnswer,INFLATE),
  choiceGame('tap-answer','Tap the Answer','Keep tapping the correct answer until it grows and pops!',createTapAnswer,TAP),
- choiceGame('spin-answer','Spin the Answer','Hold the correct answer until it spins and takes off!',createSpinAnswer,SPIN)
+ choiceGame('spin-answer','Spin the Answer','Hold the correct answer until it spins and takes off!',createSpinAnswer,SPIN),
+ choiceGame('plug-answer','Plug In the Right Answer','Drag the plug to the outlet beside the correct answer.',createPlugAnswer,PLUG),
+ choiceGame('insert-key','Insert the Key','Drag the key to the lock beside the correct answer.',createInsertKey,KEY)
 ]);
 export function compatibleGames(question){return MICROGAMES.filter(game=>game.enabled!==false&&game.formats.includes(question.kind)&&(!game.eligible||game.eligible(question)))}
 // Prefer an eligible game not yet seen in this devotional; once eligible

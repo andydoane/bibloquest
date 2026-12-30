@@ -132,3 +132,17 @@ Four exact owner PNGs in `public/assets/trail-games/`: `shoe-1.png`
 the SHA-256 manifest, bringing trail assets to 18. No source artwork
 changes. Both entry points and local/static allowlists include the new
 game; existing Footsteps assets are reused unchanged.
+
+
+## D085 — Challenge plug and key artwork
+
+Owner main `f53f1c68cc62` supplies the five original files under
+`public/assets/challenge-microgames/`: outlet.png and outlet-plugged.png
+(612 × 500 each), plug.png (563 × 900), key.png (257 × 568),
+lock.svg (400 × 506, viewBox 105.83333 × 133.87917).
+All five exact Git blobs and SHA-256 values verified and registered;
+no asset edits or conversion. Each game's parts use the same native
+scale and preserve aspect ratio. The lock's existing shackle group
+is animated in a wrapper; upward travel is 31.750002 viewBox units
+(120 source pixels), from the owner's separate reference SVG.
+The reference itself is not deployed.

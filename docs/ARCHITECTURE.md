@@ -259,8 +259,8 @@ shared host and individual game implementations.
 The host coordinates compatible questions, accepted answers,
 state updates, game reactions, shared feedback and completion.
 
-D083 registers Food Slice (True/False) plus Inflate, Tap and Spin
-(all four single-answer formats). The registry selects a random eligible
+D083 registers Food Slice (True/False) plus Inflate, Tap and Spin;
+D085 adds Plug and Key (all four single-answer formats). The registry selects a random eligible
 enabled game, preferring unused games across the story, then avoiding
 adjacent repeats if possible. Standard answers are fallback only, or
 explicitly chosen in Playground. Journey's optional `challengeGames`
@@ -280,6 +280,15 @@ D084 composites moving artwork in a pointer-transparent direct child of
 The screen clips overflow; no independent scale caps. Screen-level circular
 answer bursts reuse the shared effects lifecycle. The shared question card
 resolves its screen unit before initial text fitting and on resize.
+D085 uses shared connection-game and connection-art modules for stationary
+scrollable answer rows and a screen-level pointer-captured tool. Tip contact
+routes through the same host; unconnected drags are transient. Per-game
+configures tune common scale, tolerance and reaction timings; the orange SVG
+cord follows artwork centers, and the animated inline lock wraps the original
+shackle transform without changing the source file. Reactions use the same
+pause-aware RAF and shared effects/feedback, with static reduced-motion
+poses and optional single-tap/keyboard answers. Runtime assets are registered
+in the manifest; an unavailable inline SVG falls back to the static image.
 
 src/child/finale/ contains a separate scored final quiz engine,
 presentation and elimination game implementations.
