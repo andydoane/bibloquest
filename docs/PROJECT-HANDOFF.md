@@ -2,28 +2,31 @@
 
 ## Current status — December 29, 2026
 
-### Next development initiative — Challenge microgames
+### D083 — Challenge microgame expansion (candidate PR)
 
-- The owner has established a collection of 18 Challenge microgames,
-  including the existing Food Slice implementation for True/False.
-- CHALLENGE-MICROGAMES.md is the authoritative living tracker for
-  microgame specifications, question-type compatibility, artwork,
-  implementation status, proposed development order and open decisions.
-- Read CHALLENGE-MICROGAMES.md before planning or implementing any
-  Challenge microgame work. Use PROJECT-MAP.md to locate relevant
-  source files and tests.
-- Extend the existing Challenge host, microgame registry and shared
-  effects where practical. Preserve approved curriculum, default
-  presentations, answer validation, rewards and journey progression.
-- Proposed D083 scope: review existing infrastructure and implement
-  Inflate the Answer (CM06), Tap the Answer (CM07) and Spin the
-  Answer (CM08). No new artwork is anticipated for these three games.
-- The owner has not yet authorized D083 implementation. Resolve
-  relevant design decisions and agree on scope before proceeding.
-- Update the dedicated microgame document as development progresses.
-  Keep this handoff focused on current status and next steps.
-- Continue curriculum authoring in parallel. Trail Jump is working
-  and further gameplay polish is deferred.
+Verified main `c4d60161d362` and no open PRs at start. Owner authorized
+one coordinated PR; candidate only, not merged or deployed.
+
+- CM06 Inflate (hold 1.5s), CM07 Tap (10 taps), CM08 Spin (hold 2s)
+  now registered for phrase, one-word, true/false and fill-blank
+  questions. Original authored options, shared answer evaluation,
+  Check Bible, retry, feedback and completion remain authoritative.
+- Per-story/day/question selection prefers unused eligible games across
+  the devotional, avoids adjacent repeats when possible, and persists
+  through retries, navigation and day completion. Standard is fallback
+  or an explicit Playground choice. Other question formats, Last Time
+  and Day 6 finale retain their existing behavior.
+- Food Slice remains true/false only; faster flight/split physics.
+  All four games have isolated Playground numeric tuning controls and
+  individual config files. Hold games offer single-tap/keyboard access;
+  reduced motion skips dramatic motion. No artwork or schema changes.
+- Local: 71/71 targeted automated tests; see TESTING.md D083 for
+  verification and physical-iPhone checks. Full integration/CI and
+  physical-device acceptance remain pending.
+- CHALLENGE-MICROGAMES.md is the authoritative living tracker; read it
+  before related work. Next proposed packet after owner acceptance:
+  CM03 Plug and CM04 Key (shared drag interaction and owner artwork).
+  Continue curriculum authoring in parallel; Trail Jump polish deferred.
 
 ### D082 — Trail Jump and activity rotation (owner-tested)
 

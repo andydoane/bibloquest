@@ -24,7 +24,7 @@ export function createEffects(root,{reducedMotion=()=>matchMedia('(prefers-reduc
   if(dirt){node.style.left=anchor.style.left;node.style.top=anchor.style.top}
   if(name==='slash')node.style.setProperty('--slash-angle',Number.isFinite(angle)?angle+'deg':'-35deg');
   root.append(node);live.add(node);
-  if(name==='burst'||name==='firework')emitBurst(node,{count:dirt||intensity==='small'?5:name==='firework'?12:8,gentle:intensity==='small'});
+  if(name==='burst'||name==='firework')emitBurst(node,{count:dirt||intensity==='small'?5:name==='firework'?12:intensity==='large'?16:8,gentle:intensity==='small'});
   node.addEventListener('animationend',e=>{if(e.target===node)remove(node)});return node;
  }
  function animate(target,name){

@@ -1,7 +1,9 @@
-import {flightPosition,FLIGHT_MS,laneForFlight,splitPosition} from './physics.mjs';
+import {flightPosition,laneForFlight,splitPosition} from './physics.mjs';
+import {FOOD_SLICE} from './config.mjs';
 import {createEffects} from '../../effects/effects.mjs';
 // Game owns targets and reaction; host owns answer state.
-export function createFoodSlice({root,options,answer,preferences={}}){
+export function createFoodSlice({root,options,answer,preferences={},config}){
+ const tuning=FOOD_SLICE.configure(config);
  const field=document.createElement('div');field.className='food-slice';root.append(field);
  const stage=document.createElement('div');stage.className='food-slice-field';field.append(stage);
  const effects=createEffects(stage),media=matchMedia('(prefers-reduced-motion: reduce)');
@@ -14,13 +16,13 @@ export function createFoodSlice({root,options,answer,preferences={}}){
   b.addEventListener('focus',()=>{if(b.matches(':focus-visible')&&!staticMode)setStill(true)});
   return {b,option,lane:i};
  });
- function margin(t){return Math.max(.18,(t.b.offsetHeight+t.b.offsetWidth*.18)/Math.max(1,stage.clientHeight)/2+.05)}
+ function margin(t){return Math.max(.18,(t.b.offsetHeight+t.b.offsetWidth*Math.sin(tuning.rotationRange*Math.PI/360))/Math.max(1,stage.clientHeight)/2+.05)}
  function position(t){
   if(staticMode){
    const safe=Math.max(44,parseFloat(getComputedStyle(field).getPropertyValue('--game-control-clearance'))||90);
    return {x:t.lane===0?.28:.72,y:Math.max(.15,Math.min(.48,(stage.clientHeight-safe)/Math.max(1,stage.clientHeight)*.5)),rotation:0};
   }
-  return flightPosition(elapsed,t.lane,margin(t));
+  return flightPosition(elapsed,t.lane,margin(t),tuning);
  }
  function place(node,p){node.style.left=p.x*100+'%';node.style.top=p.y*100+'%';node.style.transform='translate(-50%,-50%) rotate('+p.rotation+'deg)'}
  function draw(){
@@ -41,11 +43,11 @@ export function createFoodSlice({root,options,answer,preferences={}}){
   const dt=last===null?0:Math.min(40,Math.max(0,ts-last));last=ts;
   if(reaction){
    reaction.age+=dt/1000;
-   for(const p of reaction.parts)place(p.node,splitPosition(reaction.origin,p.side,reaction.age));
+   for(const p of reaction.parts)place(p.node,splitPosition(reaction.origin,p.side,reaction.age,tuning));
    const bottom=stage.getBoundingClientRect().bottom;
    if(reaction.parts.every(p=>p.node.getBoundingClientRect().top>=bottom)){finishReaction();return}
   }else{
-   elapsed+=dt;if(elapsed>=FLIGHT_MS){elapsed%=FLIGHT_MS;round++}draw();
+   elapsed+=dt;if(elapsed>=tuning.flightMs){elapsed%=tuning.flightMs;round++}draw();
   }
   raf=requestAnimationFrame(frame);
  }
@@ -72,7 +74,7 @@ export function createFoodSlice({root,options,answer,preferences={}}){
    const parts=['left','right'].map(side=>{
     const node=document.createElement('span');node.className='food-slice-half '+side;node.dataset.answer=id;node.textContent=t.b.textContent;
     node.style.width=w+'px';node.style.height=h+'px';node.style.fontSize=style.fontSize;node.setAttribute('aria-hidden','true');stage.append(node);
-    place(node,splitPosition(origin,side,0));return {node,side};
+    place(node,splitPosition(origin,side,0,tuning));return {node,side};
    });
    awaitingFeedback=true;reaction={origin,parts,age:0,done};draw();field.dataset.gamePaused=String(blocked);
    effects.play('slash',{x:origin.x,y:origin.y,angle:-90});syncLoop();

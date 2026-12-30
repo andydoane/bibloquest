@@ -81,3 +81,20 @@ test('profile ownership remains isolated in the versioned envelope',()=>{
  const changed=replaceChild(restored,selectQuest(childProfile(restored),'ot55'));
  assert.deepEqual(changed.profiles['child-1'],a);assert.deepEqual(changed.profiles['child-2'].stories,b.stories);
 });
+
+test('Challenge presentation history is story/profile scoped and QA changes never alter normal storage',async()=>{
+ const {assignChallengeGame}=await import('../src/child/journey.mjs');
+ const storage=memory(),normal=openProfiles(storage,day);
+ let p=reserve(empty(),'ot55',day),quest=journeyFor(p,'ot55');
+ for(const screen of ['ready','bible','think','bite']){quest=finishScreen(quest,screen);if(quest.pending)quest=checkActivity(quest,day)}
+ quest=assignChallengeGame(quest,{id:'first',kind:'trueFalse'},()=>0);
+ p=saveJourney(p,quest,day);normal.write(replaceChild(normal.record,p));
+ const raw=storage.getItem(PROFILE_KEY),qa=openProfiles(storage,day,{qa:true});
+ let qp=childProfile(qa.record),qj=journeyFor(qp,'ot55');
+ assert.deepEqual(qj.challengeGames,quest.challengeGames);
+ qj=assignChallengeGame(qj,{id:'second',kind:'multipleChoice'},()=>0);
+ qp=saveJourney(qp,qj,day);qa.write(replaceChild(qa.record,qp));
+ assert.equal(journeyFor(childProfile(openProfiles(storage,day,{qa:true}).record),'ot55').challengeGames.length,2);
+ assert.equal(journeyFor(childProfile(openProfiles(storage,day).record),'ot55').challengeGames.length,1);
+ assert.deepEqual(journeyFor(qp,'nt03').challengeGames,[]);assert.equal(storage.getItem(PROFILE_KEY),raw);
+});

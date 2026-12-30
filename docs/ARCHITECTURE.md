@@ -259,15 +259,22 @@ shared host and individual game implementations.
 The host coordinates compatible questions, accepted answers,
 state updates, game reactions, shared feedback and completion.
 
-Food Slice is the currently implemented Challenge microgame.
+D083 registers Food Slice (True/False) plus Inflate, Tap and Spin
+(all four single-answer formats). The registry selects a random eligible
+enabled game, preferring unused games across the story, then avoiding
+adjacent repeats if possible. Standard answers are fallback only, or
+explicitly chosen in Playground. Journey's optional `challengeGames`
+history records day/question/game (null for fallback) on first presentation
+and survives daily checkoff; current-day questionSessions retain the
+authoritative shuffled option order. The history stays story/profile scoped
+and QA uses the existing isolated profile envelope. New games participate
+via the registry; old saves without history remain valid.
 
-The registry currently selects the first compatible microgame
-for a question format. If none is compatible, the standard
-question presentation is used.
-
-Registering another compatible game does not automatically
-introduce random selection or rotation. Any new selection
-policy requires an explicit product decision.
+Each new game has a private instance and numeric config; shared
+answer-action code handles stationary hit targets, animated inner artwork,
+pointer cancellation, keyboard/single-tap activation, reduced motion,
+active-time reactions and teardown. Only the host saves and evaluates
+answers. Playground uses the same factories with isolated tuning overrides.
 
 src/child/finale/ contains a separate scored final quiz engine,
 presentation and elimination game implementations.

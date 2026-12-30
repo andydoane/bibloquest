@@ -126,8 +126,9 @@ Reading engagement and hidden-gem timing are separate systems.
 | Question presentation | Child: question-view.mjs, question-area.mjs | Child: preview.css | preview, question-engine |
 | Answer feedback | Child: ui-shell.mjs, layout.mjs | Child: effects/ | preview |
 | Question format limits | Curriculum: question-limits.mjs | Curriculum: questions.mjs, schema | curriculum |
-| Challenge game selection | Child: microgames/registry.mjs | Child: microgames/host.mjs | microgames |
-| Food Slice mechanics | Child: microgames/food-slice/ | Child: microgames/host.mjs | microgames |
+| Challenge game selection | Child: microgames/registry.mjs, journey.mjs | Child: preview.mjs, profile-store.mjs | microgames, journey, profile-store |
+| Food Slice mechanics | Child: microgames/food-slice/ (config.mjs, physics.mjs, game.mjs) | Child: microgames/host.mjs | microgames |
+| Inflate, Tap, Spin | Child: microgames/inflate-answer/, tap-answer/, spin-answer/ | Child: microgames/shared/answer-action.mjs, configs | microgames |
 | New Challenge game | Child: microgames/registry.mjs, host.mjs | Child: preview.mjs, build registration | microgames, preview, site |
 | Prayer presentation | Child: prayer-view.mjs | Child: preview.mjs, ui-shell.mjs | prayer |
 | Shared prayer content | Curriculum: prayer-preview.mjs | Child: prayer-view.mjs | prayer, curriculum |
