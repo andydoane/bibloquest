@@ -263,3 +263,26 @@ test('reduced-motion matching swaps immediately without invoking Web Animations'
   assert.deepEqual(state.answer,['b','a',null]);
  }finally{if(before===undefined)delete globalThis.matchMedia;else globalThis.matchMedia=before}
 }));
+
+test('shared question card resolves screen geometry before its first measurable fit and on resize',async()=>{
+ const {questionArea}=await import('../src/child/question-area.mjs');
+ withDom(doc=>{
+  const before=globalThis.getComputedStyle;
+  globalThis.getComputedStyle=()=>({paddingTop:'10px',paddingBottom:'10px',fontSize:'16px'});
+  try{
+   doc.documentElement=doc.createElement('html');
+   const app={clientHeight:844,clientWidth:390};
+   const {node,text,fit}=questionArea('A short question','standard');
+   node.closest=()=>app;node.removeAttribute=k=>delete node.attrs[k];
+   // First measurement begins with zero container-unit geometry until
+   // the screen-relative pixel value is set by fit().
+   Object.defineProperty(node,'clientWidth',{get:()=>node.style['--question-unit']?350:0});
+   Object.defineProperty(node,'clientHeight',{get:()=>node.style['--question-unit']?180:0});
+   text.scrollHeight=50;text.scrollWidth=200;text.clientWidth=320;
+   fit();assert.equal(node.style['--question-unit'],'8.44px');assert.equal(node.style['--question-height-limit'],'211px');
+   assert.ok(parseFloat(text.style.fontSize)>=18);
+   app.clientHeight=1024;app.clientWidth=768;fit();
+   assert.equal(node.style['--question-unit'],'10.24px');assert.equal(node.style['--question-height-limit'],'256px');
+  }finally{if(before===undefined)delete globalThis.getComputedStyle;else globalThis.getComputedStyle=before}
+ });
+});

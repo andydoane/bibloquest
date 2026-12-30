@@ -7,21 +7,25 @@ export function spinAngle(ms,{holdMs,startSpeed,maxSpeed}){
  const t=clamp(ms,0,holdMs);
  return (startSpeed*t+(maxSpeed-startSpeed)*t*t/(2*holdMs))/1000;
 }
-export function createAnswerAction({root,options,answer,mode,config,preferences={}}){
+export function createAnswerAction({root,animationRoot=root,options,answer,mode,config,preferences={}}){
  const node=(tag,cls)=>{const n=document.createElement(tag);n.className=cls;return n};
  const field=node('div','answer-action answer-action-'+mode),stage=node('div','answer-action-stage');
  field.append(stage);root.append(field);
- if(mode!=='spin')stage.style.setProperty('--answer-burst-duration',config.burstMs+'ms');
- const media=matchMedia('(prefers-reduced-motion: reduce)'),effects=createEffects(stage);
+ // The field may scroll to accommodate long answers. Animated artwork
+ // must instead live directly on the app's screen, outside that scroll clip.
+ const layer=node('div','microgame-animation-layer');layer.setAttribute('aria-hidden','true');animationRoot.append(layer);
+ const moving=node('span','pill question-choice answer-action-art');moving.hidden=true;layer.append(moving);
+ if(mode!=='spin')layer.style.setProperty('--answer-burst-duration',config.burstMs+'ms');
+ const media=matchMedia('(prefers-reduced-motion: reduce)'),effects=createEffects(layer);
  const colors=['orange','yellow','green','blue','purple'];
  let running=false,blocked=false,disposed=false,settled=false,submitting=false,awaiting=false;
  let active=null,held=null,progress=0,angle=0,bounce=0,recovery=null,reaction=null,raf=null,last=null;
  const holding=mode!=='tap';
  const targets=options.map((option,i)=>{
-  const b=node('button','answer-action-target'),visual=node('span','pill question-choice answer-action-art'),meter=node('span','answer-action-meter');
+  const b=node('button','answer-action-target'),visual=node('span','pill question-choice answer-action-art');
   b.type='button';b.dataset.answer=option.id;visual.textContent=option.label;visual.dataset.color=colors[i%colors.length];
-  meter.setAttribute('aria-hidden','true');b.append(visual,meter);b.setAttribute('aria-label',option.label);stage.append(b);
-  const t={b,visual,meter,id:option.id,label:option.label};
+  b.append(visual);b.setAttribute('aria-label',option.label);stage.append(b);
+  const t={b,visual,id:option.id,label:option.label};
   b.addEventListener('pointerdown',e=>{
    if(!holding||preferences.singleTap||!available()||e.button!==0||!e.isPrimary||held)return;
    e.preventDefault();select(t);held={id:e.pointerId,target:t};
@@ -78,45 +82,40 @@ export function createAnswerAction({root,options,answer,mode,config,preferences=
   if(!answer(active.id)){submitting=false;reset();draw();sync()}
  }
  function draw(){
+  if(disposed)return;
+  const screen=layer.getBoundingClientRect(),viewport=field.getBoundingClientRect();
+  moving.hidden=true;
   for(const t of targets){
    const selected=t===active,hidden=settled||selected&&(awaiting&&!reaction||reaction?.kind==='burst');
+   const box=t.visual.getBoundingClientRect(),cx=(box.left+box.right)/2,cy=(box.top+box.bottom)/2;
+   // Keep offscreen scroll rows offscreen. Visible active artwork is
+   // independently composited, with no size/rotation clamp or recentering.
+   const animate=selected&&!hidden&&!media.matches&&box.width>0&&box.height>0&&cy>=viewport.top&&cy<=viewport.bottom;
    t.b.disabled=!available();t.b.classList.toggle('action-active',selected);
-   t.visual.style.visibility=hidden?'hidden':'';
+   t.b.classList.toggle('action-reduced',selected&&media.matches&&!hidden);
+   t.visual.style.visibility=hidden||animate?'hidden':'';
    t.b.setAttribute('aria-pressed',String(selected));
    if(mode==='tap')t.b.setAttribute('aria-label',t.label+(selected?', '+Math.round(progress*config.tapCount)+' of '+config.tapCount+' taps':''));
-   t.meter.style.setProperty('--progress',selected?String(progress):'0');
-   t.meter.hidden=!selected||reaction!==null;
-   let sx=1,sy=1,x=0,y=0,rotation=0,opacity=1;
-   if(selected&&!media.matches){
-    if(mode==='spin'){
-     rotation=angle;
-     const box=t.b.getBoundingClientRect(),bounds=field.getBoundingClientRect(),rad=angle*Math.PI/180;
-     const w=Math.abs(Math.cos(rad))*box.width+Math.abs(Math.sin(rad))*box.height;
-     const h=Math.abs(Math.sin(rad))*box.width+Math.abs(Math.cos(rad))*box.height;
-     const fit=Math.max(.1,Math.min(1,(bounds.width-8)/Math.max(1,w),(bounds.height-8)/Math.max(1,h)));
-     sx=sy=fit;
-     const cx=(box.left+box.right)/2,cy=(box.top+box.bottom)/2;
-     x=clamp(cx,bounds.left+w*fit/2,bounds.right-w*fit/2)-cx;
-     y=clamp(cy,bounds.top+h*fit/2,bounds.bottom-h*fit/2)-cy;
-     if(reaction?.kind==='takeoff'){
-      const f=clamp(reaction.age/config.takeoffMs,0,1);
-      sx=sy=fit+(config.takeoffScale-fit)*f;opacity=1-f*f;
-     }
-    }else{
-     const box=t.b.getBoundingClientRect(),bounds=field.getBoundingClientRect();
-     const growth=1+(config.maxScale-1)*progress;
-     const pulse=bounce>0?.06*Math.sin(Math.PI*bounce/config.bounceMs):0;
-     sx=Math.max(1,Math.min(growth+pulse,(bounds.width-8)/Math.max(1,box.width)));
-     sy=Math.max(1,Math.min(growth+pulse,(bounds.height-8)/Math.max(1,box.height)));
-     const cx=(box.left+box.right)/2,cy=(box.top+box.bottom)/2;
-     x=clamp(cx,bounds.left+box.width*sx/2,bounds.right-box.width*sx/2)-cx;
-     y=clamp(cy,bounds.top+box.height*sy/2,bounds.bottom-box.height*sy/2)-cy;
+   if(!animate)continue;
+   let scale=1,rotation=0,opacity=1;
+   if(mode==='spin'){
+    rotation=angle;
+    if(reaction?.kind==='takeoff'){
+     const f=clamp(reaction.age/config.takeoffMs,0,1);
+     scale=1+(config.takeoffScale-1)*f;opacity=1-f*f;
     }
+   }else{
+    const pulse=bounce>0?.06*Math.sin(Math.PI*bounce/config.bounceMs):0;
+    scale=1+(config.maxScale-1)*progress+pulse;
    }
-   t.visual.style.transform='translate('+x+'px,'+y+'px) rotate('+rotation+'deg) scale('+sx+','+sy+')';
-   t.visual.style.opacity=String(opacity);
+   if(moving.textContent!==t.label)moving.textContent=t.label;moving.dataset.color=t.visual.dataset.color;
+   moving.style.left=(cx-screen.left)+'px';moving.style.top=(cy-screen.top)+'px';
+   moving.style.width=box.width+'px';moving.style.height=box.height+'px';
+   moving.style.transform='translate(-50%,-50%) rotate('+rotation+'deg) scale('+scale+')';
+   moving.style.opacity=String(opacity);moving.hidden=false;
   }
-  field.dataset.gamePaused=String(blocked||!running&&!reaction);
+  const paused=String(blocked||!running&&!reaction);
+  field.dataset.gamePaused=paused;layer.dataset.gamePaused=paused;
  }
  function finishReaction(){
   const done=reaction?.done;if(!done)return;
@@ -153,7 +152,8 @@ export function createAnswerAction({root,options,answer,mode,config,preferences=
  }
  const motionChange=()=>{if(disposed)return;draw();if(media.matches&&reaction)finishReaction()};
  media.addEventListener?.('change',motionChange);
- const observer=new ResizeObserver(draw);observer.observe(field);
+ const observer=new ResizeObserver(draw);observer.observe(field);for(const t of targets)observer.observe(t.visual);
+ field.addEventListener('scroll',draw,{passive:true});
  draw();
  return {
   start(){draw()},
@@ -167,12 +167,12 @@ export function createAnswerAction({root,options,answer,mode,config,preferences=
    if(!active||media.matches){draw();done();return}
    const kind=mode==='spin'?'takeoff':'burst';
    if(kind==='burst'){
-    const a=active.visual.getBoundingClientRect(),b=stage.getBoundingClientRect();
-    effects.play('burst',{intensity:'large',x:((a.left+a.right)/2-b.left)/Math.max(1,b.width),y:((a.top+a.bottom)/2-b.top)/Math.max(1,b.height)});
+    const a=active.visual.getBoundingClientRect(),b=layer.getBoundingClientRect();
+    effects.play('burst',{variant:'answer',x:((a.left+a.right)/2-b.left)/Math.max(1,b.width),y:((a.top+a.bottom)/2-b.top)/Math.max(1,b.height),geometry:{width:a.width,height:a.height,color:getComputedStyle(active.visual).backgroundColor}});
    }
    reaction={kind,age:0,done};draw();sync();
   },
   settle(result){settled=result==='correct';awaiting=false;reaction=null;effects.clear();reset();draw()},
-  destroy(){disposed=true;running=false;detachHold();stop();observer.disconnect();media.removeEventListener?.('change',motionChange);effects.destroy();field.remove();reaction=null}
+  destroy(){disposed=true;running=false;detachHold();stop();observer.disconnect();media.removeEventListener?.('change',motionChange);effects.destroy();field.remove();layer.remove();reaction=null}
  };
 }

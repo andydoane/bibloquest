@@ -22,3 +22,17 @@
 .effect-dirt .shared-spark{width:calc(1.125 * var(--u));height:calc(1.125 * var(--u));margin:calc(-.5625 * var(--u));background:#df9758;animation-duration:.35s}
 .effect-dirt .shared-spark:nth-child(odd){background:#965b35}
 @media(prefers-reduced-motion:reduce){.effect-dirt .shared-spark{animation:none}}
+
+/* Screen-level circular answer fragments. Pixel sizes come from the
+   unscaled answer, using the same diameter rule as the Finale bomb. */
+.effect-instance.effect-answer-burst{animation-duration:var(--answer-burst-duration,.4s)}
+.effect-answer-burst .shared-spark,.effect-answer-burst .shared-spark:nth-child(odd){
+ width:var(--fragment-size);height:var(--fragment-size);border-radius:50%;
+ background:var(--fragment-color);animation:answer-fragment var(--answer-burst-duration,.4s) linear both;
+}
+@keyframes answer-fragment{
+ 0%{transform:translate(-50%,-50%) translate(var(--fragment-start-x),var(--fragment-start-y));opacity:1}
+ 48%{transform:translate(-50%,-50%) translate(calc(var(--fragment-start-x) + var(--fragment-mid-x)),calc(var(--fragment-start-y) + var(--fragment-mid-y)));opacity:1}
+ 100%{transform:translate(-50%,-50%) translate(calc(var(--fragment-start-x) + var(--fragment-end-x)),calc(var(--fragment-start-y) + var(--fragment-end-y)));opacity:0}
+}
+@media(prefers-reduced-motion:reduce){.effect-answer-burst .shared-spark{animation:none}}

@@ -1,30 +1,44 @@
 // Shared named visual effects. Scope owns every transient node and animation.
 export const EFFECT_NAMES=Object.freeze(['burst','slash','poof','firework','sparkle','pop','shake','wiggle','pulse']);
-export function emitBurst(target,{count=8,gentle=false}={}){
+export function emitBurst(target,{count=8,gentle=false,geometry=null}={}){
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return [];
  const nodes=[];
  for(let i=0;i<count;i++){
-  const spark=document.createElement('span');spark.className='shared-spark'+(gentle?' gentle':'');spark.style.setProperty('--angle',i*360/count+'deg');spark.setAttribute('aria-hidden','true');target.append(spark);
+  const spark=document.createElement('span');spark.className='shared-spark'+(gentle?' gentle':'');spark.style.setProperty('--angle',i*360/count+'deg');spark.setAttribute('aria-hidden','true');
+  if(geometry){
+   const {width:w,height:h,color}=geometry,a=i*Math.PI*2/count;
+   // Match the Finale bomb's fragment size/count and spread, with circles.
+   const diameter=Math.max(10,h*.18);
+   spark.style.setProperty('--fragment-size',diameter+'px');
+   spark.style.setProperty('--fragment-color',color);
+   spark.style.setProperty('--fragment-start-x',(i%5-2)*w*.13+'px');
+   spark.style.setProperty('--fragment-start-y',(i%3-1)*h*.24+'px');
+   spark.style.setProperty('--fragment-mid-x',Math.cos(a)*w*.48+'px');
+   spark.style.setProperty('--fragment-mid-y',Math.sin(a)*h*1.4+'px');
+   spark.style.setProperty('--fragment-end-x',Math.cos(a)*w*.9+'px');
+   spark.style.setProperty('--fragment-end-y',(Math.sin(a)*h*2+h*2.2)+'px');
+  }
+  target.append(spark);
   spark.addEventListener('animationend',()=>spark.remove(),{once:true});nodes.push(spark);
  }return nodes;
 }
 export function createEffects(root,{reducedMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches}={}){
  const live=new Set(),cleanups=new Set(),activeMotion=new WeakMap();let disposed=false;
  function remove(node){live.delete(node);node.remove()}
- function play(name,{x=.5,y=.5,intensity='normal',angle=-35,anchor=null,variant='default'}={}){
+ function play(name,{x=.5,y=.5,intensity='normal',angle=-35,anchor=null,variant='default',geometry=null}={}){
   if(disposed||reducedMotion()||!['burst','slash','poof','firework','sparkle'].includes(name))return null;
-  const dirt=name==='burst'&&variant==='dirt';
+  const dirt=name==='burst'&&variant==='dirt',answer=name==='burst'&&variant==='answer'&&geometry;
   if(dirt){
    if(!anchor||!root.contains(anchor))return null;
    const bursts=[...live].filter(n=>n.classList.contains('effect-dirt'));
    if(bursts.length>=4)remove(bursts[0]);
   }
-  const node=document.createElement('span');node.className='effect-instance effect-'+name+(dirt?' effect-dirt':'');node.setAttribute('aria-hidden','true');
+  const node=document.createElement('span');node.className='effect-instance effect-'+name+(dirt?' effect-dirt':answer?' effect-answer-burst':'');node.setAttribute('aria-hidden','true');
   node.style.left=Math.max(0,Math.min(1,x))*100+'%';node.style.top=Math.max(0,Math.min(1,y))*100+'%';
   if(dirt){node.style.left=anchor.style.left;node.style.top=anchor.style.top}
   if(name==='slash')node.style.setProperty('--slash-angle',Number.isFinite(angle)?angle+'deg':'-35deg');
   root.append(node);live.add(node);
-  if(name==='burst'||name==='firework')emitBurst(node,{count:dirt||intensity==='small'?5:name==='firework'?12:intensity==='large'?16:8,gentle:intensity==='small'});
+  if(name==='burst'||name==='firework')emitBurst(node,{count:answer?22:dirt||intensity==='small'?5:name==='firework'?12:intensity==='large'?16:8,gentle:intensity==='small',geometry:answer?geometry:null});
   node.addEventListener('animationend',e=>{if(e.target===node)remove(node)});return node;
  }
  function animate(target,name){
