@@ -1,8 +1,19 @@
-import {choose,submit,validAnswer} from '../question-engine.mjs';
+import {choose,submit,validAnswer,isCorrect} from '../question-engine.mjs';
+// Use the already persisted, randomly shuffled full order. Picking its
+// first decoys gives a random subset without reshuffling on retries/reload
+// or altering the authoritative question session.
+export function displayedChoiceIds(question,state,maxChoices){
+ if(maxChoices===undefined||state.order.length<=maxChoices)return state.order;
+ const correct=state.order.find(id=>isCorrect(question,state,[id]));
+ if(correct===undefined)return state.order;
+ const decoys=state.order.filter(id=>id!==correct).slice(0,maxChoices-1);
+ return state.order.filter(id=>id===correct||decoys.includes(id));
+}
 // Host owns answer evaluation and lifecycle. A game receives only display options
 // and a guarded submit callback; it cannot write progress or navigate.
-export function createMicrogameHost({question,initial,makeGame,onUpdate,onFeedback,onSolved,onBusy=()=>{},onAnnounce=()=>{}}){
+export function createMicrogameHost({question,initial,maxChoices,makeGame,onUpdate,onFeedback,onSolved,onBusy=()=>{},onAnnounce=()=>{}}){
  let state=initial,game=null,disposed=false,busy=false,started=false,running=false,generation=0;
+ const displayed=displayedChoiceIds(question,initial,maxChoices);
  const pauses=new Set();let pendingFeedback=null;
  function reconcile(){
   if(disposed||!game||!started)return;
@@ -11,7 +22,7 @@ export function createMicrogameHost({question,initial,makeGame,onUpdate,onFeedba
  }
  function flushFeedback(){if(disposed||pauses.size||!pendingFeedback)return;const start=pendingFeedback;pendingFeedback=null;start()}
  function answer(id){
-  if(disposed||!started||!running||busy||state.result==='correct'||!validAnswer(question,state,[id]))return false;
+  if(disposed||!started||!running||busy||state.result==='correct'||!displayed.includes(id)||!validAnswer(question,state,[id]))return false;
   state=submit(question,choose(question,state,[id]));const token=++generation;busy=true;reconcile();
   onUpdate(state);onAnnounce(state.result);onBusy(true);
   let reacted=false;
@@ -29,7 +40,7 @@ export function createMicrogameHost({question,initial,makeGame,onUpdate,onFeedba
   if(game.react)game.react(id,state.result,reactionDone);else{game.accept?.(id,state.result);reactionDone()}
   return true;
  }
- game=makeGame({options:initial.order.map(id=>({id,label:question.kind==='trueFalse'?(id==='true'?'True':'False'):question.choices.find(c=>c.id===id).text})),answer});
+ game=makeGame({options:displayed.map(id=>({id,label:question.kind==='trueFalse'?(id==='true'?'True':'False'):question.choices.find(c=>c.id===id).text})),answer});
  return {
   start(){if(disposed||started)return;started=true;game.start();game.setBlocked?.(pauses.size>0);if(state.result==='correct')game.settle('correct');reconcile()},
   setPaused(reason,value){if(disposed)return;if(value)pauses.add(reason);else pauses.delete(reason);game.setBlocked?.(pauses.size>0);reconcile();flushFeedback()},

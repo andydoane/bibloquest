@@ -1,8 +1,7 @@
-import {tuning} from '../shared/config.mjs';
+import {tuning,CONNECTION_LAYOUT_SETTINGS} from '../shared/config.mjs';
 import {SHACKLE_LIFT} from '../shared/connection-art.mjs';
 export const KEY=tuning({
- artworkScale:[1,.65,1.5,'Artwork scale'],
- contactTolerance:[.18,0,.5,'Contact tolerance (target height)'],
+ ...CONNECTION_LAYOUT_SETTINGS,
  enlargedScale:[1,.5,1.3,'Enlarged lock (feedback diameter)'],
  moveMs:[300,100,1000,'Move to center / return (ms)'],
  liftFraction:[SHACKLE_LIFT,0,.4,'Shackle lift (lock height)'],
