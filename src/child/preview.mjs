@@ -9,6 +9,7 @@ import {createTreasureView} from './treasure/view.mjs';
 import {createEffects,EFFECT_NAMES} from './effects/effects.mjs';
 import {MICROGAMES,microgameById} from './microgames/registry.mjs';
 import {loadConnectionArtwork} from './microgames/shared/connection-art.mjs';
+import {loadEliminationArtwork} from './microgames/shared/elimination-art.mjs';
 import {createMicrogameHost} from './microgames/host.mjs';
 import {createTrailHost,createTimedTrailHost} from './trail/host.mjs';
 import {TRAIL_GAMES,gameById,assignedTrailGame} from './trail/registry.mjs';
@@ -445,7 +446,7 @@ function presentQuestion(q,s,{onUpdate,onNext,counter,game,config,showIntro=fals
  area.classList.add('microgame-play');if(floating)area.classList.add('edge-to-edge-play');
  const live=el('p','question-feedback');live.setAttribute('role','status');live.setAttribute('aria-live','polite');area.append(live);
  if(!gamePreferences.has(game.id))gamePreferences.set(game.id,{});
- gameHost=createMicrogameHost({question:q,initial:s,maxChoices:game.maxChoices,makeGame:({options,answer})=>game.create({root:area,animationRoot:app,options,answer,preferences:gamePreferences.get(game.id),config,controls:{cornerBounds:slot.cornerBounds,setInfoVisible:slot.setInfoVisible}}),
+ gameHost=createMicrogameHost({question:q,initial:s,maxChoices:game.maxChoices,makeGame:({options,answer})=>game.create({root:area,animationRoot:app,options,answer,preferences:gamePreferences.get(game.id),config,controls:{cornerBounds:slot.cornerBounds,setInfoVisible:slot.setInfoVisible,playground:active==='playground'&&!guided()}}),
   onUpdate,onBusy:value=>slot.setBusy(value),onAnnounce:result=>{live.textContent=result==='correct'?'That’s right!':'Try again!'},
   onFeedback:(result,done)=>{if(result==='correct'&&q.kind==='fillBlank')renderPromptText(question,filledPrompt(q,{result}));challengeFeedback(result,question,done,game.feedbackImages)},onSolved:updateAction});
  const host=gameHost;for(const reason of presentationPauses)host.setPaused(reason,true);
@@ -805,8 +806,20 @@ function playgroundGameConfig(game){
  const values=playgroundTunings.get(game.id)??{...game.tuning.defaults};
  for(const [key,setting] of Object.entries(game.tuning.settings)){
   const row=el('label','',setting.label+' '),input=el('input');
-  input.type='number';input.min=String(setting.min);input.max=String(setting.max);input.step=setting.integer?'1':'any';input.value=String(values[key]);
-  input.addEventListener('change',()=>{playgroundTunings.set(game.id,{...values,[key]:input.value===''?NaN:Number(input.value)});playgroundSession=null;go('playground')});
+  const toggle=key==='showZone';input.type=toggle?'checkbox':'number';
+  if(toggle)input.checked=!!values[key];else{input.min=String(setting.min);input.max=String(setting.max);input.step=setting.integer?'1':'any';input.value=String(values[key])}
+  input.addEventListener('change',()=>{
+   const next={...values,[key]:toggle?Number(input.checked):input.value===''?NaN:Number(input.value)};
+   try{
+    const config=game.tuning.configure(next);
+    if(game.id==='spin-answer'&&config.maxSpeed<config.startSpeed)throw Error('Final rotation speed must not be less than initial speed.');
+    Object.assign(values,next);playgroundTunings.set(game.id,{...values});error.hidden=true;
+    // New/updated games explicitly support live tuning without discarding
+    // the active question or already eliminated rows.
+    if(gameHost?.configure(config))return;
+    playgroundSession=null;go('playground');
+   }catch(e){error.textContent=e.message+' Keeping the last valid settings.';error.hidden=false}
+  });
   row.append(input);panel.append(row);
  }
  try{
@@ -819,7 +832,7 @@ function updateQuestions(){choices($('question'),data.days[state.day-1].question
 async function init(){
  const response=await fetch(new URL('../../api/stories.json',import.meta.url));if(!response.ok)throw Error('Could not load approved stories');
  lessons=await response.json();data=lessons.ot55;
- await Promise.all([loadShellAssets(MICROGAMES.flatMap(g=>Object.values(g.feedbackImages??{}))),loadConnectionArtwork()]);
+ await Promise.all([loadShellAssets(MICROGAMES.flatMap(g=>Object.values(g.feedbackImages??{}))),loadConnectionArtwork(),loadEliminationArtwork()]);
  if(appEntry){mode='guided';loadSaved();showWarning();observeApp();render();document.fonts.ready.then(ui.fit);return}
  choices($('screen'),SCREENS.map(s=>[s,s==='playground'?'Developer Playground':s]));
  choices($('trail-game'),TRAIL_GAMES.map(g=>[g.id,g.name]));

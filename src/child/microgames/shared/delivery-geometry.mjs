@@ -34,3 +34,18 @@ export function deliveryBodyCenter(point,height,anchorY=.5,angle=0){
  const offset=height*(.5-anchorY),radians=angle*Math.PI/180;
  return {x:point.x-Math.sin(radians)*offset,y:point.y+Math.cos(radians)*offset};
 }
+
+export function feedingZone(rect,config){
+ return {x:rect.left+rect.width*config.mouthX,y:rect.top+rect.height*config.mouthY,rx:rect.width*config.mouthWidth/2,ry:rect.height*config.mouthHeight/2};
+}
+export function ellipseContact(point,{x,y,rx,ry},angle=0){
+ if(rx<=0||ry<=0)return false;
+ const a=angle*Math.PI/180,dx=point.x-x,dy=point.y-y;
+ return ((dx*Math.cos(a)+dy*Math.sin(a))/rx)**2+((-dx*Math.sin(a)+dy*Math.cos(a))/ry)**2<=1;
+}
+export function lidWiggleAngle(age,duration,pause){
+ const t=(age%(duration+pause))/duration;
+ if(t>=1)return 0;
+ const poses=[0,12,-12,12,0],i=Math.min(3,Math.floor(t*4)),f=t*4-i,e=f*f*(3-2*f);
+ return poses[i]+(poses[i+1]-poses[i])*e;
+}

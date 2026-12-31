@@ -14,6 +14,11 @@ import {createFeedDog} from './feed-dog/game.mjs';
 import {createFeedCat} from './feed-cat/game.mjs';
 import {createTrashAnswers} from './trash-answers/game.mjs';
 import {DOG,CAT,TRASH} from './shared/delivery-config.mjs';
+import {createPokeAnswers} from './poke-answers/game.mjs';
+import {createBurnAnswers} from './burn-answers/game.mjs';
+import {POKE,BURN} from './shared/elimination-config.mjs';
+import {createStepAnswer} from './step-answer/game.mjs';
+import {STEP} from './step-answer/config.mjs';
 const animalFeedback=animal=>Object.freeze({correct:'challenge-microgames/'+animal+'-correct.png',retry:'challenge-microgames/'+animal+'-incorrect.png'});
 const choiceFormats=Object.freeze(['singleWordChoice','multipleChoice','trueFalse','fillBlank']);
 const choiceGame=(id,name,instructions,create,tuning,layout={})=>Object.freeze({id,name,formats:choiceFormats,questionPreset:'standard',playLayout:'reserved',instructions,create,tuning,...layout});
@@ -27,7 +32,10 @@ export const MICROGAMES=Object.freeze([
  choiceGame('insert-key','Insert the Key','Drag the key to the lock beside the correct answer.',createInsertKey,KEY,connectionLayout),
  choiceGame('feed-dog','Feed the Dog','Drag the correct answer to feed the dog.',createFeedDog,DOG,{...connectionLayout,feedbackImages:animalFeedback('dog')}),
  choiceGame('feed-cat','Feed the Cat','Drag the correct answer to feed the cat.',createFeedCat,CAT,{...connectionLayout,feedbackImages:animalFeedback('cat')}),
- choiceGame('trash-answers','Trash the Wrong Answers','Drag wrong answers into the trash can. Close the lid when one answer remains.',createTrashAnswers,TRASH,connectionLayout)
+ choiceGame('trash-answers','Trash the Wrong Answers','Drag wrong answers into the trash can. Close the lid when one answer remains.',createTrashAnswers,TRASH,connectionLayout),
+ choiceGame('poke-answers','Poke the Wrong Answers','Drag the thumbtack to pop the wrong answers. Leave the correct answer!',createPokeAnswers,POKE,connectionLayout),
+ choiceGame('burn-answers','Burn the Wrong Answers','Drag the match to burn the wrong answers. Leave the correct answer!',createBurnAnswers,BURN,connectionLayout),
+ choiceGame('step-answer','Step on the Answer','Tap the correct answer to stomp it!',createStepAnswer,STEP,{maxChoices:3})
 ]);
 export function compatibleGames(question){return MICROGAMES.filter(game=>game.enabled!==false&&game.formats.includes(question.kind)&&(!game.eligible||game.eligible(question)))}
 // Prefer an eligible game not yet seen in this devotional; once eligible
