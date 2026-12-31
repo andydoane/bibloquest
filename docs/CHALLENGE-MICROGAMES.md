@@ -15,7 +15,7 @@ Individual implementation tasks require owner authorization. Inclusion in this d
 - All eight Challenge question types have their existing default presentations.
 - Food Slice is implemented for True/False questions. D083 tunes its flight and split physics.
 - D083 (PR #67, merged) adds CM06 Inflate, CM07 Tap and CM08 Spin for all four single-answer formats. Owner tested and reported clipping, unnecessary progress bars, missing particles and an intermittent first-render question card issue. D084 (PR #68, merged) resolves the reported polish; owner reports it is working well.
-- D085 (PR #69, merged) adds CM03 Plug and CM04 Key. D086 (PR #70, merged and owner-accepted) improves maneuvering clearance. D087 (merged) implements CM11 Dog, CM12 Cat and CM13 Trash. D088 (PR #72, merged and owner-accepted) refines Dog, Cat and Trash. D089 adds their mouth-contact and repeating-lid polish plus CM05 Poke, CM14 Burn and CM15 Step; owner/device acceptance pending. Six further games remain proposed and Food Slice expansion is deferred.
+- D085 (PR #69, merged) adds CM03 Plug and CM04 Key. D086 (PR #70, merged and owner-accepted) improves maneuvering clearance. D087 (merged) implements CM11 Dog, CM12 Cat and CM13 Trash. D088 (PR #72, merged and owner-accepted) refines Dog, Cat and Trash. D089 (PR #73, merged and owner-tested) adds their mouth-contact and repeating-lid polish plus CM05 Poke, CM14 Burn and CM15 Step. D090 candidate adds CM01/CM02 and polishes the three D089 games. Four further games remain proposed and Food Slice expansion is deferred.
 - Expanding the Challenge microgame collection is the next major gameplay development initiative following D082.
 - Trail Jump polish is deferred while Challenge microgame development proceeds.
 - Owner supplied the original plug, outlet, plugged outlet, key and lock artwork for D085.
@@ -108,21 +108,21 @@ Additional answer-length and layout restrictions may be established during imple
 
 | ID | Microgame | Status | Anticipated artwork |
 |---|---|---|---|
-| CM01 | Rotate the Arrow | Proposed | Arrow, possibly code-drawn |
-| CM02 | Rotating Answers | Proposed | Colorful beach ball |
+| CM01 | Rotate the Arrow | D090 candidate | Owner rotation-arrow.png |
+| CM02 | Rotating Answers | D090 candidate | Owner rotating ball and stationary overlay |
 | CM03 | Plug In the Right Answer | D086 owner-accepted | Owner PNGs |
 | CM04 | Insert the Key | D086 owner-accepted | Owner PNG and SVG |
-| CM05 | Poke the Wrong Answers | D089 candidate | Owner balloon SVG and thumbtack |
+| CM05 | Poke the Wrong Answers | D089 accepted | Owner balloon SVG and thumbtack |
 | CM06 | Inflate the Answer | D084 owner-tested | None anticipated |
 | CM07 | Tap the Answer | D084 owner-tested | None anticipated |
 | CM08 | Spin the Answer | D084 owner-tested | None anticipated |
 | CM09 | Fish the Answer | Proposed | Fish head, tail and hook |
 | CM10 | Car Answers | Proposed | Wheels; investigate Finale asset reuse |
-| CM11 | Feed the Dog | D088 accepted; D089 polish candidate | Dog, expressions and biscuit |
-| CM12 | Feed the Cat | D088 accepted; D089 polish candidate | Cat, expressions and fish |
-| CM13 | Trash the Wrong Answers | D088 accepted; D089 polish candidate | Trash can and lid |
-| CM14 | Burn the Wrong Answers | D089 candidate | Owner matchstick and animated flame SVG |
-| CM15 | Step on the Answer | D089 candidate | Four owner foot sprites |
+| CM11 | Feed the Dog | D088 accepted; D089 polish accepted | Dog, expressions and biscuit |
+| CM12 | Feed the Cat | D088 accepted; D089 polish accepted | Cat, expressions and fish |
+| CM13 | Trash the Wrong Answers | D088 accepted; D089 polish accepted | Trash can and lid |
+| CM14 | Burn the Wrong Answers | D089 accepted | Owner matchstick and animated flame SVG |
+| CM15 | Step on the Answer | D089 accepted | Four owner foot sprites |
 | CM16 | Bouncing Answers | Proposed | None anticipated |
 | CM17 | Food Slice | Implemented for T/F; expansion proposed | Existing artwork |
 | CM18 | Unscramble | Proposed | None anticipated |
@@ -146,29 +146,33 @@ Record implementation decision numbers, PR references and acceptance results as 
 
 **Supported types:** One Word, Phrase Answers, True/False, Fill in the Blank.
 
-Display only the correct answer and one randomly selected incorrect answer, arranged vertically.
-
-An arrow is positioned between the two answers, initially pointing sideways.
-
-- The child taps and holds the arrow to rotate it slowly.
-- After sufficient holding, the arrow snaps into position pointing toward an answer.
-- The child presses the Check Answer button at the bottom to submit the selected answer.
-- The child should be able to change the arrow's selection before submitting.
-
-Rotation direction, speed, snapping behavior and initial orientation remain to be determined.
+D090: both rotation games show the correct and first decoy from the
+persisted shuffled order, retaining relative order (both True/False).
+CM01 has stationary top and bottom pills. The owner's centered arrow
+starts pointing right and automatically turns clockwise once active.
+Tap to stop or resume. A stop within 15° of either vertical direction
+snaps to it over 200 ms; otherwise it stays at the stopped angle and
+Check Answer is disabled. Explicit Check Answer grades the pointed-to
+choice only. Default full revolution 5000 ms.
 
 ### CM02 — Rotating Answers
 
 **Supported types:** One Word, Phrase Answers, True/False, Fill in the Blank.
 
-Display the correct answer and one incorrect answer, with a colorful beach ball-style circle between them.
-
-- The two answers and the ball rotate together around the center of the ball.
-- The child taps the central ball to stop the rotation when the correct answer is at the top.
-- Stopping the rotation submits the selected answer.
-- Reveal whether the selection was correct.
-
-Determine how answers remain readable during rotation and how stopping near a boundary is handled. Timing should be forgiving.
+D090: two opposite rounded annular sectors, starting horizontal, rotate
+clockwise with the owner ball when the child presses and holds it.
+Release to stop; same conditional snap as CM01. Check Answer grades
+only the stationary upper answer. The ball overlay remains stationary
+at the same size and center. Both arcs and their text rotate together
+(including upside-down text). Auto span nominal 140°, adjustable
+90–165°; one or two concentric curved text paths with measured complete
+words, same span/thickness for both. Use the largest radius fitting the
+vertical pose, not the full rotation envelope; allow clipping at the
+actual app edge while rotating. The question and action bar stay fixed.
+When text/geometry cannot fit at readable size, use static choice
+buttons; this is also the reduced-motion and optional accessible mode.
+Keyboard activation can choose directly. Both games expose bounded
+timing/snap/geometry tuning in Dev Playground without changing order.
 
 ### CM03 — Plug In the Right Answer
 
@@ -248,7 +252,7 @@ body zone (excluding the knot). Playground shows that exact zone and
 allows tuning drift, spacing, size, tolerance and timing.
 Eliminate any answer without grading each pop; leave other row slots
 stationary. Reuse the answer-color 22-circle burst (400 ms), return
-the tack home, require a fresh drag. Auto-submit the final survivor
+the tack home only on release; continuous drag can pop multiple targets. Auto-submit the final survivor
 through the host before the final reaction; feedback after the reaction.
 Wrong result restores all rows; keyboard/single tap and reduced motion
 remain accessible.
@@ -389,12 +393,12 @@ Owner artwork is registered unchanged; see PROTOTYPE-ASSETS.md.
 D089: same spaced stable subset and elimination rules as Poke.
 Parchment rectangles contain the stationary circular ignition target to
 the left of readable dark text. Compose `matchstick-no-tip.png` with the
-owner's looping `matchstick-flame.svg` at 40% of the stick height,
-overlapping the flame bottom by 7% of flame height (tunable). Hold the
+owner's looping `matchstick-flame.svg` at 50% of the stick height,
+overlapping the flame bottom by 10% of flame height (tunable). Hold the
 lower stick; only flame-center contact enters the ignition circle.
-Clip parchment, target and text left-to-right (700 ms default) with a
-jagged glowing edge and shared rising ember variation (white/orange/yellow).
-Return tool and require a fresh drag. Final survivor auto-submits, then
+Clip parchment, target and text left-to-right (1250 ms default) with a
+jagged glowing edge and shared rising ember variation (60 red/orange/yellow particles).
+Two solid concentric ignition circles without outlines; edge width 13.5 px. Return tool on release only; burning targets may animate concurrently. Final survivor auto-submits, then
 feedback; wrong restores all answers. Reduced motion skips traveling burn.
 The backup `matchstick.png` is registered but not used by gameplay.
 
@@ -406,7 +410,7 @@ D089: standard reserved question layout and stable maximum-three subset.
 Tap the selected answer. Host saves before a giant original foot descends
 from above the screen, squashes only the selected inner pill around its
 lower edge, emits the shared 22-circle answer-color burst, holds and
-retracts before shared feedback. Initial timing 250/80/150/250 ms;
+retracts before shared feedback. Timing 313/100/188/313 ms;
 width 85% of answer width, squash to 15% original height. Neighboring
 rows, question and controls remain stationary. Four proportional variants
 (light/dark, bare/shoe) alternate skin tones in a session-only shuffled bag
@@ -606,9 +610,9 @@ The following development sequence is provisional. The owner may change prioriti
 |---|---|
 | 1 | Review existing framework; CM06 Inflate, CM07 Tap, CM08 Spin |
 | 2 | Shared object dragging; CM03 Plug, CM04 Key (D085 merged, D086 owner-accepted) |
-| 3 | Shared answer dragging; CM11 Dog, CM12 Cat, CM13 Trash (D087 merged; D088 accepted; D089 polish candidate) |
-| 4 | Elimination and impact effects; CM05 Balloons, CM14 Burn, CM15 Foot (D089 candidate) |
-| 5 | Rotation interactions; CM01 Arrow, CM02 Rotating Answers |
+| 3 | Shared answer dragging; CM11 Dog, CM12 Cat, CM13 Trash (D087 merged; D088 accepted; D089 polish accepted) |
+| 4 | Elimination and impact effects; CM05 Balloons, CM14 Burn, CM15 Foot (D089 accepted) |
+| 5 | Rotation interactions; CM01 Arrow, CM02 Rotating Answers (D090 candidate) |
 | 6 | Moving targets; CM16 Bouncing, CM09 Fish, CM10 Cars |
 | 7 | CM18 Unscramble and CM17 Food Slice expansion |
 | 8 | Explore Matching, Sequence, Multiple Select and Categorization |

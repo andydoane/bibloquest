@@ -10,7 +10,7 @@ export function emitBurst(target,{count=8,gentle=false,geometry=null,ember=false
    spark.style.setProperty('--fragment-size',Math.max(3,h*.07)+'px');
    spark.style.setProperty('--ember-x',((index%5)-2)*h*.13+'px');
    spark.style.setProperty('--ember-y',((index%7)/7-.5)*h+'px');
-   spark.style.setProperty('--fragment-color',['#ffffff','#ffa351','#ffc751'][index%3]);
+   spark.style.setProperty('--fragment-color',['#ff5a51','#ffa351','#ffc751'][index%3]);
   }else if(geometry){
    const {width:w,height:h,color}=geometry,a=i*Math.PI*2/count;
    // Match the Finale bomb's fragment size/count and spread, with circles.

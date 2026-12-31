@@ -855,3 +855,13 @@ including T/F, multiline phrases, phone/tablet and tools shown/hidden:
 - All: tune without reshuffling/clearing active elimination, reduced
   motion, keyboard/single-tap, Check Bible, normal progression, no stale
   overlays after teardown.
+
+### D090 — Rotation games and elimination/impact polish (candidate)
+
+Local: `node --test tests/{microgames,question-engine,journey,profile-store,app-testing}.test.mjs` — 110 passed. Full preview suite attempted: 110 pass, one integration file blocked by missing Scripture source. Preview/site builds and inventory validation blocked by missing local Scripture, Ajv and unrelated art; exact-head CI pending.
+
+Owner checks in Dev Playground and during guided Challenge:
+- Arrow: auto clockwise, tap to stop/resume; close stops snap, far stops stay put and disable Check Answer. Check only submits after alignment; retry retains both IDs/order.
+- Wheel: hold to turn, release to stop; correct upper arc is graded only on Check Answer. Check long and two-line labels, phone with tools hidden, portrait/tablet, intentional side clipping, stationary overlay, modal interruption and static selection.
+- Poke/Burn: hold across two wrong targets without repicking; drag release returns home; final survivor saves once and feedback follows both reactions. Miss/cancel/modal must not trigger another answer. Burn circles/edge/flame/particles and foot slower timing visually checked by owner.
+- Guided state and dev tuning remain isolated; artwork remains owner-editable.

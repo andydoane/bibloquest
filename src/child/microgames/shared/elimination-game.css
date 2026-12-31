@@ -19,7 +19,7 @@
 .elimination-label[data-color=purple]{background:var(--purple);color:var(--off-white)}
 .elimination-burn .elimination-visual{background:#f1dfb6;border:1px solid #d2ac73;border-radius:6px;overflow:hidden;box-shadow:0 4px 0 #0004}
 .elimination-burn .elimination-label{border-radius:0;background:transparent;color:var(--charcoal);box-shadow:none}
-.elimination-ignition{display:block;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle,#fff4d3 0 32%,#d0a56a 34% 59%,#9c7445 61% 65%,#efd6a3 67%);border:1px solid #8d693f}
+.elimination-ignition{display:block;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle,#fff4d3 0 32%,#d0a56a 33% 65%,transparent 66%);border:0}
 .elimination-contact-zone{position:absolute;border:2px dashed var(--blue);background:#40b9c54d;border-radius:50%;pointer-events:none}
 .elimination-tool{position:absolute;transform:translate(-50%,-50%);padding:0;border:0;background:none;touch-action:none;pointer-events:auto;z-index:2;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .elimination-tool:disabled{pointer-events:none}
@@ -28,4 +28,4 @@
 .elimination-stick{bottom:0}
 .elimination-flame{display:block}
 .elimination-flame-fallback{background:radial-gradient(ellipse at 50% 70%,#fff4d3 0 22%,var(--orange) 26% 55%,var(--yellow) 60%);border-radius:70% 30% 55% 45%;transform:translateX(-50%) rotate(-12deg)}
-.elimination-burn-edge{position:absolute;width:9px;transform:translateX(-50%);pointer-events:none;background:linear-gradient(90deg,transparent,var(--orange),#fff7d4,var(--yellow),transparent);clip-path:polygon(30% 0,90% 0,67% 15%,95% 30%,74% 46%,100% 64%,60% 81%,90% 100%,20% 100%,35% 76%,0 57%,25% 35%,0 16%);filter:drop-shadow(0 0 4px var(--orange));z-index:3}
+.elimination-burn-edge{position:absolute;width:13.5px;transform:translateX(-50%);pointer-events:none;background:linear-gradient(90deg,transparent,var(--orange),#fff7d4,var(--yellow),transparent);clip-path:polygon(30% 0,90% 0,67% 15%,95% 30%,74% 46%,100% 64%,60% 81%,90% 100%,20% 100%,35% 76%,0 57%,25% 35%,0 16%);filter:drop-shadow(0 0 4px var(--orange));z-index:3}

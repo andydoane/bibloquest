@@ -316,8 +316,8 @@ overlay to delivery games; repeat lid cue uses an owned RAF loop with a
 stationary interval, stopped on drag, pause, settlement and teardown.
 Poke/Burn share elimination-game, elimination-geometry, elimination-art
 and tuning modules: stationary scrollable answer rows, screen-level
-tool/reaction layer, intentional one-elimination-per-drag, local survivor
-set. Host persists the survivor before the final elimination reaction
+tool/reaction layer, continuous tip contact with a local survivor set, independent per-target
+reactions and pointer capture retained until release (D090). Host persists the survivor before the final elimination reaction
 and defers feedback until it completes. SVG clones recolor owner balloon
 path and preserve inline SMIL flame animation; SVG animation pauses with
 game lifecycle. Shared effects gain an opt-in ember variant and optional
@@ -327,6 +327,13 @@ transform and shared burst; again host saves first. All six D089-affected
 games expose live config through the host in Playground; no progress
 storage outside the host, no reset of established answer order, no
 debug overlays in guided gameplay.
+D090 rotation factories share rotation-game, rotation-geometry and config.
+The reserved shared action slot exposes updateAction for explicit Check
+Answer; host alone grades the stable two-choice subset. Arrow auto-spins;
+ball hold spins; conditional snap commits alignment but never submits.
+Wheel geometry measures full labels for curved SVG text paths and fits
+the vertical pose only. Static fallback, keyboard selection and lifecycle
+cleanup preserve accessibility and prevent stale answer callbacks.
 
 
 

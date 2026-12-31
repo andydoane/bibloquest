@@ -183,8 +183,16 @@ Owner main `3e8410aac81a` supplies nine originals under
 (99 × 740), `matchstick-flame.svg` (looping SMIL, square viewBox),
 backup `matchstick.png`, `foot-light.png`, `foot-dark.png`,
 `foot-shoe-light.png`, `foot-shoe-dark.png` (each 884 × 2141).
-Displayed flame height is 40% of the stick's height by default; maintain
+Displayed flame height is 50% (D090) of the stick's height by default; maintain
 the visible base alignment. Preserve aspect ratios and functional SVG
 hooks. Nine inventory entries record provenance only; source artwork
 unchanged. Validation checks presence, format, balloon ID and looping
 flame animation rather than exact dimensions/checksums.
+
+## D090 — Rotation artwork
+
+Owner main `f74e62de1a53` supplies original `rotation-arrow.png`,
+`rotation-ball.png` and `rotation-ball-overlay.png` under
+`public/assets/challenge-microgames/`. Registered unchanged; overlay shares
+the ball center and displayed dimensions but does not rotate. Inventory
+hashes record provenance only.

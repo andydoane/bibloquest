@@ -7,7 +7,7 @@ import {newPresentation,validPresentation} from '../src/child/question-engine.mj
 import {QUESTION_AREA_PRESETS} from '../src/child/question-area.mjs';
 import {EFFECT_NAMES} from '../src/child/effects/effects.mjs';
 test('compatible registry and stable separate food lanes',()=>{
- assert.deepEqual(compatibleGames({kind:'trueFalse'}).map(g=>g.id),['food-slice','inflate-answer','tap-answer','spin-answer','plug-answer','insert-key','feed-dog','feed-cat','trash-answers','poke-answers','burn-answers','step-answer']);
+ assert.deepEqual(compatibleGames({kind:'trueFalse'}).map(g=>g.id),['food-slice','inflate-answer','tap-answer','spin-answer','plug-answer','insert-key','feed-dog','feed-cat','trash-answers','poke-answers','burn-answers','step-answer','rotate-arrow','rotating-answers']);
  assert.ok(selectMicrogame({kind:'multipleChoice'},[],()=>0));
  for(let t=0;t<=FLIGHT_MS;t+=20){assert.ok(flightPosition(t,0).x<.5);assert.ok(flightPosition(t,1).x>.5)}
  assert.ok(flightPosition(FLIGHT_MS/2,0).y<flightPosition(0,0).y);
@@ -60,7 +60,7 @@ test('destroy during reaction prevents later feedback',()=>{
 });
 
 test('eligibility takes precedence, unused games first, no adjacent repeat when possible, standard fallback',()=>{
- const expected=['inflate-answer','tap-answer','spin-answer','plug-answer','insert-key','feed-dog','feed-cat','trash-answers','poke-answers','burn-answers','step-answer'];
+ const expected=['inflate-answer','tap-answer','spin-answer','plug-answer','insert-key','feed-dog','feed-cat','trash-answers','poke-answers','burn-answers','step-answer','rotate-arrow','rotating-answers'];
  for(const kind of ['singleWordChoice','multipleChoice','fillBlank'])assert.deepEqual(compatibleGames({kind}).map(g=>g.id),expected);
  for(const kind of ['recap','matching','sequence','multipleSelect','categorization'])assert.equal(selectMicrogame({kind}),null);
  const q={kind:'multipleChoice'},history=[];
@@ -70,7 +70,7 @@ test('eligibility takes precedence, unused games first, no adjacent repeat when 
  }
  assert.deepEqual(history.slice(0,expected.length),expected);
  assert.equal(selectMicrogame({kind:'trueFalse'},history,()=>0).id,'food-slice');
- assert.equal(selectMicrogame(q,[],()=>.999).id,'step-answer');
+ assert.equal(selectMicrogame(q,[],()=>.999).id,'rotating-answers');
  assert.equal(microgameById(q,'food-slice'),null);assert.equal(microgameById(q,'tap-answer').id,'tap-answer');
 });
 const choiceQuestion={id:'q1',kind:'multipleChoice',prompt:'Choose.',choices:[{id:'true',text:'A real authored phrase'},{id:'b',text:'Another phrase'},{id:'false',text:'Not a boolean label'}],correctChoiceId:'b'};
@@ -100,6 +100,7 @@ function withActionDom(run,{reduced=false}={}){
  let clock=0,sequence=0;const jobs=new Map();
  class Node{
   constructor(tag){this.tag=tag;this.children=[];this.dataset={};this.attrs={};this.handlers={};this.style={setProperty:(k,v)=>{this.style[k]=v}};this.classList={add:k=>{if(!this.classList.contains(k))this.className+=' '+k},contains:k=>this.className.split(' ').includes(k),toggle:(k,v)=>{const set=new Set(this.className.split(' '));v?set.add(k):set.delete(k);this.className=[...set].join(' ')}};this.className='';this.disabled=false}
+  get firstChild(){return this.children[0]}
   append(...nodes){for(const n of nodes){n.parent=this;this.children.push(n)}}
   remove(){if(this.parent){this.parent.children=this.parent.children.filter(n=>n!==this);this.parent=null}}
   setAttribute(k,v){this.attrs[k]=v}
@@ -139,12 +140,13 @@ function withActionDom(run,{reduced=false}={}){
  const screen=new Node('main'),root=new Node('div'),calls=[];screen.append(root);let feedback;
  function mount(id,config,preferences={},q=choiceQuestion,playground=false){
   const game=microgameById(q,id);let infoVisible=true;
-  const controls={playground,cornerBounds:()=>({bottom:380}),setInfoVisible:v=>{infoVisible=v}};
+  let action=null;const controls={playground,updateAction:(label,fn,opts)=>{action={label,fn,...opts}},cornerBounds:()=>({bottom:380}),setInfoVisible:v=>{infoVisible=v}};
   const host=createMicrogameHost({question:q,initial:newPresentation(q,()=>.999),maxChoices:game.maxChoices,makeGame:({options,answer})=>game.create({root,animationRoot:screen,options,answer,config,preferences,controls}),onUpdate:s=>calls.push('save:'+s.result),onFeedback:(result,done)=>{calls.push('feedback:'+result);feedback=done},onSolved:yes=>calls.push('solved:'+yes)});
   host.start();
-  const buttons=root.children[0].children[0].children.filter(n=>n.tag==='button');
-  const layer=screen.children[1];
-  return {host,layer,get infoVisible(){return infoVisible},moving:layer.children[0],buttons,tool:layer.children.find(n=>['connection-tool','elimination-tool'].includes(n.className)),lid:root.children[0].children[1]?.children.find(n=>n.className==='delivery-lid'),answer:id=>buttons.find(n=>n.dataset.answer===id)};
+  const rotation=id==='rotate-arrow'||id==='rotating-answers';
+  const buttons=(rotation?root.children[0].children:root.children[0].children[0].children).filter(n=>n.tag==='button');
+  const layer=screen.children[1]??root.children[0].children[1];
+  return {host,layer,get action(){return action},rotationTool:rotation?root.children[0].children[1].children[1]:null,get infoVisible(){return infoVisible},moving:layer.children[0],buttons,tool:layer.children.find(n=>['connection-tool','elimination-tool'].includes(n.className)),lid:root.children[0].children[1]?.children.find(n=>n.className==='delivery-lid'),answer:id=>buttons.find(n=>n.dataset.answer===id)};
  }
  try{run({root,screen,calls,mount,tick,finish:()=>feedback(),jobs})}finally{for(const k of names){if(saved[k]===undefined)delete globalThis[k];else globalThis[k]=saved[k]}}
 }
@@ -605,7 +607,7 @@ test('D089 spaced elimination geometry, rotating target and composite flame tip'
  const {POKE,BURN}=await import('../src/child/microgames/shared/elimination-config.mjs');
  const screen={width:390,height:844},field={width:350,height:590};
  const a=eliminationLayout('poke',screen,field,POKE.defaults,3),b=eliminationLayout('burn',screen,field,BURN.defaults,3);
- assert.ok(a.gap>=a.row*.2&&b.gap>=b.row*.2);assert.equal(b.flameH,b.stickH*.4);
+ assert.ok(a.gap>=a.row*.2&&b.gap>=b.row*.2);assert.equal(b.flameH,b.stickH*.5);
  const pose=balloonPose(400,1,POKE.defaults);assert.notDeepEqual(pose,balloonPose(400,0,POKE.defaults));assert.deepEqual(balloonPose(400,1,POKE.defaults,true),{dx:0,dy:0,angle:0});
  const z=eliminationZone({left:20,top:50,width:50,height:60},pose,POKE.defaults,true),v={left:0,top:0,right:400,bottom:400};
  assert.equal(eliminationTarget({x:z.x,y:z.y},[{id:'a',zone:z}],v),'a');
@@ -615,7 +617,7 @@ test('D089 spaced elimination geometry, rotating target and composite flame tip'
  assert.equal(toolContact({x:100,y:200},a,true).y,200-a.toolH/2);
 });
 
-for(const game of ['poke-answers','burn-answers'])test('D089 '+game+' one elimination per drag, final save, retry, pause and cleanup',()=>withActionDom(({mount,calls,tick,finish,jobs,screen})=>{
+for(const game of ['poke-answers','burn-answers'])test('D089 '+game+' continuous drag, final save, retry, pause and cleanup',()=>withActionDom(({mount,calls,tick,finish,jobs,screen})=>{
  const poke=game==='poke-answers';
  const {host,answer,tool,layer}=mount(game,{returnMs:100,...(poke?{popMs:200,driftX:0,driftY:0,rotation:0}:{burnMs:200})},{},choiceQuestion,true);
  const h=parseFloat(tool.style.height),start={clientX:150,clientY:370};
@@ -625,12 +627,10 @@ for(const game of ['poke-answers','burn-answers'])test('D089 '+game+' one elimin
  assert.equal(answer('true').disabled,true);
  if(poke)assert.equal(layer.children.find(n=>n.className.includes('effect-answer-burst')).children.length,22);
  else{tick(80);assert.match(answer('true').children[0].style.clipPath,/inset/);assert.ok(layer.children.some(n=>n.className.includes('effect-ember')))}
- tool.event('pointermove',{clientX:40,clientY:y+95});tool.event('pointerup',{clientX:40,clientY:y+95});tick(300);
- assert.equal(answer('true').style.visibility,'hidden');assert.equal(answer('b').style.visibility,'');assert.deepEqual(calls,[]);
- // Keep eliminated rows gone while tweaking geometry.
- host.configure({rowSpacing:.5,showZone:1});assert.equal(answer('true').style.visibility,'hidden');
- answer('b').event('click',{detail:0});assert.deepEqual(calls,['save:retry']);host.setPaused('modal',true);tick(500);assert.deepEqual(calls,['save:retry']);
- host.setPaused('modal',false);tick(300);assert.deepEqual(calls,['save:retry','feedback:retry']);finish();
+ assert.equal(tool.capture,1);tool.event('pointermove',{clientX:40,clientY:y});assert.deepEqual(calls,[]);
+ tool.event('pointermove',{clientX:40,clientY:y+95});assert.deepEqual(calls,['save:retry']);assert.equal(tool.capture,1);tool.event('pointerup',{clientX:40,clientY:y+95});
+ host.setPaused('modal',true);tick(500);assert.deepEqual(calls,['save:retry']);host.setPaused('modal',false);tick(300);
+ assert.equal(answer('true').style.visibility,'hidden');assert.equal(answer('b').style.visibility,'hidden');assert.deepEqual(calls,['save:retry','feedback:retry']);finish();
  for(const id of ['true','b','false'])assert.equal(answer(id).style.visibility,'');
  answer('true').event('click',{detail:0});tick(300);answer('false').event('click',{detail:0});assert.equal(calls.at(-1),'save:correct');
  host.destroy();tick(1000);assert.equal(calls.at(-1),'save:correct');assert.equal(jobs.size,0);assert.equal(screen.children.length,1);
@@ -648,8 +648,8 @@ test('D089 step alternates skin tones and covers all four; impact phase geometry
  assert.equal(new Set(files.slice(0,4)).size,4);assert.equal(new Set(files.slice(4)).size,4);
  for(let i=1;i<files.length;i++)assert.notEqual(files[i].includes('dark'),files[i-1].includes('dark'));
  assert.equal(nextFoot(p,4),'foot-shoe-dark.png');const c=STEP.defaults;
- assert.equal(stompPose(0,c).impact,false);assert.equal(stompPose(250,c).impact,true);
- assert.equal(stompPose(330,c).squash,c.squash);assert.equal(stompPose(730,c).done,true);assert.equal(stompPose(150,c,true).done,true);
+ assert.equal(stompPose(0,c).impact,false);assert.equal(stompPose(c.descentMs,c).impact,true);
+ assert.equal(stompPose(c.descentMs+c.squashMs,c).squash,c.squash);assert.equal(stompPose(c.descentMs+c.squashMs+c.holdMs+c.retractMs,c).done,true);assert.equal(stompPose(150,c,true).done,true);
 });
 test('D089 step saves first, impacts only selected answer, retracts before feedback, preserves retry and teardown',()=>withActionDom(({mount,calls,tick,finish,jobs,screen})=>{
  const {host,answer,layer}=mount('step-answer',{descentMs:100,squashMs:80,holdMs:100,retractMs:100,footVariant:4},{},choiceQuestion,true);
@@ -690,3 +690,43 @@ test('D089 missed and canceled tool drag returns harmlessly; synthesized release
   assert.deepEqual(calls,[]);g.host.destroy();assert.equal(jobs.size,0);
  }
 }));
+
+
+test('D090 rotation geometry: bounded conditional snap, opposing choices, vertical fit and multiline',async()=>{
+ const {alignment,wheelLayout,sectorPath}=await import('../src/child/microgames/shared/rotation-geometry.mjs');
+ const {ROTATING}=await import('../src/child/microgames/shared/rotation-config.mjs');
+ assert.deepEqual(alignment(82,'arrow',15),{index:1,delta:8});
+ assert.deepEqual(alignment(280,'arrow',15),{index:0,delta:-10});
+ assert.equal(alignment(45,'arrow',15),null);
+ assert.deepEqual(alignment(350,'wheel',15),{index:0,delta:10});
+ assert.equal(alignment(90,'wheel',15),null);
+ const measure=(s,f)=>s.length*f*.5;
+ const fit=wheelLayout(300,400,['True','False'],ROTATING.defaults,measure);
+ assert.ok(fit.R>150);assert.ok(2*fit.R*Math.sin(fit.span*Math.PI/360)<=300);
+ assert.ok(sectorPath(fit.R,fit.r,fit.span,8).endsWith(' Z'));
+ const label="A real authored phrase with several more words";const multi=wheelLayout(300,400,[label,"Another phrase"],ROTATING.defaults,measure);assert.equal(multi.lines[0].length,2);assert.equal(multi.lines[0].join(" "),label);
+ assert.throws(()=>ROTATING.configure({arcAngle:89}));
+ assert.equal(wheelLayout(120,100,['Very long unbreakable text'.repeat(50),'Other'],ROTATING.defaults,measure),null);
+});
+test('D090 arrow auto spins, stops, conditionally snaps, explicit check and retry',()=>withActionDom(({mount,tick,calls,finish,jobs})=>{
+ const q={kind:'trueFalse',correct:true},g=mount('rotate-arrow',{cycleMs:2000,snapMs:100},{},q);
+ assert.equal(g.action.enabled,false);tick(480);g.rotationTool.event('click');tick(140);
+ assert.equal(g.action.enabled,true);assert.deepEqual(calls,[]);g.action.fn();
+ assert.deepEqual(calls,['save:retry','feedback:retry']);finish();
+ tick(1480);g.rotationTool.event('click');tick(140);assert.equal(g.action.enabled,true);g.action.fn();
+ assert.equal(calls.at(-2),'save:correct');g.host.destroy();assert.equal(jobs.size,0);
+}));
+test('D090 wheel hold, release, far stop, modal cancellation and accessible check',()=>withActionDom(({mount,tick,calls,jobs})=>{
+ const q={kind:'trueFalse',correct:true},g=mount('rotating-answers',{cycleMs:2000,snapMs:100},{},q);
+ assert.equal(g.action.enabled,false);g.rotationTool.event('pointerdown');tick(100);g.rotationTool.event('pointerup');assert.equal(g.action.enabled,false);
+ g.rotationTool.event('pointerdown');tick(380);g.rotationTool.event('pointerup');tick(140);assert.equal(g.action.enabled,true);assert.deepEqual(calls,[]);
+ g.host.setPaused('modal',true);assert.equal(g.action.enabled,false);g.host.setPaused('modal',false);
+ g.answer('true').event('click',{detail:0});assert.equal(g.action.enabled,true);g.action.fn();assert.equal(calls[0],'save:correct');
+ g.host.destroy();assert.equal(jobs.size,0);
+}));
+test('D090 reduced motion provides static selection and check; defaults are updated',async()=>{
+ const {STEP}=await import('../src/child/microgames/step-answer/config.mjs'),{BURN}=await import('../src/child/microgames/shared/elimination-config.mjs');
+ assert.deepEqual([STEP.defaults.descentMs,STEP.defaults.squashMs,STEP.defaults.holdMs,STEP.defaults.retractMs],[313,100,188,313]);
+ assert.deepEqual([BURN.defaults.burnMs,BURN.defaults.flameOverlap,BURN.defaults.flameScale,BURN.defaults.particles],[1250,.1,.5,60]);
+ withActionDom(({mount,calls,jobs})=>{const g=mount('rotating-answers',{}, {},{kind:'trueFalse',correct:true});g.answer('true').event('click');g.action.fn();assert.equal(calls[0],'save:correct');g.host.destroy();assert.equal(jobs.size,0)},{reduced:true});
+});

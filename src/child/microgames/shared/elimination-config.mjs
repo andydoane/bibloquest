@@ -9,4 +9,4 @@ const common={
  showZone:[0,0,1,'Show Contact Zone',true]
 };
 export const POKE=tuning({...common,driftX:[.06,0,.12,'Balloon horizontal drift (fraction)'],driftY:[.08,0,.15,'Balloon vertical drift (fraction)'],rotation:[4,0,10,'Balloon rotation (degrees)'],floatMs:[3000,1000,8000,'Balloon float cycle (ms)'],popMs:[400,100,1000,'Pop burst duration (ms)'],particles:[22,5,40,'Pop particles',true]});
-export const BURN=tuning({...common,flameScale:[.4,.25,.65,'Flame height (matchstick fraction)'],flameOverlap:[.07,0,.2,'Flame overlap (flame height fraction)'],burnMs:[700,200,1600,'Burn duration (ms)'],particles:[24,0,60,'Burn particles',true]});
+export const BURN=tuning({...common,flameScale:[.5,.25,.65,'Flame height (matchstick fraction)'],flameOverlap:[.1,0,.2,'Flame overlap (flame height fraction)'],burnMs:[1250,200,1600,'Burn duration (ms)'],particles:[60,0,60,'Burn particles',true]});
