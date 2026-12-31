@@ -7,37 +7,35 @@ Owner-editable artwork: the owner may replace, optimize or resize existing image
 
 ## Current status — December 31, 2026
 
-### D089 — Poke, Burn, Step and delivery polish (candidate PR)
+### D090 — Rotation games and D089 polish (candidate PR)
 
-Verified main `3e8410aac81a` (owner new game artwork; all three push
-workflows green), D088 merged (#72), no open PRs at start. Owner confirms
-D088 working well and authorizes Phase 4 plus two carryovers.
+Verified main `f74e62de1a53` contains the owner rotation artwork, D089
+merged (#73) and owner reports the three new games working well.
 
-- CM05/CM14: shared tip-drag elimination, spacious Plug-style layout,
-  stable max-three subset, all authored text preserved, any elimination
-  valid; final survivor saved by host before final reaction, feedback after.
-  Poke uses recolorable owner floating balloons and existing answer burst;
-  Burn uses composite match + 40%-height looping flame, stationary
-  ignition targets, left-to-right clipping and scoped ember variant.
-- CM15: tap ordinary answer, host saves before foot descend/squash/
-  shared burst/retract. Four original foot variations alternate skin
-  tones in an ephemeral shuffled bag; no correctness association.
-- Dog/Cat mouth ellipse 50%/35% center, 45%/18% axes; fish body and biscuit
-  center only. Trash repeating 750 ms cue / 1500 ms pause, suspended
-  on drag/modal/feedback and restarted on miss. D088 accepted.
-- New and delivery-game tuning changes live in Playground without
-  rerandomizing or discarding eliminations; debug zones are dev-only.
-  All nine assets registered unchanged (backup match not used in game).
-  No curriculum, rewards or saved schema changes.
-- Local 106 focused Node tests pass. New artwork format, exact Git blob
-  and functional hooks checked; changed module syntax and diff checked.
-  Full artwork inventory, full preview integration and preview/site
-  builds attempted but unavailable in this partial source snapshot
-  (missing other assets, Scripture runtime and Ajv). No working local
-  Chromium binary; browser/device testing and exact-head CI pending.
-- Next: review D089 CI, merge/test on phone and tablet if accepted.
-  Phase 5 rotation interactions (CM01/CM02) after acceptance. Trail Jump
-  polish remains deferred.
+- CM01 Arrow: two stationary choices, auto clockwise rotation, tap
+  stop/resume, conditional vertical snap and explicit Check Answer.
+- CM02 Rotating Answers: two opposed rounded SVG arcs and curved
+  one/two-line text, hold-to-rotate ball and stationary shadow overlay,
+  conditional snap and explicit Check Answer. Fit vertical pose only;
+  actual screen clips arc travel. Static fallback for unreadable text,
+  reduced motion and accessible selection.
+- D089 refinements: foot defaults 313/100/188/313 ms; Burn defaults
+  1250 ms, flame overlap .1, height .5, 60 red/orange/yellow particles,
+  two solid circles and 13.5 px burning edge. Poke/Burn keep the tool
+  under the pointer across multiple contacts, return on release,
+  independent target reactions, save final survivor before feedback.
+- Both new games use the existing host, stable two-choice subset,
+  action slot, Playground tuning, saved progress and feedback. Three
+  owner artwork files registered unchanged.
+- Local focused Node tests: 110 passing. Full preview suite: 110 pass,
+  one integration file blocked by missing Scripture source in partial
+  snapshot. Preview/site builds and artwork inventory blocked by
+  missing Scripture, Ajv and unrelated artwork. No physical or browser
+  rendering verification; exact-head CI and owner acceptance pending.
+- Next: review CI and test phone/tablet rotation clipping, curved text,
+  snapping, hold/release, retry and continuous tool gestures. Phase 6
+  moving targets (CM16 Bouncing, CM09 Fish, CM10 Cars) after acceptance.
+  Trail Jump polish remains deferred.
 
 ### D082 — Trail Jump and activity rotation (owner-tested)
 

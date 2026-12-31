@@ -16,10 +16,9 @@ export function createEliminationGame({root,animationRoot=root,options,answer,mo
  const stick=artworkImage(poke?'thumbtack.png':'matchstick-no-tip.png'),flame=poke?null:flameArtwork();
  stick.className='elimination-stick';tool.append(stick);if(flame)tool.append(flame);
  layer.append(tool);
- const edge=poke?null:el('span','elimination-burn-edge');if(edge){edge.hidden=true;layer.append(edge)}
  const effects=createEffects(layer),elimination=createElimination(options.map(o=>o.id));
  let flamePaused=null;
- let running=false,blocked=false,disposed=false,settled=false,awaiting=false,dragging=null,position=null,returning=null,reaction=null,raf=null,last=null,age=0,geometry=null;
+ let running=false,blocked=false,disposed=false,settled=false,awaiting=false,dragging=null,position=null,returning=null,reactions=[],finalDone=null,raf=null,last=null,age=0,geometry=null;
  const targets=options.map((o,i)=>{
   const button=el('button','elimination-row'),visual=el('span','elimination-visual'),plate=el('span','elimination-plate'),slot=el('span','elimination-target-slot'),moving=el('span','elimination-target-art');
   const name=colors[i%colors.length],color=COLORS[name];
@@ -32,17 +31,17 @@ export function createEliminationGame({root,animationRoot=root,options,answer,mo
   button.addEventListener('click',e=>{if(!dragging&&(e.detail===0||preferences.singleTap))eliminate(t)});
   return t;
  });
- function available(){return running&&!blocked&&!disposed&&!settled&&!awaiting&&!reaction&&!returning}
+ function available(){return running&&!blocked&&!disposed&&!settled&&!awaiting&&!returning}
  function setFlamePaused(paused){if(!flame||flamePaused===paused)return;flamePaused=paused;if(paused)flame.pauseAnimations?.();else flame.unpauseAnimations?.()}
  function stop(){if(raf!==null)cancelAnimationFrame(raf);raf=null;last=null}
  function sync(){
-  const active=!disposed&&!blocked&&(reaction||running&&(returning||poke&&!motion.matches));
+  const active=!disposed&&!blocked&&(reactions.length||returning||running&&poke&&!motion.matches);
   if(!active){stop();return}if(raf===null)raf=requestAnimationFrame(frame);
  }
  function release(){
   const old=dragging;dragging=null;if(old)try{if(tool.hasPointerCapture(old.id))tool.releasePointerCapture(old.id)}catch{}
  }
- function cancelDrag(){release();if(!reaction)position=null;returning=null}
+ function cancelDrag(){release();position=null;returning=null}
  function layout(){
   const screen=layer.getBoundingClientRect(),f=field.getBoundingClientRect();
   geometry=eliminationLayout(mode,screen,f,config,targets.length);
@@ -56,12 +55,12 @@ export function createEliminationGame({root,animationRoot=root,options,answer,mo
   if(disposed)return;
   const screen=layer.getBoundingClientRect(),p=position??center(home.getBoundingClientRect());
   tool.style.left=(p.x-screen.left)+'px';tool.style.top=(p.y-screen.top)+'px';
-  tool.style.visibility=settled||awaiting&&!reaction?'hidden':'';
-  tool.disabled=!available();
-  field.dataset.gamePaused=String(blocked||!running&&!reaction);layer.dataset.gamePaused=field.dataset.gamePaused;
-  setFlamePaused(blocked||motion.matches||!running&&!reaction||settled||awaiting&&!reaction);
+  tool.style.visibility=settled||awaiting&&!dragging&&!returning?'hidden':'';
+  tool.disabled=!available()&&!dragging;
+  field.dataset.gamePaused=String(blocked||!running&&!reactions.length);layer.dataset.gamePaused=field.dataset.gamePaused;
+  setFlamePaused(blocked||motion.matches||!running&&!reactions.length||settled||awaiting&&!dragging&&!returning);
   for(const t of targets){
-   const live=elimination.has(t.id),burning=!poke&&reaction?.target===t;
+   const live=elimination.has(t.id),burning=!poke&&reactions.some(r=>r.target===t);
    t.button.disabled=!available()||!elimination.canEliminate(t.id);
    t.button.style.visibility=settled||!live&&!burning?'hidden':'';
    const pose=poke?balloonPose(age,t.i,config,motion.matches):{dx:0,dy:0,angle:0};
@@ -81,31 +80,44 @@ export function createEliminationGame({root,animationRoot=root,options,answer,mo
  }
  function eliminate(t){
   if(!available()||!t||!elimination.canEliminate(t.id))return;
-  release();const from=position??center(home.getBoundingClientRect());elimination.eliminate(t.id);
-  reaction={target:t,age:0,from,duration:motion.matches?0:poke?config.popMs:config.burnMs,returnMs:motion.matches?0:config.returnMs,emitted:0,done:null};
+  elimination.eliminate(t.id);
+  const edge=poke?null:el('span','elimination-burn-edge');
+  if(edge){edge.hidden=true;layer.append(edge)}
+  const r={target:t,age:0,duration:motion.matches?0:poke?config.popMs:config.burnMs,emitted:0,edge};
+  reactions.push(r);
   const survivor=elimination.survivor;
-  // Final survivor is persisted by the host before the visual reaction starts.
-  if(survivor!==null){if(!answer(survivor)){elimination.reset();reaction=null;position=null;draw();sync()}return}
-  beginReaction();
+  // Persist before starting the final target reaction. Host busy pauses new
+  // contacts, but a captured pointer can still move and release normally.
+  if(survivor!==null){awaiting=true;if(!answer(survivor)){reset();draw();sync()}return}
+  beginReaction(r);
  }
- function beginReaction(){
-  if(poke&&!motion.matches)emitAnswerBurst(reaction.target);
-  draw();
-  if(!reaction.duration&&!reaction.returnMs&&!blocked)finishReaction();else sync();
+ function beginReaction(r){
+  if(poke&&!motion.matches)emitAnswerBurst(r.target);
+  if(!r.duration&&!blocked)finishReaction(r);
+  draw();sync();
  }
- function finishReaction(){
-  const r=reaction;if(!r)return;
-  r.target.visual.style.clipPath='';reaction=null;position=null;
-  if(edge)edge.hidden=true;effects.clear();if(r.done)awaiting=true;draw();sync();r.done?.();
+ function finishReaction(r){
+  r.target.visual.style.clipPath='';r.edge?.remove();
+  reactions=reactions.filter(other=>other!==r);
+  draw();completeFinal();sync();
+ }
+ function completeFinal(){
+  if(!finalDone||reactions.length||returning||blocked)return;
+  const done=finalDone;finalDone=null;done();
+ }
+ function reset(){
+  for(const r of reactions){r.target.visual.style.clipPath='';r.edge?.remove()}
+  reactions=[];finalDone=null;awaiting=false;elimination.reset();cancelDrag();effects.clear();
  }
  function burnFrame(r,f){
+  const edge=r.edge;
   const rect=r.target.visual.getBoundingClientRect(),b=layer.getBoundingClientRect(),x=rect.left+rect.width*f;
   r.target.visual.style.clipPath='inset(0 0 0 '+(f*100)+'%)';
   const viewport=stage.getBoundingClientRect(),top=Math.max(rect.top,viewport.top),bottom=Math.min(rect.bottom,viewport.bottom);
   edge.hidden=f>=1||bottom<=top;
   edge.style.left=(x-b.left)+'px';edge.style.top=(top-b.top)+'px';edge.style.height=Math.max(0,bottom-top)+'px';
   const count=Math.floor(f*config.particles)-r.emitted;
-  if(count>0&&!edge.hidden){
+  if(count>0&&bottom>top){
    effects.play('burst',{variant:'ember',x:(x-b.left)/Math.max(1,b.width),y:((top+bottom)/2-b.top)/Math.max(1,b.height),count:Math.min(count,config.particles),geometry:{width:rect.width,height:rect.height,color:'#ffa351',emberStart:r.emitted}});
    r.emitted+=count;
   }
@@ -114,15 +126,14 @@ export function createEliminationGame({root,animationRoot=root,options,answer,mo
   raf=null;if(disposed||blocked)return;
   const dt=last===null?0:Math.min(50,ts-last);last=ts;
   if(running&&!motion.matches)age+=dt;
-  if(reaction){
-   const r=reaction;r.age+=dt;
-   const f=r.duration?clamp01(r.age/r.duration):1,t=r.returnMs?ease(r.age/r.returnMs):1,h=center(home.getBoundingClientRect());
-   position={x:r.from.x+(h.x-r.from.x)*t,y:r.from.y+(h.y-r.from.y)*t};
-   if(!poke){if(motion.matches){r.target.visual.style.clipPath='inset(0 0 0 100%)';edge.hidden=true}else burnFrame(r,f)}
-   if(r.age>=Math.max(r.duration,r.returnMs)||motion.matches){finishReaction();return}
-  }else if(returning){
+  for(const r of [...reactions]){
+   r.age+=dt;const f=r.duration?clamp01(r.age/r.duration):1;
+   if(!poke&&!motion.matches)burnFrame(r,f);
+   if(r.age>=r.duration||motion.matches)finishReaction(r);
+  }
+  if(returning){
    returning.age+=dt;const t=motion.matches?1:ease(returning.age/Math.max(1,config.returnMs)),h=center(home.getBoundingClientRect());
-   position={x:returning.from.x+(h.x-returning.from.x)*t,y:returning.from.y+(h.y-returning.from.y)*t};if(t===1){returning=null;position=null}
+   position={x:returning.from.x+(h.x-returning.from.x)*t,y:returning.from.y+(h.y-returning.from.y)*t};if(t===1){returning=null;position=null;completeFinal()}
   }
   draw();if(dragging?.moved)checkContact();sync();
  }
@@ -141,30 +152,30 @@ export function createEliminationGame({root,animationRoot=root,options,answer,mo
   position={x:e.clientX,y:e.clientY+dy};draw();try{tool.setPointerCapture(e.pointerId)}catch{}
  });
  tool.addEventListener('pointermove',e=>{
-  if(!dragging||dragging.id!==e.pointerId||!available())return;
+  if(!dragging||dragging.id!==e.pointerId||blocked||disposed)return;
   e.preventDefault();dragging.moved||=Math.hypot(e.clientX-dragging.x,e.clientY-dragging.y)>5;
   position={x:e.clientX+dragging.dx,y:e.clientY+dragging.dy};draw();checkContact();
  });
  function miss(e){
   if(dragging?.id!==e.pointerId)return;
   release();
-  if(motion.matches||!config.returnMs){position=null;draw();return}
+  if(motion.matches||!config.returnMs){position=null;draw();completeFinal();sync();return}
   returning={from:position,age:0};draw();sync();
  }
  for(const type of ['pointerup','pointercancel','lostpointercapture'])tool.addEventListener(type,miss);
  const resize=new ResizeObserver(()=>{cancelDrag();layout();draw();sync()});resize.observe(field);resize.observe(animationRoot);
  stage.addEventListener('scroll',()=>{draw();checkContact()},{passive:true});
- const motionChange=()=>{cancelDrag();if(motion.matches){effects.clear();if(reaction&&!blocked)finishReaction()}draw();sync()};motion.addEventListener?.('change',motionChange);
+ const motionChange=()=>{cancelDrag();if(motion.matches){effects.clear();if(!blocked)for(const r of [...reactions])finishReaction(r)}draw();sync()};motion.addEventListener?.('change',motionChange);
  layout();draw();
  return {
   start(){layout();draw()},
   resume(){if(disposed||settled)return;running=true;draw();sync()},
-  pause(){running=false;cancelDrag();draw();sync()},
-  setBlocked(value){blocked=value;if(value)cancelDrag();draw();sync()},
+  pause(){running=false;if(!awaiting)cancelDrag();draw();sync()},
+  setBlocked(value){blocked=value;if(value)cancelDrag();draw();completeFinal();sync()},
   configure(next){cancelDrag();Object.assign(config,next);layout();draw();sync()},
   settings(){return [{type:'toggle',label:'Single tap answers',value:preferences.singleTap===true,setValue:value=>{preferences.singleTap=value;cancelDrag();draw();sync()},description:'Tap an answer to eliminate it. Keyboard activation works the same way.'}]},
-  react(id,result,done){if(!reaction){done();return}reaction.done=done;beginReaction()},
-  settle(result){settled=result==='correct';awaiting=false;reaction=null;elimination.reset();cancelDrag();effects.clear();for(const t of targets)t.visual.style.clipPath='';if(edge)edge.hidden=true;draw();sync()},
-  destroy(){disposed=true;running=false;cancelDrag();stop();resize.disconnect();motion.removeEventListener?.('change',motionChange);setFlamePaused(true);effects.destroy();field.remove();layer.remove();reaction=null}
+  react(id,result,done){finalDone=done;const r=reactions.at(-1);if(r)beginReaction(r);else completeFinal()},
+  settle(result){settled=result==='correct';reset();draw();sync()},
+  destroy(){disposed=true;running=false;cancelDrag();stop();resize.disconnect();motion.removeEventListener?.('change',motionChange);setFlamePaused(true);effects.destroy();field.remove();layer.remove();reactions=[];finalDone=null}
  };
 }

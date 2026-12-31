@@ -132,6 +132,7 @@ Reading engagement and hidden-gem timing are separate systems.
 | Plug and Key | Child: microgames/plug-answer/, insert-key/ | Child: microgames/shared/connection-game.mjs, connection-art.mjs, connection-game.css | microgames, preview |
 | Dog, Cat and Trash | Child: microgames/feed-dog/, microgames/feed-cat/, microgames/trash-answers/, microgames/shared/delivery-* | Child: ui-shell.mjs, layout.mjs, microgames/registry.mjs | microgames, preview |
 | Poke and Burn | Child: microgames/poke-answers/, burn-answers/, shared/elimination-* | Child: effects/effects.mjs, registry.mjs | microgames, preview |
+| Rotate Arrow / Rotating Answers | Child: microgames/rotate-arrow/, rotating-answers/, shared/rotation-* | Child: ui-shell.mjs, preview.mjs, registry.mjs | microgames, preview |
 | Step on Answer | Child: microgames/step-answer/ | Child: shared/elimination-art.mjs, effects/effects.mjs | microgames, preview |
 | New Challenge game | Child: microgames/registry.mjs, host.mjs | Child: preview.mjs, build registration | microgames, preview, site |
 | Prayer presentation | Child: prayer-view.mjs | Child: preview.mjs, ui-shell.mjs | prayer |

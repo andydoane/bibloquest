@@ -446,7 +446,7 @@ function presentQuestion(q,s,{onUpdate,onNext,counter,game,config,showIntro=fals
  area.classList.add('microgame-play');if(floating)area.classList.add('edge-to-edge-play');
  const live=el('p','question-feedback');live.setAttribute('role','status');live.setAttribute('aria-live','polite');area.append(live);
  if(!gamePreferences.has(game.id))gamePreferences.set(game.id,{});
- gameHost=createMicrogameHost({question:q,initial:s,maxChoices:game.maxChoices,makeGame:({options,answer})=>game.create({root:area,animationRoot:app,options,answer,preferences:gamePreferences.get(game.id),config,controls:{cornerBounds:slot.cornerBounds,setInfoVisible:slot.setInfoVisible,playground:active==='playground'&&!guided()}}),
+ gameHost=createMicrogameHost({question:q,initial:s,maxChoices:game.maxChoices,makeGame:({options,answer})=>game.create({root:area,animationRoot:app,options,answer,preferences:gamePreferences.get(game.id),config,controls:{cornerBounds:slot.cornerBounds,setInfoVisible:slot.setInfoVisible,updateAction:slot.update,playground:active==='playground'&&!guided()}}),
   onUpdate,onBusy:value=>slot.setBusy(value),onAnnounce:result=>{live.textContent=result==='correct'?'That’s right!':'Try again!'},
   onFeedback:(result,done)=>{if(result==='correct'&&q.kind==='fillBlank')renderPromptText(question,filledPrompt(q,{result}));challengeFeedback(result,question,done,game.feedbackImages)},onSolved:updateAction});
  const host=gameHost;for(const reason of presentationPauses)host.setPaused(reason,true);

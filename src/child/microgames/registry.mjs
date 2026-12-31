@@ -19,6 +19,9 @@ import {createBurnAnswers} from './burn-answers/game.mjs';
 import {POKE,BURN} from './shared/elimination-config.mjs';
 import {createStepAnswer} from './step-answer/game.mjs';
 import {STEP} from './step-answer/config.mjs';
+import {createRotateArrow} from './rotate-arrow/game.mjs';
+import {createRotatingAnswers} from './rotating-answers/game.mjs';
+import {ARROW,ROTATING} from './shared/rotation-config.mjs';
 const animalFeedback=animal=>Object.freeze({correct:'challenge-microgames/'+animal+'-correct.png',retry:'challenge-microgames/'+animal+'-incorrect.png'});
 const choiceFormats=Object.freeze(['singleWordChoice','multipleChoice','trueFalse','fillBlank']);
 const choiceGame=(id,name,instructions,create,tuning,layout={})=>Object.freeze({id,name,formats:choiceFormats,questionPreset:'standard',playLayout:'reserved',instructions,create,tuning,...layout});
@@ -35,7 +38,9 @@ export const MICROGAMES=Object.freeze([
  choiceGame('trash-answers','Trash the Wrong Answers','Drag wrong answers into the trash can. Close the lid when one answer remains.',createTrashAnswers,TRASH,connectionLayout),
  choiceGame('poke-answers','Poke the Wrong Answers','Drag the thumbtack to pop the wrong answers. Leave the correct answer!',createPokeAnswers,POKE,connectionLayout),
  choiceGame('burn-answers','Burn the Wrong Answers','Drag the match to burn the wrong answers. Leave the correct answer!',createBurnAnswers,BURN,connectionLayout),
- choiceGame('step-answer','Step on the Answer','Tap the correct answer to stomp it!',createStepAnswer,STEP,{maxChoices:3})
+ choiceGame('step-answer','Step on the Answer','Tap the correct answer to stomp it!',createStepAnswer,STEP,{maxChoices:3}),
+ choiceGame('rotate-arrow','Rotate the Arrow','Tap the arrow to stop it pointing at the correct answer. Tap again to resume. Press Check Answer when ready.',createRotateArrow,ARROW,{maxChoices:2}),
+ choiceGame('rotating-answers','Rotating Answers','Hold the ball to rotate the answers. Release when the correct answer is at the top, then press Check Answer.',createRotatingAnswers,ROTATING,{maxChoices:2})
 ]);
 export function compatibleGames(question){return MICROGAMES.filter(game=>game.enabled!==false&&game.formats.includes(question.kind)&&(!game.eligible||game.eligible(question)))}
 // Prefer an eligible game not yet seen in this devotional; once eligible
