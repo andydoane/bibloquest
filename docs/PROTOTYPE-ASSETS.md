@@ -196,3 +196,24 @@ Owner main `f74e62de1a53` supplies original `rotation-arrow.png`,
 `public/assets/challenge-microgames/`. Registered unchanged; overlay shares
 the ball center and displayed dimensions but does not rotate. Inventory
 hashes record provenance only.
+
+## D091 — Moving answer artwork
+
+Under `public/assets/challenge-microgames/`:
+- `fish-answer-head.svg`, `fish-answer-tail.svg`, `fish-answer-top-fin.svg`,
+  `fish-answer-pelvic-fin.svg`: extracted from owner's Fish sizer SVG
+  into tight standalone Inkscape-editable pages, retaining paths, group
+  transforms and base IDs `fish-head`, `tail_fin`, `top-fin`, `pelvic-fin`.
+  Base fills are recolored; preserve eye and shading paths. Maintain
+  proportions and body seam geometry relative to the 19.282568-unit
+  reference rectangle.
+- `fishhook.svg`: owner artwork already on main, not edited. Preserve
+  transparent IDs `fish_line_attachment_center` and `point_of_hook`; their
+  rendered transformed bounding-box centers control line and mouth.
+- `answer-blob.svg` and `answer-splat-1.svg` through `answer-splat-11.svg`:
+  owner BibloZoo ios-prep Verse Splat compact blob and paint shapes, reused
+  as recolorable masks (no music or other game systems).
+- Reuse `public/assets/quiz/tire.png` and UI True/False icon files unchanged.
+
+Inventory registration is path-based; owner may optimize and edit while
+retaining approved SVG IDs/proportions and compatible formats.

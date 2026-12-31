@@ -40,7 +40,8 @@ export function createMicrogameHost({question,initial,maxChoices,makeGame,onUpda
   if(game.react)game.react(id,state.result,reactionDone);else{game.accept?.(id,state.result);reactionDone()}
   return true;
  }
- game=makeGame({options:displayed.map(id=>({id,label:question.kind==='trueFalse'?(id==='true'?'True':'False'):question.choices.find(c=>c.id===id).text})),answer});
+ const asOptions=ids=>ids.map(id=>({id,label:question.kind==='trueFalse'?(id==='true'?'True':'False'):question.choices.find(c=>c.id===id).text}));
+ game=makeGame({options:asOptions(displayed),chooseOptions:count=>asOptions(displayedChoiceIds(question,initial,Math.min(count,maxChoices??displayed.length))),questionKind:question.kind,answer});
  return {
   start(){if(disposed||started)return;started=true;game.start();game.setBlocked?.(pauses.size>0);if(state.result==='correct')game.settle('correct');reconcile()},
   setPaused(reason,value){if(disposed)return;if(value)pauses.add(reason);else pauses.delete(reason);game.setBlocked?.(pauses.size>0);reconcile();flushFeedback()},

@@ -4,7 +4,7 @@
 .rotation-control{position:relative;z-index:1;border:0;background:none;padding:0;display:grid;place-items:center;touch-action:none;cursor:pointer}
 .rotation-control>img,.rotation-overlay{width:100%;height:100%;object-fit:contain;pointer-events:none;display:block}
 .rotation-overlay{position:absolute;width:var(--rotation-ball-size);height:var(--rotation-ball-size);left:50%;top:50%;transform:translate(-50%,-50%);z-index:2}
-.rotation-choice{width:min(88%,calc(56 * var(--u)));min-height:44px;padding:8px 12px;white-space:normal;overflow-wrap:anywhere;font-size:clamp(16px,calc(3.2 * var(--u)),32px);font-weight:900;color:var(--charcoal);border:3px solid transparent}
+.rotation-choice{width:min(88%,calc(56 * var(--u)));min-height:44px;padding:8px 12px;white-space:normal;overflow-wrap:anywhere;font-size:clamp(18px,calc(3.2 * var(--u)),32px);font-weight:900;color:var(--charcoal);border:3px solid transparent}
 .rotation-choice[data-color=yellow]{background:var(--yellow)}.rotation-choice[data-color=blue]{background:var(--blue)}
 .rotation-choice.rotation-selected{border-color:var(--off-white)}
 .rotation-choice:disabled{opacity:1}
@@ -15,3 +15,5 @@
 .rotation-game[data-static=true] .rotation-center{display:none}
 .rotation-game[data-static=true]{overflow:auto;justify-content:safe center}
 .rotation-arrow{overflow:auto;justify-content:safe center}
+
+.rotation-alignment-arrow{position:absolute;left:50%;bottom:calc(50% + var(--rotation-ball-size)*.31);width:calc(var(--rotation-ball-size)*.34);height:var(--rotation-marker-height);transform:translateX(-50%);background:white;clip-path:polygon(50% 0,100% 54%,66% 54%,66% 100%,34% 100%,34% 54%,0 54%);pointer-events:none;z-index:0}

@@ -9,6 +9,7 @@ import {createTreasureView} from './treasure/view.mjs';
 import {createEffects,EFFECT_NAMES} from './effects/effects.mjs';
 import {MICROGAMES,microgameById} from './microgames/registry.mjs';
 import {loadConnectionArtwork} from './microgames/shared/connection-art.mjs';
+import {loadMovingArtwork} from './microgames/shared/moving-art.mjs';
 import {loadEliminationArtwork} from './microgames/shared/elimination-art.mjs';
 import {createMicrogameHost} from './microgames/host.mjs';
 import {createTrailHost,createTimedTrailHost} from './trail/host.mjs';
@@ -429,7 +430,7 @@ function makeQuestion(prompt,preset='standard'){
  const resize=new ResizeObserver(area.fit);resize.observe(area.node);resize.observe(app);
  const mutation=new MutationObserver(area.fit);mutation.observe(area.text,{childList:true,characterData:true,subtree:true});
  const fitFrame=requestAnimationFrame(()=>{if(area.node.isConnected)area.fit()});
- questionFit={disconnect(){cancelAnimationFrame(fitFrame);resize.disconnect();mutation.disconnect()}};
+ questionFit={setPreset(value){area.setPreset(['compact','standard','expanded'].includes(value)?value:preset)},disconnect(){cancelAnimationFrame(fitFrame);resize.disconnect();mutation.disconnect()}};
  document.fonts.ready.then(()=>{if(area.node.isConnected)area.fit()});
  return area.text;
 }
@@ -439,14 +440,14 @@ function presentQuestion(q,s,{onUpdate,onNext,counter,game,config,showIntro=fals
  const area=el('div','game-preview playable-questions'),slot=actionSlot({floating,onInfo:game?()=>openGameInfo(game):null,onHelp:q.help?()=>openQuestionHelp(q):null});
  const updateAction=solved=>{slot.setHelpEnabled(!solved);if(solved){slot.update(null,null);scheduleCorrectAdvance(onNext)}};
  slot.update(null,null);updateAction(s.result==='correct');app.append(area,slot.node);
- if(floating){const updateClearance=()=>area.style.setProperty('--game-control-clearance',Math.max(44,area.getBoundingClientRect().bottom-slot.node.getBoundingClientRect().top+12)+'px');const controlObserver=new ResizeObserver(updateClearance);controlObserver.observe(area);controlObserver.observe(slot.node);const priorFit=questionFit;questionFit={disconnect(){priorFit?.disconnect();controlObserver.disconnect()}};updateClearance()}
+ if(floating){const updateClearance=()=>area.style.setProperty('--game-control-clearance',Math.max(44,area.getBoundingClientRect().bottom-slot.node.getBoundingClientRect().top+12)+'px');const controlObserver=new ResizeObserver(updateClearance);controlObserver.observe(area);controlObserver.observe(slot.node);const priorFit=questionFit;questionFit={setPreset:value=>priorFit?.setPreset(value),disconnect(){priorFit?.disconnect();controlObserver.disconnect()}};updateClearance()}
  if(!game){
   area.append(questionView(q,s,onUpdate,{promptNode:question,onFeedback:(result,anchor,done)=>{slot.setBusy(true);challengeFeedback(result,anchor,()=>{slot.setBusy(false);done()})},onSolved:updateAction,onSubmitAction:slot.update}));return;
  }
  area.classList.add('microgame-play');if(floating)area.classList.add('edge-to-edge-play');
  const live=el('p','question-feedback');live.setAttribute('role','status');live.setAttribute('aria-live','polite');area.append(live);
  if(!gamePreferences.has(game.id))gamePreferences.set(game.id,{});
- gameHost=createMicrogameHost({question:q,initial:s,maxChoices:game.maxChoices,makeGame:({options,answer})=>game.create({root:area,animationRoot:app,options,answer,preferences:gamePreferences.get(game.id),config,controls:{cornerBounds:slot.cornerBounds,setInfoVisible:slot.setInfoVisible,updateAction:slot.update,playground:active==='playground'&&!guided()}}),
+ gameHost=createMicrogameHost({question:q,initial:s,maxChoices:game.maxChoices,makeGame:({options,answer,chooseOptions,questionKind})=>game.create({root:area,animationRoot:app,options,answer,chooseOptions,questionKind,preferences:gamePreferences.get(game.id),config,controls:{cornerBounds:slot.cornerBounds,setInfoVisible:slot.setInfoVisible,updateAction:slot.update,playground:active==='playground'&&!guided()}}),
   onUpdate,onBusy:value=>slot.setBusy(value),onAnnounce:result=>{live.textContent=result==='correct'?'That’s right!':'Try again!'},
   onFeedback:(result,done)=>{if(result==='correct'&&q.kind==='fillBlank')renderPromptText(question,filledPrompt(q,{result}));challengeFeedback(result,question,done,game.feedbackImages)},onSolved:updateAction});
  const host=gameHost;for(const reason of presentationPauses)host.setPaused(reason,true);
@@ -832,7 +833,7 @@ function updateQuestions(){choices($('question'),data.days[state.day-1].question
 async function init(){
  const response=await fetch(new URL('../../api/stories.json',import.meta.url));if(!response.ok)throw Error('Could not load approved stories');
  lessons=await response.json();data=lessons.ot55;
- await Promise.all([loadShellAssets(MICROGAMES.flatMap(g=>Object.values(g.feedbackImages??{}))),loadConnectionArtwork(),loadEliminationArtwork()]);
+ await Promise.all([loadShellAssets(MICROGAMES.flatMap(g=>Object.values(g.feedbackImages??{}))),loadConnectionArtwork(),loadEliminationArtwork(),loadMovingArtwork()]);
  if(appEntry){mode='guided';loadSaved();showWarning();observeApp();render();document.fonts.ready.then(ui.fit);return}
  choices($('screen'),SCREENS.map(s=>[s,s==='playground'?'Developer Playground':s]));
  choices($('trail-game'),TRAIL_GAMES.map(g=>[g.id,g.name]));
@@ -843,7 +844,8 @@ async function init(){
  }
  $('force-trail-pit').addEventListener('click',()=>{if(!guided()&&active==='playground')trailHost?.forcePit?.()});
  choices($('playground-game'),[['standard','Standard answers'],...MICROGAMES.map(g=>[g.id,g.name])]);$('playground-game').value='food-slice';choices($('playground-question'),playgroundQuestions().map((entry,i)=>[String(i),entry.label]));
- for(const id of ['playground-section','playground-game','playground-question','question-preset','question-length','trail-game','trail-jump-debug','trail-total','trail-start','trail-distance','trail-speed','trail-destination','trail-variant','trail-day','quiz-elimination','quiz-correct-slot','quiz-score','quiz-quick','scripture-sample','scripture-view'])$(id).addEventListener('change',()=>{if(!guided()){playgroundSession=null;trailPlaySession=null;playFinale=null;go('playground')}});
+ $('question-preset').addEventListener('change',()=>{if(!guided()&&active==='playground')questionFit?.setPreset($('question-preset').value)});
+ for(const id of ['playground-section','playground-game','playground-question','question-length','trail-game','trail-jump-debug','trail-total','trail-start','trail-distance','trail-speed','trail-destination','trail-variant','trail-day','quiz-elimination','quiz-correct-slot','quiz-score','quiz-quick','scripture-sample','scripture-view'])$(id).addEventListener('change',()=>{if(!guided()){playgroundSession=null;trailPlaySession=null;playFinale=null;go('playground')}});
  $('restart-playground').addEventListener('click',()=>{if(!guided()){scriptureSamplesFailed=false;playgroundSession=null;trailPlaySession=null;playFinale=null;go('playground')}});fillRange('day',6,1);fillRange('progress',7);fillRange('steps',7);updateQuestions();
  for(const key of ['day','progress','steps','question','theme','unlocked'])$(key).addEventListener('change',()=>{if(guided())return;state[key]=key==='unlocked'?$(key).checked:key==='theme'?$(key).value:Number($(key).value);if(key==='day'){visualFinale=null;if(active==='story-reading')vaultReadingDay=state.day;updateQuestions()}render()});
  for(const key of Object.keys(COLORS)){const o=el('option','',key);o.value=key;$('theme').append(o)}

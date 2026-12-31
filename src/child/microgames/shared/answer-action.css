@@ -4,7 +4,7 @@
 .answer-action-stage{box-sizing:border-box;min-height:100%;display:flex;flex-direction:column;justify-content:safe center;align-items:center;gap:clamp(8px,1.3cqh,18px);padding:6px;position:relative;isolation:isolate;overflow:clip}
 .answer-action .answer-action-target{width:76%;min-height:44px;flex:none;border:0;padding:0;background:transparent;position:relative;touch-action:manipulation;cursor:pointer;color:var(--charcoal);font:inherit}
 .answer-action-inflate .answer-action-target,.answer-action-spin .answer-action-target{touch-action:pan-y}
-:is(.answer-action,.microgame-animation-layer) .answer-action-art{display:flex;align-items:center;justify-content:center;min-width:0;min-height:44px;width:100%;height:100%;box-sizing:border-box;pointer-events:none;transform-origin:center;box-shadow:0 4px 0 #0004;font-size:clamp(16px,min(calc(3.2 * var(--u)),4.1cqh),32px);padding:clamp(5px,1cqh,12px) 12px;text-wrap:balance}
+:is(.answer-action,.microgame-animation-layer) .answer-action-art{display:flex;align-items:center;justify-content:center;min-width:0;min-height:44px;width:100%;height:100%;box-sizing:border-box;pointer-events:none;transform-origin:center;box-shadow:0 4px 0 #0004;font-size:clamp(var(--answer-min-size,18px),min(calc(3.2 * var(--u)),4.1cqh),32px);padding:clamp(5px,1cqh,12px) 12px;text-wrap:balance}
 :is(.answer-action,.microgame-animation-layer) .answer-action-art[data-color=orange]{background:var(--orange)}
 :is(.answer-action,.microgame-animation-layer) .answer-action-art[data-color=yellow]{background:var(--yellow)}
 :is(.answer-action,.microgame-animation-layer) .answer-action-art[data-color=green]{background:var(--green)}

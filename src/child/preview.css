@@ -515,3 +515,10 @@ body[data-entry=app] .welcome-center .pill{width:min(96%,calc(36 * var(--u)));fo
 .daily-completion-check{width:calc(12 * var(--u));height:calc(12 * var(--u));flex:none}
 .daily-completion-title{color:var(--path-title-ink,var(--charcoal))}
 .daily-completion .pill{flex:none}
+
+/* Balanced multiline answer labels throughout the shared shell. */
+.pill,.preview-choice,.question-choice,.microgame-play button,.finale-answer{text-wrap:balance}
+.question-choice{font-size:clamp(var(--answer-min-size,18px),calc(3 * var(--u)),36px)}
+.matching-grid .question-choice,.category-pool .question-choice{font-size:clamp(var(--answer-min-size,18px),calc(2.7 * var(--u)),30px)}
+
+:root{--answer-min-size:18px;--question-min-size:18px;--instruction-min-size:16px;--secondary-min-size:14px;--answer-touch-min:48px;--blob-letter-min:24px}

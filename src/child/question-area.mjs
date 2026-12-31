@@ -24,5 +24,5 @@ export function questionArea(prompt,preset='standard'){
   card.tabIndex=text.scrollHeight>room+1?0:-1;
   if(card.tabIndex===0)card.setAttribute('aria-label','Question, scroll to read');else card.removeAttribute('aria-label');
  }
- return {node:card,text,fit};
+ return {node:card,text,fit,setPreset(value){card.style.setProperty('--question-height',QUESTION_AREA_PRESETS[value]??QUESTION_AREA_PRESETS.standard);fit()}};
 }

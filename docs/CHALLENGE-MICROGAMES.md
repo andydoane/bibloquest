@@ -15,7 +15,7 @@ Individual implementation tasks require owner authorization. Inclusion in this d
 - All eight Challenge question types have their existing default presentations.
 - Food Slice is implemented for True/False questions. D083 tunes its flight and split physics.
 - D083 (PR #67, merged) adds CM06 Inflate, CM07 Tap and CM08 Spin for all four single-answer formats. Owner tested and reported clipping, unnecessary progress bars, missing particles and an intermittent first-render question card issue. D084 (PR #68, merged) resolves the reported polish; owner reports it is working well.
-- D085 (PR #69, merged) adds CM03 Plug and CM04 Key. D086 (PR #70, merged and owner-accepted) improves maneuvering clearance. D087 (merged) implements CM11 Dog, CM12 Cat and CM13 Trash. D088 (PR #72, merged and owner-accepted) refines Dog, Cat and Trash. D089 (PR #73, merged and owner-tested) adds their mouth-contact and repeating-lid polish plus CM05 Poke, CM14 Burn and CM15 Step. D090 candidate adds CM01/CM02 and polishes the three D089 games. Four further games remain proposed and Food Slice expansion is deferred.
+- D085 (PR #69, merged) adds CM03 Plug and CM04 Key. D086 (PR #70, merged and owner-accepted) improves maneuvering clearance. D087 (merged) implements CM11 Dog, CM12 Cat and CM13 Trash. D088 (PR #72, merged and owner-accepted) refines Dog, Cat and Trash. D089 (PR #73, merged and owner-tested) adds their mouth-contact and repeating-lid polish plus CM05 Poke, CM14 Burn and CM15 Step. D090 (PR #74, merged) adds CM01/CM02 and polishes the three D089 games; owner reports basic rotation behavior working. D091 candidate adds CM09/CM10/CM16 and rotation refinements. 17 of 18 games now have candidate implementations (Food Slice still True/False only); Unscramble and Food Slice expansion remain. Physical guided-play acceptance is pending.
 - Expanding the Challenge microgame collection is the next major gameplay development initiative following D082.
 - Trail Jump polish is deferred while Challenge microgame development proceeds.
 - Owner supplied the original plug, outlet, plugged outlet, key and lock artwork for D085.
@@ -96,7 +96,7 @@ The following matrix describes intended eligibility, not current implementation.
 | CM13 | Trash the Wrong Answers | Yes | Yes | Yes | Yes |
 | CM14 | Burn the Wrong Answers | Yes | Yes | Yes | Yes |
 | CM15 | Step on the Answer | Yes | Yes | Yes | Yes |
-| CM16 | Bouncing Answers | Yes | No | Yes | Conditional |
+| CM16 | Bouncing Answers | Yes | Yes | Yes | Yes |
 | CM17 | Food Slice | Yes | No | Yes | Conditional |
 | CM18 | Unscramble | Yes | No | No | Conditional |
 
@@ -108,22 +108,22 @@ Additional answer-length and layout restrictions may be established during imple
 
 | ID | Microgame | Status | Anticipated artwork |
 |---|---|---|---|
-| CM01 | Rotate the Arrow | D090 candidate | Owner rotation-arrow.png |
-| CM02 | Rotating Answers | D090 candidate | Owner rotating ball and stationary overlay |
+| CM01 | Rotate the Arrow | D090 merged; D091 refinements candidate | Owner rotation-arrow.png |
+| CM02 | Rotating Answers | D090 merged; D091 refinements candidate | Owner rotating ball and stationary overlay |
 | CM03 | Plug In the Right Answer | D086 owner-accepted | Owner PNGs |
 | CM04 | Insert the Key | D086 owner-accepted | Owner PNG and SVG |
 | CM05 | Poke the Wrong Answers | D089 accepted | Owner balloon SVG and thumbtack |
 | CM06 | Inflate the Answer | D084 owner-tested | None anticipated |
 | CM07 | Tap the Answer | D084 owner-tested | None anticipated |
 | CM08 | Spin the Answer | D084 owner-tested | None anticipated |
-| CM09 | Fish the Answer | Proposed | Fish head, tail and hook |
-| CM10 | Car Answers | Proposed | Wheels; investigate Finale asset reuse |
+| CM09 | Fish the Answer | D091 candidate | Four editable fish SVG parts; owner hook |
+| CM10 | Car Answers | D091 candidate | Reused Finale tire.png |
 | CM11 | Feed the Dog | D088 accepted; D089 polish accepted | Dog, expressions and biscuit |
 | CM12 | Feed the Cat | D088 accepted; D089 polish accepted | Cat, expressions and fish |
 | CM13 | Trash the Wrong Answers | D088 accepted; D089 polish accepted | Trash can and lid |
 | CM14 | Burn the Wrong Answers | D089 accepted | Owner matchstick and animated flame SVG |
 | CM15 | Step on the Answer | D089 accepted | Four owner foot sprites |
-| CM16 | Bouncing Answers | Proposed | None anticipated |
+| CM16 | Bouncing Answers | D091 candidate | Owner BibloZoo blob and splat SVGs; T/F UI art |
 | CM17 | Food Slice | Implemented for T/F; expansion proposed | Existing artwork |
 | CM18 | Unscramble | Proposed | None anticipated |
 
@@ -153,7 +153,7 @@ starts pointing right and automatically turns clockwise once active.
 Tap to stop or resume. A stop within 15° of either vertical direction
 snaps to it over 200 ms; otherwise it stays at the stopped angle and
 Check Answer is disabled. Explicit Check Answer grades the pointed-to
-choice only. Default full revolution 5000 ms.
+choice only. Default full revolution 5000 ms. D091 uses Compact question area and a responsive configurable gap (24 px default) between arrow and pills; multiline labels balance.
 
 ### CM02 — Rotating Answers
 
@@ -162,7 +162,7 @@ choice only. Default full revolution 5000 ms.
 D090: two opposite rounded annular sectors, starting horizontal, rotate
 clockwise with the owner ball when the child presses and holds it.
 Release to stop; same conditional snap as CM01. Check Answer grades
-only the stationary upper answer. The ball overlay remains stationary
+only the stationary upper answer. D091 preserves the wheel position and selection after a wrong answer and adds a stationary white alignment arrow behind the ball. Uses Compact question area. The ball overlay remains stationary
 at the same size and center. Both arcs and their text rotate together
 (including upside-down text). Auto span nominal 140°, adjustable
 90–165°; one or two concentric curved text paths with measured complete
@@ -304,36 +304,34 @@ No additional artwork anticipated.
 
 **Supported types:** One Word, Phrase Answers, True/False, Fill in the Blank.
 
-Transform the answer area into an underwater scene.
+D091: Compact question; adaptive correct-containing subset of two to four
+choices, using measured 18 CSS px minimum answer text, balanced one or
+two lines. Composite square-corner colored body, matching head, tail,
+top and pelvic fins from the owner's Fish sizer SVG. Art mirrors with
+swim direction; text stays upright until hooked. Pelvic fin aligns with
+the left edge of the text in the source orientation. Code-generated
+translucent blue water and moving wave rise beneath the question.
 
-- A water overlay rises into the gameplay area, stopping below the question.
-- The water surface oscillates in a sine-wave pattern.
-- Answers float through the water as fish.
-- Each fish consists of a colored rectangular answer with attached head and tail artwork.
-- The child taps the desired fish.
-- A fishing hook descends, catches the selected fish and pulls it upward.
-- Reveal whether the selected answer was correct.
-
-Phrase answers should support two-line text to avoid excessively long fish.
-
-Determine swimming speed, direction, spacing, water appearance and hook timing.
-
-Artwork: fish head, fish tail and fishing hook. Water and wave effects should be generated by code.
+Fish enter and exit either side, using BibloZoo's spurt/glide distance
+waypoints. Space full envelopes vertically, vary consecutive entry
+heights, delay entry if no safe position. No missed-tap penalty. On tap
+save through the host; hook descends tracking the still-moving mouth,
+curved line sways and follows the SVG eye marker; lift rotates around
+the mouth head-up/tail-down. Both results finish this reaction before
+shared feedback; retry reintroduces the selected fish. Motion-off and
+insufficient readable geometry use accessible static answers.
 
 ### CM10 — Car Answers
 
 **Supported types:** One Word, Phrase Answers, True/False, Fill in the Blank.
 
-Answers move through the gameplay area as cars, using colored answer rectangles with attached wheels.
-
-- The child taps the desired car.
-- A correct answer accelerates and zooms off the screen.
-- An incorrect answer explodes in a poof.
-- Provide appropriate answer feedback.
-
-Phrase answers should support two-line text to avoid excessively long cars.
-
-Investigate reuse of wheel artwork and movement techniques from the existing Finale car elimination animation.
+D091 shares Fish's horizontal movement, entry spacing, subset, Compact
+question and readable fallback. Patterned background, rounded body twice
+normal answer height, two rotating Finale tires and gentle body bob.
+Correct choice accelerates offscreen with trailing speed poofs inspired
+by owner's BibloZoo Traffic Tap before feedback. Wrong choice immediately
+shows shared retry feedback without explosion or zoom. Both preserve
+the saved question and choice order.
 
 ### CM11 — Feed the Dog
 
@@ -420,20 +418,20 @@ Wrong result restores the pill; no changes to save or reward format.
 
 ### CM16 — Bouncing Answers
 
-**Supported types:** True/False, One Word, eligible Fill in the Blank.
+**Supported types:** One Word, Phrase Answers, True/False, Fill in the Blank.
 
-Display three answers, or both answers for True/False, moving around the answer area like a bouncing DVD screensaver.
-
-- Answers bounce off the boundaries of the gameplay area.
-- The child taps the desired moving answer.
-- The selected answer splats.
-- Reveal whether the selected answer was correct.
-
-For questions with more than three choices, use the correct answer and two randomly selected incorrect answers.
-
-Determine movement speed, collision behavior, answer spacing and splat effects. Keep targets sufficiently large and movement sufficiently forgiving for children.
-
-No additional artwork anticipated.
+D091: Compact question, stationary colored answer legend with assigned
+letters and up to two pills per row when measured labels fit, otherwise
+full-width balanced rows. Moving matching-color blob targets show only
+letters. Adapt four to three or two choices preserving correct and order.
+True/False shows one “True or False?” legend and two existing UI icon
+targets (check=True, cross=False regardless of correctness). Targets
+bounce off the field and one another; artwork subtly wobbles separately
+from the collision geometry. Tap saves, stops other targets and shows a
+matching-color BibloZoo paint splat before shared feedback, correct or
+wrong. On retry restore same choices. Use accessible static selection
+when motion is disabled or readable sizing is impossible. Live tuning
+for size, speed, wobble, splat and minimum movement area.
 
 ### CM17 — Food Slice
 
@@ -612,8 +610,8 @@ The following development sequence is provisional. The owner may change prioriti
 | 2 | Shared object dragging; CM03 Plug, CM04 Key (D085 merged, D086 owner-accepted) |
 | 3 | Shared answer dragging; CM11 Dog, CM12 Cat, CM13 Trash (D087 merged; D088 accepted; D089 polish accepted) |
 | 4 | Elimination and impact effects; CM05 Balloons, CM14 Burn, CM15 Foot (D089 accepted) |
-| 5 | Rotation interactions; CM01 Arrow, CM02 Rotating Answers (D090 candidate) |
-| 6 | Moving targets; CM16 Bouncing, CM09 Fish, CM10 Cars |
+| 5 | Rotation interactions; CM01 Arrow, CM02 Rotating Answers (D090 merged; D091 refinements) |
+| 6 | Moving targets; CM16 Bouncing, CM09 Fish, CM10 Cars (D091 candidate) |
 | 7 | CM18 Unscramble and CM17 Food Slice expansion |
 | 8 | Explore Matching, Sequence, Multiple Select and Categorization |
 

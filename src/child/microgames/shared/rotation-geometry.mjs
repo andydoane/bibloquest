@@ -32,7 +32,7 @@ export function wheelLayout(width,height,labels,config,measureText){
   const R=Math.min((height-8)/2,(width-12)/2/Math.sin(span*Math.PI/360));
   const r=R*(1-config.arcThickness),ball=Math.min(R*config.ballScale,r-R*config.arcGap);
   if(R<40||ball<22)continue;
-  for(let font=Math.min(30,Math.max(16,width*.062));font>=16;font--){
+  for(let font=Math.min(30,Math.max(18,width*.062));font>=18;font--){
    const mid=(R+r)/2,center=mid-font*.32,outer=mid+font*.28,inner=mid-font*.92;
    const usable=(radius)=>Math.max(0,radius*(span*Math.PI/180)-2*(config.cornerRadius+font*.5));
    if(R-r<font*1.25)continue;

@@ -11,7 +11,7 @@
 .connection-plug .connection-plate{background:#b3b3b3}
 .connection-socket{width:var(--socket-width,44px);height:var(--socket-height,44px);position:relative;justify-self:center;display:block;pointer-events:none}
 .connection-socket img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
-.connection-target .answer-action-art{width:100%;min-width:0;max-width:none;min-height:var(--row-height,88px);display:flex;align-items:center;justify-content:center;box-sizing:border-box;box-shadow:0 4px 0 #0004;font-size:clamp(16px,min(calc(3.2 * var(--u)),4.1cqh),32px);padding:clamp(5px,1cqh,12px) 10px;text-wrap:balance;overflow-wrap:anywhere;pointer-events:none}
+.connection-target .answer-action-art{width:100%;min-width:0;max-width:none;min-height:var(--row-height,88px);display:flex;align-items:center;justify-content:center;box-sizing:border-box;box-shadow:0 4px 0 #0004;font-size:clamp(var(--answer-min-size,18px),min(calc(3.2 * var(--u)),4.1cqh),32px);padding:clamp(5px,1cqh,12px) 10px;text-wrap:balance;overflow-wrap:anywhere;pointer-events:none}
 .connection-target .answer-action-art[data-color=orange]{background:var(--orange)}
 .connection-target .answer-action-art[data-color=yellow]{background:var(--yellow)}
 .connection-target .answer-action-art[data-color=green]{background:var(--green)}

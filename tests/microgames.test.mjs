@@ -7,7 +7,7 @@ import {newPresentation,validPresentation} from '../src/child/question-engine.mj
 import {QUESTION_AREA_PRESETS} from '../src/child/question-area.mjs';
 import {EFFECT_NAMES} from '../src/child/effects/effects.mjs';
 test('compatible registry and stable separate food lanes',()=>{
- assert.deepEqual(compatibleGames({kind:'trueFalse'}).map(g=>g.id),['food-slice','inflate-answer','tap-answer','spin-answer','plug-answer','insert-key','feed-dog','feed-cat','trash-answers','poke-answers','burn-answers','step-answer','rotate-arrow','rotating-answers']);
+ assert.deepEqual(compatibleGames({kind:'trueFalse'}).map(g=>g.id),['food-slice','inflate-answer','tap-answer','spin-answer','plug-answer','insert-key','feed-dog','feed-cat','trash-answers','poke-answers','burn-answers','step-answer','rotate-arrow','rotating-answers','fish-answer','car-answers','bouncing-answers']);
  assert.ok(selectMicrogame({kind:'multipleChoice'},[],()=>0));
  for(let t=0;t<=FLIGHT_MS;t+=20){assert.ok(flightPosition(t,0).x<.5);assert.ok(flightPosition(t,1).x>.5)}
  assert.ok(flightPosition(FLIGHT_MS/2,0).y<flightPosition(0,0).y);
@@ -60,7 +60,7 @@ test('destroy during reaction prevents later feedback',()=>{
 });
 
 test('eligibility takes precedence, unused games first, no adjacent repeat when possible, standard fallback',()=>{
- const expected=['inflate-answer','tap-answer','spin-answer','plug-answer','insert-key','feed-dog','feed-cat','trash-answers','poke-answers','burn-answers','step-answer','rotate-arrow','rotating-answers'];
+ const expected=['inflate-answer','tap-answer','spin-answer','plug-answer','insert-key','feed-dog','feed-cat','trash-answers','poke-answers','burn-answers','step-answer','rotate-arrow','rotating-answers','fish-answer','car-answers','bouncing-answers'];
  for(const kind of ['singleWordChoice','multipleChoice','fillBlank'])assert.deepEqual(compatibleGames({kind}).map(g=>g.id),expected);
  for(const kind of ['recap','matching','sequence','multipleSelect','categorization'])assert.equal(selectMicrogame({kind}),null);
  const q={kind:'multipleChoice'},history=[];
@@ -70,7 +70,7 @@ test('eligibility takes precedence, unused games first, no adjacent repeat when 
  }
  assert.deepEqual(history.slice(0,expected.length),expected);
  assert.equal(selectMicrogame({kind:'trueFalse'},history,()=>0).id,'food-slice');
- assert.equal(selectMicrogame(q,[],()=>.999).id,'rotating-answers');
+ assert.equal(selectMicrogame(q,[],()=>.999).id,'bouncing-answers');
  assert.equal(microgameById(q,'food-slice'),null);assert.equal(microgameById(q,'tap-answer').id,'tap-answer');
 });
 const choiceQuestion={id:'q1',kind:'multipleChoice',prompt:'Choose.',choices:[{id:'true',text:'A real authored phrase'},{id:'b',text:'Another phrase'},{id:'false',text:'Not a boolean label'}],correctChoiceId:'b'};
@@ -101,6 +101,8 @@ function withActionDom(run,{reduced=false}={}){
  class Node{
   constructor(tag){this.tag=tag;this.children=[];this.dataset={};this.attrs={};this.handlers={};this.style={setProperty:(k,v)=>{this.style[k]=v}};this.classList={add:k=>{if(!this.classList.contains(k))this.className+=' '+k},contains:k=>this.className.split(' ').includes(k),toggle:(k,v)=>{const set=new Set(this.className.split(' '));v?set.add(k):set.delete(k);this.className=[...set].join(' ')}};this.className='';this.disabled=false}
   get firstChild(){return this.children[0]}
+  replaceChildren(...nodes){this.children=[];this.append(...nodes)}
+  getContext(){return null}
   append(...nodes){for(const n of nodes){n.parent=this;this.children.push(n)}}
   remove(){if(this.parent){this.parent.children=this.parent.children.filter(n=>n!==this);this.parent=null}}
   setAttribute(k,v){this.attrs[k]=v}
@@ -131,7 +133,7 @@ function withActionDom(run,{reduced=false}={}){
   event(type,props={}){if(this.disabled&&['pointerdown','click'].includes(type))return;for(const fn of this.handlers[type]??[])fn({pointerId:1,isPrimary:true,button:0,detail:1,preventDefault(){},...props})}
  }
  globalThis.document={createElement:t=>new Node(t),createElementNS:(ns,t)=>new Node(t)};
- globalThis.getComputedStyle=()=>({backgroundColor:'rgb(255, 163, 81)'});
+ globalThis.getComputedStyle=()=>({backgroundColor:'rgb(255, 163, 81)',getPropertyValue:()=>''});
  globalThis.matchMedia=()=>({matches:reduced,addEventListener(){},removeEventListener(){}});
  globalThis.ResizeObserver=class{observe(){}disconnect(){}};
  globalThis.requestAnimationFrame=fn=>{jobs.set(++sequence,fn);return sequence};
@@ -141,7 +143,7 @@ function withActionDom(run,{reduced=false}={}){
  function mount(id,config,preferences={},q=choiceQuestion,playground=false){
   const game=microgameById(q,id);let infoVisible=true;
   let action=null;const controls={playground,updateAction:(label,fn,opts)=>{action={label,fn,...opts}},cornerBounds:()=>({bottom:380}),setInfoVisible:v=>{infoVisible=v}};
-  const host=createMicrogameHost({question:q,initial:newPresentation(q,()=>.999),maxChoices:game.maxChoices,makeGame:({options,answer})=>game.create({root,animationRoot:screen,options,answer,config,preferences,controls}),onUpdate:s=>calls.push('save:'+s.result),onFeedback:(result,done)=>{calls.push('feedback:'+result);feedback=done},onSolved:yes=>calls.push('solved:'+yes)});
+  const host=createMicrogameHost({question:q,initial:newPresentation(q,()=>.999),maxChoices:game.maxChoices,makeGame:opts=>game.create({root,animationRoot:screen,...opts,config,preferences,controls}),onUpdate:s=>calls.push('save:'+s.result),onFeedback:(result,done)=>{calls.push('feedback:'+result);feedback=done},onSolved:yes=>calls.push('solved:'+yes)});
   host.start();
   const rotation=id==='rotate-arrow'||id==='rotating-answers';
   const buttons=(rotation?root.children[0].children:root.children[0].children[0].children).filter(n=>n.tag==='button');
@@ -730,3 +732,56 @@ test('D090 reduced motion provides static selection and check; defaults are upda
  assert.deepEqual([BURN.defaults.burnMs,BURN.defaults.flameOverlap,BURN.defaults.flameScale,BURN.defaults.particles],[1250,.1,.5,60]);
  withActionDom(({mount,calls,jobs})=>{const g=mount('rotating-answers',{}, {},{kind:'trueFalse',correct:true});g.answer('true').event('click');g.action.fn();assert.equal(calls[0],'save:correct');g.host.destroy();assert.equal(jobs.size,0)},{reduced:true});
 });
+
+test('D091 moving games use compact question area, measured wrapping and stable correct-containing subsets',async()=>{
+ const {balancedLines,entryHeight,swimDistance,caughtRotation,bounceStep}=await import('../src/child/microgames/shared/moving-geometry.mjs');
+ assert.deepEqual(balancedLines('David and Goliath',10,s=>s.length),['David and','Goliath']);
+ assert.equal(balancedLines('longunbreakable',6,s=>s.length),null);
+ assert.equal(swimDistance(.16),.10);assert.equal(swimDistance(.68),.71);
+ assert.equal(caughtRotation(-1,80),80);assert.equal(caughtRotation(1,80),-80);
+ assert.equal(entryHeight(50,250,40,[{y:150,half:65}],null,.25,()=>.5),null);
+ const y=entryHeight(40,260,30,[{y:80,half:30}],80,.25,()=>.5);assert.ok(y>=146);
+ const balls=[{x:100,y:100,r:20,vx:50,vy:0},{x:145,y:100,r:20,vx:-50,vy:0}];
+ bounceStep(balls,300,300,.1);assert.ok(balls[0].vx<0&&balls[1].vx>0);assert.ok(balls[1].x-balls[0].x>=40);
+ for(const id of ['fish-answer','car-answers','bouncing-answers','rotate-arrow','rotating-answers'])assert.equal(microgameById(choiceQuestion,id).questionPreset,'compact');
+ const q={...choiceQuestion,choices:[...choiceQuestion.choices,{id:'d',text:'Fourth answer'}]},state=newPresentation(q,()=>0);
+ const host=createMicrogameHost({question:q,initial:state,maxChoices:4,makeGame:({chooseOptions})=>{
+  for(const count of [2,3,4]){const subset=chooseOptions(count);assert.equal(subset.length,count);assert.ok(subset.some(o=>o.id==='b'));assert.deepEqual(subset.map(o=>o.id),displayedChoiceIds(q,state,count))}
+  return {start(){},resume(){},destroy(){}}
+ },onUpdate(){},onFeedback(){},onSolved(){}});
+ host.start();host.destroy();
+});
+test('D091 bouncing reaction saves first, pauses mid-splat and restores same choices on retry',()=>withActionDom(({mount,root,tick,calls,finish,jobs})=>{
+ const g=mount('bouncing-answers',{splatMs:300},{},{kind:'trueFalse',correct:true});
+ const field=root.children[0],scene=field.children.at(-1),ids=scene.children.map(n=>n.dataset.answer);
+ assert.equal(field.dataset.static,'false');assert.equal(ids.length,2);
+ scene.children.find(n=>n.dataset.answer==='false').event('click');
+ assert.deepEqual(calls,['save:retry']);g.host.setPaused('modal',true);tick(500);assert.deepEqual(calls,['save:retry']);
+ g.host.setPaused('modal',false);tick(350);assert.deepEqual(calls,['save:retry','feedback:retry']);finish();
+ assert.deepEqual(scene.children.map(n=>n.dataset.answer),ids);g.host.destroy();assert.equal(jobs.size,0);
+}));
+test('D091 car wrong answer immediately shows feedback; static alternative stays accessible',()=>withActionDom(({mount,root,tick,calls,finish,jobs})=>{
+ const g=mount('car-answers',{}, {staticSelection:true},{kind:'trueFalse',correct:true});
+ const field=root.children[0],scene=field.children.at(-1);assert.equal(field.dataset.static,'true');
+ scene.children.find(n=>n.dataset.answer==='false').event('click');assert.deepEqual(calls,['save:retry','feedback:retry']);finish();
+ scene.children.find(n=>n.dataset.answer==='true').event('click');assert.equal(calls.at(-2),'save:correct');g.host.destroy();assert.equal(jobs.size,0);
+}));
+test('D091 rotating wrong answer retains wheel alignment during retry',()=>withActionDom(({mount,root,calls,finish})=>{
+ const g=mount('rotating-answers',{}, {staticSelection:true},{kind:'trueFalse',correct:true});
+ g.answer('false').event('click',{detail:0});const before=root.children[0].dataset.selected;
+ g.action.fn();assert.deepEqual(calls,['save:retry','feedback:retry']);finish();
+ assert.equal(root.children[0].dataset.selected,before);assert.equal(g.action.enabled,true);g.host.destroy();
+}));
+test('D091 moving car saves before zoom, then cancels stale frames on destruction',()=>withActionDom(({mount,root,tick,calls,jobs})=>{
+ const g=mount('car-answers',{zoomMs:400},{},{kind:'trueFalse',correct:true});
+ const field=root.children[0],scene=field.children.at(-1);
+ assert.equal(field.dataset.static,'false');tick(1700);
+ scene.children.find(n=>n.dataset.answer==='true').event('click');assert.deepEqual(calls,['save:correct']);
+ tick(200);assert.deepEqual(calls,['save:correct']);g.host.destroy();tick(500);
+ assert.deepEqual(calls,['save:correct']);assert.equal(jobs.size,0);
+}));
+test('D091 fish without loaded artwork uses readable answer buttons',()=>withActionDom(({mount,root,calls,jobs})=>{
+ const g=mount('fish-answer',{}, {},{kind:'trueFalse',correct:true});
+ const field=root.children[0];assert.equal(field.dataset.static,'true');
+ field.children.at(-1).children.find(n=>n.dataset.answer==='true').event('click');assert.deepEqual(calls,['save:correct','feedback:correct']);g.host.destroy();assert.equal(jobs.size,0);
+}));

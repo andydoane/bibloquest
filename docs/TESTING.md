@@ -865,3 +865,24 @@ Owner checks in Dev Playground and during guided Challenge:
 - Wheel: hold to turn, release to stop; correct upper arc is graded only on Check Answer. Check long and two-line labels, phone with tools hidden, portrait/tablet, intentional side clipping, stationary overlay, modal interruption and static selection.
 - Poke/Burn: hold across two wrong targets without repicking; drag release returns home; final survivor saves once and feedback follows both reactions. Miss/cancel/modal must not trigger another answer. Burn circles/edge/flame/particles and foot slower timing visually checked by owner.
 - Guided state and dev tuning remain isolated; artwork remains owner-editable.
+
+### D091 — Moving targets and rotation refinement (candidate)
+
+Focused command: `node --test tests/{microgames,question-engine,journey,profile-store,app-testing}.test.mjs` — 116 passing. Full preview suite attempted: 116 passing; integration file blocked by missing local Scripture module. Preview/site builds and full asset inventory cannot complete in partial workspace (missing Scripture/dependencies/unrelated artwork). Chromium wrapper exists but browser executable is missing. CI and physical device acceptance pending.
+
+Owner checks in Dev Playground and in normal guided Challenge:
+- Fish: all four formats, two-line body, seams, colors, mirrored art/upright
+  text, moving water, varied entry height and safe spacing. Catch from
+  both directions and near edges; line attaches at eye, hook tip catches
+  mouth, head leads upward, then feedback and retry.
+- Cars: doubled rounded body, mirrored tire rotation and gentle bob,
+  correct acceleration/poofs followed by feedback, immediate wrong popup.
+- Bouncing: short 4-choice legend 2 by 2, long phrases adapt to full
+  rows/three/two; T/F uses two icon targets without indicating correctness;
+  collisions avoid overlap; colored splat even on wrong, stable retry.
+- All: phone with tools visible/hidden, narrow landscape/tablet, no
+  missed-tap penalty, modal and app-background pause, motion-off static
+  answers, keyboard selection, tuning limits, no stale reactions.
+- Rotation: white marker stays fixed behind ball; incorrect leaves
+  stopped angle; Compact by default; longer labels balanced and spacing
+  available; Question Area preset changes live without restarting game.
