@@ -22,3 +22,15 @@ export function createElimination(ids){
   reset(){remaining.clear();for(const id of ids)remaining.add(id)}
  };
 }
+
+// The dock may extend below the play field into the shared control band.
+// Its reserved height ends at the target bottom, not above the controls.
+export function deliveryDockGeometry(fieldBottom,cornerBottom,height,slack,position){
+ const bottom=fieldBottom-cornerBottom+slack*(1-position);
+ return {bottom,height:Math.max(0,height+bottom)};
+}
+export const FISH_ANCHOR_Y=.15;
+export function deliveryBodyCenter(point,height,anchorY=.5,angle=0){
+ const offset=height*(.5-anchorY),radians=angle*Math.PI/180;
+ return {x:point.x-Math.sin(radians)*offset,y:point.y+Math.cos(radians)*offset};
+}

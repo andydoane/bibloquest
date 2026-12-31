@@ -303,6 +303,14 @@ art for all other callers. Trash saves only the surviving answer through
 the host when the lid contacts the can. The elimination and lid snap
 animations pause on modal/background and are canceled on teardown.
 Sizer geometry is normalized once; no reference SVG is deployed.
+D088 feeds normal colored pills into distinct transient drag views: Dog
+uses the centered, static biscuit and Cat a rotated fish with a tail
+anchor and pause/cancel-safe RAF wiggle. Contact tests the swung body
+center. Delivery dock geometry reads the shared corner bottom from
+the action slot; only these three games reclaim the central control band.
+The slot exposes a scoped info-visibility setter retaining grid geometry
+and disabling hidden input; Trash uses it after the final elimination
+animation and resets it on retry or teardown.
 
 
 src/child/finale/ contains a separate scored final quiz engine,

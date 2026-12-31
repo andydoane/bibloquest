@@ -1,5 +1,5 @@
-.delivery-game{width:min(92%,calc(60 * var(--u)));align-self:center;display:flex;flex:1;min-height:0;flex-direction:column;gap:8px;padding-bottom:var(--game-control-clearance,44px)}
-.delivery-answers{min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;justify-content:safe center;gap:var(--delivery-gap);padding:5px 10px}
+.delivery-game{width:min(92%,calc(60 * var(--u)));align-self:center;display:flex;flex:1;min-height:0;flex-direction:column;gap:8px}
+.delivery-answers{min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;justify-content:safe center;gap:var(--delivery-gap);padding:5px 10px;touch-action:pan-y}
 .delivery-game .delivery-answer{flex:none;width:100%;min-height:var(--delivery-row);border:0;background:none;padding:0;color:var(--charcoal);font:inherit;touch-action:none;cursor:grab}
 .delivery-answer:disabled,.delivery-lid:disabled{opacity:1;cursor:default}
 .delivery-answer:focus-visible,.delivery-lid:focus-visible{outline:3px solid var(--off-white);outline-offset:3px;border-radius:10px}
@@ -10,17 +10,15 @@
 .delivery-pill[data-color=green]{background:var(--green)}
 .delivery-pill[data-color=blue]{background:var(--blue)}
 .delivery-pill[data-color=purple]{background:var(--purple);color:var(--off-white)}
-.delivery-bone{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;align-items:center!important;min-height:var(--delivery-row,64px)}
-.delivery-bone img{width:var(--bone-end-width,40px);height:auto;display:block}
-.delivery-bone img:first-child{transform:scaleX(-1)}
-.delivery-bone span{background:white;min-height:calc(var(--bone-end-height,64px)*.625);display:grid;place-items:center;padding:4px 5px;margin:0 -1px}
 .delivery-dock{flex:none;height:var(--delivery-dock);position:relative}
 .delivery-target{display:block;position:absolute;left:50%;transform:translateX(-50%);width:var(--delivery-target-width);height:var(--delivery-target-height);object-fit:contain;bottom:var(--delivery-bottom);pointer-events:none}
 .delivery-lid{position:absolute;display:grid;place-items:center;border:0;background:none;padding:0;touch-action:none;cursor:grab;z-index:1}
 .delivery-lid img{width:100%;height:100%;object-fit:contain;pointer-events:none}
 .delivery-layer .delivery-moving{position:absolute;display:grid;place-items:center;transform-origin:center;pointer-events:none;z-index:1}
 .delivery-moving>.delivery-visual,.delivery-moving>img{width:100%;height:100%;max-width:none;object-fit:contain}
-.delivery-moving>.delivery-bone{height:auto}
+/* The outer ghost follows the finger; the inner pivot swings around the tail. */
+.delivery-fish-pivot{position:relative;width:100%;height:100%;transform-origin:50% 15%}
+.delivery-fish-art{position:absolute;left:50%;top:50%;max-width:none;object-fit:contain;transform:translate(-50%,-50%) rotate(90deg)}
 .delivery-lid.delivery-ready img{animation:delivery-wiggle var(--lid-wiggle) ease-in-out 1}
 @keyframes delivery-wiggle{0%,100%{transform:rotate(0)}25%,75%{transform:rotate(12deg)}50%{transform:rotate(-12deg)}}
 .delivery-game[data-blocked=true] .delivery-ready img{animation-play-state:paused}

@@ -5,34 +5,35 @@
 Owner-editable artwork: the owner may replace, optimize or resize existing images without updating hashes or exact pixel dimensions. Keep filenames, formats, required SVG IDs, proportions and alignment compatible with runtime use. Agents must not alter supplied artwork without owner authorization. The legacy `docs/prototype-assets.sha256` file is a path inventory; its hashes are historical provenance, not validation requirements. New artwork still requires registration where applicable. Scripture and curriculum integrity checks remain unchanged.
 
 
-## Current status — December 30, 2026
+## Current status — December 31, 2026
 
-### D087 — Dog, Cat and Trash Challenge microgames (candidate PR)
+### D088 — Dog, Cat and Trash refinements (candidate PR)
 
-Verified main `be6da4fdc787`, no open PRs or D087 branch at start.
-All three baseline push workflows passed. D086 PR #70 is merged and
-owner-tested/accepted.
+Verified main `3d7ee367206b` (owner dog-bone and trail artwork push), no
+open PRs or D088 branch at start; all three baseline push workflows passed.
+D087 is merged and owner tested Dog on iPhone during an actual devotional;
+segmented caps mismatch multiline labels and lower area is cramped.
+D087/D088 full device acceptance remains pending.
 
-- CM11 Feed the Dog, CM12 Feed the Cat and CM13 Trash the Wrong Answers
-  use the D086 stable maximum-three subset for all four single-answer
-  formats. Existing game selection, authored validation and saved progress
-  are unchanged. Dog bone caps and Cat fish use the original owner art.
-- Shared screen-level dragging, stationary remaining rows, automatic
-  center contact with forgiving tolerance, missed/cancelled return,
-  keyboard/single-tap, modal pause and cleanup. Dog/Cat substitute expression
-  artwork on the existing green/red feedback panel.
-- Trash discards without evaluation, shrinks to 17% down the can, then
-  enables the lid only with one survivor after the animation. The exact
-  closed geometry comes from the owner-supplied Sizer.svg (reference only).
-  Closing saves the remaining answer before snap/feedback; retry resets
-  the local elimination state without reshuffling.
-- Individual Playground controls; ten exact owner artwork hashes and
-  new runtime modules registered. No curriculum, art edits or save migration.
-- Local: 91/91 focused Node tests passed, JS syntax and ten hashes checked.
-  Full preview/site integration deferred to CI; Chromium launcher is present
-  but its binary is unavailable. No browser or physical-device acceptance.
-- Next: owner tests D087 using TESTING.md, then agree the next Challenge
-  microgame packet. Trail Jump polish remains deferred.
+- Dog now displays normal colored pills; drag swaps to the original
+  `dog-bone.png` biscuit centered on the pointer, without rotation,
+  text or wiggle. Preserve stable subset, answers and feedback.
+- All three targets use the shared corner control bottom as default
+  alignment, freeing the central space for rows and dragging. Trash info
+  is hidden/noninteractive only after the final shrink completes; lid
+  remains unobstructed through snap/feedback and info returns on retry.
+- Cat fish rotates 90° clockwise, with a centered 15%-from-top tail
+  anchor and configurable ±15°/400 ms wiggle. Body-center contact follows
+  the swung geometry; reduced motion preserves orientation without wiggle.
+- No curriculum/save/reward changes. Register the existing owner biscuit
+  (112 inventory paths); retain the owner-editable artwork policy.
+- Local 94/94 focused Node tests and changed JS syntax pass; biscuit
+  PNG and Git blob verified. Full artwork/preview/site checks require
+  complete assets, runtime and dependencies (not available locally);
+  Chromium launch failed because its binary is unavailable.
+  No browser/device acceptance. CI and owner checks pending.
+- Next: review D088 CI and owner-test, then plan Phase 4 (Poke, Burn,
+  Step). Trail Jump polish remains deferred.
 
 ### D082 — Trail Jump and activity rotation (owner-tested)
 
@@ -270,8 +271,8 @@ owner-managed.
 
 ## Next tasks
 
-1. Review D087 CI and complete owner testing, then agree the next Challenge
-   microgame packet using CHALLENGE-MICROGAMES.md. Continue curriculum
+1. Review D088 CI and complete owner testing, then agree Phase 4
+   (Poke, Burn, Step) using CHALLENGE-MICROGAMES.md. Continue curriculum
    authoring in parallel. Defer further Trail Jump polish.
 2. Perform focused D070 physical iPhone acceptance; continue adding and
    testing approved lessons using the Instant curriculum workflow.

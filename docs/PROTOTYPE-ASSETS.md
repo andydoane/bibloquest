@@ -165,3 +165,12 @@ Sizer.svg is owner-supplied reference only, not deployed. Relative
 lid left/top and dimensions are normalized against the can's original
 reference bounds (see delivery-geometry.mjs). Animal expressions use
 shared canonical green/red feedback panels.
+
+## D088 — Dog biscuit
+
+Owner main `3d7ee367206b` supplies
+`public/assets/challenge-microgames/dog-bone.png` (1461 × 689 RGBA).
+Register the existing file in the artwork path inventory; no source
+artwork edited. The original bone-end SVG remains registered but is no
+longer used by the Dog game. The owner-editable artwork policy applies:
+the SHA-256 value is provenance only, not an enforcement requirement.

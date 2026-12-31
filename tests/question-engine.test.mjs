@@ -132,6 +132,8 @@ test('shared footer centers one submit action with independently disabled Bible/
  assert.deepEqual([submitted,helped,infoed],[0,1,1]);
  slot.setBusy(true);slot.update('Check Answer',()=>submitted++);action.click();help.click();info.click();assert.deepEqual([submitted,helped,infoed],[0,1,1]);
  slot.setBusy(false);action.click();assert.equal(submitted,1);slot.setHelpEnabled(false);help.click();assert.equal(helped,1);
+ slot.setHelpEnabled(true);slot.setInfoVisible(false);assert.equal(info.disabled,true);assert.equal(info.attrs['aria-hidden'],'true');info.click();help.click();assert.deepEqual([helped,infoed],[2,1]);
+ slot.setBusy(true);slot.setBusy(false);assert.equal(info.disabled,true);slot.setInfoVisible(true);info.click();assert.equal(infoed,2);assert.equal(info.attrs['aria-hidden'],'false');
  slot.update(null,null);assert.equal(action.disabled,true);assert.equal(action.attrs['aria-hidden'],'true');
  const empty=shell.actionSlot();assert.equal(empty.node.childNodes.length,1);
 }));
