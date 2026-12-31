@@ -25,7 +25,7 @@ export const MICROGAMES=Object.freeze([
  choiceGame('spin-answer','Spin the Answer','Hold the correct answer until it spins and takes off!',createSpinAnswer,SPIN),
  choiceGame('plug-answer','Plug In the Right Answer','Drag the plug to the outlet beside the correct answer.',createPlugAnswer,PLUG,connectionLayout),
  choiceGame('insert-key','Insert the Key','Drag the key to the lock beside the correct answer.',createInsertKey,KEY,connectionLayout),
- choiceGame('feed-dog','Feed the Dog','Drag the correct bone to the dog.',createFeedDog,DOG,{...connectionLayout,feedbackImages:animalFeedback('dog')}),
+ choiceGame('feed-dog','Feed the Dog','Drag the correct answer to feed the dog.',createFeedDog,DOG,{...connectionLayout,feedbackImages:animalFeedback('dog')}),
  choiceGame('feed-cat','Feed the Cat','Drag the correct answer to feed the cat.',createFeedCat,CAT,{...connectionLayout,feedbackImages:animalFeedback('cat')}),
  choiceGame('trash-answers','Trash the Wrong Answers','Drag wrong answers into the trash can. Close the lid when one answer remains.',createTrashAnswers,TRASH,connectionLayout)
 ]);

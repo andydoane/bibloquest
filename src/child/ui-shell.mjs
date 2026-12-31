@@ -82,18 +82,22 @@ function surface(color,cls=''){
 
 function footer(text,fn,light=false){return button(text,fn,'pill footer'+(light?' light':''))}
 function actionSlot({onInfo=null,onHelp=null,floating=false,infoLabel='Game information and settings'}={}){
- const node=el('div','challenge-action-slot'+(floating?' floating-action-slot':'')+(onInfo||onHelp?' with-corners':''));let handler=null,busy=false,enabled=false,helpEnabled=true;
+ const node=el('div','challenge-action-slot'+(floating?' floating-action-slot':'')+(onInfo||onHelp?' with-corners':''));let handler=null,busy=false,enabled=false,helpEnabled=true,infoVisible=true;
  const action=button('Continue',()=>{if(!action.disabled)handler?.()});node.append(action);
  const help=onHelp?button('',onHelp,'game-info-button corner-help'):null;
  if(help){help.setAttribute('aria-label','Check Bible');help.append(icon('bible','corner-bible-art'));node.prepend(help)}
  const info=onInfo?button('i',onInfo,'game-info-button corner-info'):null;if(info){info.setAttribute('aria-label',infoLabel);node.append(info)}
- function sync(){action.disabled=busy||!enabled;if(info)info.disabled=busy;if(help)help.disabled=busy||!helpEnabled}
+ function sync(){action.disabled=busy||!enabled;if(info)info.disabled=busy||!infoVisible;if(help)help.disabled=busy||!helpEnabled}
  function update(label,fn,{enabled:available=true}={}){
   handler=fn;action.textContent=label||'Continue';enabled=!!label&&available;
   action.classList.toggle('action-hidden',!label);action.setAttribute('aria-hidden',String(!label));
   const colors=challengeActionColors(currentColor());action.style.background=colors.background;action.style.color=colors.color;sync();
  }
- return {node,update,setHelpEnabled(value){helpEnabled=value;sync()},setBusy(value){busy=value;sync()}};
+ return {node,update,setHelpEnabled(value){helpEnabled=value;sync()},setBusy(value){busy=value;sync()},
+  // Retain the corner's grid geometry while removing it from interaction.
+  setInfoVisible(value){if(!info)return;infoVisible=value;info.classList.toggle('action-hidden',!value);info.setAttribute('aria-hidden',String(!value));sync()},
+  cornerBounds(){return (help??info??node).getBoundingClientRect()}
+ };
 }
 // Shared particle emitter: checklist, answer feedback and future trail/game rewards.
 function particles(target,options){return emitBurst(target,options)}

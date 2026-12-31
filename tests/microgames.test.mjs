@@ -130,13 +130,14 @@ function withActionDom(run,{reduced=false}={}){
  globalThis.cancelAnimationFrame=id=>jobs.delete(id);
  const tick=ms=>{for(let i=0;i<=ms;i+=20){clock+=20;const fns=[...jobs.values()];jobs.clear();for(const fn of fns)fn(clock)}};
  const screen=new Node('main'),root=new Node('div'),calls=[];screen.append(root);let feedback;
- function mount(id,config,preferences={}){
-  const q=choiceQuestion,game=microgameById(q,id);
-  const host=createMicrogameHost({question:q,initial:newPresentation(q,()=>.999),maxChoices:game.maxChoices,makeGame:({options,answer})=>game.create({root,animationRoot:screen,options,answer,config,preferences}),onUpdate:s=>calls.push('save:'+s.result),onFeedback:(result,done)=>{calls.push('feedback:'+result);feedback=done},onSolved:yes=>calls.push('solved:'+yes)});
+ function mount(id,config,preferences={},q=choiceQuestion){
+  const game=microgameById(q,id);let infoVisible=true;
+  const controls={cornerBounds:()=>({bottom:380}),setInfoVisible:v=>{infoVisible=v}};
+  const host=createMicrogameHost({question:q,initial:newPresentation(q,()=>.999),maxChoices:game.maxChoices,makeGame:({options,answer})=>game.create({root,animationRoot:screen,options,answer,config,preferences,controls}),onUpdate:s=>calls.push('save:'+s.result),onFeedback:(result,done)=>{calls.push('feedback:'+result);feedback=done},onSolved:yes=>calls.push('solved:'+yes)});
   host.start();
   const buttons=root.children[0].children[0].children.filter(n=>n.tag==='button');
   const layer=screen.children[1];
-  return {host,layer,moving:layer.children[0],buttons,tool:layer.children.find(n=>n.className==='connection-tool'),lid:root.children[0].children[1]?.children.find(n=>n.className==='delivery-lid'),answer:id=>buttons.find(n=>n.dataset.answer===id)};
+  return {host,layer,get infoVisible(){return infoVisible},moving:layer.children[0],buttons,tool:layer.children.find(n=>n.className==='connection-tool'),lid:root.children[0].children[1]?.children.find(n=>n.className==='delivery-lid'),answer:id=>buttons.find(n=>n.dataset.answer===id)};
  }
  try{run({root,screen,calls,mount,tick,finish:()=>feedback(),jobs})}finally{for(const k of names){if(saved[k]===undefined)delete globalThis[k];else globalThis[k]=saved[k]}}
 }
@@ -440,13 +441,28 @@ for(const game of ['feed-dog','feed-cat'])test(game+': drag visual, miss/cancel,
  const p={clientX:150,clientY:44};wrong.event('pointerdown',p);
  assert.equal(wrong.style.opacity,'0');assert.equal(layer.children.length,1);
  const ghost=layer.children[0].children[0];
- if(game==='feed-cat')assert.ok(ghost.src.endsWith('/fish.png'));
- else {assert.equal(ghost.children.length,3);assert.equal(ghost.children[1].textContent,'A real authored phrase');assert.ok(ghost.children[0].src.endsWith('/bone-end.svg'))}
+ assert.equal(wrong.children[0].className,'delivery-visual delivery-pill');
+ assert.equal(wrong.children[0].textContent,'A real authored phrase');
+ const moving=layer.children[0];
+ assert.equal(moving.style.left,'150px');assert.equal(moving.style.top,'44px');
+ if(game==='feed-cat'){
+  const fish=ghost.children[0];assert.ok(fish.src.endsWith('/fish.png'));
+  assert.equal(ghost.className,'delivery-fish-pivot');
+  assert.equal(moving.style.transform,'translate(-50%,-15%) scale(1)');
+  assert.equal(parseFloat(fish.style.width),parseFloat(moving.style.height));
+  assert.equal(parseFloat(fish.style.height),parseFloat(moving.style.width));
+  tick(100);assert.ok(parseFloat(ghost.style.transform.slice(7))>0);
+  assert.equal(moving.style.left,'150px');assert.equal(moving.style.top,'44px');
+ }else{
+  assert.ok(ghost.src.endsWith('/dog-bone.png'));assert.equal(ghost.children.length,0);
+  assert.equal(moving.style.transform,'translate(-50%,-50%) scale(1)');
+  tick(100);assert.equal(jobs.size,0);assert.equal(ghost.style.transform,undefined);
+ }
  wrong.event('pointermove',{clientX:25,clientY:180});wrong.event('pointerup',{clientX:25,clientY:180});
  assert.deepEqual(calls,[]);tick(180);assert.equal(wrong.style.opacity,'');assert.equal(layer.children.length,0);
  wrong.event('pointerdown',p);wrong.event('pointercancel');assert.equal(layer.children.length,0);
  wrong.event('pointerdown',p);host.setPaused('modal',true);assert.equal(layer.children.length,0);host.setPaused('modal',false);
- wrong.event('pointerdown',p);wrong.event('pointermove',{clientX:145,clientY:285});
+ wrong.event('pointerdown',p);wrong.event('pointermove',{clientX:145,clientY:game==='feed-cat'?220:285});
  assert.deepEqual(calls,['save:retry','feedback:retry']);assert.equal(layer.children.length,0);
  wrong.event('pointerup',{clientX:145,clientY:285});assert.equal(calls.length,2);
  finish();assert.equal(wrong.style.visibility,'');assert.equal(correct.style.visibility,'');
@@ -455,24 +471,25 @@ for(const game of ['feed-dog','feed-cat'])test(game+': drag visual, miss/cancel,
 }));
 
 test('Trash: no submission on elimination, lid locked until animation, incorrect reset and correct remaining answer',()=>withActionDom(({mount,calls,tick,finish,jobs})=>{
- const {host,answer,lid,layer}=mount('trash-answers',{eliminateMs:150,snapMs:150},{singleTap:true});
+ const mounted=mount('trash-answers',{eliminateMs:150,snapMs:150},{singleTap:true});
+ const {host,answer,lid,layer}=mounted;
  const wrong=answer('true'),correct=answer('b'),third=answer('false');
- assert.equal(lid.disabled,true);lid.event('click',{detail:0});assert.deepEqual(calls,[]);
+ assert.equal(lid.disabled,true);assert.equal(mounted.infoVisible,true);lid.event('click',{detail:0});assert.deepEqual(calls,[]);
  correct.event('click',{detail:0});assert.equal(lid.disabled,true);assert.deepEqual(calls,[]);
  correct.event('click',{detail:0});tick(180);assert.equal(correct.style.visibility,'hidden');
  assert.equal(lid.disabled,true);third.event('click',{detail:0});
- tick(60);host.setPaused('modal',true);tick(600);assert.equal(lid.disabled,true);assert.deepEqual(calls,[]);
- host.setPaused('modal',false);tick(180);assert.equal(lid.disabled,false);assert.deepEqual(calls,[]);
+ tick(60);assert.equal(mounted.infoVisible,true);host.setPaused('modal',true);tick(600);assert.equal(lid.disabled,true);assert.deepEqual(calls,[]);
+ host.setPaused('modal',false);tick(180);assert.equal(lid.disabled,false);assert.equal(mounted.infoVisible,false);assert.deepEqual(calls,[]);
  assert.equal(wrong.disabled,true);wrong.event('click',{detail:0});assert.deepEqual(calls,[]);
  lid.event('click',{detail:0});assert.deepEqual(calls,['save:retry']);lid.event('click',{detail:0});
- tick(200);assert.deepEqual(calls,['save:retry','feedback:retry']);finish();
- assert.equal(lid.disabled,true);for(const button of [wrong,correct,third])assert.equal(button.style.visibility,'');
+ tick(200);assert.deepEqual(calls,['save:retry','feedback:retry']);assert.equal(mounted.infoVisible,false);finish();
+ assert.equal(lid.disabled,true);assert.equal(mounted.infoVisible,true);for(const button of [wrong,correct,third])assert.equal(button.style.visibility,'');
  // Physical pointer contact eliminates without waiting for release.
  wrong.event('pointerdown',{clientX:150,clientY:44});wrong.event('pointermove',{clientX:145,clientY:260});
  assert.deepEqual(calls,['save:retry','feedback:retry','solved:false']);tick(200);
  third.event('click',{detail:0});tick(200);assert.equal(lid.disabled,false);
  lid.event('click',{detail:0});assert.equal(calls.at(-1),'save:correct');host.destroy();tick(1000);
- assert.equal(calls.at(-1),'save:correct');assert.equal(jobs.size,0);assert.equal(layer.parent,null);
+ assert.equal(calls.at(-1),'save:correct');assert.equal(jobs.size,0);assert.equal(layer.parent,null);assert.equal(mounted.infoVisible,true);
 }));
 
 test('D087 stable answer subset with five authored answers and both true/false answers',()=>{
@@ -487,11 +504,12 @@ test('D087 stable answer subset with five authored answers and both true/false a
 });
 
 test('Trash: lid miss and cancellation are harmless; valid drag saves once, pauses snap and solves',()=>withActionDom(({mount,calls,tick,finish})=>{
- const {host,answer,lid}=mount('trash-answers',{eliminateMs:100,snapMs:180,returnMs:100});
+ const mounted=mount('trash-answers',{eliminateMs:100,snapMs:180,returnMs:100});
+ const {host,answer,lid}=mounted;
  answer('true').event('click',{detail:0});tick(140);answer('false').event('click',{detail:0});tick(140);
  assert.equal(lid.disabled,false);
  const home={clientX:245,clientY:327};lid.event('pointerdown',home);lid.event('pointermove',{clientX:290,clientY:380});lid.event('pointerup',{clientX:290,clientY:380});tick(140);
- assert.equal(lid.style.opacity,'');assert.deepEqual(calls,[]);
+ assert.equal(lid.style.opacity,'');assert.deepEqual(calls,[]);assert.equal(mounted.infoVisible,false);
  lid.event('pointerdown',home);lid.event('pointercancel');assert.equal(lid.style.opacity,'');assert.deepEqual(calls,[]);
  lid.event('pointerdown',home);lid.event('pointermove',{clientX:145,clientY:260});
  assert.deepEqual(calls,['save:correct']);lid.event('pointerup',{clientX:145,clientY:260});
@@ -505,3 +523,33 @@ test('D087 reduced motion and single-tap: feeding and elimination/snap remain ac
  const trash=mount('trash-answers',{},{singleTap:true});trash.answer('true').event('click',{detail:0});trash.answer('false').event('click',{detail:0});
  assert.equal(trash.lid.disabled,false);trash.lid.event('click',{detail:0});assert.deepEqual(calls.slice(-2),['save:correct','feedback:correct']);finish();trash.host.destroy();
 },{reduced:true}));
+
+
+test('D088 target dock aligns with actual corner bottom and reserves only its occupied height',async()=>{
+ const {deliveryDockGeometry,deliveryBodyCenter}=await import('../src/child/microgames/shared/delivery-geometry.mjs');
+ assert.deepEqual(deliveryDockGeometry(800,824,180,30,1),{bottom:-24,height:156});
+ assert.deepEqual(deliveryDockGeometry(800,780,180,30,1),{bottom:20,height:200});
+ assert.deepEqual(deliveryDockGeometry(800,824,180,30,0),{bottom:6,height:186});
+ assert.deepEqual(deliveryBodyCenter({x:100,y:100},100,.15,0),{x:100,y:135});
+ const swung=deliveryBodyCenter({x:100,y:100},100,.15,15);
+ assert.ok(swung.x<100&&swung.y<135&&swung.y>130);
+});
+test('D088 reduced motion fish stays rotated and tail anchored without a wiggle loop',()=>withActionDom(({mount,jobs})=>{
+ const {host,answer,layer}=mount('feed-cat',{});
+ answer('true').event('pointerdown',{clientX:150,clientY:44});
+ const moving=layer.children[0];
+ assert.equal(moving.style.transform,'translate(-50%,-15%) scale(1)');
+ assert.equal(moving.children[0].children[0].className,'delivery-fish-art');
+ assert.equal(jobs.size,0);host.destroy();assert.equal(layer.children.length,0);
+},{reduced:true}));
+
+
+test('D088 long authored labels remain intact in regular Dog pills, not on the biscuit',()=>withActionDom(({mount})=>{
+ const q={...choiceQuestion,choices:choiceQuestion.choices.map(c=>({...c,text:c.text+' with another long phrase that may wrap on a compact phone'}))};
+ const {host,answer,layer}=mount('feed-dog',{}, {},q);
+ for(const c of q.choices){const pill=answer(c.id).children[0];assert.equal(pill.className,'delivery-visual delivery-pill');assert.equal(pill.textContent,c.text)}
+ answer('true').event('pointerdown',{clientX:140,clientY:44});
+ assert.ok(layer.children[0].children[0].src.endsWith('/dog-bone.png'));
+ assert.equal(layer.children[0].children[0].textContent,undefined);
+ host.destroy();
+}));

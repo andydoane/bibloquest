@@ -793,3 +793,32 @@ Owner after green CI/merge/Pages, Visual Preview → Developer Playground → Mi
   and maneuvering clearance; tune in Playground if needed.
 - Actual App Testing: verify rotation, saved ordering, shared progression
   and no normal-progress changes. No new full-week playthrough required.
+
+### D088 — Dog, Cat and Trash refinements (candidate)
+
+Local `node --test tests/microgames.test.mjs tests/question-engine.test.mjs tests/journey.test.mjs tests/profile-store.test.mjs tests/app-testing.test.mjs`: 94 passing.
+Changed JS syntax and owner biscuit PNG/blob verified. Includes static
+Dog drag, full authored labels, centered/rotated anchors, wiggle/body
+contact, Trash info visibility, shared control state, retry, pause and
+teardown. Full preview/site/build and inventory validation require
+complete assets/runtime/dependencies; delegate to CI. Chromium binary
+unavailable; no browser or physical-device acceptance claimed.
+
+Owner after review/green CI/merge/Pages, test on phone and tablet:
+
+- Dog: ordinary colored pills, including multiple wrapped phrases;
+  tools shown/hidden and actual App Testing. Drag produces text-free
+  horizontal biscuit centered under finger, without wiggle. Miss/cancel
+  restores original pill; correct/incorrect dog feedback and retry.
+- Dog/Cat/Trash: target bottoms align with corner controls, more room for
+  answers/dragging; all choices accessible even on short screens.
+- Cat: 90° CW hanging fish, tail anchor fixed 15% from top, natural
+  swing, body contact before pointer release; reduced motion static pose,
+  missed/cancelled drag restores pill; correct/wrong feedback.
+- Trash: info still usable over inactive lid through final shrink; hidden
+  and noninteractive once lid activates, without layout shift; missed
+  lid drag remains unobstructed. Reference snap, incorrect reset restores
+  info, no control state leaks into next question; Check Bible still works.
+- Playground tuning and resize, pause/resume, keyboard/single-tap and
+  no changes to existing gameplay/progression. D087 segmented bone
+  acceptance checks above are superseded by D088.

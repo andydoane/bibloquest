@@ -1,13 +1,13 @@
 import {img,el} from '../../ui-shell.mjs';
 import {createDeliveryDrag,deliveryContact,rectCenter} from './delivery-drag.mjs';
-import {createElimination,lidGeometry,trashDestination,TRASH_LID} from './delivery-geometry.mjs';
+import {createElimination,lidGeometry,trashDestination,TRASH_LID,deliveryDockGeometry,FISH_ANCHOR_Y} from './delivery-geometry.mjs';
 
 const art=(name,cls='')=>{const n=img('challenge-microgames/'+name,cls);n.draggable=false;return n};
 const colors=['orange','yellow','green','blue','purple'];
 const ease=t=>t*t*(3-2*t);
 const LID=Symbol('lid');
 
-export function createDeliveryGame({root,animationRoot=root,options,answer,mode,config,preferences={}}){
+export function createDeliveryGame({root,animationRoot=root,options,answer,mode,config,preferences={},controls={}}){
  const trash=mode==='trash',dog=mode==='dog';
  const field=el('div','delivery-game delivery-'+mode),stage=el('div','delivery-answers'),dock=el('div','delivery-dock');
  const target=art(trash?'trash-can.png':mode+'.png','delivery-target');
@@ -20,9 +20,8 @@ export function createDeliveryGame({root,animationRoot=root,options,answer,mode,
  const lid=trash?el('button','delivery-lid'):null;
  if(lid){lid.type='button';lid.setAttribute('aria-label','Close trash can to submit remaining answer');lid.append(art('trash-can-lid.png'));dock.append(lid)}
  function visual(option,i){
-  const v=el('span','delivery-visual '+(dog?'delivery-bone':'delivery-pill'));
-  if(dog){v.append(art('bone-end.svg'),el('span','',option.label),art('bone-end.svg'))}
-  else{v.dataset.color=colors[i%colors.length];v.textContent=option.label}
+  const v=el('span','delivery-visual delivery-pill');
+  v.dataset.color=colors[i%colors.length];v.textContent=option.label;
   return v;
  }
  const rows=options.map((option,i)=>{
@@ -39,19 +38,18 @@ export function createDeliveryGame({root,animationRoot=root,options,answer,mode,
   const screen=layer.getBoundingClientRect(),f=field.getBoundingClientRect();
   const u=Math.min(screen.height/100,screen.width*.025);
   const row=Math.max(44,Math.min(32,Math.max(16,3.2*u))*1.15+18)*config.rowHeight;
-  const cap=row*config.boneEnd||row;
   const ratio=trash?643/803:857/1192;
   // Reserve room to the right of the centered can for the open lid.
   const wLimit=trash?f.width/(1+2*(TRASH_LID.width+.08)) : f.width*.64;
   const h=Math.max(1,Math.min(screen.height*.24*config.targetScale,wLimit/ratio));
   const slack=Math.max(10,screen.height*.035);
-  const bottom=slack*(1-config.targetPosition);
+  const cornerBottom=controls.cornerBounds?.().bottom??f.bottom;
+  const layout=deliveryDockGeometry(f.bottom,cornerBottom,h,slack,config.targetPosition);
   for(const n of [field,layer]){
    n.style.setProperty('--delivery-row',row+'px');n.style.setProperty('--delivery-gap',row*config.rowSpacing+'px');
-   n.style.setProperty('--bone-end-height',cap+'px');n.style.setProperty('--bone-end-width',cap*190/300+'px');
   }
-  field.style.setProperty('--delivery-dock',h+slack+'px');field.style.setProperty('--delivery-target-width',h*ratio+'px');
-  field.style.setProperty('--delivery-target-height',h+'px');field.style.setProperty('--delivery-bottom',bottom+'px');
+  field.style.setProperty('--delivery-dock',layout.height+'px');field.style.setProperty('--delivery-target-width',h*ratio+'px');
+  field.style.setProperty('--delivery-target-height',h+'px');field.style.setProperty('--delivery-bottom',layout.bottom+'px');
   field.dataset.blocked=String(blocked||!running);
   for(const r of rows){
    const eliminated=trash&&!elimination.has(r.option.id);
@@ -64,6 +62,7 @@ export function createDeliveryGame({root,animationRoot=root,options,answer,mode,
    lid.style.setProperty('--lid-wiggle',config.wiggleMs+'ms');
    lid.disabled=!available(LID);lid.classList.toggle('delivery-ready',elimination.survivor!==null&&!animation&&!awaiting&&!closed);
    lid.style.visibility=settled?'hidden':'';
+   controls.setInfoVisible?.(!settled&&(elimination.survivor===null||!!animation&&!awaiting&&!submitting&&!closed));
   }
  }
  function stop(){if(raf!==null)cancelAnimationFrame(raf);raf=null;latest=null}
@@ -104,13 +103,22 @@ export function createDeliveryGame({root,animationRoot=root,options,answer,mode,
   view(id,rect){
    const n=el('div','delivery-moving');n.setAttribute('aria-hidden','true');
    if(id===LID){n.append(art('trash-can-lid.png'));return {node:n,width:rect.width,height:rect.height}}
-   if(mode==='cat'){const height=Math.max(44,Math.min(rect.height*1.45,layer.getBoundingClientRect().height*.16))*config.fishScale;n.append(art('fish.png'));return {node:n,height,width:height*1160/818,followPointer:true}}
+   if(!trash){
+    const height=Math.max(44,Math.min(rect.height*1.45,layer.getBoundingClientRect().height*.16))*(dog?config.boneScale:config.fishScale);
+    if(dog){n.append(art('dog-bone.png'));return {node:n,height,width:height*1461/689,followPointer:true}}
+    const rotatedHeight=height*1160/818;
+    const pivot=el('div','delivery-fish-pivot'),fish=art('fish.png','delivery-fish-art');
+    fish.style.width=rotatedHeight+'px';fish.style.height=height+'px';
+    pivot.append(fish);n.append(pivot);
+    return {node:n,width:height,height:rotatedHeight,followPointer:true,anchorY:FISH_ANCHOR_Y,
+     wiggle:{node:pivot,degrees:config.wiggleDegrees,cycleMs:config.wiggleCycleMs}};
+   }
    const r=rows.find(r=>r.option.id===id);n.append(visual(r.option,r.i));return {node:n,width:rect.width,height:rect.height}
   },onDeliver:deliveredItem,onReturn:update});
  for(const row of rows)drag.bind(row.source,row.option.id);
  if(lid)drag.bind(lid,LID);
  const resize=new ResizeObserver(()=>{drag.cancel();update()});resize.observe(field);resize.observe(animationRoot);
- const motionChange=()=>{if(motion.matches&&animation&&!blocked)finishAnimation();update()};motion.addEventListener?.('change',motionChange);
+ const motionChange=()=>{drag.cancel();if(motion.matches&&animation&&!blocked)finishAnimation();update()};motion.addEventListener?.('change',motionChange);
  return {
   start(){update()},
   resume(){if(disposed||settled)return;running=true;update();sync()},
@@ -128,6 +136,6 @@ export function createDeliveryGame({root,animationRoot=root,options,answer,mode,
    }
   },
   settle(result){settled=result==='correct';awaiting=false;submitting=false;closed=false;delivered=null;elimination.reset();for(const r of rows)r.source.style.opacity='';if(lid)lid.style.opacity='';update();stop()},
-  destroy(){disposed=true;running=false;drag.destroy();stop();resize.disconnect();motion.removeEventListener?.('change',motionChange);field.remove();layer.remove();animation=null;delivered=null}
+  destroy(){disposed=true;running=false;if(trash)controls.setInfoVisible?.(true);drag.destroy();stop();resize.disconnect();motion.removeEventListener?.('change',motionChange);field.remove();layer.remove();animation=null;delivered=null}
  };
 }
