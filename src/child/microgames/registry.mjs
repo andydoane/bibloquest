@@ -22,6 +22,11 @@ import {STEP} from './step-answer/config.mjs';
 import {createRotateArrow} from './rotate-arrow/game.mjs';
 import {createRotatingAnswers} from './rotating-answers/game.mjs';
 import {ARROW,ROTATING} from './shared/rotation-config.mjs';
+import {createFishAnswer} from './fish-answer/game.mjs';
+import {createCarAnswers} from './car-answers/game.mjs';
+import {createBouncingAnswers} from './bouncing-answers/game.mjs';
+import {FISH,CARS,BOUNCE} from './shared/moving-config.mjs';
+const movingLayout=Object.freeze({questionPreset:'compact',playLayout:'edge-to-edge',maxChoices:4});
 const animalFeedback=animal=>Object.freeze({correct:'challenge-microgames/'+animal+'-correct.png',retry:'challenge-microgames/'+animal+'-incorrect.png'});
 const choiceFormats=Object.freeze(['singleWordChoice','multipleChoice','trueFalse','fillBlank']);
 const choiceGame=(id,name,instructions,create,tuning,layout={})=>Object.freeze({id,name,formats:choiceFormats,questionPreset:'standard',playLayout:'reserved',instructions,create,tuning,...layout});
@@ -39,8 +44,11 @@ export const MICROGAMES=Object.freeze([
  choiceGame('poke-answers','Poke the Wrong Answers','Drag the thumbtack to pop the wrong answers. Leave the correct answer!',createPokeAnswers,POKE,connectionLayout),
  choiceGame('burn-answers','Burn the Wrong Answers','Drag the match to burn the wrong answers. Leave the correct answer!',createBurnAnswers,BURN,connectionLayout),
  choiceGame('step-answer','Step on the Answer','Tap the correct answer to stomp it!',createStepAnswer,STEP,{maxChoices:3}),
- choiceGame('rotate-arrow','Rotate the Arrow','Tap the arrow to stop it pointing at the correct answer. Tap again to resume. Press Check Answer when ready.',createRotateArrow,ARROW,{maxChoices:2}),
- choiceGame('rotating-answers','Rotating Answers','Hold the ball to rotate the answers. Release when the correct answer is at the top, then press Check Answer.',createRotatingAnswers,ROTATING,{maxChoices:2})
+ choiceGame('rotate-arrow','Rotate the Arrow','Tap the arrow to stop it pointing at the correct answer. Tap again to resume. Press Check Answer when ready.',createRotateArrow,ARROW,{maxChoices:2,questionPreset:'compact'}),
+ choiceGame('rotating-answers','Rotating Answers','Hold the ball to rotate the answers. Release when the correct answer is at the top, then press Check Answer.',createRotatingAnswers,ROTATING,{maxChoices:2,questionPreset:'compact'}),
+ choiceGame('fish-answer','Fish the Answer','Tap the fish carrying the correct answer.',createFishAnswer,FISH,movingLayout),
+ choiceGame('car-answers','Car Answers','Tap the car carrying the correct answer.',createCarAnswers,CARS,movingLayout),
+ choiceGame('bouncing-answers','Bouncing Answers','Find the correct answer above, then tap its matching bouncing target.',createBouncingAnswers,BOUNCE,movingLayout)
 ]);
 export function compatibleGames(question){return MICROGAMES.filter(game=>game.enabled!==false&&game.formats.includes(question.kind)&&(!game.eligible||game.eligible(question)))}
 // Prefer an eligible game not yet seen in this devotional; once eligible

@@ -337,6 +337,20 @@ cleanup preserve accessibility and prevent stale answer callbacks.
 
 
 
+D091: moving answer factories share moving-game, moving-geometry,
+moving-art and moving-config. Host supplies measured-layout subset
+options from the persisted shuffled order without altering persistence.
+Game chooses the largest feasible 2–4 subset and keeps correct identity;
+no game grades correctness itself. Horizontal motion uses full target
+envelopes and delayed lane entry; bouncing uses circular collision
+envelopes. All motion and result sequences use owned RAF, stop on
+modal/background pause, and are cancelled on destroy. Fish uses local
+editable SVG parts and hook marker transforms; Cars reuse Finale tires;
+Bouncing uses SVG masks and fixed legend. Static mode uses ordinary
+buttons. D091 rotation marker is fixed and wheel retry retains alignment.
+Question Area preset selector updates the mounted card without recreating
+the session; production follows registry defaults. No schema changes.
+
 src/child/finale/ contains a separate scored final quiz engine,
 presentation and elimination game implementations.
 

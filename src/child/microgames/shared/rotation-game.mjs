@@ -9,7 +9,7 @@ export function createRotationGame({root,options,answer,mode,config,preferences=
  const field=el('div','rotation-game rotation-'+mode),center=el('div','rotation-center'),wheel=svg('svg',{'aria-hidden':'true'}),rotor=svg('g');
  wheel.append(rotor);center.append(wheel);
  const tool=el('button','rotation-control'),art=artworkImage(arrow?'rotation-arrow.png':'rotation-ball.png');
- tool.type='button';tool.append(art);center.append(tool);if(!arrow){const overlay=artworkImage('rotation-ball-overlay.png');overlay.className='rotation-overlay';center.append(overlay)}
+ tool.type='button';tool.append(art);center.append(tool);if(!arrow){const marker=el('div','rotation-alignment-arrow');marker.setAttribute('aria-hidden','true');center.append(marker);const overlay=artworkImage('rotation-ball-overlay.png');overlay.className='rotation-overlay';center.append(overlay)}
  const pills=options.map((o,i)=>{const p=el('button','pill rotation-choice',o.label);p.type='button';p.dataset.color=i?'blue':'yellow';p.dataset.answer=o.id;p.addEventListener('click',e=>{if(running&&!blocked&&!settled&&(alternative()||e.detail===0)){stopMotion();angle=arrow?(i?90:270):i*180;selected=i;draw()}});return p});
  field.append(pills[0],center,pills[1]);root.append(field);
  let running=false,blocked=false,disposed=false,settled=false,spinning=false,selected=null,angle=arrow?0:90,snap=null,raf=null,last=null,held=null,fit=null;
@@ -41,7 +41,7 @@ export function createRotationGame({root,options,answer,mode,config,preferences=
  const canvas=document.createElement('canvas'),ctx=canvas.getContext?.('2d');
  function layout(){
   const {width,height}=field.getBoundingClientRect();
-  if(arrow){const d=Math.max(44,Math.min(width*config.arrowScale,height*.36));tool.style.width=tool.style.height=d+'px'}
+  if(arrow){const d=Math.max(44,Math.min(width*config.arrowScale,height*.36));tool.style.width=tool.style.height=d+'px';field.style.gap=Math.max(8,Math.min(config.answerGap,height*.09))+'px'}
   else{
    const fontFamily=getComputedStyle(field).fontFamily||'Nunito, sans-serif';
    fit=wheelLayout(width,height,options.map(o=>o.label),config,(s,f)=>{if(!ctx)return s.length*f*.56;ctx.font='900 '+f+'px '+fontFamily;return ctx.measureText(s).width});
@@ -49,7 +49,7 @@ export function createRotationGame({root,options,answer,mode,config,preferences=
    if(fit){
     const {R,r,span,ball,font,lines,outer,inner,center:mid}=fit;
     wheel.setAttribute('viewBox',[-R,-R,2*R,2*R].join(' '));wheel.style.width=wheel.style.height=2*R+'px';
-    tool.style.width=tool.style.height=2*ball+'px';center.style.setProperty('--rotation-ball-size',2*ball+'px');
+    tool.style.width=tool.style.height=2*ball+'px';center.style.setProperty('--rotation-ball-size',2*ball+'px');center.style.setProperty('--rotation-marker-height',Math.max(12,Math.min(r-ball*.62,R*.43))+'px');
     for(let i=0;i<2;i++){
      const group=svg('g',{transform:'rotate('+(i*180)+')'});rotor.append(group);
      const path=svg('path',{d:sectorPath(R,r,span,config.cornerRadius),fill:i?COLORS.blue:COLORS.yellow,stroke:'none'});group.append(path);
@@ -83,7 +83,7 @@ export function createRotationGame({root,options,answer,mode,config,preferences=
   setBlocked(value){blocked=value;if(value)interrupt();else draw();sync()},
   configure(next){interrupt();Object.assign(config,next);layout()},
   settings(){return [{type:'toggle',label:'Choose answers without rotation',value:preferences.staticSelection===true,setValue:value=>{preferences.staticSelection=value;interrupt();layout()},description:'Select an answer directly, then press Check Answer.'}]},
-  settle(result){stopMotion();settled=result==='correct';selected=null;angle=arrow?0:90;autoStarted=false;draw()},
+  settle(result){stopMotion();settled=result==='correct';if(arrow){selected=null;angle=0;autoStarted=false}draw()},
   destroy(){disposed=true;release();stopFrame();observer.disconnect();motion.removeEventListener?.('change',changed);controls.updateAction?.(null,null);field.remove()}
  };
 }

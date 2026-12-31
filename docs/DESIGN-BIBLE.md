@@ -50,6 +50,27 @@ Owner mockups use Nunito: regular/normal (400) for Scripture and explanation, he
 
 See [prototype assets](PROTOTYPE-ASSETS.md) for the exact owner-provided file inventory, names, SVG recoloring hooks and import verification. The fixed reading header contains colored rounded-bottom area, back/menu or Aa, centered wordmark, square illustration overlapping the header edge, and a title banner (Scripture reference banners scroll below the fixed header on Bible Time and combined rereading, per D066). Use three-part banner construction: SVG caps retain proportions; a CSS rectangle stretches; title remains HTML. Reading/explanation text scrolls below the fixed header; lower fade indicates more content and clears at bottom. Welcome screen story selection, story title/day circles, six-row checklist, Bible/Think/Bible Bite, vault, and trail progress follow owner mockups. The trail progress map is a static visual reward *after* the trail interaction on days 1–5, with separate checkpoints and chest; the final key leads directly to treasure discovery and the completed map is available in review.
 
+### D091 readable device-independent targets
+
+Owner-approved CSS-pixel guidelines (preferred ranges are design goals,
+not a mandate to shrink or enlarge an accepted layout blindly):
+
+| Element | Minimum | Preferred |
+|---|---:|---:|
+| Question / Scripture / devotional body | 18 | 22–26 question; 20–24 reading |
+| Answer text | 18 | 20–24 |
+| Instructions | 16 | 18–20 |
+| Navigation | 16 | 18 |
+| Secondary information | 14 | 16 |
+| Moving blob letter | 24 | 28–32 |
+| Touch target | 48 × 48 | 56 × 56 |
+
+Balance multiline answer labels, including measured balanced curved text.
+Prefer responsive layout, fewer choices including the correct one, or
+a static alternative rather than reducing answer type below the minimum.
+Respect user font and reduced-motion settings. Existing approved layouts
+should be audited on device before widening changes to reading/navigation.
+
 ## Confirmed product direction
 - One new devotional section per local calendar day, per child. Wordle-like finite daily experience, no browsing ahead, no standalone arcade or unrelated games. After completion the primary available activity is the Treasure Vault. No catch-up backlog or lost progress for missed days (recommended implementation).
 - Allow selection of any available story initially; future onboarding recommends starting places and explains the benefits of chronological progression. Each six-day story is a quest, with a stable visible trail and one unique treasure earned at the end. Revisit completed story quizzes for personal high scores (correct and fast answers).

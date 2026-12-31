@@ -7,35 +7,34 @@ Owner-editable artwork: the owner may replace, optimize or resize existing image
 
 ## Current status — December 31, 2026
 
-### D090 — Rotation games and D089 polish (candidate PR)
+### D091 — Moving targets and rotation refinements (candidate PR)
 
-Verified main `f74e62de1a53` contains the owner rotation artwork, D089
-merged (#73) and owner reports the three new games working well.
+Verified main `6fb622ded51b`: D090 PR #74 merged, owner fishhook SVG
+added; no open PRs at start. Owner reports rotation basically working;
+normal guided-device playthrough still pending.
 
-- CM01 Arrow: two stationary choices, auto clockwise rotation, tap
-  stop/resume, conditional vertical snap and explicit Check Answer.
-- CM02 Rotating Answers: two opposed rounded SVG arcs and curved
-  one/two-line text, hold-to-rotate ball and stationary shadow overlay,
-  conditional snap and explicit Check Answer. Fit vertical pose only;
-  actual screen clips arc travel. Static fallback for unreadable text,
-  reduced motion and accessible selection.
-- D089 refinements: foot defaults 313/100/188/313 ms; Burn defaults
-  1250 ms, flame overlap .1, height .5, 60 red/orange/yellow particles,
-  two solid circles and 13.5 px burning edge. Poke/Burn keep the tool
-  under the pointer across multiple contacts, return on release,
-  independent target reactions, save final survivor before feedback.
-- Both new games use the existing host, stable two-choice subset,
-  action slot, Playground tuning, saved progress and feedback. Three
-  owner artwork files registered unchanged.
-- Local focused Node tests: 110 passing. Full preview suite: 110 pass,
-  one integration file blocked by missing Scripture source in partial
-  snapshot. Preview/site builds and artwork inventory blocked by
-  missing Scripture, Ajv and unrelated artwork. No physical or browser
-  rendering verification; exact-head CI and owner acceptance pending.
-- Next: review CI and test phone/tablet rotation clipping, curved text,
-  snapping, hold/release, retry and continuous tool gestures. Phase 6
-  moving targets (CM16 Bouncing, CM09 Fish, CM10 Cars) after acceptance.
-  Trail Jump polish remains deferred.
+- CM09 Fish, CM10 Cars and CM16 Bouncing now registered for four
+  single-answer formats, Compact question area and adaptive correct-
+  containing 2–4 choices. Fish uses owner editable components and hook,
+  moving wave, curved line and mouth-first upward catch. Cars reuse
+  Finale tires, correct zoom/poofs and immediate wrong feedback. Bouncing
+  has stationary letter legend, colliding color blobs / T/F UI art and
+  matching-color splats. All use host save-before-reaction and static
+  selection if motion disabled or geometry too small.
+- D090 follow-up: stationary white rotation pointer, retain wheel on
+  incorrect, greater arrow/pill spacing, balanced answer wrapping and
+  live Playground question card presets. Readable typography guidelines
+  documented; broader reading and navigation audit remains device work.
+- Local focused Node tests: 116 passing. Full preview suite 116 passed,
+  integration file blocked by missing Scripture module in local partial
+  snapshot. Preview/site builds and full asset inventory blocked by
+  incomplete workspace. Chromium executable missing; exact-head CI
+  and phone/tablet rendering/normal guided acceptance pending.
+- Next: owner tests all three games, hook alignment and head-up catch,
+  collision/legend fit, animation timings, rotation refinements and
+  normal guided progression. 17 of 18 microgames now have a candidate
+  implementation, including limited Food Slice. Next authorized planning
+  topic is Food Slice expansion and Unscramble; defer Trail Jump polish.
 
 ### D082 — Trail Jump and activity rotation (owner-tested)
 
