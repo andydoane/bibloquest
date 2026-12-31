@@ -822,3 +822,36 @@ Owner after review/green CI/merge/Pages, test on phone and tablet:
 - Playground tuning and resize, pause/resume, keyboard/single-tap and
   no changes to existing gameplay/progression. D087 segmented bone
   acceptance checks above are superseded by D088.
+
+### D089 — Poke, Burn, Step and delivery polish (candidate)
+
+Local `node --test tests/{microgames,question-engine,journey,profile-store,app-testing}.test.mjs`: 106 passing. Controlled DOM/RAF tests
+cover normalized mouth geometry, debug isolation/live tuning, repeat
+wiggle & rest, modal/drag suspension, spaced targets, floating hit zones,
+flame scale/contact, one elimination per drag, survivor-save ordering,
+shared burst/embers, all foot variants, selected pill squash/retraction,
+retry, reduced motion and teardown. Syntax/diff and exact new asset
+blob/format checks pass. Full inventory/preview/site tests and builds
+attempted but missing other registered local art, Scripture runtime and
+Ajv in the partial snapshot; exact-head CI required. Chromium binary
+unavailable; no browser or physical-device verification.
+
+Owner: D088 accepted. After CI and merge/preview, test all four formats
+including T/F, multiline phrases, phone/tablet and tools shown/hidden:
+- Poke: balloons match pill colors, subtle independent float, spacious
+  target rows, tack tip only, shared 22 circles, no second pop on return;
+  survivors stationary, wrong survivor resets, correct advances.
+- Burn: composite flame 40% of stick, stationary ignition target only,
+  left-to-right parchment/text burn with edge and particles, safe return,
+  wrong retry and correct advance.
+- Step: all four variants, foot centered on selected answer, squash and
+  colored burst, adjacent rows/controls unchanged, retraction before
+  feedback, wrong restore. No variant tied to correctness.
+- Feeding: centered near mouths, not body/feet; independently tune
+  visible Playground-only contact ellipses; no debug in devotional.
+- Trash: repeat after 1.5 s rest, drag stops, miss restores, modal/
+  background pause, close/feedback/navigation cleanup; info remains hidden
+  at correct stage.
+- All: tune without reshuffling/clearing active elimination, reduced
+  motion, keyboard/single-tap, Check Bible, normal progression, no stale
+  overlays after teardown.

@@ -7,7 +7,7 @@ export function deliveryContact(point,rect,tolerance,viewport){
  return rect.width>0&&rect.height>0&&point.x>=viewport.left&&point.x<=viewport.right&&point.y>=viewport.top&&point.y<=viewport.bottom&&
   point.x>=rect.left-pad&&point.x<=rect.right+pad&&point.y>=rect.top-pad&&point.y<=rect.bottom+pad;
 }
-export function createDeliveryDrag({layer,available,contact,view,onDeliver,onReturn,singleTap,returnMs,reduced}){
+export function createDeliveryDrag({layer,available,contact,view,onDeliver,onReturn,onStart,singleTap,returnMs,reduced}){
  let active=null,returning=null,raf=null,disposed=false;
  function stop(){if(raf!==null)cancelAnimationFrame(raf);raf=null}
  function draw(item,point,scale=1){
@@ -39,12 +39,13 @@ export function createDeliveryDrag({layer,available,contact,view,onDeliver,onRet
  }
  function returnHome(item){
   stop();orient(item,0);
-  if(reduced()||!returnMs){clear(item);return}
+  const ms=typeof returnMs==='function'?returnMs():returnMs;
+  if(reduced()||!ms){clear(item);return}
   returning={item,from:item.point,age:0,last:null};
   function frame(ts){
    raf=null;if(!returning||disposed)return;
    const r=returning;r.age+=r.last===null?0:Math.min(50,ts-r.last);r.last=ts;
-   const f=Math.min(1,r.age/returnMs),e=f*f*(3-2*f),dest=rectCenter(item.source.getBoundingClientRect());
+   const f=Math.min(1,r.age/ms),e=f*f*(3-2*f),dest=rectCenter(item.source.getBoundingClientRect());
    draw(item,{x:r.from.x+(dest.x-r.from.x)*e,y:r.from.y+(dest.y-r.from.y)*e});
    if(f===1){returning=null;clear(item)}else raf=requestAnimationFrame(frame);
   }
@@ -66,7 +67,7 @@ export function createDeliveryDrag({layer,available,contact,view,onDeliver,onRet
    visual.node.style.width=visual.width+'px';visual.node.style.height=visual.height+'px';
    layer.append(visual.node);draw(active,point);
    // Keep the captured source hit-testable even though its visual is hidden.
-   source.style.opacity='0';
+   source.style.opacity='0';onStart?.(id);
    try{source.setPointerCapture(e.pointerId)}catch{}
    if(visual.wiggle&&!reduced())raf=requestAnimationFrame(wiggleFrame);
   });
@@ -95,5 +96,5 @@ export function createDeliveryDrag({layer,available,contact,view,onDeliver,onRet
    source.style.opacity='0';onDeliver(item);
   });
  }
- return {bind,cancel,draw,destroy(){disposed=true;cancel()}};
+ return {bind,cancel,draw,get busy(){return !!(active||returning)},destroy(){disposed=true;cancel()}};
 }

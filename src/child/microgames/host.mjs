@@ -45,6 +45,7 @@ export function createMicrogameHost({question,initial,maxChoices,makeGame,onUpda
   start(){if(disposed||started)return;started=true;game.start();game.setBlocked?.(pauses.size>0);if(state.result==='correct')game.settle('correct');reconcile()},
   setPaused(reason,value){if(disposed)return;if(value)pauses.add(reason);else pauses.delete(reason);game.setBlocked?.(pauses.size>0);reconcile();flushFeedback()},
   settings(){return disposed?[]:game.settings?.()??[]},
+  configure(config){if(disposed||!game.configure)return false;game.configure(config);return true},
   destroy(){if(disposed)return;disposed=true;running=false;pendingFeedback=null;game.destroy();game=null},
   get state(){return state},get running(){return running}
  };

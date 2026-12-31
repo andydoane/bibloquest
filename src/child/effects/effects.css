@@ -36,3 +36,8 @@
  100%{transform:translate(-50%,-50%) translate(calc(var(--fragment-start-x) + var(--fragment-end-x)),calc(var(--fragment-start-y) + var(--fragment-end-y)));opacity:0}
 }
 @media(prefers-reduced-motion:reduce){.effect-answer-burst .shared-spark{animation:none}}
+
+/* A narrow directional variant for the traveling parchment burn edge. */
+.effect-instance.effect-ember{animation-duration:.38s}
+.effect-ember .shared-spark,.effect-ember .shared-spark:nth-child(odd){width:var(--fragment-size);height:var(--fragment-size);border-radius:50%;background:var(--fragment-color);animation:burn-ember .38s ease-out both}
+@keyframes burn-ember{from{transform:translate(-50%,-50%) translate(0,var(--ember-y));opacity:1}to{transform:translate(-50%,-50%) translate(calc(var(--ember-x) - 12px),calc(var(--ember-y) - 35px));opacity:0}}

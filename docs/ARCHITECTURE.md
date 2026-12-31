@@ -311,6 +311,23 @@ the action slot; only these three games reclaim the central control band.
 The slot exposes a scoped info-visibility setter retaining grid geometry
 and disabling hidden input; Trash uses it after the final elimination
 animation and resets it on retry or teardown.
+D089 adds rendered normalized elliptical mouth contact and Playground-only
+overlay to delivery games; repeat lid cue uses an owned RAF loop with a
+stationary interval, stopped on drag, pause, settlement and teardown.
+Poke/Burn share elimination-game, elimination-geometry, elimination-art
+and tuning modules: stationary scrollable answer rows, screen-level
+tool/reaction layer, intentional one-elimination-per-drag, local survivor
+set. Host persists the survivor before the final elimination reaction
+and defers feedback until it completes. SVG clones recolor owner balloon
+path and preserve inline SMIL flame animation; SVG animation pauses with
+game lifecycle. Shared effects gain an opt-in ember variant and optional
+count, retaining existing defaults. Step owns a separate tap/reaction
+module, foot rotation bag in volatile preferences, lower-edge pill
+transform and shared burst; again host saves first. All six D089-affected
+games expose live config through the host in Playground; no progress
+storage outside the host, no reset of established answer order, no
+debug overlays in guided gameplay.
+
 
 
 src/child/finale/ contains a separate scored final quiz engine,

@@ -7,33 +7,37 @@ Owner-editable artwork: the owner may replace, optimize or resize existing image
 
 ## Current status — December 31, 2026
 
-### D088 — Dog, Cat and Trash refinements (candidate PR)
+### D089 — Poke, Burn, Step and delivery polish (candidate PR)
 
-Verified main `3d7ee367206b` (owner dog-bone and trail artwork push), no
-open PRs or D088 branch at start; all three baseline push workflows passed.
-D087 is merged and owner tested Dog on iPhone during an actual devotional;
-segmented caps mismatch multiline labels and lower area is cramped.
-D087/D088 full device acceptance remains pending.
+Verified main `3e8410aac81a` (owner new game artwork; all three push
+workflows green), D088 merged (#72), no open PRs at start. Owner confirms
+D088 working well and authorizes Phase 4 plus two carryovers.
 
-- Dog now displays normal colored pills; drag swaps to the original
-  `dog-bone.png` biscuit centered on the pointer, without rotation,
-  text or wiggle. Preserve stable subset, answers and feedback.
-- All three targets use the shared corner control bottom as default
-  alignment, freeing the central space for rows and dragging. Trash info
-  is hidden/noninteractive only after the final shrink completes; lid
-  remains unobstructed through snap/feedback and info returns on retry.
-- Cat fish rotates 90° clockwise, with a centered 15%-from-top tail
-  anchor and configurable ±15°/400 ms wiggle. Body-center contact follows
-  the swung geometry; reduced motion preserves orientation without wiggle.
-- No curriculum/save/reward changes. Register the existing owner biscuit
-  (112 inventory paths); retain the owner-editable artwork policy.
-- Local 94/94 focused Node tests and changed JS syntax pass; biscuit
-  PNG and Git blob verified. Full artwork/preview/site checks require
-  complete assets, runtime and dependencies (not available locally);
-  Chromium launch failed because its binary is unavailable.
-  No browser/device acceptance. CI and owner checks pending.
-- Next: review D088 CI and owner-test, then plan Phase 4 (Poke, Burn,
-  Step). Trail Jump polish remains deferred.
+- CM05/CM14: shared tip-drag elimination, spacious Plug-style layout,
+  stable max-three subset, all authored text preserved, any elimination
+  valid; final survivor saved by host before final reaction, feedback after.
+  Poke uses recolorable owner floating balloons and existing answer burst;
+  Burn uses composite match + 40%-height looping flame, stationary
+  ignition targets, left-to-right clipping and scoped ember variant.
+- CM15: tap ordinary answer, host saves before foot descend/squash/
+  shared burst/retract. Four original foot variations alternate skin
+  tones in an ephemeral shuffled bag; no correctness association.
+- Dog/Cat mouth ellipse 50%/35% center, 45%/18% axes; fish body and biscuit
+  center only. Trash repeating 750 ms cue / 1500 ms pause, suspended
+  on drag/modal/feedback and restarted on miss. D088 accepted.
+- New and delivery-game tuning changes live in Playground without
+  rerandomizing or discarding eliminations; debug zones are dev-only.
+  All nine assets registered unchanged (backup match not used in game).
+  No curriculum, rewards or saved schema changes.
+- Local 106 focused Node tests pass. New artwork format, exact Git blob
+  and functional hooks checked; changed module syntax and diff checked.
+  Full artwork inventory, full preview integration and preview/site
+  builds attempted but unavailable in this partial source snapshot
+  (missing other assets, Scripture runtime and Ajv). No working local
+  Chromium binary; browser/device testing and exact-head CI pending.
+- Next: review D089 CI, merge/test on phone and tablet if accepted.
+  Phase 5 rotation interactions (CM01/CM02) after acceptance. Trail Jump
+  polish remains deferred.
 
 ### D082 — Trail Jump and activity rotation (owner-tested)
 

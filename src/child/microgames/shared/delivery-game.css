@@ -19,7 +19,5 @@
 /* The outer ghost follows the finger; the inner pivot swings around the tail. */
 .delivery-fish-pivot{position:relative;width:100%;height:100%;transform-origin:50% 15%}
 .delivery-fish-art{position:absolute;left:50%;top:50%;max-width:none;object-fit:contain;transform:translate(-50%,-50%) rotate(90deg)}
-.delivery-lid.delivery-ready img{animation:delivery-wiggle var(--lid-wiggle) ease-in-out 1}
-@keyframes delivery-wiggle{0%,100%{transform:rotate(0)}25%,75%{transform:rotate(12deg)}50%{transform:rotate(-12deg)}}
-.delivery-game[data-blocked=true] .delivery-ready img{animation-play-state:paused}
+.delivery-contact-zone{position:absolute;pointer-events:none;border:2px dashed var(--blue);background:#40b9c54d;border-radius:50%;z-index:2}
 @media(prefers-reduced-motion:reduce){.delivery-lid.delivery-ready img{animation:none}.delivery-lid.delivery-ready{outline:2px solid var(--yellow);border-radius:10px}}

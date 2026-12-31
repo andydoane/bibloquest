@@ -1,6 +1,6 @@
 import {img,el} from '../../ui-shell.mjs';
 import {createDeliveryDrag,deliveryContact,rectCenter} from './delivery-drag.mjs';
-import {createElimination,lidGeometry,trashDestination,TRASH_LID,deliveryDockGeometry,FISH_ANCHOR_Y} from './delivery-geometry.mjs';
+import {createElimination,lidGeometry,trashDestination,TRASH_LID,deliveryDockGeometry,FISH_ANCHOR_Y,feedingZone,ellipseContact,lidWiggleAngle} from './delivery-geometry.mjs';
 
 const art=(name,cls='')=>{const n=img('challenge-microgames/'+name,cls);n.draggable=false;return n};
 const colors=['orange','yellow','green','blue','purple'];
@@ -17,6 +17,9 @@ export function createDeliveryGame({root,animationRoot=root,options,answer,mode,
  const elimination=createElimination(options.map(o=>o.id));
  let running=false,blocked=false,disposed=false,settled=false,submitting=false,awaiting=false,closed=false;
  let animation=null,raf=null,latest=null,delivered=null;
+ const zone=!trash&&controls.playground?el('span','delivery-contact-zone'):null;
+ if(zone){zone.setAttribute('aria-hidden','true');dock.append(zone)}
+ let cueFrame=null,cueAge=0,cueLast=null;
  const lid=trash?el('button','delivery-lid'):null;
  if(lid){lid.type='button';lid.setAttribute('aria-label','Close trash can to submit remaining answer');lid.append(art('trash-can-lid.png'));dock.append(lid)}
  function visual(option,i){
@@ -33,6 +36,18 @@ export function createDeliveryGame({root,animationRoot=root,options,answer,mode,
   return running&&!blocked&&!disposed&&!settled&&!submitting&&!awaiting&&!animation&&
    (id===LID?trash&&elimination.survivor!==null&&!closed:!trash||elimination.canEliminate(id));
  }
+ function stopCue(){
+  if(cueFrame!==null)cancelAnimationFrame(cueFrame);cueFrame=null;cueAge=0;cueLast=null;
+  if(lid)lid.children[0].style.transform='';
+ }
+ function cueReady(){return !!lid&&available(LID)&&!drag.busy&&!motion.matches}
+ function cueTick(ts){
+  cueFrame=null;if(!cueReady()){stopCue();return}
+  cueAge+=cueLast===null?0:Math.min(50,ts-cueLast);cueLast=ts;
+  const art=lid.children[0];art.style.transform='rotate('+lidWiggleAngle(cueAge,config.wiggleMs,config.wigglePauseMs)+'deg)';
+  cueFrame=requestAnimationFrame(cueTick);
+ }
+ function syncCue(){if(!cueReady()){stopCue();return}if(cueFrame===null)cueFrame=requestAnimationFrame(cueTick)}
  function update(){
   if(disposed)return;
   const screen=layer.getBoundingClientRect(),f=field.getBoundingClientRect();
@@ -56,13 +71,17 @@ export function createDeliveryGame({root,animationRoot=root,options,answer,mode,
    r.source.disabled=!available(r.option.id);
    r.source.style.visibility=settled||eliminated||delivered?.id===r.option.id?'hidden':'';
   }
+  if(zone){
+   const z=feedingZone(target.getBoundingClientRect(),config),d=dock.getBoundingClientRect();
+   zone.style.left=(z.x-d.left-z.rx)+'px';zone.style.top=(z.y-d.top-z.ry)+'px';
+   zone.style.width=2*z.rx+'px';zone.style.height=2*z.ry+'px';zone.hidden=!config.showZone||settled;
+  }
   if(lid){
    const g=lidGeometry(target.getBoundingClientRect()),dr=dock.getBoundingClientRect(),pos=closed?g.closed:g.home;
    lid.style.width=g.width+'px';lid.style.height=g.height+'px';lid.style.left=(pos.x-dr.left-g.width/2)+'px';lid.style.top=(pos.y-dr.top-g.height/2)+'px';
-   lid.style.setProperty('--lid-wiggle',config.wiggleMs+'ms');
    lid.disabled=!available(LID);lid.classList.toggle('delivery-ready',elimination.survivor!==null&&!animation&&!awaiting&&!closed);
    lid.style.visibility=settled?'hidden':'';
-   controls.setInfoVisible?.(!settled&&(elimination.survivor===null||!!animation&&!awaiting&&!submitting&&!closed));
+   controls.setInfoVisible?.(!settled&&(elimination.survivor===null||!!animation&&!awaiting&&!submitting&&!closed));syncCue();
   }
  }
  function stop(){if(raf!==null)cancelAnimationFrame(raf);raf=null;latest=null}
@@ -82,6 +101,7 @@ export function createDeliveryGame({root,animationRoot=root,options,answer,mode,
   if(f===1)finishAnimation();else sync();
  }
  function deliveredItem(item){
+  stopCue();
   if(!available(item.id)){item.node.remove();item.source.style.opacity='';update();return}
   if(trash&&item.id!==LID){
    if(!elimination.eliminate(item.id)){item.node.remove();item.source.style.opacity='';update();return}
@@ -94,11 +114,13 @@ export function createDeliveryGame({root,animationRoot=root,options,answer,mode,
    item.node.remove();item.source.style.opacity='';delivered=null;submitting=false;update();
   }
  }
- const drag=createDeliveryDrag({layer,available,singleTap:()=>preferences.singleTap===true,reduced:()=>motion.matches,returnMs:config.returnMs,
+ const drag=createDeliveryDrag({layer,available,singleTap:()=>preferences.singleTap===true,reduced:()=>motion.matches,returnMs:()=>config.returnMs,
   contact:(id,point)=>{
    // Delivery is recognized by the moving visual's center reaching the
    // visible target (with forgiving tolerance); trash then shrinks to its opening.
-   return deliveryContact(point,target.getBoundingClientRect(),config.contactTolerance,layer.getBoundingClientRect());
+   const r=target.getBoundingClientRect(),v=layer.getBoundingClientRect();
+   return trash?deliveryContact(point,r,config.contactTolerance,v):
+    point.x>=v.left&&point.x<=v.right&&point.y>=v.top&&point.y<=v.bottom&&ellipseContact(point,feedingZone(r,config));
   },
   view(id,rect){
    const n=el('div','delivery-moving');n.setAttribute('aria-hidden','true');
@@ -114,13 +136,14 @@ export function createDeliveryGame({root,animationRoot=root,options,answer,mode,
      wiggle:{node:pivot,degrees:config.wiggleDegrees,cycleMs:config.wiggleCycleMs}};
    }
    const r=rows.find(r=>r.option.id===id);n.append(visual(r.option,r.i));return {node:n,width:rect.width,height:rect.height}
-  },onDeliver:deliveredItem,onReturn:update});
+  },onDeliver:deliveredItem,onReturn:update,onStart:stopCue});
  for(const row of rows)drag.bind(row.source,row.option.id);
  if(lid)drag.bind(lid,LID);
  const resize=new ResizeObserver(()=>{drag.cancel();update()});resize.observe(field);resize.observe(animationRoot);
  const motionChange=()=>{drag.cancel();if(motion.matches&&animation&&!blocked)finishAnimation();update()};motion.addEventListener?.('change',motionChange);
  return {
   start(){update()},
+  configure(next){drag.cancel();Object.assign(config,next);stopCue();update()},
   resume(){if(disposed||settled)return;running=true;update();sync()},
   pause(){running=false;drag.cancel();update();sync()},
   setBlocked(value){blocked=value;if(value)drag.cancel();update();sync()},
@@ -136,6 +159,6 @@ export function createDeliveryGame({root,animationRoot=root,options,answer,mode,
    }
   },
   settle(result){settled=result==='correct';awaiting=false;submitting=false;closed=false;delivered=null;elimination.reset();for(const r of rows)r.source.style.opacity='';if(lid)lid.style.opacity='';update();stop()},
-  destroy(){disposed=true;running=false;if(trash)controls.setInfoVisible?.(true);drag.destroy();stop();resize.disconnect();motion.removeEventListener?.('change',motionChange);field.remove();layer.remove();animation=null;delivered=null}
+  destroy(){disposed=true;running=false;if(trash)controls.setInfoVisible?.(true);drag.destroy();stop();stopCue();resize.disconnect();motion.removeEventListener?.('change',motionChange);field.remove();layer.remove();animation=null;delivered=null}
  };
 }

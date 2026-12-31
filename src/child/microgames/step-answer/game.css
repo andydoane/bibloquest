@@ -1,0 +1,13 @@
+.step-game{width:100%;flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.step-answers{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:var(--step-gap);padding:8px}
+.step-target{flex:none;width:76%;border:0;padding:0;background:none;color:var(--charcoal);font:inherit;min-height:var(--step-row);touch-action:manipulation}
+.step-target:disabled{opacity:1}
+.step-target:focus-visible{outline:3px solid var(--off-white);outline-offset:3px;border-radius:999px}
+.step-label{display:flex;align-items:center;justify-content:center;min-width:0;width:100%;min-height:var(--step-row);transform-origin:50% 100%;pointer-events:none;box-shadow:0 4px 0 #0004;font-size:clamp(16px,min(calc(3.2 * var(--u)),4.1cqh),32px);padding:8px 12px;text-align:center;text-wrap:balance;overflow-wrap:anywhere}
+.step-label[data-color=orange]{background:var(--orange);color:var(--charcoal)}
+.step-label[data-color=yellow]{background:var(--yellow);color:var(--charcoal)}
+.step-label[data-color=green]{background:var(--green);color:var(--charcoal)}
+.step-label[data-color=blue]{background:var(--blue);color:var(--charcoal)}
+.step-label[data-color=purple]{background:var(--purple);color:var(--off-white)}
+.step-foot{position:absolute;transform:translate(-50%,-100%);pointer-events:none;max-width:none;object-fit:contain;z-index:2}
+.step-reduced{outline:3px solid var(--off-white)}

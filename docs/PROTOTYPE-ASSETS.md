@@ -174,3 +174,17 @@ Register the existing file in the artwork path inventory; no source
 artwork edited. The original bone-end SVG remains registered but is no
 longer used by the Dog game. The owner-editable artwork policy applies:
 the SHA-256 value is provenance only, not an enforcement requirement.
+
+## D089 — Elimination and impact artwork
+
+Owner main `3e8410aac81a` supplies nine originals under
+`public/assets/challenge-microgames/`: `balloon.svg` (functional
+`balloon` recolor ID), `thumbtack.png` (556 × 969), `matchstick-no-tip.png`
+(99 × 740), `matchstick-flame.svg` (looping SMIL, square viewBox),
+backup `matchstick.png`, `foot-light.png`, `foot-dark.png`,
+`foot-shoe-light.png`, `foot-shoe-dark.png` (each 884 × 2141).
+Displayed flame height is 40% of the stick's height by default; maintain
+the visible base alignment. Preserve aspect ratios and functional SVG
+hooks. Nine inventory entries record provenance only; source artwork
+unchanged. Validation checks presence, format, balloon ID and looping
+flame animation rather than exact dimensions/checksums.
