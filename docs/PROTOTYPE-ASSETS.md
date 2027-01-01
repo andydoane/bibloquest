@@ -225,3 +225,7 @@ the actual wrong-answer `SPLAT_SVG` path from the owner's BibloZoo
 Verse Splat (ios-prep), preserving the shape as an editable recolorable
 mask. It is used for both results. The older paint splats remain registered
 but are not used for this interaction. No other art changes.
+
+## D093 — Squircle and door
+
+Owner-provided `challenge-microgames/squircle.svg` is a recolorable CSS mask for Unscramble tiles. `challenge-microgames/door_opening.glb` is a self-contained glTF 2 binary with a named DoorOpen animation from closed to open; preserve that contract when replacing the model. Historical manifest digests are provenance rather than byte locks. Vendored Three.js r188 and required GLTFLoader helpers are served locally from `vendor/three/` with the included MIT LICENSE; preserve their compatible revision.

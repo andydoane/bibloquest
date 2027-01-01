@@ -7,6 +7,26 @@ Owner-editable artwork: the owner may replace, optimize or resize existing image
 
 ## Current status — January 1, 2027
 
+### D093 — Door knock and D092 refinements (candidate PR)
+
+Main at start: `acc0a07e5ed9`; D092 merged and owner-tested. D093 adds CM19
+using the owner’s GLB and unmodified local Three.js r188. Responsive two to four
+doors; three timely same-door taps; no visible count; labels are not targets.
+Correct opens once and stays open before the shared popup; incorrect closed
+door wobbles. Single renderer, pause/cleanup, accessible static fallback.
+
+Bouncing: equal third half-width legend, correct-only 200 ms splat and colored
+circle burst. Fish: taut retrieval, other fish keep moving. Cars: minimum five
+wheel widths. Food Slice: two-line corners match single-line radius. Unscramble:
+owner squircle tiles with white/charcoal glyphs.
+
+68 microgame tests and 126 total locally runnable preview tests passed.
+Full integration/build/asset inventory cannot run from incomplete snapshot;
+see TESTING.md. Normal guided-device playthrough, WebGL/browser appearance and
+exact-head CI remain pending. No new curriculum, reward or storage fields.
+19 single-answer games have candidate implementations; four multi-answer
+defaults unchanged; Trail Jump polish still deferred.
+
 ### D092 — Final planned single-answer microgames and D091 polish (candidate PR)
 
 Verified main `9cafd14dc7e0`: D091 PR #75 merged and owner tested.

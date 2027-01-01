@@ -29,6 +29,8 @@ import {FISH,CARS,BOUNCE} from './shared/moving-config.mjs';
 import {createUnscramble} from './unscramble/game.mjs';
 import {UNSCRAMBLE} from './unscramble/config.mjs';
 import {eligibleWord} from './unscramble/geometry.mjs';
+import {createKnockDoor} from './knock-door/game.mjs';
+import {DOOR} from './knock-door/config.mjs';
 const movingLayout=Object.freeze({questionPreset:'compact',playLayout:'edge-to-edge',maxChoices:4});
 const animalFeedback=animal=>Object.freeze({correct:'challenge-microgames/'+animal+'-correct.png',retry:'challenge-microgames/'+animal+'-incorrect.png'});
 const choiceFormats=Object.freeze(['singleWordChoice','multipleChoice','trueFalse','fillBlank']);
@@ -52,7 +54,8 @@ export const MICROGAMES=Object.freeze([
  choiceGame('fish-answer','Fish the Answer','Tap the fish carrying the correct answer.',createFishAnswer,FISH,movingLayout),
  choiceGame('car-answers','Car Answers','Tap the car carrying the correct answer.',createCarAnswers,CARS,movingLayout),
  choiceGame('bouncing-answers','Bouncing Answers','Find the correct answer above, then tap its matching bouncing target.',createBouncingAnswers,BOUNCE,movingLayout),
- choiceGame('unscramble','Unscramble','Tap the letters in order to spell the answer.',createUnscramble,UNSCRAMBLE,{formats:Object.freeze(['singleWordChoice','multipleChoice','fillBlank']),eligible:eligibleWord,wordAssembly:true,questionPreset:'compact'})
+ choiceGame('unscramble','Unscramble','Tap the letters in order to spell the answer.',createUnscramble,UNSCRAMBLE,{formats:Object.freeze(['singleWordChoice','multipleChoice','fillBlank']),eligible:eligibleWord,wordAssembly:true,questionPreset:'compact'}),
+ choiceGame('knock-door','Knock on the Door','Knock three times quickly on the door of the correct answer!',createKnockDoor,DOOR,{maxChoices:4,questionPreset:'compact'})
 ]);
 export function compatibleGames(question){return MICROGAMES.filter(game=>game.enabled!==false&&game.formats.includes(question.kind)&&(!game.eligible||game.eligible(question)))}
 // Prefer an eligible game not yet seen in this devotional; once eligible

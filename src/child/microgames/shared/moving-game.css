@@ -38,3 +38,6 @@
 .moving-catch-layer{overflow:hidden;z-index:6}
 .moving-catch-layer .moving-target{pointer-events:none}
 .moving-catch-layer .moving-hook-art>svg{display:block;position:static;overflow:visible;transform-origin:center}
+
+.moving-legend-row:has(.moving-legend-half){justify-content:flex-start}
+.moving-legend-pill.moving-legend-half{flex:0 0 calc((100% - 8px)/2);box-sizing:border-box}

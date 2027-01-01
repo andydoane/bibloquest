@@ -38,9 +38,9 @@ export function scrambleLayout(count,width,height,config,random=Math.random){
  // Extra room for the 115% entrance pop; never shrink touch targets
  // below 48 CSS px and keep the glyph itself at least 36 CSS px.
  for(let size=Math.min(config.letterSize,Math.floor(width*.42),Math.floor(fieldHeight*.52));size>=42;size-=3){
-  const tile=Math.max(48,Math.ceil(size*1.15)),points=scatterLetters(count,width,fieldHeight,tile,config.separation,random);
+  const tile=Math.max(48,Math.ceil(size*1.45)),points=scatterLetters(count,width,fieldHeight,tile,config.separation,random);
   if(points)return {square,gap,size,tile,fieldHeight,points};
  }
- const tile=48,points=scatterLetters(count,width,fieldHeight,tile,config.separation,random);
+ const tile=52,points=scatterLetters(count,width,fieldHeight,tile,config.separation,random);
  return points?{square,gap,size:36,tile,fieldHeight,points}:null;
 }

@@ -33,9 +33,9 @@ export function createFoodSlice({root,options,questionKind,answer,preferences={}
     if(lines&&lines.length*f*1.16+16<h*.45){fit={font:f,lines,width:Math.max(48,...lines.map(measure))+28};break}
    }
    if(!fit){fitFailed=true;break}
-   t.b.style.fontSize=fit.font+'px';t.b.style.width=fit.width+'px';t.b.textContent=fit.lines.join('\n');
+   t.b.style.fontSize=fit.font+'px';t.b.style.width=fit.width+'px';t.b.textContent=fit.lines.join('\n');t.b.dataset.lines=String(fit.lines.length);t.b.style.borderRadius=fit.lines.length===2?Math.max(48,fit.font*1.16+16)/2+'px':'';
   }
-  if(fitFailed){for(const t of targets){t.b.style.fontSize='18px';t.b.style.width='';t.b.textContent=t.option.label}}
+  if(fitFailed){for(const t of targets){t.b.style.fontSize='18px';t.b.style.width='';t.b.textContent=t.option.label;t.b.style.borderRadius='';t.b.dataset.lines='1'}}
  }
  function still(){return staticMode||fitFailed}
  function margin(t){return Math.max(.18,(t.b.offsetHeight+t.b.offsetWidth*Math.sin(tuning.rotationRange*Math.PI/360))/Math.max(1,stage.clientHeight)/2+.05)}
@@ -96,7 +96,7 @@ export function createFoodSlice({root,options,questionKind,answer,preferences={}
    const origin=position(t),w=t.b.offsetWidth,h=t.b.offsetHeight,style=getComputedStyle(t.b);
    const parts=['left','right'].map(side=>{
     const node=document.createElement('span');node.className='food-slice-half '+side;node.dataset.answer=id;node.textContent=t.b.textContent;
-    node.style.width=w+'px';node.style.height=h+'px';node.style.fontSize=style.fontSize;if(!tf){node.style.background=t.b.style.background;}node.setAttribute('aria-hidden','true');stage.append(node);
+    node.style.width=w+'px';node.style.height=h+'px';node.style.fontSize=style.fontSize;if(!tf){node.style.background=t.b.style.background;node.style.borderRadius=t.b.style.borderRadius;}node.setAttribute('aria-hidden','true');stage.append(node);
     place(node,splitPosition(origin,side,0,tuning));return {node,side};
    });
    awaitingFeedback=true;reaction={origin,parts,age:0,done};draw();field.dataset.gamePaused=String(blocked);
