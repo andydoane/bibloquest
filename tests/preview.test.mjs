@@ -93,7 +93,7 @@ test('static preview exports only child-facing files and works below a path pref
  const {buildPreview}=await import('../scripts/build-preview.mjs');
  const parent=await mkdtemp(join(tmpdir(),'bibloquest-test-'));t.after(()=>rm(parent,{recursive:true,force:true}));
  const out=await buildPreview(parent);
- const top=(await readdir(out)).sort();assert.deepEqual(top,['.nojekyll','api','app.html','index.html','public','src']);
+ const top=(await readdir(out)).sort();assert.deepEqual(top,['.nojekyll','api','app.html','index.html','public','src','vendor']);
  const html=await readFile(join(out,'index.html'),'utf8');assert.match(html,/src="\.\/src\/child\/preview.mjs"/);assert.match(html,/data-device="auto"/);
  const entry=await readFile(join(out,'app.html'),'utf8');assert.match(entry,/data-entry="app"/);assert.match(entry,/Content-Security-Policy/);assert.match(entry,/src="\.\/src\/child\/preview.mjs"/);assert.doesNotMatch(entry,/id="(?:tools|mode|device|test-date|screen|show-tools)"/);
  for(const path of ['src/child/story-catalog.mjs','src/child/story-selection.mjs','src/child/app-testing.mjs','src/child/profile-store.mjs'])assert.ok((await readFile(join(out,path))).length>0);
