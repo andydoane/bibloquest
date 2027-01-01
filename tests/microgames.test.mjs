@@ -60,7 +60,7 @@ test('destroy during reaction prevents later feedback',()=>{
 });
 
 test('eligibility takes precedence, unused games first, no adjacent repeat when possible, standard fallback',()=>{
- const expected=['inflate-answer','tap-answer','spin-answer','plug-answer','insert-key','feed-dog','feed-cat','trash-answers','poke-answers','burn-answers','step-answer','rotate-arrow','rotating-answers','fish-answer','car-answers','bouncing-answers'];
+ const expected=['food-slice','inflate-answer','tap-answer','spin-answer','plug-answer','insert-key','feed-dog','feed-cat','trash-answers','poke-answers','burn-answers','step-answer','rotate-arrow','rotating-answers','fish-answer','car-answers','bouncing-answers'];
  for(const kind of ['singleWordChoice','multipleChoice','fillBlank'])assert.deepEqual(compatibleGames({kind}).map(g=>g.id),expected);
  for(const kind of ['recap','matching','sequence','multipleSelect','categorization'])assert.equal(selectMicrogame({kind}),null);
  const q={kind:'multipleChoice'},history=[];
@@ -69,9 +69,9 @@ test('eligibility takes precedence, unused games first, no adjacent repeat when 
   assert.notEqual(g.id,history.at(-1));history.push(g.id);
  }
  assert.deepEqual(history.slice(0,expected.length),expected);
- assert.equal(selectMicrogame({kind:'trueFalse'},history,()=>0).id,'food-slice');
+ assert.notEqual(selectMicrogame({kind:'trueFalse'},history,()=>0).id,history.at(-1));
  assert.equal(selectMicrogame(q,[],()=>.999).id,'bouncing-answers');
- assert.equal(microgameById(q,'food-slice'),null);assert.equal(microgameById(q,'tap-answer').id,'tap-answer');
+ assert.equal(microgameById(q,'food-slice').id,'food-slice');assert.equal(microgameById(q,'tap-answer').id,'tap-answer');
 });
 const choiceQuestion={id:'q1',kind:'multipleChoice',prompt:'Choose.',choices:[{id:'true',text:'A real authored phrase'},{id:'b',text:'Another phrase'},{id:'false',text:'Not a boolean label'}],correctChoiceId:'b'};
 test('host passes original authored labels and saved order, including IDs that look like booleans',()=>{
@@ -95,12 +95,17 @@ test('faster Food Slice preserves arc and lanes, stronger exit, and accepts boun
 // Minimal controlled DOM and RAF for actual factory/host interaction tests.
 // No browser rendering or physical touch behavior is inferred from this harness.
 function withActionDom(run,{reduced=false}={}){
- const names=['document','matchMedia','ResizeObserver','requestAnimationFrame','cancelAnimationFrame','getComputedStyle'];
+ const names=['document','matchMedia','MutationObserver','ResizeObserver','requestAnimationFrame','cancelAnimationFrame','getComputedStyle'];
  const saved=Object.fromEntries(names.map(k=>[k,globalThis[k]]));
  let clock=0,sequence=0;const jobs=new Map();
  class Node{
   constructor(tag){this.tag=tag;this.children=[];this.dataset={};this.attrs={};this.handlers={};this.style={setProperty:(k,v)=>{this.style[k]=v}};this.classList={add:k=>{if(!this.classList.contains(k))this.className+=' '+k},contains:k=>this.className.split(' ').includes(k),toggle:(k,v)=>{const set=new Set(this.className.split(' '));v?set.add(k):set.delete(k);this.className=[...set].join(' ')}};this.className='';this.disabled=false}
   get firstChild(){return this.children[0]}
+  get clientWidth(){return 300}
+  get clientHeight(){return 400}
+  get offsetWidth(){return parseFloat(this.style.width)||100}
+  get offsetHeight(){return parseFloat(this.style.height)||48}
+  matches(){return false}
   replaceChildren(...nodes){this.children=[];this.append(...nodes)}
   getContext(){return null}
   append(...nodes){for(const n of nodes){n.parent=this;this.children.push(n)}}
@@ -135,7 +140,7 @@ function withActionDom(run,{reduced=false}={}){
  globalThis.document={createElement:t=>new Node(t),createElementNS:(ns,t)=>new Node(t)};
  globalThis.getComputedStyle=()=>({backgroundColor:'rgb(255, 163, 81)',getPropertyValue:()=>''});
  globalThis.matchMedia=()=>({matches:reduced,addEventListener(){},removeEventListener(){}});
- globalThis.ResizeObserver=class{observe(){}disconnect(){}};
+ globalThis.ResizeObserver=class{observe(){}disconnect(){}};globalThis.MutationObserver=globalThis.ResizeObserver;
  globalThis.requestAnimationFrame=fn=>{jobs.set(++sequence,fn);return sequence};
  globalThis.cancelAnimationFrame=id=>jobs.delete(id);
  const tick=ms=>{for(let i=0;i<=ms;i+=20){clock+=20;const fns=[...jobs.values()];jobs.clear();for(const fn of fns)fn(clock)}};
@@ -143,11 +148,11 @@ function withActionDom(run,{reduced=false}={}){
  function mount(id,config,preferences={},q=choiceQuestion,playground=false){
   const game=microgameById(q,id);let infoVisible=true;
   let action=null;const controls={playground,updateAction:(label,fn,opts)=>{action={label,fn,...opts}},cornerBounds:()=>({bottom:380}),setInfoVisible:v=>{infoVisible=v}};
-  const host=createMicrogameHost({question:q,initial:newPresentation(q,()=>.999),maxChoices:game.maxChoices,makeGame:opts=>game.create({root,animationRoot:screen,...opts,config,preferences,controls}),onUpdate:s=>calls.push('save:'+s.result),onFeedback:(result,done)=>{calls.push('feedback:'+result);feedback=done},onSolved:yes=>calls.push('solved:'+yes)});
+  const host=createMicrogameHost({question:q,initial:newPresentation(q,()=>.999),maxChoices:game.maxChoices,wordAssembly:game.wordAssembly,makeGame:opts=>game.create({root,animationRoot:screen,...opts,config,preferences,controls}),onUpdate:s=>calls.push('save:'+s.result),onFeedback:(result,done)=>{calls.push('feedback:'+result);feedback=done},onSolved:yes=>calls.push('solved:'+yes)});
   host.start();
   const rotation=id==='rotate-arrow'||id==='rotating-answers';
   const buttons=(rotation?root.children[0].children:root.children[0].children[0].children).filter(n=>n.tag==='button');
-  const layer=screen.children[1]??root.children[0].children[1];
+  const layer=screen.children[1]??root.children[0].children[1]??root.children[0];
   return {host,layer,get action(){return action},rotationTool:rotation?root.children[0].children[1].children[1]:null,get infoVisible(){return infoVisible},moving:layer.children[0],buttons,tool:layer.children.find(n=>['connection-tool','elimination-tool'].includes(n.className)),lid:root.children[0].children[1]?.children.find(n=>n.className==='delivery-lid'),answer:id=>buttons.find(n=>n.dataset.answer===id)};
  }
  try{run({root,screen,calls,mount,tick,finish:()=>feedback(),jobs})}finally{for(const k of names){if(saved[k]===undefined)delete globalThis[k];else globalThis[k]=saved[k]}}
@@ -785,3 +790,65 @@ test('D091 fish without loaded artwork uses readable answer buttons',()=>withAct
  const field=root.children[0];assert.equal(field.dataset.static,'true');
  field.children.at(-1).children.find(n=>n.dataset.answer==='true').event('click');assert.deepEqual(calls,['save:correct','feedback:correct']);g.host.destroy();assert.equal(jobs.size,0);
 }));
+
+test('D092 Food Slice flight bag cycles all three identities without adjacent repeats',async()=>{
+ const {createFlightBag}=await import('../src/child/microgames/food-slice/physics.mjs');
+ const ids=['a','b','c'],next=createFlightBag(ids,()=>.999);
+ const sequence=Array.from({length:18},next);
+ for(let i=0;i<sequence.length;i+=3)assert.deepEqual(sequence.slice(i,i+3).sort(),ids);
+ for(let i=1;i<sequence.length;i++)assert.notEqual(sequence[i],sequence[i-1]);
+ for(const kind of ['trueFalse','singleWordChoice','multipleChoice','fillBlank'])assert.equal(microgameById({kind},'food-slice').maxChoices,3);
+});
+test('D092 Unscramble is eligible only for alphabetic one-word correct answers, regardless of decoys',async()=>{
+ const {wordLetters,eligibleWord,scrambleLayout}=await import('../src/child/microgames/unscramble/geometry.mjs');
+ const q={...choiceQuestion,choices:[{id:'a',text:'A long phrase'},{id:'b',text:'David'},{id:'c',text:'Another phrase'}]};
+ for(const kind of ['singleWordChoice','multipleChoice','fillBlank'])assert.ok(microgameById({...q,kind},'unscramble'));
+ for(const kind of ['trueFalse','matching','sequence','multipleSelect','categorization'])assert.equal(eligibleWord({...q,kind}),false);
+ for(const text of ['David and Saul','42','one-word',' David ','','ß'])assert.equal(wordLetters(text),null);
+ assert.deepEqual(wordLetters('David'),['D','A','V','I','D']);
+ const plan=scrambleLayout(7,320,340,{letterSize:82,squareSize:56,separation:12},()=>.5);assert.ok(plan);assert.ok(plan.tile>=48&&plan.square>=28);
+ for(const [i,p] of plan.points.entries()){assert.ok(p.x>=0&&p.y>=0&&p.x+plan.tile<=320&&p.y+plan.tile<=plan.fieldHeight);for(const q of plan.points.slice(i+1))assert.ok(Math.abs(p.x-q.x)>=plan.tile||Math.abs(p.y-q.y)>=plan.tile)}
+ assert.equal(scrambleLayout(14,240,110,{letterSize:82,squareSize:56,separation:12}),null);
+});
+test('D092 Unscramble repeated letters are interchangeable; wrong tap preserves progress and final saves once',()=>withActionDom(({mount,root,tick,calls,finish,jobs})=>{
+ const q={...choiceQuestion,choices:[{id:'a',text:'A longer phrase'},{id:'b',text:'David'},{id:'c',text:'Saul'}]};
+ const g=mount('unscramble',{staggerMs:0,popMs:0,transferMs:100},{},q);
+ const [progress,scene]=root.children[0].children,find=letter=>scene.children.filter(n=>n.dataset.letter===letter&&!n.hidden);
+ assert.equal(root.children[0].dataset.fallback,'false');assert.equal(find('D').length,2);
+ find('D')[1].event('click');tick(140);assert.equal(progress.children[0].textContent,'D');assert.deepEqual(calls,[]);
+ find('I')[0].event('click');assert.deepEqual(calls,['feedback:retry']);finish();
+ assert.equal(progress.children[0].textContent,'D');assert.equal(find('I').length,1);
+ for(const letter of ['A','V','I']){find(letter)[0].event('click');tick(140)}
+ find('D')[0].event('click');assert.equal(calls.at(-1),'save:correct');
+ tick(140);assert.equal(calls.at(-1),'feedback:correct');assert.equal(progress.children.map(n=>n.textContent).join(''),'DAVID');
+ finish();g.host.destroy();assert.equal(jobs.size,0);assert.equal(calls.filter(x=>x==='save:correct').length,1);
+}));
+test('D092 elliptical blob collision uses visible height; legends never exceed two rows',async()=>{
+ const {blobRadii,bounceStep,legendRows}=await import('../src/child/microgames/shared/moving-geometry.mjs');
+ const r=blobRadii(100,false);assert.ok(r.ry<30&&r.rx>49);assert.equal(blobRadii(100,true).ry,50);
+ const items=[{...r,x:100,y:100,vx:0,vy:20},{...r,x:100,y:170,vx:0,vy:-20}];
+ bounceStep(items,300,300,.1);assert.equal(items[0].vy,20);bounceStep(items,300,300,.4);assert.ok(items[0].vy<0);
+ const options=['David','Saul','Jesse','Goliath'].map((label,i)=>({id:String(i),label}));
+ assert.equal(legendRows(options,300,s=>s.length*10).length,2);
+ assert.equal(legendRows(options.map(o=>({...o,label:'ImpossibleWithoutWrapping'})),300,s=>s.length*10),null);
+});
+test('D092 hook sizing derives from body height and mirrors both anchors',async()=>{
+ const {hookGeometry}=await import('../src/child/microgames/shared/moving-geometry.mjs');
+ const a={ratio:2,eye:{x:.2,y:.1,diameter:.03},tip:{x:.75,y:.6}};
+ const right=hookGeometry(a,48,1.5,1),left=hookGeometry(a,48,1.5,-1);
+ assert.equal(right.height,72);assert.equal(right.width,36);assert.equal(left.tip.x,.25);assert.equal(left.eye.x,.8);assert.equal(left.eye.diameter,.03);assert.equal(left.mirror,true);assert.equal(right.mirror,false);
+});
+test('D092 correct Verse Splat impact persists through feedback, then is removed on destroy',()=>withActionDom(({mount,root,tick,calls,finish,jobs})=>{
+ const g=mount('bouncing-answers',{splatMs:300},{},{kind:'trueFalse',correct:true});
+ const scene=root.children[0].children.at(-1);scene.children.find(n=>n.dataset.answer==='true').event('click');
+ const splat=scene.children.find(n=>n.className==='moving-splat');assert.match(splat.style.maskImage,/answer-impact-splat\.svg/);
+ tick(340);assert.equal(splat.style.opacity,'1');assert.ok(scene.children.includes(splat));assert.equal(calls.at(-1),'feedback:correct');
+ finish();assert.ok(scene.children.includes(splat));g.host.destroy();assert.equal(jobs.size,0);assert.ok(!scene.children.includes(splat));
+}));
+test('D092 other visible cars keep moving while correct car exits and during feedback',()=>{const random=Math.random;Math.random=()=>.999;try{withActionDom(({mount,root,tick,calls,jobs})=>{
+ const g=mount('car-answers',{zoomMs:400},{},{kind:'trueFalse',correct:true});const scene=root.children[0].children.at(-1);
+ tick(1700);const correct=scene.children.find(n=>n.dataset.answer==='true'),other=scene.children.find(n=>n.dataset.answer==='false');
+ assert.equal(other.style.visibility,'');const before=other.style.transform;correct.event('click');tick(160);assert.notEqual(other.style.transform,before);
+ tick(280);assert.equal(calls.at(-1),'feedback:correct');const after=other.style.transform;tick(120);assert.notEqual(other.style.transform,after);
+ tick(7000);assert.equal(other.style.visibility,'hidden');const last=other.style.transform;tick(3000);assert.equal(other.style.transform,last);g.host.destroy();assert.equal(jobs.size,0);
+})}finally{Math.random=random}});

@@ -30,3 +30,11 @@
 .moving-poof{position:absolute;border-radius:50%;background:var(--off-white);pointer-events:none}
 .moving-game[data-static=true] .moving-scene{display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:10px;overflow:auto;padding:8px}
 .moving-static-choice{font-size:var(--moving-font,18px);min-height:48px;width:min(90%,480px);min-width:0;color:var(--charcoal);white-space:normal;overflow-wrap:anywhere;text-wrap:balance;flex:none}
+/* Separate the moving car's compositor surface from the clipped play field.
+   This also keeps its rounded body and spinning wheels on the same surface. */
+.moving-car .moving-target{will-change:transform;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.moving-car .moving-label{padding-inline:20px}
+.moving-legend-pill{white-space:pre-line}
+.moving-catch-layer{overflow:hidden;z-index:6}
+.moving-catch-layer .moving-target{pointer-events:none}
+.moving-catch-layer .moving-hook-art>svg{display:block;position:static;overflow:visible;transform-origin:center}

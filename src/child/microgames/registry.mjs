@@ -26,13 +26,16 @@ import {createFishAnswer} from './fish-answer/game.mjs';
 import {createCarAnswers} from './car-answers/game.mjs';
 import {createBouncingAnswers} from './bouncing-answers/game.mjs';
 import {FISH,CARS,BOUNCE} from './shared/moving-config.mjs';
+import {createUnscramble} from './unscramble/game.mjs';
+import {UNSCRAMBLE} from './unscramble/config.mjs';
+import {eligibleWord} from './unscramble/geometry.mjs';
 const movingLayout=Object.freeze({questionPreset:'compact',playLayout:'edge-to-edge',maxChoices:4});
 const animalFeedback=animal=>Object.freeze({correct:'challenge-microgames/'+animal+'-correct.png',retry:'challenge-microgames/'+animal+'-incorrect.png'});
 const choiceFormats=Object.freeze(['singleWordChoice','multipleChoice','trueFalse','fillBlank']);
 const choiceGame=(id,name,instructions,create,tuning,layout={})=>Object.freeze({id,name,formats:choiceFormats,questionPreset:'standard',playLayout:'reserved',instructions,create,tuning,...layout});
 const connectionLayout=Object.freeze({playLayout:'edge-to-edge',questionPreset:'compact',maxChoices:3});
 export const MICROGAMES=Object.freeze([
- Object.freeze({id:'food-slice',name:'Food Slice',formats:Object.freeze(['trueFalse']),questionPreset:'standard',playLayout:'edge-to-edge',instructions:'Tap to slice the correct answer. True and False take turns flying up. If you miss one, it will come back!',create:createFoodSlice,tuning:FOOD_SLICE}),
+ Object.freeze({id:'food-slice',name:'Food Slice',formats:choiceFormats,maxChoices:3,questionPreset:'standard',playLayout:'edge-to-edge',instructions:'Tap to slice the correct answer as it flies up. If you miss it, it will come back!',create:createFoodSlice,tuning:FOOD_SLICE}),
  choiceGame('inflate-answer','Inflate the Answer','Hold the correct answer until it grows and pops!',createInflateAnswer,INFLATE),
  choiceGame('tap-answer','Tap the Answer','Keep tapping the correct answer until it grows and pops!',createTapAnswer,TAP),
  choiceGame('spin-answer','Spin the Answer','Hold the correct answer until it spins and takes off!',createSpinAnswer,SPIN),
@@ -48,7 +51,8 @@ export const MICROGAMES=Object.freeze([
  choiceGame('rotating-answers','Rotating Answers','Hold the ball to rotate the answers. Release when the correct answer is at the top, then press Check Answer.',createRotatingAnswers,ROTATING,{maxChoices:2,questionPreset:'compact'}),
  choiceGame('fish-answer','Fish the Answer','Tap the fish carrying the correct answer.',createFishAnswer,FISH,movingLayout),
  choiceGame('car-answers','Car Answers','Tap the car carrying the correct answer.',createCarAnswers,CARS,movingLayout),
- choiceGame('bouncing-answers','Bouncing Answers','Find the correct answer above, then tap its matching bouncing target.',createBouncingAnswers,BOUNCE,movingLayout)
+ choiceGame('bouncing-answers','Bouncing Answers','Find the correct answer above, then tap its matching bouncing target.',createBouncingAnswers,BOUNCE,movingLayout),
+ choiceGame('unscramble','Unscramble','Tap the letters in order to spell the answer.',createUnscramble,UNSCRAMBLE,{formats:Object.freeze(['singleWordChoice','multipleChoice','fillBlank']),eligible:eligibleWord,wordAssembly:true,questionPreset:'compact'})
 ]);
 export function compatibleGames(question){return MICROGAMES.filter(game=>game.enabled!==false&&game.formats.includes(question.kind)&&(!game.eligible||game.eligible(question)))}
 // Prefer an eligible game not yet seen in this devotional; once eligible

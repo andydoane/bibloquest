@@ -217,3 +217,11 @@ Under `public/assets/challenge-microgames/`:
 
 Inventory registration is path-based; owner may optimize and edit while
 retaining approved SVG IDs/proportions and compatible formats.
+
+## D092 — Verse Splat impact
+
+`public/assets/challenge-microgames/answer-impact-splat.svg` extracts
+the actual wrong-answer `SPLAT_SVG` path from the owner's BibloZoo
+Verse Splat (ios-prep), preserving the shape as an editable recolorable
+mask. It is used for both results. The older paint splats remain registered
+but are not used for this interaction. No other art changes.

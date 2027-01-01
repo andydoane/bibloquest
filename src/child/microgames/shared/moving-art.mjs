@@ -3,7 +3,7 @@ const directory=assets+'challenge-microgames/';
 const parts={head:'fish-head',tail:'tail_fin','top-fin':'top-fin','pelvic-fin':'pelvic-fin'};
 const templates=new Map();
 export async function loadMovingArtwork(){
- await Promise.all([...Object.keys(parts).map(p=>'fish-answer-'+p+'.svg'),'fishhook.svg'].map(async file=>{
+ await Promise.all([...Object.keys(parts).map(p=>'fish-answer-'+p+'.svg'),'fishhook.svg','answer-blob.svg'].map(async file=>{
   try{const response=await fetch(directory+file);if(!response.ok)return;
    const doc=new DOMParser().parseFromString(await response.text(),'image/svg+xml');
    if(doc.documentElement.localName==='svg'&&!doc.querySelector('parsererror,script,foreignObject'))templates.set(file,doc.documentElement);
@@ -30,3 +30,5 @@ export function hookAnchors(node){
  };
  return {eye:point('fish_line_attachment_center'),tip:point('point_of_hook'),ratio:bounds.height/bounds.width};
 }
+
+export function blobAspect(){const v=templates.get('answer-blob.svg')?.getAttribute('viewBox')?.trim().split(/\s+/).map(Number);return v?.length===4&&v[2]>0&&v[3]>0?v[3]/v[2]:93.133333/163.31248}
