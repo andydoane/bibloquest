@@ -11,7 +11,7 @@ export function displayedChoiceIds(question,state,maxChoices){
 }
 // Host owns answer evaluation and lifecycle. A game receives only display options
 // and a guarded submit callback; it cannot write progress or navigate.
-export function createMicrogameHost({question,initial,maxChoices,makeGame,onUpdate,onFeedback,onSolved,onBusy=()=>{},onAnnounce=()=>{}}){
+export function createMicrogameHost({question,initial,maxChoices,wordAssembly=false,makeGame,onUpdate,onFeedback,onSolved,onBusy=()=>{},onAnnounce=()=>{}}){
  let state=initial,game=null,disposed=false,busy=false,started=false,running=false,generation=0;
  const displayed=displayedChoiceIds(question,initial,maxChoices);
  const pauses=new Set();let pendingFeedback=null;
@@ -21,27 +21,35 @@ export function createMicrogameHost({question,initial,maxChoices,makeGame,onUpda
   if(next===running)return;running=next;if(next)game.resume();else game.pause();
  }
  function flushFeedback(){if(disposed||pauses.size||!pendingFeedback)return;const start=pendingFeedback;pendingFeedback=null;start()}
- function answer(id){
-  if(disposed||!started||!running||busy||state.result==='correct'||!displayed.includes(id)||!validAnswer(question,state,[id]))return false;
-  state=submit(question,choose(question,state,[id]));const token=++generation;busy=true;reconcile();
-  onUpdate(state);onAnnounce(state.result);onBusy(true);
+ function available(){return !disposed&&started&&running&&!busy&&state.result!=='correct'}
+ function feedback(id,result,{recorded=false}={}){
+  const token=++generation;busy=true;reconcile();
+  if(recorded)onUpdate(state);onAnnounce(result);onBusy(true);
   let reacted=false;
   const reactionDone=()=>{
    if(disposed||!busy||token!==generation||reacted)return;reacted=true;
    pendingFeedback=()=>{
     if(disposed||!busy||token!==generation)return;
-    onFeedback(state.result,()=>{
+    onFeedback(result,()=>{
      if(disposed||!busy||token!==generation)return;
-     busy=false;game.settle(state.result);onBusy(false);onSolved(state.result==='correct');reconcile();
+     busy=false;game.settle(result);onBusy(false);onSolved(result==='correct');reconcile();
     });
    };
    flushFeedback();
   };
-  if(game.react)game.react(id,state.result,reactionDone);else{game.accept?.(id,state.result);reactionDone()}
+  if(recorded&&game.react)game.react(id,result,reactionDone);else{if(recorded)game.accept?.(id,result);reactionDone()}
   return true;
  }
+ function answer(id){
+  if(!available()||!displayed.includes(id)||!validAnswer(question,state,[id]))return false;
+  state=submit(question,choose(question,state,[id]));
+  return feedback(id,state.result,{recorded:true});
+ }
+ // A wrong letter is not an authored decoy choice or a completed answer.
+ // Use the same guarded retry feedback without fabricating a saved answer.
+ function retryStep(){return wordAssembly&&available()?feedback(null,'retry'):false}
  const asOptions=ids=>ids.map(id=>({id,label:question.kind==='trueFalse'?(id==='true'?'True':'False'):question.choices.find(c=>c.id===id).text}));
- game=makeGame({options:asOptions(displayed),chooseOptions:count=>asOptions(displayedChoiceIds(question,initial,Math.min(count,maxChoices??displayed.length))),questionKind:question.kind,answer});
+ game=makeGame({options:asOptions(displayed),chooseOptions:count=>asOptions(displayedChoiceIds(question,initial,Math.min(count,maxChoices??displayed.length))),questionKind:question.kind,answer,...(wordAssembly?{word:asOptions(displayed.filter(id=>isCorrect(question,initial,[id])))[0],retryStep}:{})});
  return {
   start(){if(disposed||started)return;started=true;game.start();game.setBlocked?.(pauses.size>0);if(state.result==='correct')game.settle('correct');reconcile()},
   setPaused(reason,value){if(disposed)return;if(value)pauses.add(reason);else pauses.delete(reason);game.setBlocked?.(pauses.size>0);reconcile();flushFeedback()},

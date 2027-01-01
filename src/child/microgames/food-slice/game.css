@@ -9,3 +9,7 @@
 .food-slice-half{pointer-events:none;padding:0;opacity:1;will-change:transform;box-shadow:none}
 .food-slice-half.left{clip-path:inset(0 50% 0 0)}
 .food-slice-half.right{clip-path:inset(0 0 0 50%)}
+.food-slice[data-expanded=true] :is(.food-slice-target,.food-slice-half){max-width:84%;min-height:48px;white-space:pre-line;text-wrap:balance;text-align:center;line-height:1.16;padding:8px 14px;overflow-wrap:anywhere}
+.food-slice[data-expanded=true] .food-slice-half{max-width:none}
+.food-slice[data-expanded=true][data-static=true] .food-slice-field{display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:10px;overflow:auto;padding-bottom:var(--game-control-clearance,70px)}
+.food-slice[data-expanded=true][data-static=true] .food-slice-target{position:relative;left:auto!important;top:auto!important;transform:none!important;flex:none;width:min(90%,480px)!important;max-width:90%;white-space:normal}

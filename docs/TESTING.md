@@ -886,3 +886,15 @@ Owner checks in Dev Playground and in normal guided Challenge:
 - Rotation: white marker stays fixed behind ball; incorrect leaves
   stopped angle; Compact by default; longer labels balanced and spacing
   available; Question Area preset changes live without restarting game.
+
+### D092 — Food Slice, Unscramble and moving-answer polish (candidate)
+
+Focused `node --test tests/{microgames,question-engine,journey,profile-store,app-testing}.test.mjs` — 123 passing. Tests cover eligibility, bag/no-repeat, nonoverlapping scatter and fallback, duplicate letters, partial retry and final save, visible blob collision and legend packing, hook geometry/mirror, persistent correct splat and retirement of visible cars. Full preview suite attempted (123 passed, integration file blocked by missing local Scripture module). Full preview/site build and artwork inventory require the complete repository. Physical browser rendering is not verified; the thin slice trail mitigation must be checked on the original phone.
+
+Owner checks in Dev Playground and normal guided Challenge:
+- Food Slice: all four formats, stable correct-containing subset, short/long balanced labels, one pill per flight, no adjacent repeat, original T/F colors/alternation, misses, actual slice reaction and stationary preference.
+- Unscramble: one-word and phrase-category correct word, fill blank, repeat letters, scattered large upper-case letters, randomized cascade, square progress, wrong popup without lost progress, final transfer and correct popup; resize, small field fallback, reduced motion and tab/keyboard.
+- Bouncing: blobs meet at visible edges; T/F and letter blobs; 4/3 fit in two rows or use two; correct impact stays, wrong fades; verify other UI untouched.
+- Fish: 1.5 body-height hook, mirrored left/right, eye/line attached; hook drops from above question, fish head leads offscreen over the question; verify water and readably sized text.
+- Cars: longer labels have more horizontal space; inspect original vertical thin trail symptom on phone; correct zoom/poofs, other visible cars continue offscreen, no new entries, wrong immediately shows retry.
+- All: modal/background pause, resize, restart, exit during result, no duplicate saves or progression. Test normal guided journey without resetting normal saved progress.

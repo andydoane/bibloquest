@@ -20,25 +20,53 @@ export function entryHeight(min,max,half,occupied,previous,variation,random=Math
  const varied=points.filter(y=>previous==null||Math.abs(y-previous)>=(max-min)*variation);
  const pool=varied.length?varied:points;return pool[Math.floor(random()*pool.length)];
 }
+// The compact blob's native viewBox is 163.31248 × 93.13333.
+// Its painted path nearly fills the viewBox; contain-fit in a square
+// leaves transparent vertical space, unlike the circular T/F icons.
+export function blobRadii(diameter,tf,wobble=0,aspect=93.133333/163.31248){
+ const scale=tf?1:.996;if(tf)aspect=1;
+ return {rx:diameter/2*scale*Math.min(1,1/aspect)*(1+wobble),ry:diameter/2*scale*Math.min(1,aspect)*(1-wobble)};
+}
+// Try every contiguous row break; each row fits one or two measured,
+// balanced labels. Preserve the shuffled order and never exceed two rows.
+export function legendRows(options,width,measure){
+ const cells=options.map((o,i)=>({...o,label:'ABCD'[i]+' - '+o.label}));
+ const row=cells=>{if(cells.length>2||!cells.length)return null;
+  const max=(width-16-(cells.length-1)*8)/cells.length-16;
+  const measured=cells.map(c=>({...c,lines:balancedLines(c.label,max,measure)}));
+  return measured.every(c=>c.lines)?measured:null};
+ for(let split=Math.min(2,cells.length);split>=1;split--){
+  const first=row(cells.slice(0,split)),rest=cells.slice(split),second=rest.length?row(rest):[];
+  if(first&&second)return second.length?[first,second]:[first];
+ }
+ return null;
+}
 export function bounceStep(items,width,height,dt){
  const speeds=items.map(o=>Math.hypot(o.vx,o.vy));
+ const rx=o=>o.rx??o.r,ry=o=>o.ry??o.r;
  function walls(o){
-  if(o.x<o.r||o.x>width-o.r){o.x=Math.max(o.r,Math.min(width-o.r,o.x));o.vx=o.x===o.r?Math.abs(o.vx):-Math.abs(o.vx)}
-  if(o.y<o.r||o.y>height-o.r){o.y=Math.max(o.r,Math.min(height-o.r,o.y));o.vy=o.y===o.r?Math.abs(o.vy):-Math.abs(o.vy)}
+  if(o.x<rx(o)||o.x>width-rx(o)){o.x=Math.max(rx(o),Math.min(width-rx(o),o.x));o.vx=o.x===rx(o)?Math.abs(o.vx):-Math.abs(o.vx)}
+  if(o.y<ry(o)||o.y>height-ry(o)){o.y=Math.max(ry(o),Math.min(height-ry(o),o.y));o.vy=o.y===ry(o)?Math.abs(o.vy):-Math.abs(o.vy)}
  }
  for(const o of items){o.x+=o.vx*dt;o.y+=o.vy*dt;walls(o)}
- // A few contact passes resolve wall/pair chains rather than allowing
- // the wall clamp to push a separated pair back through one another.
  for(let pass=0;pass<5;pass++){
   for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++){
-   const a=items[i],b=items[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),min=a.r+b.r;
-   if(d>=min)continue;const nx=d?dx/d:1,ny=d?dy/d:0,push=(min-d)/2+.05;
-   a.x-=nx*push;a.y-=ny*push;b.x+=nx*push;b.y+=ny*push;
+   const a=items[i],b=items[j],dx=b.x-a.x,dy=b.y-a.y,ax=rx(a)+rx(b),ay=ry(a)+ry(b);
+   const q=Math.hypot(dx/ax,dy/ay);if(q>=1)continue;
+   const cx=q?dx/q:ax,cy=q?dy/q:0;
+   const nx0=cx/(ax*ax),ny0=cy/(ay*ay),norm=Math.hypot(nx0,ny0),nx=nx0/norm,ny=ny0/norm;
+   a.x-=(cx-dx)/2+nx*.02;a.y-=(cy-dy)/2+ny*.02;
+   b.x+=(cx-dx)/2+nx*.02;b.y+=(cy-dy)/2+ny*.02;
    const relative=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;
    if(relative>0){a.vx-=relative*nx;a.vy-=relative*ny;b.vx+=relative*nx;b.vy+=relative*ny}
    walls(a);walls(b);
   }
  }
  items.forEach((o,i)=>{const v=Math.hypot(o.vx,o.vy);if(v>0){o.vx*=speeds[i]/v;o.vy*=speeds[i]/v}else{o.vx=speeds[i];o.vy=0}});
+}
+export function hookGeometry(anchors,bodyHeight,ratio,direction){
+ const height=bodyHeight*ratio,width=height/anchors.ratio,mirror=direction<0;
+ const point=p=>({...p,x:mirror?1-p.x:p.x});
+ return {width,height,mirror,eye:point(anchors.eye),tip:point(anchors.tip)};
 }
 export const caughtRotation=(direction,degrees)=>-direction*degrees;

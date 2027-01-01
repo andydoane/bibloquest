@@ -342,14 +342,28 @@ moving-art and moving-config. Host supplies measured-layout subset
 options from the persisted shuffled order without altering persistence.
 Game chooses the largest feasible 2–4 subset and keeps correct identity;
 no game grades correctness itself. Horizontal motion uses full target
-envelopes and delayed lane entry; bouncing uses circular collision
-envelopes. All motion and result sequences use owned RAF, stop on
+envelopes and delayed lane entry; bouncing uses visible elliptical collision
+envelopes (D092). All motion and result sequences use owned RAF, stop on
 modal/background pause, and are cancelled on destroy. Fish uses local
 editable SVG parts and hook marker transforms; Cars reuse Finale tires;
 Bouncing uses SVG masks and fixed legend. Static mode uses ordinary
 buttons. D091 rotation marker is fixed and wheel retry retains alignment.
 Question Area preset selector updates the mounted card without recreating
 the session; production follows registry defaults. No schema changes.
+
+D092: Food Slice reuses its original physics and host with a correct-
+containing three-choice cap and nonrepeating flight bag for non-T/F.
+Unscramble is the only opt-in wordAssembly game: host supplies the
+authored correct word, a guarded retryStep callback for wrong letters
+(no fabricated selection or persistent partial state), and the existing
+answer callback for final submission. Responsive packing reserves the
+progress row and falls back to static choices if readable geometry
+cannot fit. Fish catch reuses the pointer-transparent app animation
+layer for hook/line/fish above the question card; cleanup removes it on
+reaction completion or destroy. Car exit-only motion continues during
+answer feedback for visible cars, but is blocked by actual host pause
+reasons. Bouncing retains one correct impact mask until teardown.
+No schema or reward changes.
 
 src/child/finale/ contains a separate scored final quiz engine,
 presentation and elimination game implementations.

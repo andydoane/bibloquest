@@ -1,7 +1,7 @@
 import {el,assets} from '../../ui-shell.mjs';
 import {COLORS,clamp} from '../../layout.mjs';
-import {balancedLines,entryHeight,swimDistance,bounceStep,caughtRotation} from './moving-geometry.mjs';
-import {fishArtAvailable,fishPart,createHook,hookAnchors} from './moving-art.mjs';
+import {balancedLines,entryHeight,swimDistance,bounceStep,caughtRotation,blobRadii,legendRows,hookGeometry} from './moving-geometry.mjs';
+import {fishArtAvailable,fishPart,createHook,hookAnchors,blobAspect} from './moving-art.mjs';
 const colors=[COLORS.yellow,COLORS.blue,COLORS.green,COLORS.orange];
 const letters='ABCD';
 const folder=assets+'challenge-microgames/';
@@ -10,22 +10,22 @@ function svg(tag,attrs={}){const n=document.createElementNS('http://www.w3.org/2
 function image(src){const n=el('img');n.src=src;n.alt='';n.draggable=false;return n}
 function mask(node,file){node.style.maskImage=node.style.webkitMaskImage='url("'+folder+file+'")'}
 function colorFor(options,id){return colors[options.findIndex(o=>o.id===id)%colors.length]}
-export function createMovingGame({root,options,chooseOptions=()=>options,questionKind,answer,mode,config,preferences={}}){
+export function createMovingGame({root,animationRoot=root,options,chooseOptions=()=>options,questionKind,answer,mode,config,preferences={}}){
  const fish=mode==='fish',car=mode==='car',bounce=mode==='bounce',tf=questionKind==='trueFalse';
  const field=el('div','moving-game moving-'+mode),legend=el('div','moving-legend'),scene=el('div','moving-scene'),water=svg('svg',{'aria-hidden':'true',class:'moving-water'}),waterPath=svg('path',{fill:COLORS.blue});
  water.append(waterPath);if(fish)field.append(water);
  field.append(legend,scene);root.append(field);
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
- let items=[],running=false,blocked=false,disposed=false,settled=false,staticMode=false,raf=null,last=null,clock=0,reaction=null,width=0,height=0,previousHeight=null,pendingLayout=false,pendingConfig=null,signature='';
+ let items=[],running=false,blocked=false,disposed=false,settled=false,staticMode=false,raf=null,last=null,clock=0,reaction=null,width=0,height=0,previousHeight=null,pendingLayout=false,pendingConfig=null,signature='',retiring=false,keptSplat=null;
  let legendHeight=0;
  const measure=(s,f)=>{if(!ctx)return s.length*f*.56;ctx.font='900 '+f+'px '+(getComputedStyle(field).fontFamily||'Nunito,sans-serif');return ctx.measureText(s).width};
  function clearFrame(){if(raf!==null)cancelAnimationFrame(raf);raf=null;last=null}
- function sync(){if(!disposed&&!blocked&&!settled&&(reaction||running&&!staticMode)){if(raf===null)raf=requestAnimationFrame(frame)}else clearFrame()}
+ function sync(){if(!disposed&&!blocked&&(reaction||retiring||!settled&&running&&!staticMode)){if(raf===null)raf=requestAnimationFrame(frame)}else clearFrame()}
  function setButtons(){for(const o of items)o.node.disabled=!running||blocked||settled||!!reaction}
- function cleanReaction(){if(reaction){reaction.art?.remove();reaction.line?.remove();for(const p of reaction.poofs??[])p.node.remove()}reaction=null}
+ function cleanReaction(){if(reaction){const r=reaction;if(r.lifted){scene.append(r.o.node);r.o.node.style.transform='';r.o.node.style.visibility='hidden'}r.layer?.remove();r.art?.remove();r.line?.remove();for(const p of r.poofs??[])p.node.remove()}reaction=null}
  function layout(force=false){
-  if(disposed)return;if(reaction){pendingLayout=true;return}
+  if(disposed||settled||retiring||keptSplat)return;if(reaction){pendingLayout=true;return}
   const bounds=field.getBoundingClientRect();if(!bounds.width||!bounds.height)return;
   const clearance=parseFloat(getComputedStyle(root).getPropertyValue('--game-control-clearance'))||0;
   const w=bounds.width,h=Math.max(0,bounds.height-clearance);
@@ -37,32 +37,23 @@ export function createMovingGame({root,options,chooseOptions=()=>options,questio
   for(let count=Math.min(config.maxCount,options.length);count>=2;count--){
    const candidate=chooseOptions(count);if(candidate.length<2)continue;
    if(bounce){
-    rows=[];let row=[];
-    if(tf)rows=[[{label:'True or False?'}]];
-    else for(const o of candidate){
-     const label=letters[candidate.indexOf(o)]+' - '+o.label;
-     const single=measure(label,font)+24;
-     const lines=balancedLines(label,w-36,s=>measure(s,font));if(!lines){rows=[];break}
-     const cell={o,label,lines,width:single};
-     if(single>(w-24)/2){if(row.length)rows.push(row);rows.push([cell]);row=[]}
-     else{row.push(cell);if(row.length===2){rows.push(row);row=[]}}
-    }
-    if(row.length)rows.push(row);if(!rows.length)continue;
+    rows=tf?[[{label:'True or False?'}]]:legendRows(candidate,w,s=>measure(s,font));
+    if(!rows)continue;
     legendHeight=rows.reduce((sum,r)=>sum+Math.max(48,...r.map(c=>(c.lines?.length??1)*font*1.16+14))+6,0)+4;
     movementHeight=h-legendHeight;
     diameter=Math.max(48,Math.min(104*config.size,w*.25*config.size,movementHeight*.32));
-    const envelope=diameter*(1+config.wobble)*1.06;
-    if(movementHeight<config.minArea||w<2*envelope+8||movementHeight<Math.ceil(candidate.length/2)*envelope+8)continue;
-    specs=candidate.map(o=>({o,w:diameter,h:diameter,half:envelope/2,r:envelope/2}));
+    const radius=blobRadii(diameter,tf,0,blobAspect());
+    if(movementHeight<config.minArea||w<4*radius.rx*(1+config.wobble)+8||movementHeight<Math.ceil(candidate.length/2)*2*radius.ry*(1+config.wobble)+8)continue;
+    specs=candidate.map(o=>({o,w:diameter,h:diameter,...radius}));
    }else{
     const bodyHeight=car?normalHeight*2:normalHeight;
     const top=fish?bodyHeight*.50:config.bounce, bottom=fish?bodyHeight*.57:bodyHeight*config.wheelSize/2+config.bounce;
     const fullHeight=bodyHeight+2*Math.max(top,bottom);
     const head=fish?bodyHeight*1.107:0,tail=fish?bodyHeight*1.165:0;
-    const maxText=w*.94-head-tail-16;
+    const padding=car?40:16;const maxText=w*.94-head-tail-padding;
     specs=candidate.map(o=>{const lines=balancedLines(o.label,maxText,s=>measure(s,font));if(!lines)return null;
      const bh=fish?Math.max(bodyHeight,lines.length*font*1.16+12):bodyHeight;
-     const bodyWidth=Math.max(car?bh*1.35:48,...lines.map(s=>measure(s,font)+16));
+     const bodyWidth=Math.max(car?bh*1.35:48,...lines.map(s=>measure(s,font)+padding));
      const hw=fish?bh*1.107:0,tw=fish?bh*1.165:0;
      const fh=fish?bh*2.1:fullHeight;
      return {o,lines,w:bodyWidth+hw+tw-(fish?4:0),h:bh,bodyWidth,head:hw,tail:tw,half:fh/2};
@@ -80,7 +71,7 @@ export function createMovingGame({root,options,chooseOptions=()=>options,questio
   legend.replaceChildren();scene.replaceChildren();items=[];previousHeight=null;pendingLayout=false;
   legend.hidden=!bounce||staticMode;scene.style.height=px(height);
   if(bounce&&!staticMode){
-   for(const row of rows){const line=el('div','moving-legend-row');for(const c of row){const pill=el('div','moving-legend-pill',c.label);if(c.o)pill.style.background=colorFor(options,c.o.id);line.append(pill)}legend.append(line)}
+   for(const row of rows){const line=el('div','moving-legend-row');for(const c of row){const pill=el('div','moving-legend-pill',c.lines?.join('\n')??c.label);if(c.id)pill.style.background=colorFor(options,c.id);line.append(pill)}legend.append(line)}
    legend.style.height=px(legendHeight);
   }
   for(const s of specs){
@@ -134,21 +125,22 @@ export function createMovingGame({root,options,chooseOptions=()=>options,questio
   const t=fish?swimDistance(o.progress):o.progress;
   o.x=o.dir>0?-o.w/2-12+t*(width+o.w+24):width+o.w/2+12-t*(width+o.w+24);
  }
- function advanceHorizontal(o,dt){
-  if(!o.active){o.delay-=dt;if(o.delay<=0)enter(o);return}
+ function advanceHorizontal(o,dt,exitOnly=false){
+  if(!o.active){if(!exitOnly){o.delay-=dt;if(o.delay<=0)enter(o)}return}
   o.progress+=dt*config.speed/o.duration;
   if(o.progress>=1){o.active=false;o.delay=config.entryDelay+Math.random()*150;o.node.style.visibility='hidden';return}
   const before=o.x;positionHorizontal(o);o.rotation+=(o.x-before)/(Math.max(1,o.h*(config.wheelSize??.5)/2))*180/Math.PI;draw(o);
  }
- function draw(o){
+ function draw(o,offsetX=0,offsetY=0){
   if(staticMode)return;
-  let y=o.y;if(car&&!reaction)y+=Math.sin(clock*2*Math.PI/config.bounceMs+o.progress*3)*config.bounce;
-  o.node.style.transform='translate('+px(o.x-o.w/2)+','+px(y-o.h/2)+')';
+  let y=o.y;if(car&&reaction?.o!==o)y+=Math.sin(clock*2*Math.PI/config.bounceMs+o.progress*3)*config.bounce;
+  o.node.style.transform='translate3d('+px(o.x-o.w/2+offsetX)+','+px(y-o.h/2+offsetY)+',0)';
   if(fish){o.skin.style.transform=o.dir>0?'scaleX(-1)':'';o.label.style.left=px((o.dir>0?o.tail:o.head)-2);o.art.style.transformOrigin=(o.dir>0?'100%':'0%')+' 50%'}
   if(car)for(const wheel of o.wheels)wheel.style.transform='rotate('+o.rotation+'deg)';
-  if(bounce){const a=Math.sin(clock*2*Math.PI/config.wobbleMs+items.indexOf(o));o.art.children[0].style.transform='scale('+(1+a*config.wobble)+','+(1-a*config.wobble)+')'}
+  if(bounce){const a=Math.sin(clock*2*Math.PI/config.wobbleMs+items.indexOf(o))*config.wobble;Object.assign(o,blobRadii(o.w,tf,a,blobAspect()));o.art.children[0].style.transform='scale('+(1+a)+','+(1-a)+')'}
  }
  function mouth(o){return {x:o.x+o.dir*o.w/2,y:o.y}}
+ function sceneOffset(){const a=animationRoot.getBoundingClientRect(),b=scene.getBoundingClientRect();return {x:b.left-a.left,y:b.top-a.top}}
  function drawHook(r,tipX,tipY,angle,sway){
   const a=angle*Math.PI/180,dx=(r.anchors.eye.x-r.anchors.tip.x)*r.hookWidth,dy=(r.anchors.eye.y-r.anchors.tip.y)*r.hookHeight;
   const eyeX=tipX+dx*Math.cos(a)-dy*Math.sin(a),eyeY=tipY+dx*Math.sin(a)+dy*Math.cos(a);
@@ -161,18 +153,19 @@ export function createMovingGame({root,options,chooseOptions=()=>options,questio
   if(staticMode||!o||car&&result!=='correct'){done();return}
   reaction={o,done,elapsed:0,result,poofs:[],poofAt:0,startX:o.x,startY:o.y};const r=reaction;
   if(fish){
-   const art=createHook(),line=svg('svg',{class:'moving-line','aria-hidden':'true'}),path=svg('path',{fill:'none',stroke:COLORS.offWhite,'stroke-linecap':'round'});line.append(path);scene.append(line,art);
-   try{const anchors=hookAnchors(art);Object.assign(r,{art,line,path,anchors,hookWidth:width*config.hookSize,hookHeight:width*config.hookSize*anchors.ratio,origin:clamp(mouth(o).x,0,width)});
-    art.style.width=px(r.hookWidth);art.style.height=px(r.hookHeight);path.setAttribute('stroke-width',Math.max(1,r.hookWidth*anchors.eye.diameter*config.lineThickness));drawHook(r,r.origin,-r.hookHeight,0,0);
-   }catch{art.remove();line.remove();reaction=null;done();return}
+   const layer=el('div','microgame-animation-layer moving-fish moving-catch-layer'),art=el('div','moving-hook-art'),hook=createHook(),line=svg('svg',{class:'moving-line','aria-hidden':'true'}),path=svg('path',{fill:'none',stroke:COLORS.offWhite,'stroke-linecap':'round'});line.append(path);art.append(hook);layer.append(line,art);animationRoot.append(layer);layer.setAttribute('aria-hidden','true');layer.style.setProperty('--moving-font',getComputedStyle(field).getPropertyValue('--moving-font'));
+   try{const anchors=hookGeometry(hookAnchors(hook),o.h,config.hookHeightRatio,o.dir),offset=sceneOffset(),bounds=animationRoot.getBoundingClientRect();Object.assign(r,{layer,art,line,path,anchors,hookWidth:anchors.width,hookHeight:anchors.height,origin:clamp(mouth(o).x+offset.x,0,bounds.width)});
+    art.style.width=px(r.hookWidth);art.style.height=px(r.hookHeight);hook.style.width=hook.style.height='100%';hook.style.transform=anchors.mirror?'scaleX(-1)':'';path.setAttribute('stroke-width',Math.max(1,r.hookWidth*anchors.eye.diameter*config.lineThickness));drawHook(r,r.origin,-r.hookHeight,0,0);
+   }catch{layer.remove();reaction=null;done();return}
   }else if(bounce){
-   o.node.style.visibility='hidden';const art=el('div','moving-splat');mask(art,'answer-splat-'+(1+Math.floor(Math.random()*11))+'.svg');art.style.background=o.color;art.style.left=px(o.x);art.style.top=px(o.y);art.style.width=art.style.height=px(o.w*config.splatSize);scene.append(art);r.art=art;
+   o.node.style.visibility='hidden';const art=el('div','moving-splat');mask(art,'answer-impact-splat.svg');r.splatAngle=Math.random()*36-18;art.style.background=o.color;art.style.left=px(o.x);art.style.top=px(o.y);art.style.width=art.style.height=px(o.w*config.splatSize);scene.append(art);r.art=art;
   }
+  if(car){retiring=true;for(const p of items)if(p!==o&&(!p.active||p.x+p.w/2<=0||p.x-p.w/2>=width)){p.active=false;p.node.style.visibility='hidden'}}
   setButtons();sync();
  }
  function reactionFrame(dt){
   const r=reaction,o=r.o;r.elapsed+=dt;
-  if(bounce){const t=Math.min(1,r.elapsed/config.splatMs);r.art.style.transform='translate(-50%,-50%) scale('+(.3+.7*Math.min(1,t*4))+')';r.art.style.opacity=String(1-Math.max(0,(t-.65)/.35));if(t>=1)finish();return}
+  if(bounce){const t=Math.min(1,r.elapsed/config.splatMs);const pop=t<.58?.22+.9*t/.58:1.12-.12*(t-.58)/.42;r.art.style.transform='translate(-50%,-50%) rotate('+r.splatAngle+'deg) scale('+pop+')';r.art.style.opacity=String(Math.min(1,t/.18)*(r.result==='correct'?1:1-Math.max(0,(t-.72)/.28)));if(t>=1)finish();return}
   if(car){
    const t=Math.min(1,r.elapsed/config.zoomMs),distance=o.dir>0?width+o.w/2+24-r.startX:r.startX+o.w/2+24,old=o.x;
    o.x=r.startX+o.dir*distance*(.15*t+.85*t*t);o.rotation+=(o.x-old)/Math.max(1,o.h*config.wheelSize/2)*180/Math.PI;draw(o);
@@ -186,9 +179,9 @@ export function createMovingGame({root,options,chooseOptions=()=>options,questio
    // Keep the mouth reachable during the catch even when the initial tap
    // occurred near a screen edge.
    const t=r.elapsed/config.dropMs,m=mouth(o);o.x+=(clamp(m.x,6,width-6)-m.x)*t;draw(o);
-   const p=mouth(o);drawHook(r,r.origin+(p.x-r.origin)*t,-r.hookHeight+(p.y+r.hookHeight)*t,Math.sin(phase)*config.hookSwing*(1-t),Math.sin(phase)*r.hookWidth*config.lineSway*(1-t));return;
+   const p=mouth(o),offset=sceneOffset(),x=p.x+offset.x,y=p.y+offset.y;drawHook(r,r.origin+(x-r.origin)*t,-r.hookHeight+(y+r.hookHeight)*t,Math.sin(phase)*config.hookSwing*(1-t),Math.sin(phase)*r.hookWidth*config.lineSway*(1-t));return;
   }
-  if(!r.caught){r.caught=mouth(o)}
+  if(!r.caught){const offset=sceneOffset(),p=mouth(o);r.caught={x:p.x+offset.x,y:p.y+offset.y};r.layer.append(o.node);r.lifted=true}
   const t=Math.min(1,(r.elapsed-config.dropMs)/config.liftMs),settle=Math.min(1,(r.elapsed-config.dropMs)/config.settlingMs);
   const up=r.caught.y; // final tip is above the whole fish
   const tipY=up-(up+o.w+r.hookHeight+24)*t,tipX=r.caught.x;
@@ -197,11 +190,12 @@ export function createMovingGame({root,options,chooseOptions=()=>options,questio
   drawHook(r,tipX,tipY,Math.sin(phase)*config.hookSwing*.25*(1-t),Math.sin(phase)*r.hookWidth*config.lineSway*.25*(1-t));
   if(t>=1)finish();
  }
- function finish(){const r=reaction;if(!r)return;r.o.node.style.visibility='hidden';if(fish){r.o.active=false;r.o.delay=0;r.o.art.style.transform=''}cleanReaction();r.done()}
+ function finish(){const r=reaction;if(!r)return;r.o.node.style.visibility='hidden';if(bounce&&r.result==='correct'){keptSplat=r.art;r.art=null}if(car)r.o.active=false;if(fish){r.o.active=false;r.o.delay=0;r.o.art.style.transform=''}cleanReaction();r.done()}
  function frame(ts){
-  raf=null;if(disposed||blocked||settled)return;const dt=last===null?0:Math.min(50,ts-last);last=ts;clock+=dt;
+  raf=null;if(disposed||blocked||settled&&!retiring)return;const dt=last===null?0:Math.min(50,ts-last);last=ts;clock+=dt;
+  if(retiring){for(const o of items)if(o!==reaction?.o&&o.active)advanceHorizontal(o,dt,true);if(!reaction&&!items.some(o=>o.active))retiring=false}
   if(reaction)reactionFrame(dt);
-  else if(running&&!staticMode){if(bounce){bounceStep(items,width,height,dt/1000*config.speed);items.forEach(draw)}else items.forEach(o=>advanceHorizontal(o,dt))}
+  else if(running&&!staticMode&&!retiring){if(bounce){bounceStep(items,width,height,dt/1000*config.speed);items.forEach(o=>draw(o))}else items.forEach(o=>advanceHorizontal(o,dt))}
   if(fish)drawWater();sync();
  }
  const observer=new ResizeObserver(()=>layout());observer.observe(field);
@@ -210,9 +204,9 @@ export function createMovingGame({root,options,chooseOptions=()=>options,questio
  return {
   start(){layout(true)},resume(){running=true;setButtons();sync()},pause(){running=false;setButtons();sync()},
   setBlocked(value){blocked=value;setButtons();sync()},
-  configure(next){if(reaction){pendingConfig=next;return}const basic=['speed','entryDelay','heightVariation','waterOpacity','waveAmplitude','waveSpeed','hookSize','dropMs','liftMs','lineThickness','lineSway','swayMs','hookSwing','caughtAngle','settlingMs','caughtSwing','bounceMs','zoomMs','poofSize','wobbleMs','splatSize','splatMs'];const geometry=Object.keys(next).some(key=>config[key]!==next[key]&&!basic.includes(key));Object.assign(config,next);if(geometry)layout(true);else if(fish)drawWater()},
+  configure(next){if(reaction){pendingConfig=next;return}const basic=['speed','entryDelay','heightVariation','waterOpacity','waveAmplitude','waveSpeed','hookHeightRatio','dropMs','liftMs','lineThickness','lineSway','swayMs','hookSwing','caughtAngle','settlingMs','caughtSwing','bounceMs','zoomMs','poofSize','wobbleMs','splatSize','splatMs'];const geometry=Object.keys(next).some(key=>config[key]!==next[key]&&!basic.includes(key));Object.assign(config,next);if(geometry)layout(true);else if(fish)drawWater()},
   settings(){return [{type:'toggle',label:'Choose answers without movement',value:preferences.staticSelection===true,setValue:value=>{preferences.staticSelection=value;layout(true)}}]},
   react,settle(result){settled=result==='correct';if(!settled){for(const o of items){o.art.style.transform='';o.node.style.visibility=!bounce&&!staticMode&&!o.active?'hidden':''}if(pendingConfig){Object.assign(config,pendingConfig);pendingConfig=null;pendingLayout=true}if(pendingLayout)layout(true)}setButtons();sync()},
-  destroy(){disposed=true;clearFrame();cleanReaction();observer.disconnect();reduced.removeEventListener?.('change',motionChange);field.remove()}
+  destroy(){disposed=true;clearFrame();cleanReaction();keptSplat?.remove();observer.disconnect();reduced.removeEventListener?.('change',motionChange);field.remove()}
  };
 }

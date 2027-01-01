@@ -5,36 +5,36 @@
 Owner-editable artwork: the owner may replace, optimize or resize existing images without updating hashes or exact pixel dimensions. Keep filenames, formats, required SVG IDs, proportions and alignment compatible with runtime use. Agents must not alter supplied artwork without owner authorization. The legacy `docs/prototype-assets.sha256` file is a path inventory; its hashes are historical provenance, not validation requirements. New artwork still requires registration where applicable. Scripture and curriculum integrity checks remain unchanged.
 
 
-## Current status — December 31, 2026
+## Current status — January 1, 2027
 
-### D091 — Moving targets and rotation refinements (candidate PR)
+### D092 — Final planned single-answer microgames and D091 polish (candidate PR)
 
-Verified main `6fb622ded51b`: D090 PR #74 merged, owner fishhook SVG
-added; no open PRs at start. Owner reports rotation basically working;
-normal guided-device playthrough still pending.
+Verified main `9cafd14dc7e0`: D091 PR #75 merged and owner tested.
+D092 implements the last two planned games/features plus the owner's
+three moving-game refinements.
 
-- CM09 Fish, CM10 Cars and CM16 Bouncing now registered for four
-  single-answer formats, Compact question area and adaptive correct-
-  containing 2–4 choices. Fish uses owner editable components and hook,
-  moving wave, curved line and mouth-first upward catch. Cars reuse
-  Finale tires, correct zoom/poofs and immediate wrong feedback. Bouncing
-  has stationary letter legend, colliding color blobs / T/F UI art and
-  matching-color splats. All use host save-before-reaction and static
-  selection if motion disabled or geometry too small.
-- D090 follow-up: stationary white rotation pointer, retain wheel on
-  incorrect, greater arrow/pill spacing, balanced answer wrapping and
-  live Playground question card presets. Readable typography guidelines
-  documented; broader reading and navigation audit remains device work.
-- Local focused Node tests: 116 passing. Full preview suite 116 passed,
-  integration file blocked by missing Scripture module in local partial
-  snapshot. Preview/site builds and full asset inventory blocked by
-  incomplete workspace. Chromium executable missing; exact-head CI
-  and phone/tablet rendering/normal guided acceptance pending.
-- Next: owner tests all three games, hook alignment and head-up catch,
-  collision/legend fit, animation timings, rotation refinements and
-  normal guided progression. 17 of 18 microgames now have a candidate
-  implementation, including limited Food Slice. Next authorized planning
-  topic is Food Slice expansion and Unscramble; defer Trail Jump polish.
+- CM17 Food Slice: all four single-answer formats, up to three stable
+  authored choices, one airborne pill and a shuffled nonrepeating bag;
+  retains True/False alternating lanes and original split behavior.
+- CM18 Unscramble: single alphabetic correct word in One Word, Phrase
+  and Fill Blank, no decoy letters, staggered rainbow upper-case
+  scattering, yellow progress squares, interchangeable duplicate
+  letters, preserved progress on wrong tap, save once on completion.
+- CM16 Bouncing: two legend rows maximum, visible elliptical collision
+  envelope, exact owner Verse Splat impact mask; retain correct splat,
+  fade wrong. CM09 Fish: 1.5x body-height hook, mirrored left catch and
+  screen-level foreground hook, living line and fish lift. CM10 Cars:
+  greater text padding, scoped compositor mitigation for thin trails,
+  already-visible other cars keep moving until offscreen.
+- Focused Node tests: 123 passing. Full preview suite: 123 passed,
+  integration file blocked by missing local Scripture module. Preview/site
+  builds and full asset verification blocked by incomplete local snapshot;
+  real browser/device checks and exact-head CI pending. See TESTING.md.
+- All 18 planned single-answer microgames now implemented as candidates;
+  normal guided-device playthrough and final owner acceptance remain.
+  Existing four multi-answer default presentations stay unchanged.
+  No new curriculum fields, game-specific rewards or storage migration.
+  Trail Jump polish remains deferred.
 
 ### D082 — Trail Jump and activity rotation (owner-tested)
 

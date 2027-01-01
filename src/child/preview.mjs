@@ -447,7 +447,7 @@ function presentQuestion(q,s,{onUpdate,onNext,counter,game,config,showIntro=fals
  area.classList.add('microgame-play');if(floating)area.classList.add('edge-to-edge-play');
  const live=el('p','question-feedback');live.setAttribute('role','status');live.setAttribute('aria-live','polite');area.append(live);
  if(!gamePreferences.has(game.id))gamePreferences.set(game.id,{});
- gameHost=createMicrogameHost({question:q,initial:s,maxChoices:game.maxChoices,makeGame:({options,answer,chooseOptions,questionKind})=>game.create({root:area,animationRoot:app,options,answer,chooseOptions,questionKind,preferences:gamePreferences.get(game.id),config,controls:{cornerBounds:slot.cornerBounds,setInfoVisible:slot.setInfoVisible,updateAction:slot.update,playground:active==='playground'&&!guided()}}),
+ gameHost=createMicrogameHost({question:q,initial:s,maxChoices:game.maxChoices,wordAssembly:game.wordAssembly,makeGame:opts=>game.create({root:area,animationRoot:app,...opts,preferences:gamePreferences.get(game.id),config,controls:{cornerBounds:slot.cornerBounds,setInfoVisible:slot.setInfoVisible,updateAction:slot.update,playground:active==='playground'&&!guided()}}),
   onUpdate,onBusy:value=>slot.setBusy(value),onAnnounce:result=>{live.textContent=result==='correct'?'That’s right!':'Try again!'},
   onFeedback:(result,done)=>{if(result==='correct'&&q.kind==='fillBlank')renderPromptText(question,filledPrompt(q,{result}));challengeFeedback(result,question,done,game.feedbackImages)},onSolved:updateAction});
  const host=gameHost;for(const reason of presentationPauses)host.setPaused(reason,true);
@@ -731,6 +731,9 @@ function playgroundQuestions(){
    ['multipleChoice','Which answer is the longest?',['The very long answer spans several lines so the moving artwork and wrapped text can be tested.','Short answer','A longer alternative phrase','Another answer','One more answer']],
    ['fillBlank','The sky is _____.',['blue','green','orange']]
   ].map(([kind,prompt,labels])=>({q:{id:'fixture-'+kind,kind,prompt,choices:labels.map((text,i)=>({id:String(i),text})),correctChoiceId:'0'},label:'Fixture · '+kind+' ('+labels.length+' answers)'})),
+  {q:{id:'fixture-unscramble',kind:'singleWordChoice',prompt:'Who defeated Goliath?',choices:['David','Saul','Jesse','Samuel'].map((text,i)=>({id:String(i),text})),correctChoiceId:'0'},label:'Fixture · Unscramble repeated letter'},
+  {q:{id:'fixture-unscramble-phrase',kind:'multipleChoice',prompt:'Choose the name.',choices:['David','The king','A shepherd','The priest'].map((text,i)=>({id:String(i),text})),correctChoiceId:'0'},label:'Fixture · Unscramble phrase decoys'},
+  {q:{id:'fixture-unscramble-long',kind:'fillBlank',prompt:'The answer is _____.',choices:['Nebuchadnezzar','A longer answer','Another answer'].map((text,i)=>({id:String(i),text})),correctChoiceId:'0'},label:'Fixture · Unscramble long word'},
   {q:{id:'fixture-multiple-select',kind:'multipleSelect',prompt:'Select the animals.',items:['Lion','Apple','Sheep','Pear'].map((text,i)=>({id:String(i),text,correct:i%2===0}))},label:'Fixture · Multiple Select'},
   {q:{id:'fixture-sequence',kind:'sequence',prompt:'Tap the events in the order they happened.',items:['First event','Second event','A longer third event to test balanced wrapping','Fourth event'].map((text,i)=>({id:String(i),text}))},label:'Fixture · Sequence'},
   {q:{id:'fixture-matching',kind:'matching',prompt:'Tap an item on the left, then tap its match on the right.',pairs:[['Mary','Mother'],['Joseph','Husband'],['Caesar','Emperor'],['Quirinius','Governor of Syria']].map(([left,right],i)=>({id:String(i),left,right}))},label:'Fixture · Matching'},

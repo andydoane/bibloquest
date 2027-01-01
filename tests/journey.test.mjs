@@ -269,11 +269,11 @@ test('Challenge game selections persist per question and across days, legacy sav
   p=finishScreen(p,screen);if(p.pending)p=checkActivity(p,first);
  }
  p=assignChallengeGame(p,q,()=>0);const history=p.challengeGames;
- assert.equal(history[0].gameId,'inflate-answer');
+ assert.equal(history[0].gameId,'food-slice');
  assert.equal(assignChallengeGame(p,q,()=>.999),p);
  p=assignChallengeGame(readProgress(JSON.stringify(p)),b,()=>0);
- assert.equal(p.challengeGames[1].gameId,'food-slice');
- p=finish(p,first);assert.deepEqual(p.challengeGames.map(e=>e.gameId),['inflate-answer','food-slice']);assert.deepEqual(p.questionSessions,{});
+ assert.equal(p.challengeGames[1].gameId,'inflate-answer');
+ p=finish(p,first);assert.deepEqual(p.challengeGames.map(e=>e.gameId),['food-slice','inflate-answer']);assert.deepEqual(p.questionSessions,{});
  p=startDay(p,second);
  for(const screen of ['ready','bible','think','bite']){p=finishScreen(p,screen);if(p.pending)p=checkActivity(p,second)}
  p=assignChallengeGame(p,q,()=>0);assert.equal(p.challengeGames.at(-1).gameId,'tap-answer');
