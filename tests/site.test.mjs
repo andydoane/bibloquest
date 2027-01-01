@@ -26,7 +26,7 @@ test('static workspace uses shared validator, reading and approval; only fetches
  assert.ok(makerPage.includes("connect-src 'self' https://raw.githubusercontent.com/andydoane/eatyourbible/main/pwa/quiz/quiz_data/;"));
  assert.ok(reviewPage.includes("connect-src 'self';"));
  assert.ok(!reviewPage.includes('raw.githubusercontent.com'));
- assert.deepEqual((await readdir(out)).sort(),['.nojekyll','THIRD-PARTY-LICENSES','api','app.html','content','index.html','maker.html','preview.html','public','review.html','src']);
+ assert.deepEqual((await readdir(out)).sort(),['.nojekyll','THIRD-PARTY-LICENSES','api','app.html','content','index.html','maker.html','preview.html','public','review.html','src','vendor']);
  assert.deepEqual(await readdir(join(out,'content')),['scripture']);
  assert.equal((await readdir(join(out,'content/scripture/usj-candidate'))).length,67);
  for(const path of ['index.html','app.html','preview.html','review.html']){
