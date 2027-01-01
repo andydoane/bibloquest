@@ -898,3 +898,8 @@ Owner checks in Dev Playground and normal guided Challenge:
 - Fish: 1.5 body-height hook, mirrored left/right, eye/line attached; hook drops from above question, fish head leads offscreen over the question; verify water and readably sized text.
 - Cars: longer labels have more horizontal space; inspect original vertical thin trail symptom on phone; correct zoom/poofs, other visible cars continue offscreen, no new entries, wrong immediately shows retry.
 - All: modal/background pause, resize, restart, exit during result, no duplicate saves or progression. Test normal guided journey without resetting normal saved progress.
+
+### D093 — Door Knock and D092 polish (candidate)
+
+- Focused microgame tests: 68 passed, including three-knock boundary/switch, label exclusion, incorrect wobble, correct clip end before feedback, pause/teardown and failed-renderer fallback; legend, car width, splat particles and retrieval geometry. Full preview attempt: 126 passed, integration test file failed to load because this local snapshot lacks src/scripture/structured.mjs. Preview build fails for the same missing file; site build lacks Ajv; full artwork check lacks pre-existing banner-left.svg. Static/HTTP tests added for shipped model, dependency modules, import-map hash and content types; exact-head repository CI pending.
+- Owner check on a physical phone: verify 2/3/4 door fit, front closed view, each knock compression, slow/switch resets, labels inert, correct opening final frame, wrong wobble, pause/return and fallback. Verify Bouncing third legend and particles, fish retrieval over prompt plus independent swim, car wheels spacing, Food Slice two-line corners, Unscramble contrast and transfer. Normal guided flow and real WebGL rendering not locally verified.

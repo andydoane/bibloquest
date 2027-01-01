@@ -15,7 +15,7 @@ Individual implementation tasks require owner authorization. Inclusion in this d
 - All eight Challenge question types have their existing default presentations.
 - Food Slice supports all four single-answer formats in D092. D083 tunes its flight and split physics.
 - D083 (PR #67, merged) adds CM06 Inflate, CM07 Tap and CM08 Spin for all four single-answer formats. Owner tested and reported clipping, unnecessary progress bars, missing particles and an intermittent first-render question card issue. D084 (PR #68, merged) resolves the reported polish; owner reports it is working well.
-- D085 (PR #69, merged) adds CM03 Plug and CM04 Key. D086 (PR #70, merged and owner-accepted) improves maneuvering clearance. D087 (merged) implements CM11 Dog, CM12 Cat and CM13 Trash. D088 (PR #72, merged and owner-accepted) refines Dog, Cat and Trash. D089 (PR #73, merged and owner-tested) adds their mouth-contact and repeating-lid polish plus CM05 Poke, CM14 Burn and CM15 Step. D090 (PR #74, merged) adds CM01/CM02 and polishes the three D089 games; owner reports basic rotation behavior working. D091 (PR #75, merged and owner-tested) adds CM09/CM10/CM16 and rotation refinements. D092 implements Food Slice expansion and Unscramble, plus owner-requested D091 polish. All 18 planned single-answer microgames now have candidate implementations; normal guided-play acceptance is pending.
+- D085 (PR #69, merged) adds CM03 Plug and CM04 Key. D086 (PR #70, merged and owner-accepted) improves maneuvering clearance. D087 (merged) implements CM11 Dog, CM12 Cat and CM13 Trash. D088 (PR #72, merged and owner-accepted) refines Dog, Cat and Trash. D089 (PR #73, merged and owner-tested) adds their mouth-contact and repeating-lid polish plus CM05 Poke, CM14 Burn and CM15 Step. D090 (PR #74, merged) adds CM01/CM02 and polishes the three D089 games; owner reports basic rotation behavior working. D091 (PR #75, merged and owner-tested) adds CM09/CM10/CM16 and rotation refinements. D092 implements Food Slice expansion and Unscramble, plus owner-requested D091 polish. D092 merged and owner-tested. D093 adds the owner-authorized CM19 Knock on the Door and five D092 refinements. All 19 single-answer microgames now have candidate implementations; normal guided-play and physical-device acceptance are pending.
 - Expanding the Challenge microgame collection is the next major gameplay development initiative following D082.
 - Trail Jump polish is deferred while Challenge microgame development proceeds.
 - Owner supplied the original plug, outlet, plugged outlet, key and lock artwork for D085.
@@ -99,6 +99,7 @@ The following matrix describes intended eligibility, not current implementation.
 | CM16 | Bouncing Answers | Yes | Yes | Yes | Yes |
 | CM17 | Food Slice | Yes | Yes | Yes | Yes |
 | CM18 | Unscramble | Conditional | Conditional | No | Conditional |
+| CM19 | Knock on the Door | Yes | Yes | Yes | Yes |
 
 Conditional Fill in the Blank eligibility requires all answer choices to be single words.
 
@@ -125,7 +126,8 @@ Additional answer-length and layout restrictions may be established during imple
 | CM15 | Step on the Answer | D089 accepted | Four owner foot sprites |
 | CM16 | Bouncing Answers | D091 merged; D092 refinements candidate | Owner BibloZoo blob and splat SVGs; T/F UI art |
 | CM17 | Food Slice | D092 expanded candidate | Existing artwork |
-| CM18 | Unscramble | D092 candidate | None anticipated |
+| CM18 | Unscramble | D092 merged; D093 refinements candidate | Owner squircle.svg |
+| CM19 | Knock on the Door | D093 candidate | Owner door_opening.glb; locally vendored Three.js |
 
 Suggested status terminology:
 
@@ -319,7 +321,7 @@ save through the host; hook descends tracking the still-moving mouth,
 curved line sways and follows the SVG eye marker; lift rotates around
 the mouth head-up/tail-down. Both results finish this reaction before
 shared feedback; retry reintroduces the selected fish. Motion-off and
-insufficient readable geometry use accessible static answers. D092 sets hook height to 1.5 times the fish rectangle height; line thickness follows the SVG eye. The hook is mirrored for leftward fish, both line and catch animate in the screen-level foreground from/to the top edge, above the question card.
+insufficient readable geometry use accessible static answers. D092 sets hook height to 1.5 times the fish rectangle height; line thickness follows the SVG eye. The hook is mirrored for leftward fish, both line and catch animate in the screen-level foreground from/to the top edge, above the question card. D093 makes the retrieval line straight and taut toward its origin, retaining the lively descent; other fish continue swimming while the selected fish is caught.
 
 ### CM10 — Car Answers
 
@@ -331,7 +333,7 @@ normal answer height, two rotating Finale tires and gentle body bob.
 Correct choice accelerates offscreen with trailing speed poofs inspired
 by owner's BibloZoo Traffic Tap before feedback. Wrong choice immediately
 shows shared retry feedback without explosion or zoom. Both preserve
-the saved question and choice order. D092 increases horizontal text padding to 20 px per side, isolates car painting to mitigate reported thin trails, and lets the cars already visible keep moving until they exit without spawning replacements.
+the saved question and choice order. D092 increases horizontal text padding to 20 px per side, isolates car painting to mitigate reported thin trails, and lets the cars already visible keep moving until they exit without spawning replacements. D093 enforces a minimum car body width of five wheel diameters (adjustable).
 
 ### CM11 — Feed the Dog
 
@@ -424,7 +426,7 @@ D092: Compact question, stationary colored answer legend with assigned
 letters and up to two pills per row, with a hard maximum of two rows. Moving matching-color blob targets show only letters. Use four or three only if they fit in two rows; otherwise use two, preserving correct and order.
 True/False shows one “True or False?” legend and two existing UI icon
 targets (check=True, cross=False regardless of correctness). Targets
-bounce off the field and one another using visible elliptical radii (circular for T/F), following the art wobble. Tap saves, stops other targets and shows the matching-color impact shape from the owner’s Verse Splat wrong-answer animation. Keep the correct splat until the game exits; fade the wrong splat and restore the same choices on retry. Use accessible static selection
+bounce off the field and one another using visible elliptical radii (circular for T/F), following the art wobble. Tap saves, stops other targets and shows the matching-color impact shape from the owner’s Verse Splat wrong-answer animation. Keep the correct splat until the game exits; show no splat for a wrong tap and restore the same choices on retry. D093 uses a 200 ms correct impact and 7–10 matching-color Verse Splat-style circle particles. A third legend pill occupies the left half-column; three/four choices must all fit half columns or fall back to two. Use accessible static selection
 when motion is disabled or readable sizing is impossible. Live tuning
 for size, speed, wobble, splat and minimum movement area.
 
@@ -439,7 +441,7 @@ authored answers (one correct plus up to two decoys) from saved order;
 only one flies at a time. A shuffled bag guarantees no adjacent
 repeat and presents every choice before beginning another bag. Misses
 do not penalize. Preserve flight, slash, split halves and shared
-feedback; measured balanced labels remain readable. Static alternatives
+feedback; measured balanced labels remain readable. D093 retains the single-line pill radius on taller two-line answers and their split halves. Static alternatives
 are available for reduced motion and insufficient geometry. Playground
 uses the same physics and timing settings.
 
@@ -453,7 +455,7 @@ multi-answer questions, spaces, punctuation, numbers, or case expansions.
 - Compact question area; one row of rounded yellow (#ffc751) progress
   squares with charcoal uppercase letters.
 - Only letters from the correct word, large heavy uppercase rainbow
-  glyphs scattered horizontally and vertically like the owner's Verse
+  glyphs on colored squircle tiles (D093), with white text except charcoal on yellow, scattered horizontally and vertically like the owner's Verse
   Scramble. Distinct nonoverlapping touch targets remain still after a
   randomized entrance cascade. Tap the next letter to move it to its
   square. Identical letters are interchangeable.
@@ -464,8 +466,18 @@ multi-answer questions, spaces, punctuation, numbers, or case expansions.
   skip entrance/transfer animation; if the available area cannot fit
   readable targets and all progress squares, show standard authored
   choice buttons in the same registered presentation.
-- No additional owner art required. Live Playground settings for size,
+- Owner squircle.svg is independently editable; the glyph alone transfers to the progress square. Live Playground settings for size,
   separation, squares and animation timing.
+
+### CM19 — Knock on the Door (D093)
+
+**Supported types:** One Word, Phrase Answers, True/False, Fill in the Blank.
+
+- Compact question; two to four doors in a responsive two-column layout (third door centered when present). Keep the correct answer and persisted ordering when selecting a smaller subset. Balanced, readable colored labels are noninteractive; only the door counts.
+- Knock three times on the same door (default max 500 ms between knocks, 1000 ms total). Late knocks and switches start a new sequence. No progress dots or counter. A quick whole-door compression provides each knock response.
+- The correct third knock saves before playback of the owner's closed-to-open GLB DoorOpen clip, at 2.5× speed; hold the final frame before shared feedback. Wrong third knock wobbles the entire closed model, then shows shared retry without opening. No new rewards or storage.
+- One transparent, front-facing orthographic WebGL renderer, independently animated door instances, local Three.js r188, no CDN; lazy load and cap DPR at 2. Pause on modal/background, dispose on leaving. Native keyboard/single-tap preference bypasses rhythm; reduced motion skips reaction motion. Standard answer buttons remain available if WebGL, model, or readable fit fails.
+- Playground controls for door scale and spacing, rhythm thresholds, knock compression, playback speed and wobble. Normal Challenge uses the same registry/host.
 
 ---
 
@@ -618,7 +630,8 @@ The following development sequence is provisional. The owner may change prioriti
 | 4 | Elimination and impact effects; CM05 Balloons, CM14 Burn, CM15 Foot (D089 accepted) |
 | 5 | Rotation interactions; CM01 Arrow, CM02 Rotating Answers (D090 merged; D091 refinements) |
 | 6 | Moving targets; CM16 Bouncing, CM09 Fish, CM10 Cars (D091 merged; D092 polish) |
-| 7 | CM18 Unscramble and CM17 Food Slice expansion (D092 candidate) |
+| 7 | CM18 Unscramble and CM17 Food Slice expansion (D092 merged) |
+| 8 | CM19 Knock on the Door and five refinements (D093 candidate) |
 | 8 | Explore Matching, Sequence, Multiple Select and Categorization |
 
 ### First implementation — D083 (merged; D084 owner-tested)

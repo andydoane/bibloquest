@@ -14,8 +14,8 @@ export function createUnscramble({root,word,options,answer,retryStep,config:over
  const colors=shuffle(palette),order=shuffle(letters.map((_,i)=>i));
  const tiles=letters.map((letter,i)=>{
   const node=el('button','unscramble-letter'),glyph=el('span','unscramble-glyph',letter);
-  node.type='button';node.dataset.letter=letter;node.setAttribute('aria-label',letter);node.style.color=colors[i%colors.length];node.append(glyph);scene.append(node);
-  const t={node,glyph,letter,used:false,delay:order.indexOf(i)};node.addEventListener('click',()=>select(t));return t
+  node.type='button';node.dataset.letter=letter;node.setAttribute('aria-label',letter);const color=colors[i%colors.length];node.style.setProperty('--tile-color',color);node.style.color=color===COLORS.yellow?COLORS.charcoal:'#ffffff';const art=el('span','unscramble-tile');art.append(glyph);node.append(art);scene.append(node);
+  const t={node,glyph,art,letter,used:false,delay:order.indexOf(i)};node.addEventListener('click',()=>select(t));return t
  });
  const slots=letters.map(()=>{const n=el('span','unscramble-slot');progress.append(n);return n});
  const alternatives=options.map((o,i)=>{const b=el('button','pill question-choice',o.label);b.type='button';b.style.background=palette[i%palette.length];b.addEventListener('click',()=>{if(ready())answer(o.id)});fallback.append(b);return b});
@@ -31,7 +31,7 @@ export function createUnscramble({root,word,options,answer,retryStep,config:over
    const elapsed=age-t.delay*config.staggerMs,p=motion.matches?1:config.popMs?Math.max(0,Math.min(1,elapsed/config.popMs)):Number(elapsed>=0);
    const scale=p<.65?1.15*p/.65:1.15-.15*(p-.65)/.35;
    t.node.hidden=t.used||transfer?.tile===t;t.node.disabled=!ready()||t.node.hidden;
-   t.glyph.style.transform='scale('+scale+')';t.glyph.style.opacity=p>0?'1':'0';
+   t.art.style.transform='scale('+(scale/1.15)+')';t.art.style.opacity=p>0?'1':'0';
   });
   alternatives.forEach(b=>b.disabled=!ready());
  }
@@ -52,7 +52,7 @@ export function createUnscramble({root,word,options,answer,retryStep,config:over
  function beginTransfer(tile,done){
   if(motion.matches||!config.transferMs){tile.used=true;completed++;draw();done?.();return}
   const a=field.getBoundingClientRect(),from=tile.node.getBoundingClientRect(),to=slots[completed].getBoundingClientRect();
-  const node=el('span','unscramble-transfer',tile.letter);node.setAttribute('aria-hidden','true');node.style.color=tile.node.style.color;field.append(node);
+  const node=el('span','unscramble-transfer',tile.letter);node.setAttribute('aria-hidden','true');node.style.color=tile.node.style['--tile-color']||tile.node.style.getPropertyValue?.('--tile-color')||COLORS.charcoal;field.append(node);
   transfer={tile,node,done,age:0,from:{x:from.left+from.width/2-a.left,y:from.top+from.height/2-a.top},to:{x:to.left+to.width/2-a.left,y:to.top+to.height/2-a.top}};
   drawTransfer(0);draw();sync();
  }

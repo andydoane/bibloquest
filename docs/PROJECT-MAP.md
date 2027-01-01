@@ -343,3 +343,5 @@ Do not implement changes solely from this map.
 
 If a module is moved, renamed or assigned a different
 responsibility, update the affected map entries.
+
+D093 Door Knock: `src/child/microgames/knock-door/` (controller, geometry, config, renderer and CSS), `vendor/three/` (owner-supplied r188), `public/assets/challenge-microgames/door_opening.glb` and `squircle.svg`. Local/static entry HTML includes the CSP-hashed import map; export and allowlist in preview scripts.

@@ -41,3 +41,8 @@
 .effect-instance.effect-ember{animation-duration:.38s}
 .effect-ember .shared-spark,.effect-ember .shared-spark:nth-child(odd){width:var(--fragment-size);height:var(--fragment-size);border-radius:50%;background:var(--fragment-color);animation:burn-ember .38s ease-out both}
 @keyframes burn-ember{from{transform:translate(-50%,-50%) translate(0,var(--ember-y));opacity:1}to{transform:translate(-50%,-50%) translate(calc(var(--ember-x) - 12px),calc(var(--ember-y) - 35px));opacity:0}}
+
+/* Verse Splat's expanding radial circles, scoped to the shared effect lifetime. */
+.effect-instance.effect-splat-burst{animation-duration:.8s}
+.effect-splat-burst .shared-spark,.effect-splat-burst .shared-spark:nth-child(odd){width:var(--fragment-size);height:var(--fragment-size);margin:0;border-radius:50%;background:var(--fragment-color);box-shadow:0 2px 4px #0003;animation:splat-fragment var(--splat-duration) cubic-bezier(.16,.84,.2,1) both}
+@keyframes splat-fragment{0%{opacity:0;transform:translate(-50%,-50%) scale(.35)}3%,68%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) translate(var(--splat-x),var(--splat-y)) scale(1)}}

@@ -93,6 +93,7 @@ export async function loadScriptureSamples(){
  ].map(spans=>buildChildReading(index,spans));
 }
 const files=new Map([
+ ['/src/child/microgames/knock-door/config.mjs', 'src/child/microgames/knock-door/config.mjs'],['/src/child/microgames/knock-door/geometry.mjs', 'src/child/microgames/knock-door/geometry.mjs'],['/src/child/microgames/knock-door/game.mjs', 'src/child/microgames/knock-door/game.mjs'],['/src/child/microgames/knock-door/renderer.mjs', 'src/child/microgames/knock-door/renderer.mjs'],['/src/child/microgames/knock-door/game.css', 'src/child/microgames/knock-door/game.css'],['/vendor/three/LICENSE', 'vendor/three/LICENSE'],['/vendor/three/build/three.module.js', 'vendor/three/build/three.module.js'],['/vendor/three/build/three.core.js', 'vendor/three/build/three.core.js'],['/vendor/three/examples/jsm/loaders/GLTFLoader.js', 'vendor/three/examples/jsm/loaders/GLTFLoader.js'],['/vendor/three/examples/jsm/utils/BufferGeometryUtils.js', 'vendor/three/examples/jsm/utils/BufferGeometryUtils.js'],['/vendor/three/examples/jsm/utils/SkeletonUtils.js', 'vendor/three/examples/jsm/utils/SkeletonUtils.js'],
  ['/src/child/microgames/unscramble/game.mjs','src/child/microgames/unscramble/game.mjs'],['/src/child/microgames/unscramble/geometry.mjs','src/child/microgames/unscramble/geometry.mjs'],['/src/child/microgames/unscramble/config.mjs','src/child/microgames/unscramble/config.mjs'],['/src/child/microgames/unscramble/game.css','src/child/microgames/unscramble/game.css'],
  ['/src/child/microgames/shared/moving-config.mjs','src/child/microgames/shared/moving-config.mjs'],['/src/child/microgames/shared/moving-geometry.mjs','src/child/microgames/shared/moving-geometry.mjs'],['/src/child/microgames/shared/moving-art.mjs','src/child/microgames/shared/moving-art.mjs'],['/src/child/microgames/shared/moving-game.mjs','src/child/microgames/shared/moving-game.mjs'],['/src/child/microgames/shared/moving-game.css','src/child/microgames/shared/moving-game.css'],['/src/child/microgames/fish-answer/game.mjs','src/child/microgames/fish-answer/game.mjs'],['/src/child/microgames/car-answers/game.mjs','src/child/microgames/car-answers/game.mjs'],['/src/child/microgames/bouncing-answers/game.mjs','src/child/microgames/bouncing-answers/game.mjs'],
  ['/src/child/microgames/shared/rotation-config.mjs','src/child/microgames/shared/rotation-config.mjs'],['/src/child/microgames/shared/rotation-geometry.mjs','src/child/microgames/shared/rotation-geometry.mjs'],['/src/child/microgames/shared/rotation-game.mjs','src/child/microgames/shared/rotation-game.mjs'],['/src/child/microgames/shared/rotation-game.css','src/child/microgames/shared/rotation-game.css'],['/src/child/microgames/rotate-arrow/game.mjs','src/child/microgames/rotate-arrow/game.mjs'],['/src/child/microgames/rotating-answers/game.mjs','src/child/microgames/rotating-answers/game.mjs'],
@@ -101,18 +102,18 @@ const files=new Map([
  ...['reading.mjs','bsb.mjs','word-helps.mjs','reading.css'].map(n=>['/src/scripture/'+n,'src/scripture/'+n]),
  ['/src/curriculum/explanation.mjs','src/curriculum/explanation.mjs']
 ]);
-const types={html:'text/html; charset=utf-8',mjs:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',svg:'image/svg+xml',png:'image/png',gif:'image/gif',ttf:'font/ttf'};
+const types={html:'text/html; charset=utf-8',mjs:'text/javascript; charset=utf-8',js:'text/javascript; charset=utf-8',glb:'model/gltf-binary',css:'text/css; charset=utf-8',svg:'image/svg+xml',png:'image/png',gif:'image/gif',ttf:'font/ttf'};
 export async function createPreviewServer(data,lessons=undefined){
  lessons??=await loadStories();
  const allowed=new Map(files);
  allowed.set('/src/child/profile-store.mjs','src/child/profile-store.mjs');
  for(const id of Object.keys(lessons))for(const path of storyArtworkPaths(id))allowed.set('/'+path,path);
  const manifest=await read('docs/prototype-assets.sha256');
- for(const line of manifest.trim().split(/\r?\n/)){const path=line.split('  ')[1];if(/^public\/assets\/[a-z0-9-]+\/[a-z0-9-]+\.(svg|png|gif)$/.test(path))allowed.set('/'+path,path)}
+ for(const line of manifest.trim().split(/\r?\n/)){const path=line.split('  ')[1];if(/^public\/assets\/[a-z0-9-]+\/[a-z0-9_-]+\.(svg|png|gif|glb)$/.test(path))allowed.set('/'+path,path)}
  for(const n of ['nunito.ttf','nunito-italic.ttf'])allowed.set('/public/assets/fonts/'+n,'public/assets/fonts/'+n);
  return http.createServer(async(req,res)=>{
   const host='127.0.0.1:'+req.socket.localPort;
-  const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"};
+  const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; script-src 'self' 'sha256-5ofpvxVlfjfLl2HabHI3myvhBlpBeaEb3J8JAsMbQOM='; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"};
   function reply(status,body,type='text/plain; charset=utf-8'){res.writeHead(status,{...headers,'Content-Type':type});res.end(body)}
   if(req.headers.host!==host||(req.headers.origin&&req.headers.origin!=='http://'+host)){reply(403,'Local preview only');return}
   if(req.method!=='GET'){reply(405,'Read-only preview');return}

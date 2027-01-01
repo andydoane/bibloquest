@@ -7,7 +7,7 @@ import {newPresentation,validPresentation} from '../src/child/question-engine.mj
 import {QUESTION_AREA_PRESETS} from '../src/child/question-area.mjs';
 import {EFFECT_NAMES} from '../src/child/effects/effects.mjs';
 test('compatible registry and stable separate food lanes',()=>{
- assert.deepEqual(compatibleGames({kind:'trueFalse'}).map(g=>g.id),['food-slice','inflate-answer','tap-answer','spin-answer','plug-answer','insert-key','feed-dog','feed-cat','trash-answers','poke-answers','burn-answers','step-answer','rotate-arrow','rotating-answers','fish-answer','car-answers','bouncing-answers']);
+ assert.deepEqual(compatibleGames({kind:'trueFalse'}).map(g=>g.id),['food-slice','inflate-answer','tap-answer','spin-answer','plug-answer','insert-key','feed-dog','feed-cat','trash-answers','poke-answers','burn-answers','step-answer','rotate-arrow','rotating-answers','fish-answer','car-answers','bouncing-answers','knock-door']);
  assert.ok(selectMicrogame({kind:'multipleChoice'},[],()=>0));
  for(let t=0;t<=FLIGHT_MS;t+=20){assert.ok(flightPosition(t,0).x<.5);assert.ok(flightPosition(t,1).x>.5)}
  assert.ok(flightPosition(FLIGHT_MS/2,0).y<flightPosition(0,0).y);
@@ -60,7 +60,7 @@ test('destroy during reaction prevents later feedback',()=>{
 });
 
 test('eligibility takes precedence, unused games first, no adjacent repeat when possible, standard fallback',()=>{
- const expected=['food-slice','inflate-answer','tap-answer','spin-answer','plug-answer','insert-key','feed-dog','feed-cat','trash-answers','poke-answers','burn-answers','step-answer','rotate-arrow','rotating-answers','fish-answer','car-answers','bouncing-answers'];
+ const expected=['food-slice','inflate-answer','tap-answer','spin-answer','plug-answer','insert-key','feed-dog','feed-cat','trash-answers','poke-answers','burn-answers','step-answer','rotate-arrow','rotating-answers','fish-answer','car-answers','bouncing-answers','knock-door'];
  for(const kind of ['singleWordChoice','multipleChoice','fillBlank'])assert.deepEqual(compatibleGames({kind}).map(g=>g.id),expected);
  for(const kind of ['recap','matching','sequence','multipleSelect','categorization'])assert.equal(selectMicrogame({kind}),null);
  const q={kind:'multipleChoice'},history=[];
@@ -70,7 +70,7 @@ test('eligibility takes precedence, unused games first, no adjacent repeat when 
  }
  assert.deepEqual(history.slice(0,expected.length),expected);
  assert.notEqual(selectMicrogame({kind:'trueFalse'},history,()=>0).id,history.at(-1));
- assert.equal(selectMicrogame(q,[],()=>.999).id,'bouncing-answers');
+ assert.equal(selectMicrogame(q,[],()=>.999).id,'knock-door');
  assert.equal(microgameById(q,'food-slice').id,'food-slice');assert.equal(microgameById(q,'tap-answer').id,'tap-answer');
 });
 const choiceQuestion={id:'q1',kind:'multipleChoice',prompt:'Choose.',choices:[{id:'true',text:'A real authored phrase'},{id:'b',text:'Another phrase'},{id:'false',text:'Not a boolean label'}],correctChoiceId:'b'};
@@ -145,17 +145,17 @@ function withActionDom(run,{reduced=false}={}){
  globalThis.cancelAnimationFrame=id=>jobs.delete(id);
  const tick=ms=>{for(let i=0;i<=ms;i+=20){clock+=20;const fns=[...jobs.values()];jobs.clear();for(const fn of fns)fn(clock)}};
  const screen=new Node('main'),root=new Node('div'),calls=[];screen.append(root);let feedback;
- function mount(id,config,preferences={},q=choiceQuestion,playground=false){
+ function mount(id,config,preferences={},q=choiceQuestion,playground=false,extra={}){
   const game=microgameById(q,id);let infoVisible=true;
   let action=null;const controls={playground,updateAction:(label,fn,opts)=>{action={label,fn,...opts}},cornerBounds:()=>({bottom:380}),setInfoVisible:v=>{infoVisible=v}};
-  const host=createMicrogameHost({question:q,initial:newPresentation(q,()=>.999),maxChoices:game.maxChoices,wordAssembly:game.wordAssembly,makeGame:opts=>game.create({root,animationRoot:screen,...opts,config,preferences,controls}),onUpdate:s=>calls.push('save:'+s.result),onFeedback:(result,done)=>{calls.push('feedback:'+result);feedback=done},onSolved:yes=>calls.push('solved:'+yes)});
+  const host=createMicrogameHost({question:q,initial:newPresentation(q,()=>.999),maxChoices:game.maxChoices,wordAssembly:game.wordAssembly,makeGame:opts=>game.create({root,animationRoot:screen,...opts,config,preferences,controls,...extra}),onUpdate:s=>calls.push('save:'+s.result),onFeedback:(result,done)=>{calls.push('feedback:'+result);feedback=done},onSolved:yes=>calls.push('solved:'+yes)});
   host.start();
   const rotation=id==='rotate-arrow'||id==='rotating-answers';
   const buttons=(rotation?root.children[0].children:root.children[0].children[0].children).filter(n=>n.tag==='button');
   const layer=screen.children[1]??root.children[0].children[1]??root.children[0];
   return {host,layer,get action(){return action},rotationTool:rotation?root.children[0].children[1].children[1]:null,get infoVisible(){return infoVisible},moving:layer.children[0],buttons,tool:layer.children.find(n=>['connection-tool','elimination-tool'].includes(n.className)),lid:root.children[0].children[1]?.children.find(n=>n.className==='delivery-lid'),answer:id=>buttons.find(n=>n.dataset.answer===id)};
  }
- try{run({root,screen,calls,mount,tick,finish:()=>feedback(),jobs})}finally{for(const k of names){if(saved[k]===undefined)delete globalThis[k];else globalThis[k]=saved[k]}}
+ const restore=()=>{for(const k of names){if(saved[k]===undefined)delete globalThis[k];else globalThis[k]=saved[k]}};try{const result=run({root,screen,calls,mount,tick,finish:()=>feedback(),jobs});if(result?.then)return result.finally(restore);restore();return result}catch(e){restore();throw e}
 }
 test('Inflate: early release, cancel and modal pause do not answer; full hold saves before burst and retries',()=>withActionDom(({root,screen,calls,mount,tick,finish,jobs})=>{
  const {host,answer,moving}=mount('inflate-answer',{holdMs:300,burstMs:200});
@@ -756,13 +756,12 @@ test('D091 moving games use compact question area, measured wrapping and stable 
  },onUpdate(){},onFeedback(){},onSolved(){}});
  host.start();host.destroy();
 });
-test('D091 bouncing reaction saves first, pauses mid-splat and restores same choices on retry',()=>withActionDom(({mount,root,tick,calls,finish,jobs})=>{
+test('D093 bouncing incorrect taps show immediate feedback without a splat and restore same choices',()=>withActionDom(({mount,root,tick,calls,finish,jobs})=>{
  const g=mount('bouncing-answers',{splatMs:300},{},{kind:'trueFalse',correct:true});
  const field=root.children[0],scene=field.children.at(-1),ids=scene.children.map(n=>n.dataset.answer);
  assert.equal(field.dataset.static,'false');assert.equal(ids.length,2);
  scene.children.find(n=>n.dataset.answer==='false').event('click');
- assert.deepEqual(calls,['save:retry']);g.host.setPaused('modal',true);tick(500);assert.deepEqual(calls,['save:retry']);
- g.host.setPaused('modal',false);tick(350);assert.deepEqual(calls,['save:retry','feedback:retry']);finish();
+ assert.deepEqual(calls,['save:retry','feedback:retry']);assert.ok(!scene.children.some(n=>n.className==='moving-splat'));finish();
  assert.deepEqual(scene.children.map(n=>n.dataset.answer),ids);g.host.destroy();assert.equal(jobs.size,0);
 }));
 test('D091 car wrong answer immediately shows feedback; static alternative stays accessible',()=>withActionDom(({mount,root,tick,calls,finish,jobs})=>{
@@ -841,6 +840,7 @@ test('D092 hook sizing derives from body height and mirrors both anchors',async(
 test('D092 correct Verse Splat impact persists through feedback, then is removed on destroy',()=>withActionDom(({mount,root,tick,calls,finish,jobs})=>{
  const g=mount('bouncing-answers',{splatMs:300},{},{kind:'trueFalse',correct:true});
  const scene=root.children[0].children.at(-1);scene.children.find(n=>n.dataset.answer==='true').event('click');
+ const burst=scene.children.find(n=>n.className.includes('effect-splat-burst'));assert.ok(burst.children.length>=7&&burst.children.length<=10);
  const splat=scene.children.find(n=>n.className==='moving-splat');assert.match(splat.style.maskImage,/answer-impact-splat\.svg/);
  tick(340);assert.equal(splat.style.opacity,'1');assert.ok(scene.children.includes(splat));assert.equal(calls.at(-1),'feedback:correct');
  finish();assert.ok(scene.children.includes(splat));g.host.destroy();assert.equal(jobs.size,0);assert.ok(!scene.children.includes(splat));
@@ -852,3 +852,35 @@ test('D092 other visible cars keep moving while correct car exits and during fee
  tick(280);assert.equal(calls.at(-1),'feedback:correct');const after=other.style.transform;tick(120);assert.notEqual(other.style.transform,after);
  tick(7000);assert.equal(other.style.visibility,'hidden');const last=other.style.transform;tick(3000);assert.equal(other.style.transform,last);g.host.destroy();assert.equal(jobs.size,0);
 })}finally{Math.random=random}});
+
+test('D093 geometry: 3rd legend matches left column, car min 5 wheels, taut retrieval',async()=>{
+ const {legendRows,carBodyWidth,retrievalTip}=await import('../src/child/microgames/shared/moving-geometry.mjs');
+ const items=['David','Saul','Jesse'].map((label,i)=>({id:String(i),label}));
+ const rows=legendRows(items,300,s=>s.length*10);assert.equal(rows.length,2);assert.equal(rows[1][0].half,true);assert.deepEqual(retrievalTip({x:80,y:100},40,1,50,5),{x:35,y:-50});
+ assert.ok(carBodyWidth(96,.25,5,10,20)===120);
+ const {registerKnock,doorLayout}=await import('../src/child/microgames/knock-door/geometry.mjs');
+ const {DOOR}=await import('../src/child/microgames/knock-door/config.mjs'),c=DOOR.defaults;
+ let k=registerKnock(null,'a',0,c);k=registerKnock(k.next,'a',500,c);assert.equal(k.complete,false);assert.equal(registerKnock(k.next,'a',1000,c).complete,true);
+ assert.equal(registerKnock(k.next,'b',600,c).next.count,1);assert.equal(registerKnock(k.next,'a',1001,c).next.count,1);
+ for(const count of [2,3,4]){const opts=Array.from({length:count},(_,i)=>({id:String(i),label:'David'}));const plan=doorLayout(opts,320,400,.8,c,(s,f)=>s.length*f*.55);assert.ok(plan);assert.equal(plan.items.length,count);for(const {door,label} of plan.items){assert.ok(door.y>=label.y+label.h);assert.ok(door.y+door.h<=400);assert.ok(door.w>=56)}}
+ assert.equal(doorLayout(items,220,90,.8,c,(s,f)=>s.length*f*.55),null);
+});
+
+test('D093 door: rhythm, labels, wrong wobble, correct open, modal pause, and teardown',()=>withActionDom(async({mount,root,calls,tick,finish,jobs})=>{
+ let clock=0,closed=0,poses=[],transforms=[];
+ const renderer={canvas:document.createElement('canvas'),aspect:.8,duration:2.5,layout(){},pose:(id,t)=>poses.push([id,t]),transform:(id,p)=>transforms.push([id,p]),render(){},destroy(){closed++}};
+ const g=mount('knock-door',{}, {},{kind:'trueFalse',correct:true},false,{loadRenderer:async()=>renderer,now:()=>clock});
+ await Promise.resolve();await Promise.resolve();await Promise.resolve();await Promise.resolve();await Promise.resolve();
+ const board=root.children[0].children[1],hit=id=>board.children.find(n=>n.dataset.answer===id);
+ board.children.find(n=>n.className==='door-label').event('click');assert.deepEqual(calls,[]);
+ hit('false').event('click');clock+=200;hit('false').event('click');assert.deepEqual(calls,[]);
+ clock+=200;hit('false').event('click');assert.deepEqual(calls,['save:retry']);tick(400);assert.equal(calls.at(-1),'feedback:retry');assert.equal(poses.length,0);assert.ok(transforms.some(([,p])=>p?.angle));finish();
+ clock+=600;hit('true').event('click');clock+=200;hit('true').event('click');g.host.setPaused('modal',true);g.host.setPaused('modal',false);clock+=200;hit('true').event('click');assert.equal(calls.at(-1),'solved:false');clock+=200;hit('true').event('click');clock+=200;hit('true').event('click');assert.equal(calls.at(-1),'save:correct');
+ g.host.setPaused('modal',true);tick(2000);assert.equal(calls.at(-1),'save:correct');g.host.setPaused('modal',false);tick(1200);assert.deepEqual(poses.at(-1),['true',2.5]);assert.equal(calls.at(-1),'feedback:correct');g.host.destroy();assert.equal(closed,1);assert.equal(jobs.size,0);
+}));
+
+test('D093 door failed renderer falls back to usable authored choices',()=>withActionDom(async({mount,root,calls,jobs})=>{
+ const g=mount('knock-door',{}, {},{kind:'trueFalse',correct:true},false,{loadRenderer:async()=>{throw Error('WebGL unavailable')}});
+ for(let i=0;i<8;i++)await Promise.resolve();
+ const fallback=root.children[0].children[2];assert.equal(fallback.hidden,false);fallback.children.find(n=>n.dataset.answer==='true').event('click');assert.deepEqual(calls,['save:correct','feedback:correct']);g.host.destroy();assert.equal(jobs.size,0);
+}));

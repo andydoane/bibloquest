@@ -35,10 +35,15 @@ export function legendRows(options,width,measure){
   const max=(width-16-(cells.length-1)*8)/cells.length-16;
   const measured=cells.map(c=>({...c,lines:balancedLines(c.label,max,measure)}));
   return measured.every(c=>c.lines)?measured:null};
- for(let split=Math.min(2,cells.length);split>=1;split--){
-  const first=row(cells.slice(0,split)),rest=cells.slice(split),second=rest.length?row(rest):[];
-  if(first&&second)return second.length?[first,second]:[first];
+ if(cells.length>=3){
+  const widthPer=(width-24)/2-16;
+  const measured=cells.map(c=>({...c,lines:balancedLines(c.label,widthPer,measure)}));
+  if(measured.some(c=>!c.lines))return null;
+  const last=measured.slice(2);if(last.length===1)last[0].half=true;
+  return [measured.slice(0,2),last];
  }
+ const paired=row(cells);if(paired)return [paired];
+ if(cells.length===2){const a=row(cells.slice(0,1)),b=row(cells.slice(1));if(a&&b)return [a,b]}
  return null;
 }
 export function bounceStep(items,width,height,dt){
@@ -70,3 +75,6 @@ export function hookGeometry(anchors,bodyHeight,ratio,direction){
  return {width,height,mirror,eye:point(anchors.eye),tip:point(anchors.tip)};
 }
 export const caughtRotation=(direction,degrees)=>-direction*degrees;
+
+export const carBodyWidth=(height,wheelSize,minWheels,textWidth,padding=40)=>Math.max(height*wheelSize*minWheels,textWidth+padding);
+export function retrievalTip(caught,origin,travel,exitHeight,eyeOffsetX=0){return {x:caught.x+(origin-eyeOffsetX-caught.x)*travel,y:caught.y-(caught.y+exitHeight)*travel}}
